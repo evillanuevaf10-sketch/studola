@@ -1,11 +1,25 @@
-import { eq } from "drizzle-orm";
+import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
-import { ENV } from './_core/env';
+import {
+  InsertUser,
+  audioRecordings,
+  badges,
+  chatMessages,
+  exams,
+  flashcards,
+  quizAttempts,
+  quizQuestions,
+  spacedRepetitionCards,
+  subjects,
+  topics,
+  userBadges,
+  userTopicProgress,
+  users,
+} from "../drizzle/schema";
+import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -18,75 +32,343 @@ export async function getDb() {
   return _db;
 }
 
+// ─── Users ────────────────────────────────────────────────────────────────────
 export async function upsertUser(user: InsertUser): Promise<void> {
-  if (!user.openId) {
-    throw new Error("User openId is required for upsert");
-  }
-
+  if (!user.openId) throw new Error("User openId is required for upsert");
   const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot upsert user: database not available");
-    return;
+  if (!db) return;
+
+  const values: InsertUser = { openId: user.openId };
+  const updateSet: Record<string, unknown> = {};
+  const textFields = ["name", "email", "loginMethod"] as const;
+
+  textFields.forEach((field) => {
+    const value = user[field];
+    if (value === undefined) return;
+    const normalized = value ?? null;
+    values[field] = normalized;
+    updateSet[field] = normalized;
+  });
+
+  if (user.lastSignedIn !== undefined) {
+    values.lastSignedIn = user.lastSignedIn;
+    updateSet.lastSignedIn = user.lastSignedIn;
   }
-
-  try {
-    const values: InsertUser = {
-      openId: user.openId,
-    };
-    const updateSet: Record<string, unknown> = {};
-
-    const textFields = ["name", "email", "loginMethod"] as const;
-    type TextField = (typeof textFields)[number];
-
-    const assignNullable = (field: TextField) => {
-      const value = user[field];
-      if (value === undefined) return;
-      const normalized = value ?? null;
-      values[field] = normalized;
-      updateSet[field] = normalized;
-    };
-
-    textFields.forEach(assignNullable);
-
-    if (user.lastSignedIn !== undefined) {
-      values.lastSignedIn = user.lastSignedIn;
-      updateSet.lastSignedIn = user.lastSignedIn;
-    }
-    if (user.role !== undefined) {
-      values.role = user.role;
-      updateSet.role = user.role;
-    } else if (user.openId === ENV.ownerOpenId) {
-      values.role = 'admin';
-      updateSet.role = 'admin';
-    }
-
-    if (!values.lastSignedIn) {
-      values.lastSignedIn = new Date();
-    }
-
-    if (Object.keys(updateSet).length === 0) {
-      updateSet.lastSignedIn = new Date();
-    }
-
-    await db.insert(users).values(values).onDuplicateKeyUpdate({
-      set: updateSet,
-    });
-  } catch (error) {
-    console.error("[Database] Failed to upsert user:", error);
-    throw error;
+  if (user.role !== undefined) {
+    values.role = user.role;
+    updateSet.role = user.role;
+  } else if (user.openId === ENV.ownerOpenId) {
+    values.role = "admin";
+    updateSet.role = "admin";
   }
+  if (!values.lastSignedIn) values.lastSignedIn = new Date();
+  if (Object.keys(updateSet).length === 0) updateSet.lastSignedIn = new Date();
+
+  await db.insert(users).values(values).onDuplicateKeyUpdate({ set: updateSet });
 }
 
 export async function getUserByOpenId(openId: string) {
   const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot get user: database not available");
-    return undefined;
-  }
-
+  if (!db) return undefined;
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
-
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function updateUserXP(userId: number, xpToAdd: number) {
+  const db = await getDb();
+  if (!db) return;
+  const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!user[0]) return;
+  const newXp = (user[0].xp || 0) + xpToAdd;
+  const newLevel = Math.floor(newXp / 200) + 1;
+  await db.update(users).set({ xp: newXp, level: newLevel, lastStudiedAt: new Date() }).where(eq(users.id, userId));
+  return { xp: newXp, level: newLevel };
+}
+
+export async function updateUserStreak(userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!user[0]) return;
+  const lastStudied = user[0].lastStudiedAt;
+  const now = new Date();
+  const oneDayMs = 24 * 60 * 60 * 1000;
+  let newStreak = user[0].streakDays || 0;
+  if (lastStudied) {
+    const diffMs = now.getTime() - lastStudied.getTime();
+    if (diffMs < oneDayMs) {
+      // same day, no change
+    } else if (diffMs < 2 * oneDayMs) {
+      newStreak += 1;
+    } else {
+      newStreak = 1;
+    }
+  } else {
+    newStreak = 1;
+  }
+  await db.update(users).set({ streakDays: newStreak, lastStudiedAt: now }).where(eq(users.id, userId));
+  return newStreak;
+}
+
+export async function getLeaderboard(limit = 20) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({ id: users.id, name: users.name, xp: users.xp, level: users.level, streakDays: users.streakDays }).from(users).orderBy(desc(users.xp)).limit(limit);
+}
+
+// ─── Exams ────────────────────────────────────────────────────────────────────
+export async function getAllExams() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(exams).orderBy(asc(exams.sortOrder));
+}
+
+export async function getExamBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(exams).where(eq(exams.slug, slug)).limit(1);
+  return result[0];
+}
+
+// ─── Subjects ─────────────────────────────────────────────────────────────────
+export async function getSubjectsByExam(examId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(subjects).where(eq(subjects.examId, examId)).orderBy(asc(subjects.sortOrder));
+}
+
+export async function getSubjectBySlug(slug: string, examId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(subjects).where(and(eq(subjects.slug, slug), eq(subjects.examId, examId))).limit(1);
+  return result[0];
+}
+
+// ─── Topics ───────────────────────────────────────────────────────────────────
+export async function getTopicsBySubject(subjectId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(topics).where(eq(topics.subjectId, subjectId)).orderBy(asc(topics.sortOrder));
+}
+
+export async function getTopicById(topicId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(topics).where(eq(topics.id, topicId)).limit(1);
+  return result[0];
+}
+
+// ─── Flashcards ───────────────────────────────────────────────────────────────
+export async function getFlashcardsByTopic(topicId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(flashcards).where(eq(flashcards.topicId, topicId)).orderBy(asc(flashcards.sortOrder));
+}
+
+// ─── Quiz Questions ───────────────────────────────────────────────────────────
+export async function getQuizQuestionsByTopic(topicId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(quizQuestions).where(eq(quizQuestions.topicId, topicId)).orderBy(asc(quizQuestions.sortOrder));
+}
+
+// ─── User Topic Progress ──────────────────────────────────────────────────────
+export async function getUserTopicProgress(userId: number, topicId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(userTopicProgress).where(and(eq(userTopicProgress.userId, userId), eq(userTopicProgress.topicId, topicId))).limit(1);
+  return result[0];
+}
+
+export async function getUserProgressForSubject(userId: number, subjectId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const subjectTopics = await db.select({ id: topics.id }).from(topics).where(eq(topics.subjectId, subjectId));
+  const topicIds = subjectTopics.map((t) => t.id);
+  if (topicIds.length === 0) return [];
+  const progress = await db.select().from(userTopicProgress).where(eq(userTopicProgress.userId, userId));
+  return progress.filter((p) => topicIds.includes(p.topicId));
+}
+
+export async function upsertTopicProgress(userId: number, topicId: number, data: Partial<typeof userTopicProgress.$inferInsert>) {
+  const db = await getDb();
+  if (!db) return;
+  const existing = await getUserTopicProgress(userId, topicId);
+  if (existing) {
+    await db.update(userTopicProgress).set(data).where(and(eq(userTopicProgress.userId, userId), eq(userTopicProgress.topicId, topicId)));
+  } else {
+    await db.insert(userTopicProgress).values({ userId, topicId, ...data });
+  }
+}
+
+export async function unlockNextTopic(userId: number, currentTopicId: number) {
+  const db = await getDb();
+  if (!db) return;
+  const currentTopic = await getTopicById(currentTopicId);
+  if (!currentTopic) return;
+  const nextTopics = await db.select().from(topics).where(and(eq(topics.subjectId, currentTopic.subjectId), eq(topics.sortOrder, currentTopic.sortOrder + 1))).limit(1);
+  if (nextTopics[0]) {
+    const nextProgress = await getUserTopicProgress(userId, nextTopics[0].id);
+    if (!nextProgress || nextProgress.status === "locked") {
+      await upsertTopicProgress(userId, nextTopics[0].id, { status: "unlocked" });
+    }
+  }
+}
+
+export async function getAllUserProgress(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(userTopicProgress).where(eq(userTopicProgress.userId, userId));
+}
+
+// ─── Spaced Repetition ────────────────────────────────────────────────────────
+export async function getOrCreateSRCard(userId: number, flashcardId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const existing = await db.select().from(spacedRepetitionCards).where(and(eq(spacedRepetitionCards.userId, userId), eq(spacedRepetitionCards.flashcardId, flashcardId))).limit(1);
+  if (existing[0]) return existing[0];
+  await db.insert(spacedRepetitionCards).values({ userId, flashcardId, nextReviewAt: new Date() });
+  const created = await db.select().from(spacedRepetitionCards).where(and(eq(spacedRepetitionCards.userId, userId), eq(spacedRepetitionCards.flashcardId, flashcardId))).limit(1);
+  return created[0];
+}
+
+export async function updateSRCard(userId: number, flashcardId: number, quality: number) {
+  // SM-2 algorithm: quality 0-5 (0-2 = fail, 3-5 = pass)
+  const db = await getDb();
+  if (!db) return;
+  const card = await getOrCreateSRCard(userId, flashcardId);
+  if (!card) return;
+
+  let { easeFactor, interval, repetitions } = card;
+  if (quality >= 3) {
+    if (repetitions === 0) interval = 1;
+    else if (repetitions === 1) interval = 6;
+    else interval = Math.round(interval * easeFactor);
+    repetitions += 1;
+    easeFactor = Math.max(1.3, easeFactor + 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
+  } else {
+    repetitions = 0;
+    interval = 1;
+  }
+
+  const nextReviewAt = new Date();
+  nextReviewAt.setDate(nextReviewAt.getDate() + interval);
+
+  await db.update(spacedRepetitionCards).set({ easeFactor, interval, repetitions, nextReviewAt, lastReviewedAt: new Date() }).where(and(eq(spacedRepetitionCards.userId, userId), eq(spacedRepetitionCards.flashcardId, flashcardId)));
+}
+
+export async function getDueCards(userId: number, topicId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const topicFlashcards = await getFlashcardsByTopic(topicId);
+  const flashcardIds = topicFlashcards.map((f) => f.id);
+  if (flashcardIds.length === 0) return [];
+  const now = new Date();
+  const srCards = await db.select().from(spacedRepetitionCards).where(and(eq(spacedRepetitionCards.userId, userId), gte(sql`1`, sql`0`))).orderBy(asc(spacedRepetitionCards.nextReviewAt));
+  const dueCards = srCards.filter((c) => flashcardIds.includes(c.flashcardId) && c.nextReviewAt <= now);
+  return dueCards;
+}
+
+// ─── Quiz Attempts ────────────────────────────────────────────────────────────
+export async function saveQuizAttempt(userId: number, topicId: number, score: number, passed: boolean, answers: { questionId: number; selected: string; correct: boolean }[]) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(quizAttempts).values({ userId, topicId, score, passed, answers });
+  await upsertTopicProgress(userId, topicId, {
+    quizAttempts: sql`quizAttempts + 1` as unknown as number,
+    lastScore: score,
+    bestScore: sql`GREATEST(bestScore, ${score})` as unknown as number,
+    status: passed ? "passed" : "in_progress",
+    passedAt: passed ? new Date() : undefined,
+  });
+  if (passed) {
+    await unlockNextTopic(userId, topicId);
+  }
+}
+
+export async function getQuizHistory(userId: number, topicId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(quizAttempts).where(and(eq(quizAttempts.userId, userId), eq(quizAttempts.topicId, topicId))).orderBy(desc(quizAttempts.completedAt)).limit(10);
+}
+
+export async function getTopicAverageScore(topicId: number) {
+  const db = await getDb();
+  if (!db) return 0;
+  const result = await db.select({ avg: sql<number>`AVG(score)` }).from(quizAttempts).where(eq(quizAttempts.topicId, topicId));
+  return result[0]?.avg || 0;
+}
+
+// ─── Badges ───────────────────────────────────────────────────────────────────
+export async function getAllBadges() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(badges);
+}
+
+export async function getUserBadges(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({ badge: badges, earnedAt: userBadges.earnedAt }).from(userBadges).innerJoin(badges, eq(userBadges.badgeId, badges.id)).where(eq(userBadges.userId, userId));
+}
+
+export async function awardBadge(userId: number, badgeSlug: string) {
+  const db = await getDb();
+  if (!db) return;
+  const badge = await db.select().from(badges).where(eq(badges.slug, badgeSlug)).limit(1);
+  if (!badge[0]) return;
+  const existing = await db.select().from(userBadges).where(and(eq(userBadges.userId, userId), eq(userBadges.badgeId, badge[0].id))).limit(1);
+  if (!existing[0]) {
+    await db.insert(userBadges).values({ userId, badgeId: badge[0].id });
+  }
+}
+
+export async function checkAndAwardBadges(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!user[0]) return [];
+  const awarded: string[] = [];
+  const { xp, streakDays } = user[0];
+
+  if (xp >= 100) { await awardBadge(userId, "xp-100"); awarded.push("xp-100"); }
+  if (xp >= 500) { await awardBadge(userId, "xp-500"); awarded.push("xp-500"); }
+  if (xp >= 1000) { await awardBadge(userId, "xp-1000"); awarded.push("xp-1000"); }
+  if (streakDays >= 3) { await awardBadge(userId, "streak-3"); awarded.push("streak-3"); }
+  if (streakDays >= 7) { await awardBadge(userId, "streak-7"); awarded.push("streak-7"); }
+  if (streakDays >= 30) { await awardBadge(userId, "streak-30"); awarded.push("streak-30"); }
+
+  const passedAttempts = await db.select().from(quizAttempts).where(and(eq(quizAttempts.userId, userId), eq(quizAttempts.passed, true))).limit(1);
+  if (passedAttempts.length > 0) { await awardBadge(userId, "first-pass"); awarded.push("first-pass"); }
+
+  const perfectAttempts = await db.select().from(quizAttempts).where(and(eq(quizAttempts.userId, userId), eq(quizAttempts.score, 100))).limit(1);
+  if (perfectAttempts.length > 0) { await awardBadge(userId, "perfect-score"); awarded.push("perfect-score"); }
+
+  return awarded;
+}
+
+// ─── Chat Messages ────────────────────────────────────────────────────────────
+export async function getChatHistory(userId: number, limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(chatMessages).where(eq(chatMessages.userId, userId)).orderBy(asc(chatMessages.createdAt)).limit(limit);
+}
+
+export async function saveChatMessage(userId: number, role: "user" | "assistant", content: string) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(chatMessages).values({ userId, role, content });
+}
+
+// ─── Audio Recordings ─────────────────────────────────────────────────────────
+export async function saveAudioRecording(userId: number, flashcardId: number, audioUrl: string, transcription?: string) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(audioRecordings).values({ userId, flashcardId, audioUrl, transcription });
+}
+
+export async function getAudioRecordingsForFlashcard(userId: number, flashcardId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(audioRecordings).where(and(eq(audioRecordings.userId, userId), eq(audioRecordings.flashcardId, flashcardId))).orderBy(desc(audioRecordings.createdAt)).limit(5);
+}

@@ -1,0 +1,58 @@
+# MedPass - Project TODO
+
+## Phase 1: Database Schema & Seed Content
+- [x] Design and migrate full database schema (exams, subjects, topics, flashcards, questions, user progress, gamification)
+- [x] Seed content: Step 1, Step 2, COMLEX, shelf exam subjects and sample topics
+- [x] Seed flashcards and quiz questions for each topic
+
+## Phase 2: Layout, Landing Page & Auth
+- [x] Design global color palette and typography (dark theme, medical/clinical feel)
+- [x] Build landing page with hero, features, and CTA
+- [x] Implement user authentication (Manus OAuth)
+- [x] Build user profile page with avatar, stats, and exam selection
+
+## Phase 3: Exam/Subject/Topic Navigation
+- [x] Build exam selection screen (Step 1, Step 2, COMLEX, Shelf)
+- [x] Build subject list per exam with progress indicators
+- [x] Build topic list per subject with locked/unlocked state
+- [x] Implement topic unlock progression (must pass quiz to unlock next topic)
+
+## Phase 4: Flashcard Learning Interface
+- [x] Build flashcard flip animation (front/back)
+- [x] Build swipe gesture support (know it / don't know it)
+- [x] Build flashcard deck progress bar
+- [x] Mark cards as known/unknown and track per-card performance
+
+## Phase 5: Quiz System & Spaced Repetition
+- [x] Build multiple-choice quiz interface
+- [x] Implement pass/fail logic (80% threshold to pass)
+- [x] Lock next topic until current quiz is passed
+- [x] Implement SM-2 spaced repetition algorithm for card scheduling
+- [x] Surface weak cards more frequently based on performance history
+
+## Phase 6: Gamification Layer
+- [x] XP points awarded for flashcard reviews and quiz completions
+- [x] Daily streak tracking (consecutive study days)
+- [x] User level system based on total XP
+- [x] Achievement badges (First Pass, 7-Day Streak, Subject Master, etc.)
+- [x] Leaderboard showing top students by XP
+
+## Phase 7: Progress Dashboard & Analytics
+- [x] Dashboard showing % mastered per subject
+- [x] Performance analytics vs class average per topic
+- [x] Quiz history with score tracking
+
+## Phase 8: AI Chatbot
+- [x] AI chatbot interface for medical concept Q&A
+- [x] Context-aware responses using LLM
+- [x] Suggested questions for quick start
+
+## Phase 9: Audio Recording & Transcription
+- [x] Audio recording button on flashcard screen
+- [x] Upload audio to storage and transcribe via Whisper API
+- [x] Display transcription as text answer for review
+
+## Phase 10: Tests, Checkpoint & Delivery
+- [x] Write vitest unit tests for core backend procedures (13 tests passing)
+- [x] Mobile-responsive design throughout
+- [ ] Save checkpoint and deliver live preview

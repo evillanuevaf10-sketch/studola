@@ -1,22 +1,29 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import {
+  int,
+  mysqlEnum,
+  mysqlTable,
+  text,
+  timestamp,
+  varchar,
+  boolean,
+  float,
+  json,
+} from "drizzle-orm/mysql-core";
 
-/**
- * Core user table backing auth flow.
- * Extend this file with additional tables as your product grows.
- * Columns use camelCase to match both database fields and generated types.
- */
+// ─── Users ────────────────────────────────────────────────────────────────────
 export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
   id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
   openId: varchar("openId", { length: 64 }).notNull().unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
   role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  avatarUrl: text("avatarUrl"),
+  // Gamification
+  xp: int("xp").default(0).notNull(),
+  level: int("level").default(1).notNull(),
+  streakDays: int("streakDays").default(0).notNull(),
+  lastStudiedAt: timestamp("lastStudiedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -25,4 +32,170 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+// ─── Exams ────────────────────────────────────────────────────────────────────
+export const exams = mysqlTable("exams", {
+  id: int("id").autoincrement().primaryKey(),
+  slug: varchar("slug", { length: 64 }).notNull().unique(),
+  name: varchar("name", { length: 128 }).notNull(),
+  description: text("description"),
+  icon: varchar("icon", { length: 64 }),
+  color: varchar("color", { length: 32 }),
+  sortOrder: int("sortOrder").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Exam = typeof exams.$inferSelect;
+
+// ─── Subjects ─────────────────────────────────────────────────────────────────
+export const subjects = mysqlTable("subjects", {
+  id: int("id").autoincrement().primaryKey(),
+  examId: int("examId").notNull(),
+  slug: varchar("slug", { length: 64 }).notNull(),
+  name: varchar("name", { length: 128 }).notNull(),
+  description: text("description"),
+  icon: varchar("icon", { length: 64 }),
+  sortOrder: int("sortOrder").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Subject = typeof subjects.$inferSelect;
+
+// ─── Topics ───────────────────────────────────────────────────────────────────
+export const topics = mysqlTable("topics", {
+  id: int("id").autoincrement().primaryKey(),
+  subjectId: int("subjectId").notNull(),
+  slug: varchar("slug", { length: 64 }).notNull(),
+  name: varchar("name", { length: 128 }).notNull(),
+  description: text("description"),
+  sortOrder: int("sortOrder").default(0).notNull(),
+  xpReward: int("xpReward").default(50).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Topic = typeof topics.$inferSelect;
+
+// ─── Flashcards ───────────────────────────────────────────────────────────────
+export const flashcards = mysqlTable("flashcards", {
+  id: int("id").autoincrement().primaryKey(),
+  topicId: int("topicId").notNull(),
+  front: text("front").notNull(),
+  back: text("back").notNull(),
+  hint: text("hint"),
+  tags: json("tags").$type<string[]>(),
+  sortOrder: int("sortOrder").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Flashcard = typeof flashcards.$inferSelect;
+
+// ─── Quiz Questions ───────────────────────────────────────────────────────────
+export const quizQuestions = mysqlTable("quiz_questions", {
+  id: int("id").autoincrement().primaryKey(),
+  topicId: int("topicId").notNull(),
+  question: text("question").notNull(),
+  optionA: text("optionA").notNull(),
+  optionB: text("optionB").notNull(),
+  optionC: text("optionC").notNull(),
+  optionD: text("optionD").notNull(),
+  correctOption: mysqlEnum("correctOption", ["A", "B", "C", "D"]).notNull(),
+  explanation: text("explanation"),
+  difficulty: mysqlEnum("difficulty", ["easy", "medium", "hard"]).default("medium").notNull(),
+  sortOrder: int("sortOrder").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type QuizQuestion = typeof quizQuestions.$inferSelect;
+
+// ─── User Topic Progress ──────────────────────────────────────────────────────
+export const userTopicProgress = mysqlTable("user_topic_progress", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  topicId: int("topicId").notNull(),
+  status: mysqlEnum("status", ["locked", "unlocked", "in_progress", "passed"]).default("locked").notNull(),
+  flashcardsCompleted: int("flashcardsCompleted").default(0).notNull(),
+  quizAttempts: int("quizAttempts").default(0).notNull(),
+  bestScore: float("bestScore").default(0).notNull(),
+  lastScore: float("lastScore").default(0).notNull(),
+  passedAt: timestamp("passedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type UserTopicProgress = typeof userTopicProgress.$inferSelect;
+
+// ─── Spaced Repetition Cards ──────────────────────────────────────────────────
+export const spacedRepetitionCards = mysqlTable("spaced_repetition_cards", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  flashcardId: int("flashcardId").notNull(),
+  // SM-2 algorithm fields
+  easeFactor: float("easeFactor").default(2.5).notNull(),
+  interval: int("interval").default(1).notNull(), // days
+  repetitions: int("repetitions").default(0).notNull(),
+  nextReviewAt: timestamp("nextReviewAt").defaultNow().notNull(),
+  lastReviewedAt: timestamp("lastReviewedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type SpacedRepetitionCard = typeof spacedRepetitionCards.$inferSelect;
+
+// ─── Quiz Attempts ────────────────────────────────────────────────────────────
+export const quizAttempts = mysqlTable("quiz_attempts", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  topicId: int("topicId").notNull(),
+  score: float("score").notNull(), // 0-100
+  passed: boolean("passed").notNull(),
+  answers: json("answers").$type<{ questionId: number; selected: string; correct: boolean }[]>(),
+  completedAt: timestamp("completedAt").defaultNow().notNull(),
+});
+
+export type QuizAttempt = typeof quizAttempts.$inferSelect;
+
+// ─── Badges ───────────────────────────────────────────────────────────────────
+export const badges = mysqlTable("badges", {
+  id: int("id").autoincrement().primaryKey(),
+  slug: varchar("slug", { length: 64 }).notNull().unique(),
+  name: varchar("name", { length: 128 }).notNull(),
+  description: text("description"),
+  icon: varchar("icon", { length: 64 }),
+  color: varchar("color", { length: 32 }),
+  condition: varchar("condition", { length: 256 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Badge = typeof badges.$inferSelect;
+
+// ─── User Badges ──────────────────────────────────────────────────────────────
+export const userBadges = mysqlTable("user_badges", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  badgeId: int("badgeId").notNull(),
+  earnedAt: timestamp("earnedAt").defaultNow().notNull(),
+});
+
+export type UserBadge = typeof userBadges.$inferSelect;
+
+// ─── Chat Messages ────────────────────────────────────────────────────────────
+export const chatMessages = mysqlTable("chat_messages", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  role: mysqlEnum("role", ["user", "assistant"]).notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type ChatMessage = typeof chatMessages.$inferSelect;
+
+// ─── Audio Recordings ─────────────────────────────────────────────────────────
+export const audioRecordings = mysqlTable("audio_recordings", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  flashcardId: int("flashcardId").notNull(),
+  audioUrl: text("audioUrl").notNull(),
+  transcription: text("transcription"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type AudioRecording = typeof audioRecordings.$inferSelect;

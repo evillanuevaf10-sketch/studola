@@ -1,0 +1,146 @@
+import AppLayout from "@/components/AppLayout";
+import { trpc } from "@/lib/trpc";
+import { useLocation, useParams } from "wouter";
+import { ArrowLeft, BookOpen, Brain, CheckCircle, Star, Clock, BarChart2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+
+export default function TopicPage() {
+  const params = useParams<{ examSlug: string; subjectSlug: string; topicId: string }>();
+  const [, navigate] = useLocation();
+  const topicId = parseInt(params.topicId);
+  const { data: topicData, isLoading } = trpc.topics.byId.useQuery({ topicId });
+  const { data: flashcards } = trpc.flashcards.byTopic.useQuery({ topicId });
+  const { data: questions } = trpc.quiz.questions.useQuery({ topicId });
+  const { data: classAvg } = trpc.quiz.classAverage.useQuery({ topicId });
+  const { data: history } = trpc.quiz.history.useQuery({ topicId });
+
+  const topic = topicData;
+  const progress = topicData?.progress;
+  const isPassed = progress?.status === "passed";
+  const hasAttempted = (progress?.quizAttempts || 0) > 0;
+
+  const basePath = `/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}`;
+
+  return (
+    <AppLayout>
+      <div className="container py-8">
+        <Button variant="ghost" size="sm" onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}`)} className="mb-6 text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="w-4 h-4 mr-2" /> Back to Subject
+        </Button>
+
+        {isLoading ? (
+          <div className="space-y-4">
+            <Skeleton className="h-10 w-64" />
+            <Skeleton className="h-5 w-96" />
+          </div>
+        ) : (
+          <>
+            <div className="mb-8">
+              <div className="flex items-center gap-3 mb-2">
+                <h1 className="text-3xl font-display font-bold text-foreground">{topic?.name}</h1>
+                {isPassed && <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">Passed ✓</Badge>}
+              </div>
+              <p className="text-muted-foreground mb-4">{topic?.description}</p>
+              <div className="flex items-center gap-1.5 text-yellow-400 text-sm">
+                <Star className="w-4 h-4" />
+                <span className="font-medium">{topic?.xpReward} XP reward</span>
+              </div>
+            </div>
+
+            {/* Stats */}
+            {hasAttempted && (
+              <div className="grid grid-cols-3 gap-4 mb-8">
+                <div className="rounded-xl border border-border bg-card p-4 text-center">
+                  <div className="text-2xl font-display font-bold text-foreground">{Math.round(progress?.bestScore || 0)}%</div>
+                  <div className="text-xs text-muted-foreground mt-1">Best Score</div>
+                </div>
+                <div className="rounded-xl border border-border bg-card p-4 text-center">
+                  <div className="text-2xl font-display font-bold text-foreground">{progress?.quizAttempts || 0}</div>
+                  <div className="text-xs text-muted-foreground mt-1">Attempts</div>
+                </div>
+                <div className="rounded-xl border border-border bg-card p-4 text-center">
+                  <div className="text-2xl font-display font-bold text-foreground">{Math.round(classAvg || 0)}%</div>
+                  <div className="text-xs text-muted-foreground mt-1">Class Avg</div>
+                </div>
+              </div>
+            )}
+
+            {/* Study Path */}
+            <h2 className="text-xl font-display font-semibold text-foreground mb-4">Study Path</h2>
+            <div className="grid sm:grid-cols-2 gap-4 mb-8">
+              {/* Flashcards */}
+              <div className="rounded-xl border border-border bg-card p-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 rounded-xl bg-violet-500/20 flex items-center justify-center">
+                    <BookOpen className="w-6 h-6 text-violet-400" />
+                  </div>
+                  <div>
+                    <h3 className="font-display font-semibold text-foreground">Flashcards</h3>
+                    <p className="text-sm text-muted-foreground">{flashcards?.length || 0} cards to review</p>
+                  </div>
+                </div>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Learn the material first. Flip through cards, mark what you know, and let spaced repetition handle the rest.
+                </p>
+                <Button className="w-full" onClick={() => navigate(`${basePath}/flashcards`)}>
+                  <BookOpen className="w-4 h-4 mr-2" />
+                  {progress?.flashcardsCompleted ? "Review Cards" : "Start Flashcards"}
+                </Button>
+              </div>
+
+              {/* Quiz */}
+              <div className={cn("rounded-xl border bg-card p-6", isPassed ? "border-emerald-500/30" : "border-border")}>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center", isPassed ? "bg-emerald-500/20" : "bg-blue-500/20")}>
+                    <Brain className={cn("w-6 h-6", isPassed ? "text-emerald-400" : "text-blue-400")} />
+                  </div>
+                  <div>
+                    <h3 className="font-display font-semibold text-foreground">Quiz</h3>
+                    <p className="text-sm text-muted-foreground">{questions?.length || 0} questions · 80% to pass</p>
+                  </div>
+                </div>
+                <p className="text-sm text-muted-foreground mb-4">
+                  {isPassed ? "You've passed this quiz! Retake to improve your score." : "Score 80% or higher to unlock the next topic."}
+                </p>
+                <Button
+                  className={cn("w-full", isPassed && "bg-emerald-600 hover:bg-emerald-700")}
+                  onClick={() => navigate(`${basePath}/quiz`)}
+                  disabled={!questions || questions.length === 0}
+                >
+                  <Brain className="w-4 h-4 mr-2" />
+                  {isPassed ? "Retake Quiz" : hasAttempted ? "Try Again" : "Take Quiz"}
+                </Button>
+              </div>
+            </div>
+
+            {/* Quiz History */}
+            {history && history.length > 0 && (
+              <div>
+                <h2 className="text-xl font-display font-semibold text-foreground mb-4">Quiz History</h2>
+                <div className="space-y-2">
+                  {history.slice(0, 5).map((attempt) => (
+                    <div key={attempt.id} className="flex items-center gap-4 rounded-xl border border-border bg-card px-5 py-3">
+                      <div className={cn("w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0", attempt.passed ? "bg-emerald-500/20" : "bg-red-500/20")}>
+                        {attempt.passed ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <BarChart2 className="w-4 h-4 text-red-400" />}
+                      </div>
+                      <div className="flex-1">
+                        <span className="font-medium text-foreground">{Math.round(attempt.score)}%</span>
+                        <span className="text-muted-foreground text-sm ml-2">{attempt.passed ? "Passed" : "Not passed"}</span>
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {new Date(attempt.completedAt).toLocaleDateString()}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </AppLayout>
+  );
+}
