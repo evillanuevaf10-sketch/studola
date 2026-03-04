@@ -19,39 +19,15 @@ export default function Dashboard() {
   const xpToNextLevel = stats?.xpToNextLevel ?? level * 200;
 
   const statCards = [
-    {
-      label: "Total XP",
-      value: xp.toLocaleString(),
-      icon: Star,
-      cardCls: "stat-card-orange",
-      iconCls: "text-yellow-400",
-    },
-    {
-      label: "Level",
-      value: `Lv. ${level}`,
-      icon: Zap,
-      cardCls: "stat-card-purple",
-      iconCls: "text-purple-400",
-    },
-    {
-      label: "Day Streak",
-      value: `${stats?.streakDays ?? 0}🔥`,
-      icon: Flame,
-      cardCls: "stat-card-orange",
-      iconCls: "text-orange-400",
-    },
-    {
-      label: "Topics Passed",
-      value: totalPassed,
-      icon: CheckCircle,
-      cardCls: "stat-card-green",
-      iconCls: "text-green-400",
-    },
+    { label: "Total XP", value: xp.toLocaleString(), icon: Star, bg: "bg-amber-50", border: "border-amber-200", iconCls: "text-amber-500" },
+    { label: "Level", value: `Lv. ${level}`, icon: Zap, bg: "bg-blue-50", border: "border-blue-200", iconCls: "text-blue-500" },
+    { label: "Day Streak", value: `${stats?.streakDays ?? 0} 🔥`, icon: Flame, bg: "bg-orange-50", border: "border-orange-200", iconCls: "text-orange-500" },
+    { label: "Topics Passed", value: totalPassed, icon: CheckCircle, bg: "bg-teal-50", border: "border-teal-200", iconCls: "text-teal-500" },
   ];
 
-  const examConfig: Record<string, { cardCls: string; iconColor: string; icon: typeof Brain }> = {
-    mcat:  { cardCls: "exam-card-mcat",  iconColor: "text-purple-400", icon: Brain },
-    step2: { cardCls: "exam-card-step2", iconColor: "text-green-400",  icon: BookOpen },
+  const examConfig: Record<string, { bg: string; border: string; iconBg: string; iconColor: string; icon: typeof Brain }> = {
+    mcat:  { bg: "bg-blue-50 hover:bg-blue-100",   border: "border-blue-200",  iconBg: "bg-blue-100",  iconColor: "text-blue-600",  icon: Brain },
+    step2: { bg: "bg-teal-50 hover:bg-teal-100",   border: "border-teal-200",  iconBg: "bg-teal-100",  iconColor: "text-teal-600",  icon: BookOpen },
   };
 
   return (
@@ -59,9 +35,8 @@ export default function Dashboard() {
       <div className="container py-8">
         {/* Welcome */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground">
-            Welcome back,{" "}
-            <span className="gradient-text">{user?.name?.split(" ")[0] || "Student"}</span> 👋
+          <h1 className="text-3xl font-display font-800 text-foreground">
+            Welcome back, <span className="gradient-text">{user?.name?.split(" ")[0] || "Student"}</span>
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
             Keep the momentum going. Every card counts.
@@ -71,34 +46,34 @@ export default function Dashboard() {
         {/* Stat Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {statCards.map((s) => (
-            <div key={s.label} className={`rounded-2xl p-5 ${s.cardCls}`}>
+            <div key={s.label} className={`rounded-2xl p-5 border ${s.bg} ${s.border}`}>
               <s.icon className={`w-5 h-5 mb-3 ${s.iconCls}`} />
-              <div className="text-2xl font-black text-foreground">{s.value}</div>
+              <div className="text-2xl font-display font-800 text-foreground">{s.value}</div>
               <div className="text-xs text-muted-foreground mt-0.5 font-medium">{s.label}</div>
             </div>
           ))}
         </div>
 
         {/* XP Progress */}
-        <div className="glass-card p-5 mb-8">
+        <div className="bg-white border border-border rounded-2xl p-5 mb-8 shadow-sm">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-purple-400" />
+              <Sparkles className="w-4 h-4 text-teal-500" />
               <span className="text-sm font-bold text-foreground">
                 Level {level} → Level {level + 1}
               </span>
             </div>
             <span className="text-xs text-muted-foreground font-medium">{xpToNextLevel} XP to go</span>
           </div>
-          <div className="xp-bar">
-            <div className="xp-bar-fill" style={{ width: `${xpProgress * 100}%` }} />
+          <div className="progress-bar">
+            <div className="progress-bar-fill" style={{ width: `${xpProgress * 100}%` }} />
           </div>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Exam Selection */}
           <div className="lg:col-span-2">
-            <h2 className="text-xl font-bold text-foreground mb-4">Choose Your Exam</h2>
+            <h2 className="text-xl font-display font-700 text-foreground mb-4">Choose Your Exam</h2>
             <div className="grid sm:grid-cols-2 gap-4">
               {exams?.map((exam) => {
                 const cfg = examConfig[exam.slug] ?? examConfig["mcat"];
@@ -107,15 +82,15 @@ export default function Dashboard() {
                   <button
                     key={exam.id}
                     onClick={() => navigate(`/exam/${exam.slug}`)}
-                    className={`glass-card-hover p-6 text-left group ${cfg.cardCls}`}
+                    className={`rounded-2xl p-6 text-left group border transition-colors ${cfg.bg} ${cfg.border}`}
                   >
                     <div className="flex items-center justify-between mb-4">
-                      <div className="w-11 h-11 rounded-xl glass flex items-center justify-center">
+                      <div className={`w-11 h-11 rounded-xl ${cfg.iconBg} flex items-center justify-center`}>
                         <Icon className={`w-5 h-5 ${cfg.iconColor}`} />
                       </div>
                       <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
                     </div>
-                    <h3 className="font-bold text-foreground mb-1">{exam.name}</h3>
+                    <h3 className="font-display font-700 text-foreground mb-1">{exam.name}</h3>
                     <p className="text-sm text-muted-foreground line-clamp-2">{exam.description}</p>
                   </button>
                 );
@@ -126,10 +101,10 @@ export default function Dashboard() {
           {/* Recent Badges */}
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold text-foreground">Badges</h2>
+              <h2 className="text-xl font-display font-700 text-foreground">Badges</h2>
               <button
                 onClick={() => navigate("/profile")}
-                className="text-sm text-purple-400 hover:text-purple-300 font-semibold transition-colors"
+                className="text-sm text-teal-600 hover:text-teal-700 font-semibold transition-colors"
               >
                 View all
               </button>
@@ -137,12 +112,12 @@ export default function Dashboard() {
             {myBadges && myBadges.length > 0 ? (
               <div className="space-y-3">
                 {myBadges.slice(0, 5).map(({ badge }) => (
-                  <div key={badge.id} className="glass-card flex items-center gap-3 p-4">
+                  <div key={badge.id} className="bg-white border border-border rounded-xl flex items-center gap-3 p-4 shadow-sm">
                     <div
                       className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-                      style={{ backgroundColor: `${badge.color || "#A855F7"}25` }}
+                      style={{ backgroundColor: `${badge.color || "#0d9488"}20` }}
                     >
-                      <Trophy className="w-5 h-5" style={{ color: badge.color || "#A855F7" }} />
+                      <Trophy className="w-5 h-5" style={{ color: badge.color || "#0d9488" }} />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="font-bold text-sm text-foreground">{badge.name}</div>
@@ -152,15 +127,15 @@ export default function Dashboard() {
                 ))}
               </div>
             ) : (
-              <div className="glass-card p-8 text-center border border-dashed border-border/60">
-                <div className="w-12 h-12 rounded-full stat-card-orange flex items-center justify-center mx-auto mb-3">
-                  <Trophy className="w-6 h-6 text-yellow-400" />
+              <div className="bg-white border border-dashed border-border rounded-2xl p-8 text-center">
+                <div className="w-12 h-12 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto mb-3">
+                  <Trophy className="w-6 h-6 text-amber-500" />
                 </div>
                 <p className="text-sm text-muted-foreground mb-4">
                   Complete quizzes to earn your first badge!
                 </p>
                 <button
-                  onClick={() => navigate("/study")}
+                  onClick={() => navigate("/dashboard")}
                   className="btn-gradient px-5 py-2 text-sm font-bold text-white rounded-full inline-flex items-center gap-2"
                 >
                   <BookOpen className="w-4 h-4" />

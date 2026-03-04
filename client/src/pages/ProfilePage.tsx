@@ -1,7 +1,6 @@
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Progress } from "@/components/ui/progress";
 import { Flame, Star, Trophy, Zap, CheckCircle, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -13,22 +12,21 @@ export default function ProfilePage() {
   const { data: allProgress } = trpc.progress.all.useQuery();
 
   const totalPassed = allProgress?.filter((p) => p.status === "passed").length || 0;
-  const totalTopics = allProgress?.length || 0;
   const earnedBadgeIds = new Set(myBadges?.map((b) => b.badge.id) || []);
 
   return (
     <AppLayout>
       <div className="container py-8 max-w-3xl mx-auto">
         {/* Profile Header */}
-        <div className="rounded-xl border border-border bg-card p-8 mb-6 text-center">
-          <div className="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-4">
-            <span className="text-3xl font-display font-bold text-primary">
+        <div className="bg-white border border-border rounded-2xl p-8 mb-6 text-center shadow-sm">
+          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center mx-auto mb-4">
+            <span className="text-3xl font-display font-bold text-white">
               {(user?.name || "?")[0].toUpperCase()}
             </span>
           </div>
           <h1 className="text-2xl font-display font-bold text-foreground mb-1">{user?.name || "Student"}</h1>
           <p className="text-muted-foreground text-sm mb-4">{user?.email}</p>
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/20 text-primary text-sm font-bold">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-700 text-sm font-bold">
             <Zap className="w-4 h-4" /> Level {stats?.level || 1}
           </div>
         </div>
@@ -36,14 +34,14 @@ export default function ProfilePage() {
         {/* Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
           {[
-            { label: "Total XP", value: stats?.xp?.toLocaleString() || "0", icon: Star, color: "text-yellow-400", bg: "bg-yellow-400/10" },
-            { label: "Day Streak", value: `${stats?.streakDays || 0}`, icon: Flame, color: "text-orange-400", bg: "bg-orange-400/10" },
-            { label: "Topics Passed", value: `${totalPassed}`, icon: CheckCircle, color: "text-emerald-400", bg: "bg-emerald-400/10" },
-            { label: "Badges Earned", value: `${myBadges?.length || 0}`, icon: Trophy, color: "text-violet-400", bg: "bg-violet-400/10" },
+            { label: "Total XP", value: stats?.xp?.toLocaleString() || "0", icon: Star, iconCls: "text-amber-500", bg: "bg-amber-50 border-amber-200" },
+            { label: "Day Streak", value: `${stats?.streakDays || 0}`, icon: Flame, iconCls: "text-orange-500", bg: "bg-orange-50 border-orange-200" },
+            { label: "Topics Passed", value: `${totalPassed}`, icon: CheckCircle, iconCls: "text-teal-500", bg: "bg-teal-50 border-teal-200" },
+            { label: "Badges Earned", value: `${myBadges?.length || 0}`, icon: Trophy, iconCls: "text-blue-500", bg: "bg-blue-50 border-blue-200" },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-xl border border-border bg-card p-4 text-center">
-              <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center mx-auto mb-2", stat.bg)}>
-                <stat.icon className={cn("w-5 h-5", stat.color)} />
+            <div key={stat.label} className={`rounded-2xl border p-4 text-center ${stat.bg}`}>
+              <div className="w-10 h-10 rounded-lg bg-white/60 flex items-center justify-center mx-auto mb-2">
+                <stat.icon className={cn("w-5 h-5", stat.iconCls)} />
               </div>
               <div className="text-xl font-display font-bold text-foreground">{stat.value}</div>
               <div className="text-xs text-muted-foreground mt-0.5">{stat.label}</div>
@@ -53,12 +51,14 @@ export default function ProfilePage() {
 
         {/* XP Progress */}
         {stats && (
-          <div className="rounded-xl border border-border bg-card p-5 mb-6">
+          <div className="bg-white border border-border rounded-2xl p-5 mb-6 shadow-sm">
             <div className="flex items-center justify-between mb-3">
-              <span className="font-medium text-foreground">Level {stats.level} Progress</span>
+              <span className="font-semibold text-foreground">Level {stats.level} Progress</span>
               <span className="text-sm text-muted-foreground">{stats.xpToNextLevel} XP to Level {stats.level + 1}</span>
             </div>
-            <Progress value={stats.xpProgress * 100} className="h-3" />
+            <div className="progress-bar">
+              <div className="progress-bar-fill" style={{ width: `${stats.xpProgress * 100}%` }} />
+            </div>
             <div className="flex justify-between mt-2 text-xs text-muted-foreground">
               <span>Level {stats.level}</span>
               <span>Level {stats.level + 1}</span>
@@ -77,21 +77,24 @@ export default function ProfilePage() {
                 <div
                   key={badge.id}
                   className={cn(
-                    "rounded-xl border p-4 text-center transition-all",
-                    earned ? "border-border bg-card" : "border-border/50 bg-card/50 opacity-50"
+                    "bg-white rounded-2xl border p-4 text-center transition-all shadow-sm",
+                    earned ? "border-border" : "border-border opacity-50"
                   )}
                 >
-                  <div className={cn("w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3", earned ? "bg-yellow-400/20" : "bg-muted")}>
+                  <div className={cn(
+                    "w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3",
+                    earned ? "bg-amber-50 border border-amber-200" : "bg-slate-100"
+                  )}>
                     {earned ? (
-                      <Trophy className="w-6 h-6 text-yellow-400" />
+                      <Trophy className="w-6 h-6 text-amber-500" />
                     ) : (
-                      <Lock className="w-5 h-5 text-muted-foreground" />
+                      <Lock className="w-5 h-5 text-slate-400" />
                     )}
                   </div>
-                  <h3 className="font-medium text-sm text-foreground mb-1">{badge.name}</h3>
+                  <h3 className="font-semibold text-sm text-foreground mb-1">{badge.name}</h3>
                   <p className="text-xs text-muted-foreground">{badge.description}</p>
                   {earned && earnedData && (
-                    <p className="text-xs text-primary mt-2">
+                    <p className="text-xs text-teal-600 mt-2 font-medium">
                       Earned {new Date(earnedData.earnedAt).toLocaleDateString()}
                     </p>
                   )}

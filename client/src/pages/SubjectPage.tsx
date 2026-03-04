@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, Lock, CheckCircle, PlayCircle, Star, Zap } from "lucide-react";
+import { ArrowLeft, Lock, CheckCircle, PlayCircle, Star } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +17,7 @@ export default function SubjectPage() {
 
   return (
     <AppLayout>
-      <div className="container py-8">
+      <div className="container py-8 max-w-3xl mx-auto">
         <button
           onClick={() => navigate(`/exam/${params.examSlug}`)}
           className="mb-6 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors font-semibold"
@@ -26,26 +26,33 @@ export default function SubjectPage() {
           Back to {params.examSlug.toUpperCase()}
         </button>
 
+        {/* Subject header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-black text-foreground mb-2 gradient-text">{subject?.name}</h1>
-          <p className="text-muted-foreground mb-4 text-sm">{subject?.description}</p>
+          <h1 className="text-3xl font-display font-800 text-foreground mb-1">{subject?.name}</h1>
+          <p className="text-muted-foreground mb-5 text-sm">{subject?.description}</p>
           {totalCount > 0 && (
-            <div className="flex items-center gap-3">
-              <div className="flex-1 xp-bar max-w-xs">
-                <div className="xp-bar-fill" style={{ width: `${progressPct}%` }} />
+            <div className="bg-white border border-border rounded-2xl p-4 shadow-sm">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-semibold text-foreground">Subject Progress</span>
+                <span className="text-sm font-bold text-teal-600">{passedCount} / {totalCount} topics passed</span>
               </div>
-              <span className="text-sm text-muted-foreground font-semibold">
-                {passedCount}/{totalCount} passed
-              </span>
+              <div className="progress-bar">
+                <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                {progressPct < 100
+                  ? `${Math.round(progressPct)}% complete — keep going!`
+                  : "Subject complete! 🎉"}
+              </p>
             </div>
           )}
         </div>
 
-        <h2 className="text-xl font-bold text-foreground mb-4">Topics</h2>
+        <h2 className="text-lg font-display font-700 text-foreground mb-4">Topics</h2>
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
-              <Skeleton key={i} className="h-20 rounded-2xl bg-secondary/60" />
+              <Skeleton key={i} className="h-20 rounded-2xl" />
             ))}
           </div>
         ) : (
@@ -64,24 +71,24 @@ export default function SubjectPage() {
                     navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${topic.id}`)
                   }
                   className={cn(
-                    "w-full glass-card p-5 text-left transition-all",
+                    "w-full bg-white border rounded-2xl p-5 text-left transition-all shadow-sm",
                     isLocked
-                      ? "opacity-40 cursor-not-allowed"
+                      ? "opacity-50 cursor-not-allowed border-border"
                       : isPassed
-                      ? "border-green-500/30 hover:border-green-400/50 cursor-pointer"
-                      : "hover:border-purple-500/40 cursor-pointer"
+                      ? "border-teal-200 hover:border-teal-400 cursor-pointer hover:shadow-md"
+                      : "border-border hover:border-blue-300 cursor-pointer hover:shadow-md"
                   )}
                 >
                   <div className="flex items-center gap-4">
                     {/* Step indicator */}
                     <div
                       className={cn(
-                        "w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-black text-sm",
+                        "w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-sm",
                         isPassed
-                          ? "bg-green-500/20 text-green-400 border border-green-500/30"
+                          ? "bg-teal-100 text-teal-600 border border-teal-200"
                           : isUnlocked
-                          ? "btn-gradient text-white"
-                          : "bg-secondary text-muted-foreground"
+                          ? "bg-gradient-to-br from-teal-500 to-cyan-600 text-white"
+                          : "bg-slate-100 text-slate-400 border border-slate-200"
                       )}
                     >
                       {isPassed ? (
@@ -94,24 +101,24 @@ export default function SubjectPage() {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1 flex-wrap">
-                        <h3 className="font-bold text-foreground">{topic.name}</h3>
+                      <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+                        <h3 className="font-semibold text-foreground">{topic.name}</h3>
                         {isPassed && (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-green-500/20 text-green-400 border border-green-500/30 font-semibold">
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-semibold">
                             Passed ✓
                           </span>
                         )}
                         {isLocked && (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground font-semibold">
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 font-semibold">
                             Locked
                           </span>
                         )}
                       </div>
                       <p className="text-sm text-muted-foreground line-clamp-1">{topic.description}</p>
                       {!isLocked && (
-                        <div className="flex items-center gap-4 mt-1.5 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-4 mt-1 text-xs text-muted-foreground">
                           {topic.bestScore > 0 && (
-                            <span className="text-green-400 font-semibold">
+                            <span className="text-teal-600 font-semibold">
                               Best: {Math.round(topic.bestScore)}%
                             </span>
                           )}
@@ -125,12 +132,12 @@ export default function SubjectPage() {
                     </div>
 
                     <div className="flex items-center gap-3 flex-shrink-0">
-                      <div className="flex items-center gap-1 text-yellow-400">
+                      <div className="flex items-center gap-1 text-amber-500">
                         <Star className="w-3.5 h-3.5" />
                         <span className="text-sm font-bold">{topic.xpReward}</span>
                       </div>
                       {!isLocked && (
-                        <PlayCircle className="w-5 h-5 text-purple-400 group-hover:text-purple-300" />
+                        <PlayCircle className="w-5 h-5 text-teal-500" />
                       )}
                     </div>
                   </div>

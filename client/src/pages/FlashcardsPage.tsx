@@ -4,7 +4,6 @@ import { useLocation, useParams } from "wouter";
 import { useState, useRef, useCallback } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, Mic, MicOff, RotateCcw, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -32,7 +31,7 @@ export default function FlashcardsPage() {
 
   const currentCard = flashcards?.[currentIndex];
   const totalCards = flashcards?.length || 0;
-  const progress = totalCards > 0 ? ((currentIndex) / totalCards) * 100 : 0;
+  const progressPct = totalCards > 0 ? (currentIndex / totalCards) * 100 : 0;
 
   const handleAnswer = useCallback(async (known: boolean) => {
     if (!currentCard || swipeClass) return;
@@ -100,22 +99,33 @@ export default function FlashcardsPage() {
   }
 
   if (completed || !flashcards || flashcards.length === 0) {
+    const pct = totalCards > 0 ? Math.round((knownCount / totalCards) * 100) : 0;
     return (
       <AppLayout>
-        <div className="container py-8 flex flex-col items-center justify-center min-h-[60vh] text-center">
-          <div className="w-20 h-20 rounded-full bg-green-500/20 border border-green-500/30 flex items-center justify-center mb-6">
-            <CheckCircle className="w-10 h-10 text-green-400" />
+        <div className="container py-8 flex flex-col items-center justify-center min-h-[60vh] text-center max-w-md mx-auto">
+          <div className="w-20 h-20 rounded-full bg-teal-50 border-2 border-teal-200 flex items-center justify-center mb-6">
+            <CheckCircle className="w-10 h-10 text-teal-500" />
           </div>
-          <h2 className="text-3xl font-black mb-2 gradient-text-green">Deck Complete! 🎉</h2>
+          <h2 className="text-3xl font-display font-800 mb-2 gradient-text">Deck Complete!</h2>
           <p className="text-muted-foreground mb-2">You reviewed all {totalCards} cards.</p>
-          <p className="text-lg font-bold text-green-400 mb-8">
-            {knownCount}/{totalCards} known ({Math.round((knownCount / totalCards) * 100)}%)
-          </p>
+          <p className="text-2xl font-display font-700 text-teal-600 mb-2">{pct}% mastered</p>
+          <p className="text-sm text-muted-foreground mb-8">{knownCount} of {totalCards} cards marked as known</p>
+
+          {/* Progress bar on completion */}
+          <div className="w-full mb-8">
+            <div className="progress-bar">
+              <div className="progress-bar-fill" style={{ width: `${pct}%` }} />
+            </div>
+          </div>
+
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => { setCurrentIndex(0); setIsFlipped(false); setCompleted(false); setKnownCount(0); }}>
               <RotateCcw className="w-4 h-4 mr-2" /> Restart
             </Button>
-            <Button onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}/quiz`)}>
+            <Button
+              className="btn-gradient"
+              onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}/quiz`)}
+            >
               Take Quiz →
             </Button>
           </div>
@@ -127,40 +137,71 @@ export default function FlashcardsPage() {
   return (
     <AppLayout>
       <div className="container py-6 max-w-2xl mx-auto">
-        {/* Header */}
-        <div className="flex items-center gap-4 mb-6">
-          <Button variant="ghost" size="sm" onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}`)} className="text-muted-foreground hover:text-foreground">
+        {/* Header with progress bar */}
+        <div className="flex items-center gap-4 mb-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}`)}
+            className="text-muted-foreground hover:text-foreground shrink-0"
+          >
             <ArrowLeft className="w-4 h-4 mr-1" /> Back
           </Button>
-          <div className="flex-1">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-sm text-muted-foreground">{topic?.name}</span>
-              <span className="text-sm text-muted-foreground">{currentIndex + 1} / {totalCards}</span>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-sm font-medium text-foreground truncate">{topic?.name}</span>
+              <span className="text-sm text-muted-foreground shrink-0 ml-2">{currentIndex + 1} / {totalCards}</span>
             </div>
-            <Progress value={progress} className="h-1.5" />
+            {/* Progress bar */}
+            <div className="progress-bar">
+              <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
+            </div>
           </div>
+        </div>
+
+        {/* Known count badge */}
+        <div className="flex justify-end mb-4">
+          <Badge variant="secondary" className="text-xs bg-teal-50 text-teal-700 border-teal-200">
+            ✓ {knownCount} known
+          </Badge>
         </div>
 
         {/* Flashcard */}
         <div className="flashcard-container mb-6" style={{ height: "340px" }}>
           <div className={cn("flashcard-inner", isFlipped && "flipped", swipeClass)}>
             {/* Front */}
-            <div className="flashcard-front glass-card flex flex-col items-center justify-center p-8 cursor-pointer select-none border border-purple-500/20 hover:border-purple-500/40 transition-colors"
+            <div
+              className="flashcard-front glass-card flex flex-col items-center justify-center p-8 cursor-pointer select-none"
               onClick={() => setIsFlipped(true)}
             >
-              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-purple-500/20 text-purple-400 border border-purple-500/30 font-semibold">Question</span>
-              <p className="text-xl font-semibold text-foreground text-center leading-relaxed">{currentCard?.front}</p>            {currentCard?.hint && (
-                <p className="mt-4 text-sm text-muted-foreground text-center italic">Hint: {currentCard.hint}</p>
+              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-semibold">
+                Question
+              </span>
+              <p className="text-xl font-semibold text-foreground text-center leading-relaxed">
+                {currentCard?.front}
+              </p>
+              {currentCard?.hint && (
+                <p className="mt-4 text-sm text-muted-foreground text-center italic">
+                  Hint: {currentCard.hint}
+                </p>
               )}
               <p className="mt-6 text-xs text-muted-foreground">Tap to reveal answer</p>
             </div>
+
             {/* Back */}
-            <div className="flashcard-back glass-card flex flex-col items-center justify-center p-8 select-none border border-green-500/30" style={{background: 'oklch(0.13 0.022 280 / 0.95)'}}>
-              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-green-500/20 text-green-400 border border-green-500/30 font-semibold">Answer</span>
-              <p className="text-lg text-foreground text-center leading-relaxed">{currentCard?.back}</p>
+            <div
+              className="flashcard-back glass-card flex flex-col items-center justify-center p-8 select-none border-teal-200"
+              style={{ background: "oklch(0.97 0.012 195)" }}
+            >
+              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-100 text-teal-700 border border-teal-300 font-semibold">
+                Answer
+              </span>
+              <p className="text-lg text-foreground text-center leading-relaxed">
+                {currentCard?.back}
+              </p>
               {transcription && (
-                <div className="mt-4 p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 w-full">
-                  <p className="text-xs text-blue-400 font-medium mb-1">Your recorded answer:</p>
+                <div className="mt-4 p-3 rounded-lg bg-blue-50 border border-blue-200 w-full">
+                  <p className="text-xs text-blue-600 font-medium mb-1">Your recorded answer:</p>
                   <p className="text-sm text-foreground">{transcription}</p>
                 </div>
               )}
@@ -170,21 +211,36 @@ export default function FlashcardsPage() {
 
         {/* Controls */}
         {!isFlipped ? (
-          <div className="flex items-center justify-center gap-4">
-            <Button variant="outline" size="sm" onClick={() => currentIndex > 0 && (setCurrentIndex((i) => i - 1), setIsFlipped(false))} disabled={currentIndex === 0}>
+          <div className="flex items-center justify-center gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => { if (currentIndex > 0) { setCurrentIndex((i) => i - 1); setIsFlipped(false); } }}
+              disabled={currentIndex === 0}
+            >
               <ChevronLeft className="w-4 h-4" />
             </Button>
-            {/* Audio recording */}
             <Button
               variant={isRecording ? "destructive" : "outline"}
               size="sm"
               onClick={isRecording ? handleStopRecording : handleStartRecording}
               className="gap-2"
             >
-              {isRecording ? <><MicOff className="w-4 h-4" /> Stop</> : <><Mic className="w-4 h-4" /> Record Answer</>}
+              {isRecording ? (
+                <><MicOff className="w-4 h-4" /> Stop</>
+              ) : (
+                <><Mic className="w-4 h-4" /> Record</>
+              )}
             </Button>
-            <Button onClick={() => setIsFlipped(true)}>Reveal Answer</Button>
-            <Button variant="outline" size="sm" onClick={() => { setIsFlipped(false); setTranscription(null); setCurrentIndex((i) => Math.min(i + 1, totalCards - 1)); }} disabled={currentIndex === totalCards - 1}>
+            <Button className="btn-gradient px-6" onClick={() => setIsFlipped(true)}>
+              Reveal Answer
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => { setIsFlipped(false); setTranscription(null); setCurrentIndex((i) => Math.min(i + 1, totalCards - 1)); }}
+              disabled={currentIndex === totalCards - 1}
+            >
               <ChevronRight className="w-4 h-4" />
             </Button>
           </div>
@@ -193,14 +249,14 @@ export default function FlashcardsPage() {
             <Button
               size="lg"
               variant="outline"
-              className="flex-1 max-w-[180px] border-red-500/40 text-red-400 hover:bg-red-500/10 hover:text-red-400 glass"
+              className="flex-1 max-w-[180px] border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
               onClick={() => handleAnswer(false)}
             >
               <ThumbsDown className="w-5 h-5 mr-2" /> Still Learning
             </Button>
             <Button
               size="lg"
-              className="flex-1 max-w-[180px] bg-green-600 hover:bg-green-700 text-white font-bold"
+              className="flex-1 max-w-[180px] bg-teal-500 hover:bg-teal-600 text-white font-bold"
               onClick={() => handleAnswer(true)}
             >
               <ThumbsUp className="w-5 h-5 mr-2" /> Got It!
@@ -213,7 +269,15 @@ export default function FlashcardsPage() {
           {flashcards.slice(Math.max(0, currentIndex - 4), Math.min(totalCards, currentIndex + 5)).map((_, i) => {
             const idx = Math.max(0, currentIndex - 4) + i;
             return (
-              <div key={idx} className={cn("rounded-full transition-all", idx === currentIndex ? "w-4 h-2 bg-purple-500" : "w-2 h-2 bg-secondary")} />
+              <div
+                key={idx}
+                className={cn(
+                  "rounded-full transition-all",
+                  idx === currentIndex
+                    ? "w-4 h-2 bg-teal-500"
+                    : "w-2 h-2 bg-slate-200"
+                )}
+              />
             );
           })}
         </div>

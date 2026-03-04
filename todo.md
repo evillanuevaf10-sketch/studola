@@ -85,3 +85,11 @@
 - [x] Redesign Home landing page with bold Gen Z hero, glassmorphism cards, and vibrant CTAs
 - [x] Redesign AppLayout nav with dark glassmorphism style
 - [x] Redesign Dashboard with vibrant stat cards, glowing XP bar, and bold exam cards
+
+## Medical Color Redesign + Progress Bar
+- [ ] Redesign CSS: white/light background, medical teal/cyan primary, clean blue accents — modern but clinical
+- [ ] Add overall topic progress bar to Dashboard (X of Y topics mastered across all subjects)
+- [ ] Add per-subject progress bar on ExamPage subject cards
+- [ ] Add per-topic progress bar on SubjectPage topic list
+- [ ] Update all pages to match new medical palette
+- [ ] Remove all Gen Z references from copy — keep language professional and med-student focused

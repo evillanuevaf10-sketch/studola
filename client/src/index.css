@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -10,7 +10,7 @@
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
   --radius-xl: 1.5rem;
-  --radius: 1rem;
+  --radius: 0.875rem;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -36,50 +36,46 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --font-sans: 'Plus Jakarta Sans', sans-serif;
-  --font-display: 'Space Grotesk', sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Sora', system-ui, sans-serif;
 }
 
-/* ─── Gen Z Dark Theme ─────────────────────────────────────────────────────── */
+/* ─── Medical Theme ─────────────────────────────────────────────────────────── */
 :root {
-  /* Deep dark base */
-  --background: oklch(0.09 0.018 280);
-  --foreground: oklch(0.96 0.008 280);
+  --background: oklch(0.975 0.004 220);
+  --foreground: oklch(0.14 0.025 240);
 
-  /* Glassmorphism cards */
-  --card: oklch(0.13 0.022 280);
-  --card-foreground: oklch(0.96 0.008 280);
-  --popover: oklch(0.12 0.022 280);
-  --popover-foreground: oklch(0.96 0.008 280);
+  --card: oklch(1.00 0.000 0);
+  --card-foreground: oklch(0.14 0.025 240);
+  --popover: oklch(1.00 0.000 0);
+  --popover-foreground: oklch(0.14 0.025 240);
 
-  /* Electric violet — the primary brand */
-  --primary: oklch(0.64 0.28 295);
+  /* Medical Teal — primary */
+  --primary: oklch(0.56 0.17 195);
   --primary-foreground: oklch(1 0 0);
 
-  /* Subtle dark secondary */
-  --secondary: oklch(0.17 0.03 280);
-  --secondary-foreground: oklch(0.82 0.05 280);
+  --secondary: oklch(0.94 0.008 220);
+  --secondary-foreground: oklch(0.35 0.02 240);
 
-  --muted: oklch(0.17 0.03 280);
-  --muted-foreground: oklch(0.58 0.04 280);
+  --muted: oklch(0.94 0.008 220);
+  --muted-foreground: oklch(0.52 0.02 240);
 
-  /* Neon green accent */
-  --accent: oklch(0.78 0.22 145);
-  --accent-foreground: oklch(0.09 0.018 280);
+  /* Electric blue accent */
+  --accent: oklch(0.60 0.22 250);
+  --accent-foreground: oklch(1 0 0);
 
-  --destructive: oklch(0.63 0.24 25);
+  --destructive: oklch(0.58 0.22 25);
   --destructive-foreground: oklch(1 0 0);
 
-  --border: oklch(0.21 0.04 280);
-  --input: oklch(0.17 0.03 280);
-  --ring: oklch(0.64 0.28 295);
+  --border: oklch(0.88 0.008 220);
+  --input: oklch(0.88 0.008 220);
+  --ring: oklch(0.56 0.17 195);
 
-  /* Charts */
-  --chart-1: oklch(0.64 0.28 295);
-  --chart-2: oklch(0.78 0.22 145);
-  --chart-3: oklch(0.75 0.26 330);
-  --chart-4: oklch(0.78 0.22 50);
-  --chart-5: oklch(0.65 0.22 210);
+  --chart-1: oklch(0.56 0.17 195);
+  --chart-2: oklch(0.60 0.22 250);
+  --chart-3: oklch(0.65 0.20 160);
+  --chart-4: oklch(0.72 0.20 55);
+  --chart-5: oklch(0.68 0.22 330);
 }
 
 /* ─── Base ─────────────────────────────────────────────────────────────────── */
@@ -94,18 +90,13 @@
 
   body {
     @apply bg-background text-foreground font-sans;
-    background-image:
-      radial-gradient(ellipse 90% 55% at 50% -5%, oklch(0.64 0.28 295 / 0.18) 0%, transparent 65%),
-      radial-gradient(ellipse 50% 35% at 85% 85%, oklch(0.78 0.22 145 / 0.10) 0%, transparent 60%),
-      radial-gradient(ellipse 40% 30% at 10% 70%, oklch(0.75 0.26 330 / 0.08) 0%, transparent 60%);
-    background-attachment: fixed;
     min-height: 100vh;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    font-family: 'Sora', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.025em;
   }
 
   button:not(:disabled),
@@ -140,31 +131,29 @@
 
 /* ─── Gradient Text ─────────────────────────────────────────────────────────── */
 .gradient-text {
-  background: linear-gradient(135deg, oklch(0.80 0.22 295), oklch(0.78 0.22 145));
+  background: linear-gradient(135deg, oklch(0.56 0.17 195), oklch(0.60 0.22 250));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
-.gradient-text-pink {
-  background: linear-gradient(135deg, oklch(0.80 0.24 330), oklch(0.70 0.28 295));
+.gradient-text-green {
+  background: linear-gradient(135deg, oklch(0.56 0.17 195), oklch(0.65 0.20 160));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 .text-gradient {
-  background: linear-gradient(135deg, oklch(0.80 0.22 295), oklch(0.78 0.22 145));
+  background: linear-gradient(135deg, oklch(0.56 0.17 195), oklch(0.60 0.22 250));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
-
-/* ─── Shimmer Text ──────────────────────────────────────────────────────────── */
 .shimmer-text {
   background: linear-gradient(90deg,
-    oklch(0.80 0.22 295),
-    oklch(0.90 0.18 145),
-    oklch(0.80 0.24 330),
-    oklch(0.80 0.22 295)
+    oklch(0.56 0.17 195),
+    oklch(0.60 0.22 250),
+    oklch(0.65 0.20 160),
+    oklch(0.56 0.17 195)
   );
   background-size: 200% auto;
   -webkit-background-clip: text;
@@ -173,134 +162,132 @@
   animation: shimmer 3s linear infinite;
 }
 
-/* ─── Glassmorphism ─────────────────────────────────────────────────────────── */
-.glass {
-  background: oklch(0.13 0.022 280 / 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid oklch(0.30 0.06 295 / 0.35);
-}
-
+/* ─── Cards ─────────────────────────────────────────────────────────────────── */
 .glass-card {
-  background: oklch(0.13 0.022 280 / 0.80);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid oklch(0.28 0.06 295 / 0.35);
-  box-shadow:
-    0 8px 32px oklch(0 0 0 / 0.35),
-    inset 0 1px 0 oklch(1 0 0 / 0.05);
-  border-radius: 1.25rem;
+  background: oklch(1.00 0.000 0);
+  border: 1px solid oklch(0.88 0.008 220);
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px oklch(0 0 0 / 0.05), 0 4px 16px oklch(0 0 0 / 0.04);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
-
+.glass-card:hover {
+  box-shadow: 0 4px 24px oklch(0 0 0 / 0.09);
+  border-color: oklch(0.56 0.17 195 / 0.35);
+}
+.glass {
+  background: oklch(1.00 0.000 0 / 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid oklch(0.88 0.008 220);
+}
 .glass-card-hover {
-  background: oklch(0.13 0.022 280 / 0.80);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid oklch(0.28 0.06 295 / 0.35);
-  box-shadow:
-    0 8px 32px oklch(0 0 0 / 0.35),
-    inset 0 1px 0 oklch(1 0 0 / 0.05);
-  border-radius: 1.25rem;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  background: oklch(1.00 0.000 0);
+  border: 1px solid oklch(0.88 0.008 220);
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px oklch(0 0 0 / 0.05);
+  transition: all 0.2s ease;
 }
 .glass-card-hover:hover {
-  border-color: oklch(0.64 0.28 295 / 0.55);
-  box-shadow:
-    0 20px 60px oklch(0 0 0 / 0.45),
-    0 0 0 1px oklch(0.64 0.28 295 / 0.25),
-    inset 0 1px 0 oklch(1 0 0 / 0.08);
-  transform: translateY(-3px);
+  box-shadow: 0 4px 24px oklch(0 0 0 / 0.09);
+  border-color: oklch(0.56 0.17 195 / 0.40);
+  transform: translateY(-2px);
 }
 
 /* ─── Glow Effects ──────────────────────────────────────────────────────────── */
-.glow-purple {
-  box-shadow: 0 0 24px oklch(0.64 0.28 295 / 0.55), 0 0 60px oklch(0.64 0.28 295 / 0.20);
-}
-.glow-green {
-  box-shadow: 0 0 24px oklch(0.78 0.22 145 / 0.55), 0 0 60px oklch(0.78 0.22 145 / 0.20);
-}
-.glow-pink {
-  box-shadow: 0 0 24px oklch(0.75 0.26 330 / 0.55), 0 0 60px oklch(0.75 0.26 330 / 0.20);
-}
-.glow-primary {
-  box-shadow: 0 4px 24px oklch(0.64 0.28 295 / 0.40);
-}
-.glow-sm {
-  box-shadow: 0 2px 12px oklch(0.64 0.28 295 / 0.25);
-}
+.glow-teal   { box-shadow: 0 0 20px oklch(0.56 0.17 195 / 0.28); }
+.glow-blue   { box-shadow: 0 0 20px oklch(0.60 0.22 250 / 0.28); }
+.glow-purple { box-shadow: 0 0 20px oklch(0.56 0.17 195 / 0.22); }
+.glow-green  { box-shadow: 0 0 20px oklch(0.65 0.20 160 / 0.28); }
+.glow-primary { box-shadow: 0 4px 20px oklch(0.56 0.17 195 / 0.28); }
+.glow-sm     { box-shadow: 0 2px 10px oklch(0.56 0.17 195 / 0.18); }
+.glow-pink   { box-shadow: 0 0 20px oklch(0.68 0.22 330 / 0.28); }
 
-/* ─── Gradient Buttons ──────────────────────────────────────────────────────── */
+/* ─── Buttons ────────────────────────────────────────────────────────────────── */
 .btn-gradient {
-  background: linear-gradient(135deg, oklch(0.64 0.28 295), oklch(0.58 0.28 310));
+  background: linear-gradient(135deg, oklch(0.56 0.17 195), oklch(0.60 0.22 250));
   color: white;
-  font-weight: 800;
-  border-radius: 9999px;
+  font-weight: 700;
+  font-family: 'Sora', system-ui, sans-serif;
+  border-radius: 0.75rem;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 20px oklch(0.64 0.28 295 / 0.45);
-  letter-spacing: -0.01em;
+  box-shadow: 0 2px 12px oklch(0.56 0.17 195 / 0.28);
 }
 .btn-gradient:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 10px 35px oklch(0.64 0.28 295 / 0.65);
+  opacity: 0.92;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px oklch(0.56 0.17 195 / 0.38);
 }
-.btn-gradient:active {
-  transform: translateY(0) scale(0.99);
-}
+.btn-gradient:active { transform: translateY(0); }
 
 .btn-gradient-green {
-  background: linear-gradient(135deg, oklch(0.78 0.22 145), oklch(0.68 0.22 160));
-  color: oklch(0.09 0.018 280);
-  font-weight: 800;
-  border-radius: 9999px;
+  background: linear-gradient(135deg, oklch(0.65 0.20 160), oklch(0.56 0.17 195));
+  color: white;
+  font-weight: 700;
+  border-radius: 0.75rem;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 20px oklch(0.78 0.22 145 / 0.45);
+  box-shadow: 0 2px 12px oklch(0.65 0.20 160 / 0.28);
 }
 .btn-gradient-green:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 10px 35px oklch(0.78 0.22 145 / 0.65);
+  opacity: 0.92;
+  transform: translateY(-1px);
 }
 
 /* ─── Stat Cards ────────────────────────────────────────────────────────────── */
 .stat-card-purple {
-  background: linear-gradient(135deg, oklch(0.64 0.28 295 / 0.18), oklch(0.13 0.022 280));
-  border: 1px solid oklch(0.64 0.28 295 / 0.30);
+  background: linear-gradient(135deg, oklch(0.56 0.17 195 / 0.09), oklch(1 0 0));
+  border: 1px solid oklch(0.56 0.17 195 / 0.22);
+}
+.stat-card-teal {
+  background: linear-gradient(135deg, oklch(0.56 0.17 195 / 0.09), oklch(1 0 0));
+  border: 1px solid oklch(0.56 0.17 195 / 0.22);
 }
 .stat-card-green {
-  background: linear-gradient(135deg, oklch(0.78 0.22 145 / 0.18), oklch(0.13 0.022 280));
-  border: 1px solid oklch(0.78 0.22 145 / 0.30);
+  background: linear-gradient(135deg, oklch(0.65 0.20 160 / 0.09), oklch(1 0 0));
+  border: 1px solid oklch(0.65 0.20 160 / 0.22);
 }
 .stat-card-pink {
-  background: linear-gradient(135deg, oklch(0.75 0.26 330 / 0.18), oklch(0.13 0.022 280));
-  border: 1px solid oklch(0.75 0.26 330 / 0.30);
+  background: linear-gradient(135deg, oklch(0.68 0.22 330 / 0.09), oklch(1 0 0));
+  border: 1px solid oklch(0.68 0.22 330 / 0.22);
 }
 .stat-card-orange {
-  background: linear-gradient(135deg, oklch(0.78 0.22 50 / 0.18), oklch(0.13 0.022 280));
-  border: 1px solid oklch(0.78 0.22 50 / 0.30);
+  background: linear-gradient(135deg, oklch(0.72 0.20 55 / 0.09), oklch(1 0 0));
+  border: 1px solid oklch(0.72 0.20 55 / 0.22);
 }
 
 /* ─── Card Hover ────────────────────────────────────────────────────────────── */
-.card-hover {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
+.card-hover { transition: all 0.2s ease; }
 .card-hover:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 40px oklch(0 0 0 / 0.30);
-  border-color: oklch(0.64 0.28 295 / 0.40);
+  box-shadow: 0 8px 32px oklch(0 0 0 / 0.09);
+  border-color: oklch(0.56 0.17 195 / 0.30);
 }
 
 /* ─── XP Progress Bar ───────────────────────────────────────────────────────── */
 .xp-bar {
   height: 8px;
   border-radius: 9999px;
-  background: oklch(0.17 0.03 280);
+  background: oklch(0.90 0.008 220);
   overflow: hidden;
 }
 .xp-bar-fill {
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, oklch(0.64 0.28 295), oklch(0.78 0.22 145));
-  box-shadow: 0 0 12px oklch(0.64 0.28 295 / 0.60);
+  background: linear-gradient(90deg, oklch(0.56 0.17 195), oklch(0.60 0.22 250));
   transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Progress Bar ───────────────────────────────────────────────────────────── */
+.progress-bar {
+  height: 6px;
+  border-radius: 9999px;
+  background: oklch(0.90 0.008 220);
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, oklch(0.56 0.17 195), oklch(0.65 0.20 160));
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* ─── Flashcard 3D Flip ─────────────────────────────────────────────────────── */
@@ -319,7 +306,7 @@
   height: 100%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 1.5rem;
+  border-radius: 1.25rem;
 }
 .flashcard-back { transform: rotateY(180deg); }
 
@@ -327,7 +314,6 @@
 @keyframes swipe-left  { to { transform: translateX(-130%) rotate(-22deg); opacity: 0; } }
 .swipe-right { animation: swipe-right 0.38s ease-out forwards; }
 .swipe-left  { animation: swipe-left 0.38s ease-out forwards; }
-
 @keyframes swipe-right-flipped { to { transform: rotateY(180deg) translateX(-130%) rotate(-22deg); opacity: 0; } }
 @keyframes swipe-left-flipped  { to { transform: rotateY(180deg) translateX(130%) rotate(22deg); opacity: 0; } }
 .flashcard-inner.flipped.swipe-right { animation: swipe-right-flipped 0.38s ease-out forwards; }
@@ -335,83 +321,79 @@
 
 /* ─── Quiz Options ──────────────────────────────────────────────────────────── */
 .quiz-option {
-  background: oklch(0.13 0.022 280 / 0.80);
-  backdrop-filter: blur(12px);
-  border: 2px solid oklch(0.21 0.04 280);
-  border-radius: 1rem;
+  background: oklch(1.00 0.000 0);
+  border: 2px solid oklch(0.88 0.008 220);
+  border-radius: 0.875rem;
   cursor: pointer;
   transition: all 0.2s ease;
   padding: 1rem 1.25rem;
 }
 .quiz-option:hover {
-  border-color: oklch(0.64 0.28 295 / 0.60);
-  background: oklch(0.64 0.28 295 / 0.10);
+  border-color: oklch(0.56 0.17 195 / 0.55);
+  background: oklch(0.56 0.17 195 / 0.04);
   transform: translateX(4px);
 }
 .quiz-option.selected {
-  border-color: oklch(0.64 0.28 295);
-  background: oklch(0.64 0.28 295 / 0.18);
+  border-color: oklch(0.56 0.17 195);
+  background: oklch(0.56 0.17 195 / 0.07);
 }
 .quiz-option.correct {
-  border-color: oklch(0.78 0.22 145);
-  background: oklch(0.78 0.22 145 / 0.18);
+  border-color: oklch(0.65 0.20 160);
+  background: oklch(0.65 0.20 160 / 0.07);
 }
 .quiz-option.incorrect {
-  border-color: oklch(0.63 0.24 25);
-  background: oklch(0.63 0.24 25 / 0.18);
+  border-color: oklch(0.58 0.22 25);
+  background: oklch(0.58 0.22 25 / 0.07);
 }
 
-/* ─── Nav Active ────────────────────────────────────────────────────────────── */
+/* ─── Nav ────────────────────────────────────────────────────────────────────── */
 .nav-active {
-  background: oklch(0.64 0.28 295 / 0.18);
-  color: oklch(0.82 0.22 295);
-  border-radius: 0.75rem;
+  background: oklch(0.56 0.17 195 / 0.10);
+  color: oklch(0.44 0.17 195);
+  border-radius: 0.625rem;
+}
+.nav-glass {
+  background: oklch(1.00 0.000 0 / 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid oklch(0.88 0.008 220);
 }
 
 /* ─── Topic States ──────────────────────────────────────────────────────────── */
-.topic-locked {
-  opacity: 0.40;
-  filter: grayscale(0.6);
-}
-.topic-unlocked {
-  transition: all 0.2s ease;
-}
-.topic-unlocked:hover {
-  transform: translateX(4px);
-}
+.topic-locked { opacity: 0.45; filter: grayscale(0.5); }
+.topic-unlocked { transition: all 0.2s ease; }
+.topic-unlocked:hover { transform: translateX(4px); }
 
-/* ─── Badge Cards ───────────────────────────────────────────────────────────── */
+/* ─── Badges ─────────────────────────────────────────────────────────────────── */
 .badge-earned {
-  background: linear-gradient(135deg, oklch(0.64 0.28 295 / 0.20), oklch(0.78 0.22 145 / 0.10));
-  border: 1px solid oklch(0.64 0.28 295 / 0.40);
+  background: linear-gradient(135deg, oklch(0.56 0.17 195 / 0.10), oklch(0.65 0.20 160 / 0.07));
+  border: 1px solid oklch(0.56 0.17 195 / 0.28);
 }
 .badge-locked {
-  background: oklch(0.13 0.022 280);
-  border: 1px solid oklch(0.21 0.04 280);
+  background: oklch(0.94 0.008 220);
+  border: 1px solid oklch(0.88 0.008 220);
   filter: grayscale(1);
-  opacity: 0.35;
+  opacity: 0.40;
 }
-
-/* ─── Streak Badge ──────────────────────────────────────────────────────────── */
 .streak-badge {
-  background: linear-gradient(135deg, oklch(0.78 0.22 50), oklch(0.68 0.26 30));
+  background: linear-gradient(135deg, oklch(0.72 0.20 55), oklch(0.65 0.22 35));
   border-radius: 9999px;
   padding: 0.2rem 0.7rem;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.85rem;
   color: white;
-  box-shadow: 0 4px 12px oklch(0.78 0.22 50 / 0.45);
+  box-shadow: 0 2px 8px oklch(0.72 0.20 55 / 0.30);
 }
 
-/* ─── Prose for AI Chat ─────────────────────────────────────────────────────── */
-.prose-chat { color: oklch(0.90 0.008 280); }
-.prose-chat strong { color: oklch(0.96 0.008 280); font-weight: 700; }
+/* ─── AI Chat Prose ──────────────────────────────────────────────────────────── */
+.prose-chat { color: oklch(0.25 0.02 240); }
+.prose-chat strong { color: oklch(0.14 0.025 240); font-weight: 700; }
 .prose-chat code {
-  background: oklch(0.17 0.03 280);
+  background: oklch(0.94 0.008 220);
   padding: 0.1em 0.35em;
   border-radius: 0.3rem;
   font-size: 0.85em;
-  color: oklch(0.78 0.22 145);
+  color: oklch(0.44 0.17 195);
 }
 .prose-chat p { margin: 0.5em 0; line-height: 1.65; }
 .prose-chat ul { margin: 0.5em 0; padding-left: 1.2em; }
@@ -420,89 +402,77 @@
 /* ─── Scrollbar ─────────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: oklch(0.28 0.06 295 / 0.55);
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.64 0.28 295 / 0.75);
-}
+::-webkit-scrollbar-thumb { background: oklch(0.82 0.01 220); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: oklch(0.56 0.17 195 / 0.55); }
 
 /* ─── Animations ────────────────────────────────────────────────────────────── */
 @keyframes float {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  33% { transform: translateY(-12px) rotate(1deg); }
-  66% { transform: translateY(-6px) rotate(-1deg); }
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
 }
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 20px oklch(0.64 0.28 295 / 0.40); }
-  50% { box-shadow: 0 0 45px oklch(0.64 0.28 295 / 0.80), 0 0 80px oklch(0.64 0.28 295 / 0.25); }
+  0%, 100% { box-shadow: 0 0 12px oklch(0.56 0.17 195 / 0.22); }
+  50% { box-shadow: 0 0 28px oklch(0.56 0.17 195 / 0.45); }
 }
 @keyframes shimmer {
   0% { background-position: -200% center; }
   100% { background-position: 200% center; }
 }
 @keyframes slide-up {
-  from { opacity: 0; transform: translateY(24px); }
+  from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes pop-in {
-  0% { opacity: 0; transform: scale(0.75); }
-  70% { transform: scale(1.06); }
+  0% { opacity: 0; transform: scale(0.82); }
+  70% { transform: scale(1.04); }
   100% { opacity: 1; transform: scale(1); }
 }
 @keyframes flame-pulse {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px oklch(0.78 0.22 50)); }
-  50% { transform: scale(1.18); filter: drop-shadow(0 0 10px oklch(0.78 0.22 50)); }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
 }
-@keyframes orbit {
-  from { transform: rotate(0deg) translateX(120px) rotate(0deg); }
-  to { transform: rotate(360deg) translateX(120px) rotate(-360deg); }
-}
-@keyframes gradient-shift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-float { animation: float 4s ease-in-out infinite; }
 .animate-pulse-glow { animation: pulse-glow 2.5s ease-in-out infinite; }
 .animate-slide-up { animation: slide-up 0.45s ease-out forwards; }
 .animate-pop-in { animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+.animate-fade-in-up { animation: fade-in-up 0.5s ease both; }
 .flame-pulse { animation: flame-pulse 1.5s ease-in-out infinite; }
 
 /* ─── Hero Gradient ─────────────────────────────────────────────────────────── */
 .hero-gradient {
-  background: radial-gradient(ellipse 80% 60% at 50% -5%, oklch(0.64 0.28 295 / 0.22) 0%, transparent 70%);
+  background:
+    radial-gradient(ellipse 70% 50% at 50% -10%, oklch(0.56 0.17 195 / 0.10) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 30% at 90% 90%, oklch(0.60 0.22 250 / 0.07) 0%, transparent 60%);
 }
 
-/* ─── Animated Gradient Border ──────────────────────────────────────────────── */
+/* ─── Exam Card Gradients ───────────────────────────────────────────────────── */
+.exam-card-mcat {
+  background: linear-gradient(135deg, oklch(0.56 0.17 195), oklch(0.50 0.18 210));
+}
+.exam-card-step2 {
+  background: linear-gradient(135deg, oklch(0.60 0.22 250), oklch(0.52 0.20 265));
+}
+
+/* ─── Gradient Border ───────────────────────────────────────────────────────── */
 .gradient-border {
   position: relative;
-  border-radius: 1.25rem;
-  background: oklch(0.13 0.022 280);
+  border-radius: 1rem;
 }
 .gradient-border::before {
   content: '';
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  background: linear-gradient(135deg, oklch(0.64 0.28 295), oklch(0.78 0.22 145), oklch(0.75 0.26 330));
+  background: linear-gradient(135deg, oklch(0.56 0.17 195), oklch(0.60 0.22 250), oklch(0.65 0.20 160));
   z-index: -1;
   opacity: 0;
   transition: opacity 0.3s ease;
 }
-.gradient-border:hover::before {
-  opacity: 1;
-}
-
-/* ─── Exam Card Gradients ───────────────────────────────────────────────────── */
-.exam-card-mcat {
-  background: linear-gradient(135deg, oklch(0.64 0.28 295 / 0.25) 0%, oklch(0.13 0.022 280) 60%);
-  border: 1px solid oklch(0.64 0.28 295 / 0.35);
-}
-.exam-card-step2 {
-  background: linear-gradient(135deg, oklch(0.78 0.22 145 / 0.25) 0%, oklch(0.13 0.022 280) 60%);
-  border: 1px solid oklch(0.78 0.22 145 / 0.35);
-}
+.gradient-border:hover::before { opacity: 1; }
 
 } /* end @layer components */

@@ -34,15 +34,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col">
       {/* ── Top Nav ── */}
-      <header className="fixed top-0 left-0 right-0 z-50 glass border-b border-border/40">
+      <header className="fixed top-0 left-0 right-0 z-50 nav-glass">
         <div className="container h-16 flex items-center justify-between">
           {/* Logo */}
           <button onClick={() => navigate("/dashboard")} className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl btn-gradient flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center flex-shrink-0">
               <Brain className="w-4 h-4 text-white" />
             </div>
             <span className="font-display font-bold text-lg tracking-tight text-foreground hidden sm:block">
-              Med<span className="gradient-text">Pass</span>
+              MedPass
             </span>
           </button>
 
@@ -58,7 +58,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     "flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-200",
                     active
                       ? "nav-active"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+                      : "text-muted-foreground hover:text-foreground hover:bg-slate-100"
                   )}
                 >
                   <item.icon className="w-4 h-4" />
@@ -79,25 +79,25 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             )}
 
             {/* XP pill */}
-            <div className="hidden sm:flex items-center gap-1.5 glass px-3 py-1.5 rounded-full border border-border/60">
+            <div className="hidden sm:flex items-center gap-1.5 bg-teal-50 border border-teal-200 px-3 py-1.5 rounded-full">
               <Star className="w-3.5 h-3.5 text-yellow-400" />
-              <span className="text-xs font-bold text-foreground">{xp} XP</span>
-              <span className="text-xs text-muted-foreground">Lv.{level}</span>
+              <span className="text-xs font-bold text-teal-700">{xp} XP</span>
+              <span className="text-xs text-teal-600">Lv.{level}</span>
             </div>
 
             {/* Avatar dropdown */}
             <div className="relative group hidden md:block">
-              <div className="w-8 h-8 rounded-full btn-gradient flex items-center justify-center cursor-pointer text-white font-bold text-sm">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center cursor-pointer text-white font-bold text-sm">
                 {user?.name?.[0]?.toUpperCase() ?? "U"}
               </div>
-              <div className="absolute right-0 top-full mt-2 w-48 glass border border-border/60 rounded-2xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 shadow-xl z-50">
+              <div className="absolute right-0 top-full mt-2 w-48 bg-white border border-border rounded-xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 shadow-lg z-50">
                 <div className="px-3 py-2 border-b border-border/40 mb-1">
                   <p className="text-sm font-bold text-foreground truncate">{user?.name}</p>
                   <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
                 </div>
                 <button
                   onClick={() => navigate("/profile")}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-slate-100 transition-colors"
                 >
                   <User className="w-4 h-4" />
                   Profile
@@ -131,14 +131,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {/* ── Mobile Drawer ── */}
       {mobileOpen && (
         <div className="fixed inset-0 z-40 md:hidden" onClick={() => setMobileOpen(false)}>
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-black/40" />
           <div
-            className="absolute top-[67px] left-0 right-0 glass border-b border-border/40 p-4 shadow-2xl"
+            className="absolute top-[67px] left-0 right-0 bg-white border-b border-border p-4 shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
             {/* User info */}
-            <div className="flex items-center gap-3 mb-4 p-3 rounded-2xl stat-card-purple">
-              <div className="w-10 h-10 rounded-full btn-gradient flex items-center justify-center text-white font-bold flex-shrink-0">
+            <div className="flex items-center gap-3 mb-4 p-3 rounded-xl bg-teal-50 border border-teal-100">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-white font-bold flex-shrink-0">
                 {user?.name?.[0]?.toUpperCase() ?? "U"}
               </div>
               <div className="flex-1 min-w-0">
@@ -167,7 +167,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       "w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-all",
                       active
                         ? "nav-active"
-                        : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+                        : "text-muted-foreground hover:text-foreground hover:bg-slate-100"
                     )}
                   >
                     <div className="flex items-center gap-3">
