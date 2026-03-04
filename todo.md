@@ -65,3 +65,8 @@
 - [x] Redesign Home landing page layout and style
 - [x] Update AppLayout nav and all inner pages to light theme
 - [x] Fix setState-during-render bug in Home.tsx (navigate in render)
+
+## Content Update (MCAT + Step 2 CK only)
+- [x] Replace exams in DB to only show MCAT and USMLE Step 2 CK
+- [x] Seed MCAT subjects from uploaded PDF curriculum (Biology, Biochemistry, General Chemistry, Organic Chemistry, Physics, Psychology/Sociology, CARS)
+- [x] Update Dashboard UI to show only 2 exam cards

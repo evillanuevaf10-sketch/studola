@@ -1,0 +1,30 @@
+{
+  "query": "SELECT id, name, slug FROM exams ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT id, name, slug FROM exams ORDER BY id;",
+  "rows": [
+    {
+      "id": "1",
+      "name": "USMLE Step 1",
+      "slug": "step1"
+    },
+    {
+      "id": "2",
+      "name": "USMLE Step 2 CK",
+      "slug": "step2"
+    },
+    {
+      "id": "3",
+      "name": "COMLEX Level 1",
+      "slug": "comlex"
+    },
+    {
+      "id": "4",
+      "name": "Shelf Exams",
+      "slug": "shelf"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tslug\n1\tUSMLE Step 1\tstep1\n2\tUSMLE Step 2 CK\tstep2\n3\tCOMLEX Level 1\tcomlex\n4\tShelf Exams\tshelf\n",
+  "stderr": "",
+  "execution_time_ms": 473
+}

@@ -1,0 +1,124 @@
+{
+  "query": "SELECT id, examId, name, slug FROM subjects ORDER BY examId, id LIMIT 30;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT id, examId, name, slug FROM subjects ORDER BY examId, id LIMIT 30;",
+  "rows": [
+    {
+      "id": "1",
+      "examId": "1",
+      "name": "Cardiology",
+      "slug": "cardiology"
+    },
+    {
+      "id": "2",
+      "examId": "1",
+      "name": "Pharmacology",
+      "slug": "pharmacology"
+    },
+    {
+      "id": "3",
+      "examId": "1",
+      "name": "Pathology",
+      "slug": "pathology"
+    },
+    {
+      "id": "4",
+      "examId": "1",
+      "name": "Biochemistry",
+      "slug": "biochemistry"
+    },
+    {
+      "id": "5",
+      "examId": "1",
+      "name": "Microbiology",
+      "slug": "microbiology"
+    },
+    {
+      "id": "6",
+      "examId": "1",
+      "name": "Immunology",
+      "slug": "immunology"
+    },
+    {
+      "id": "7",
+      "examId": "1",
+      "name": "Neuroscience",
+      "slug": "neuroscience"
+    },
+    {
+      "id": "8",
+      "examId": "1",
+      "name": "Anatomy",
+      "slug": "anatomy"
+    },
+    {
+      "id": "9",
+      "examId": "2",
+      "name": "Internal Medicine",
+      "slug": "internal-medicine"
+    },
+    {
+      "id": "10",
+      "examId": "2",
+      "name": "Surgery",
+      "slug": "surgery"
+    },
+    {
+      "id": "11",
+      "examId": "2",
+      "name": "Pediatrics",
+      "slug": "pediatrics"
+    },
+    {
+      "id": "12",
+      "examId": "2",
+      "name": "OB/GYN",
+      "slug": "ob-gyn"
+    },
+    {
+      "id": "13",
+      "examId": "2",
+      "name": "Psychiatry",
+      "slug": "psychiatry"
+    },
+    {
+      "id": "14",
+      "examId": "3",
+      "name": "Osteopathic Manipulative Medicine",
+      "slug": "omt"
+    },
+    {
+      "id": "15",
+      "examId": "3",
+      "name": "Cardiology",
+      "slug": "comlex-cardiology"
+    },
+    {
+      "id": "16",
+      "examId": "3",
+      "name": "Microbiology",
+      "slug": "comlex-microbiology"
+    },
+    {
+      "id": "17",
+      "examId": "4",
+      "name": "Internal Medicine Shelf",
+      "slug": "shelf-im"
+    },
+    {
+      "id": "18",
+      "examId": "4",
+      "name": "Surgery Shelf",
+      "slug": "shelf-surgery"
+    },
+    {
+      "id": "19",
+      "examId": "4",
+      "name": "Pediatrics Shelf",
+      "slug": "shelf-pediatrics"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\texamId\tname\tslug\n1\t1\tCardiology\tcardiology\n2\t1\tPharmacology\tpharmacology\n3\t1\tPathology\tpathology\n4\t1\tBiochemistry\tbiochemistry\n5\t1\tMicrobiology\tmicrobiology\n6\t1\tImmunology\timmunology\n7\t1\tNeuroscience\tneuroscience\n8\t1\tAnatomy\tanatomy\n9\t2\tInternal Medicine\tinternal-medicine\n10\t2\tSurgery\tsurgery\n11\t2\tPediatrics\tpediatrics\n12\t2\tOB/GYN\tob-gyn\n13\t2\tPsychiatry\tpsychiatry\n14\t3\tOsteopathic Manipulative Medicine\tomt\n15\t3\tCardiology\tcomlex-cardiology\n16\t3\tMicrobiology\tcomlex-microbiology\n17\t4\tInternal Medicine Shelf\tshelf-im\n18\t4\tSurgery Shelf\tshelf-surgery\n19\t4\tPediatrics Shelf\tshelf-pediatrics\n",
+  "stderr": "",
+  "execution_time_ms": 377
+}

@@ -1,0 +1,52 @@
+{
+  "query": "SHOW TABLES;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SHOW TABLES;",
+  "rows": [
+    {
+      "Tables_in_TrVcrgyjnbatgeADKfCTGR": "__drizzle_migrations"
+    },
+    {
+      "Tables_in_TrVcrgyjnbatgeADKfCTGR": "audio_recordings"
+    },
+    {
+      "Tables_in_TrVcrgyjnbatgeADKfCTGR": "badges"
+    },
+    {
+      "Tables_in_TrVcrgyjnbatgeADKfCTGR": "chat_messages"
+    },
+    {
+      "Tables_in_TrVcrgyjnbatgeADKfCTGR": "exams"
+    },
+    {
+      "Tables_in_TrVcrgyjnbatgeADKfCTGR": "flashcards"
+    },
+    {
+      "Tables_in_TrVcrgyjnbatgeADKfCTGR": "quiz_attempts"
+    },
+    {
+      "Tables_in_TrVcrgyjnbatgeADKfCTGR": "quiz_questions"
+    },
+    {
+      "Tables_in_TrVcrgyjnbatgeADKfCTGR": "spaced_repetition_cards"
+    },
+    {
+      "Tables_in_TrVcrgyjnbatgeADKfCTGR": "subjects"
+    },
+    {
+      "Tables_in_TrVcrgyjnbatgeADKfCTGR": "topics"
+    },
+    {
+      "Tables_in_TrVcrgyjnbatgeADKfCTGR": "user_badges"
+    },
+    {
+      "Tables_in_TrVcrgyjnbatgeADKfCTGR": "user_topic_progress"
+    },
+    {
+      "Tables_in_TrVcrgyjnbatgeADKfCTGR": "users"
+    }
+  ],
+  "messages": [],
+  "stdout": "Tables_in_TrVcrgyjnbatgeADKfCTGR\n__drizzle_migrations\naudio_recordings\nbadges\nchat_messages\nexams\nflashcards\nquiz_attempts\nquiz_questions\nspaced_repetition_cards\nsubjects\ntopics\nuser_badges\nuser_topic_progress\nusers\n",
+  "stderr": "",
+  "execution_time_ms": 364
+}
