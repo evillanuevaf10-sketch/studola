@@ -1,0 +1,178 @@
+{
+  "query": "\nSELECT t.name, t.id,\n  (SELECT COUNT(*) FROM flashcards f WHERE f.topicId = t.id) as flashcard_count,\n  (SELECT COUNT(*) FROM quiz_questions q WHERE q.topicId = t.id) as quiz_count\nFROM topics t\nJOIN subjects s ON t.subjectId = s.id\nJOIN exams e ON s.examId = e.id\nWHERE e.slug = 'mcat'\nORDER BY s.sortOrder, t.sortOrder;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute \nSELECT t.name, t.id,\n  (SELECT COUNT(*) FROM flashcards f WHERE f.topicId = t.id) as flashcard_count,\n  (SELECT COUNT(*) FROM quiz_questions q WHERE q.topicId = t.id) as quiz_count\nFROM topics t\nJOIN subjects s ON t.subjectId = s.id\nJOIN exams e ON s.examId = e.id\nWHERE e.slug = 'mcat'\nORDER BY s.sortOrder, t.sortOrder;\n",
+  "rows": [
+    {
+      "name": "Proteins & Amino Acids",
+      "id": "30001",
+      "flashcard_count": "10",
+      "quiz_count": "6"
+    },
+    {
+      "name": "DNA Replication & Transcription",
+      "id": "30002",
+      "flashcard_count": "15",
+      "quiz_count": "3"
+    },
+    {
+      "name": "Cell Structure & Organelles",
+      "id": "30003",
+      "flashcard_count": "10",
+      "quiz_count": "3"
+    },
+    {
+      "name": "Nervous & Endocrine Systems",
+      "id": "30004",
+      "flashcard_count": "12",
+      "quiz_count": "3"
+    },
+    {
+      "name": "Circulatory & Respiratory",
+      "id": "30005",
+      "flashcard_count": "10",
+      "quiz_count": "3"
+    },
+    {
+      "name": "Genetics & Heredity",
+      "id": "30006",
+      "flashcard_count": "10",
+      "quiz_count": "3"
+    },
+    {
+      "name": "Prokaryotes & Viruses",
+      "id": "30007",
+      "flashcard_count": "10",
+      "quiz_count": "3"
+    },
+    {
+      "name": "Cell Division & Differentiation",
+      "id": "30008",
+      "flashcard_count": "9",
+      "quiz_count": "3"
+    },
+    {
+      "name": "Amino Acids as Building Blocks",
+      "id": "30009",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Enzyme Kinetics",
+      "id": "30010",
+      "flashcard_count": "6",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Metabolic Pathways",
+      "id": "30011",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Atomic Structure & Periodicity",
+      "id": "30012",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Thermodynamics & Kinetics",
+      "id": "30013",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Solutions & Electrochemistry",
+      "id": "30014",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Biologically Relevant Molecules",
+      "id": "30015",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Intermolecular Interactions",
+      "id": "30016",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Separations & Purifications",
+      "id": "30017",
+      "flashcard_count": "4",
+      "quiz_count": "3"
+    },
+    {
+      "name": "Newtonian Mechanics",
+      "id": "30018",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Fluid Dynamics",
+      "id": "30019",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Light & Sound",
+      "id": "30020",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Electricity & Circuits",
+      "id": "30021",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Individual Influences on Behavior",
+      "id": "30022",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Social Structure & Inequality",
+      "id": "30023",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Self-Identity & Social Thinking",
+      "id": "30024",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Attitude & Behavior Change",
+      "id": "30025",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Main Idea & Author Tone",
+      "id": "30026",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Inference & Application",
+      "id": "30027",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    },
+    {
+      "name": "Argument Analysis",
+      "id": "30028",
+      "flashcard_count": "0",
+      "quiz_count": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "name\tid\tflashcard_count\tquiz_count\nProteins & Amino Acids\t30001\t10\t6\nDNA Replication & Transcription\t30002\t15\t3\nCell Structure & Organelles\t30003\t10\t3\nNervous & Endocrine Systems\t30004\t12\t3\nCirculatory & Respiratory\t30005\t10\t3\nGenetics & Heredity\t30006\t10\t3\nProkaryotes & Viruses\t30007\t10\t3\nCell Division & Differentiation\t30008\t9\t3\nAmino Acids as Building Blocks\t30009\t0\t0\nEnzyme Kinetics\t30010\t6\t0\nMetabolic Pathways\t30011\t0\t0\nAtomic Structure & Periodicity\t30012\t0\t0\nThermodynamics & Kinetics\t30013\t0\t0\nSolutions & Electrochemistry\t30014\t0\t0\nBiologically Relevant Molecules\t30015\t0\t0\nIntermolecular Interactions\t30016\t0\t0\nSeparations & Purifications\t30017\t4\t3\nNewtonian Mechanics\t30018\t0\t0\nFluid Dynamics\t30019\t0\t0\nLight & Sound\t30020\t0\t0\nElectricity & Circuits\t30021\t0\t0\nIndividual Influences on Behavior\t30022\t0\t0\nSocial Structure & Inequality\t30023\t0\t0\nSelf-Identity & Social Thinking\t30024\t0\t0\nAttitude & Behavior Change\t30025\t0\t0\nMain Idea & Author Tone\t30026\t0\t0\nInference & Application\t30027\t0\t0\nArgument Analysis\t30028\t0\t0\n",
+  "stderr": "",
+  "execution_time_ms": 368
+}

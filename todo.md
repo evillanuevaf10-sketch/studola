@@ -70,3 +70,9 @@
 - [x] Replace exams in DB to only show MCAT and USMLE Step 2 CK
 - [x] Seed MCAT subjects from uploaded PDF curriculum (Biology, Biochemistry, General Chemistry, Organic Chemistry, Physics, Psychology/Sociology, CARS)
 - [x] Update Dashboard UI to show only 2 exam cards
+
+## Content Upload (from PDFs)
+- [x] Parse MCAT_Week_1_App-Ready_Content.pdf and extract flashcards + quiz questions
+- [x] Parse mcat_all_topics_content.md.pdf and extract flashcards + quiz questions
+- [x] Map all content to correct topic IDs in the database
+- [x] Bulk-insert all flashcards and quiz questions
