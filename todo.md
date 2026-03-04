@@ -99,3 +99,6 @@
 
 ## Content Upload (mcat_weeks1_2_FINAL.md)
 - [x] Parse and load 14 topics × 100 flashcards + 100 quiz questions (1,400 + 1,398 total) from mcat_weeks1_2_FINAL.md
+
+## Content Upload (mcat_weeks3_4_master.md)
+- [x] Parse and load 8 topics × 100 flashcards + 100 quiz questions (800 + 797 total) from mcat_weeks3_4_master.md
