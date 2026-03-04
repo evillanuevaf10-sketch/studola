@@ -96,3 +96,6 @@
 
 ## UI Tweaks
 - [x] Make stat card numbers bold on Dashboard (XP, Level, Streak, Topics Passed)
+
+## Content Upload (mcat_weeks1_2_FINAL.md)
+- [x] Parse and load 14 topics × 100 flashcards + 100 quiz questions (1,400 + 1,398 total) from mcat_weeks1_2_FINAL.md

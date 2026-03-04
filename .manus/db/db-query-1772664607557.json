@@ -1,0 +1,206 @@
+{
+  "query": "SELECT t.id, t.name, t.slug, s.name as subject_name, s.id as subject_id FROM topics t JOIN subjects s ON t.subjectId = s.id JOIN exams e ON s.examId = e.id WHERE e.slug = 'mcat' ORDER BY s.id, t.sortOrder;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT t.id, t.name, t.slug, s.name as subject_name, s.id as subject_id FROM topics t JOIN subjects s ON t.subjectId = s.id JOIN exams e ON s.examId = e.id WHERE e.slug = 'mcat' ORDER BY s.id, t.sortOrder;",
+  "rows": [
+    {
+      "id": "30001",
+      "name": "Proteins & Amino Acids",
+      "slug": "proteins-amino-acids",
+      "subject_name": "Biology",
+      "subject_id": "1"
+    },
+    {
+      "id": "30002",
+      "name": "DNA Replication & Transcription",
+      "slug": "dna-replication",
+      "subject_name": "Biology",
+      "subject_id": "1"
+    },
+    {
+      "id": "30003",
+      "name": "Cell Structure & Organelles",
+      "slug": "cell-structure",
+      "subject_name": "Biology",
+      "subject_id": "1"
+    },
+    {
+      "id": "30004",
+      "name": "Nervous & Endocrine Systems",
+      "slug": "nervous-endocrine",
+      "subject_name": "Biology",
+      "subject_id": "1"
+    },
+    {
+      "id": "30005",
+      "name": "Circulatory & Respiratory",
+      "slug": "circulatory-respiratory",
+      "subject_name": "Biology",
+      "subject_id": "1"
+    },
+    {
+      "id": "30006",
+      "name": "Genetics & Heredity",
+      "slug": "genetics-heredity",
+      "subject_name": "Biology",
+      "subject_id": "1"
+    },
+    {
+      "id": "30007",
+      "name": "Prokaryotes & Viruses",
+      "slug": "prokaryotes-viruses",
+      "subject_name": "Biology",
+      "subject_id": "1"
+    },
+    {
+      "id": "30008",
+      "name": "Cell Division & Differentiation",
+      "slug": "cell-division",
+      "subject_name": "Biology",
+      "subject_id": "1"
+    },
+    {
+      "id": "30009",
+      "name": "Amino Acids as Building Blocks",
+      "slug": "amino-acids-basics",
+      "subject_name": "Biochemistry",
+      "subject_id": "2"
+    },
+    {
+      "id": "30010",
+      "name": "Enzyme Kinetics",
+      "slug": "enzyme-kinetics",
+      "subject_name": "Biochemistry",
+      "subject_id": "2"
+    },
+    {
+      "id": "30011",
+      "name": "Metabolic Pathways",
+      "slug": "metabolic-pathways",
+      "subject_name": "Biochemistry",
+      "subject_id": "2"
+    },
+    {
+      "id": "30012",
+      "name": "Atomic Structure & Periodicity",
+      "slug": "atomic-structure",
+      "subject_name": "General Chemistry",
+      "subject_id": "3"
+    },
+    {
+      "id": "30013",
+      "name": "Thermodynamics & Kinetics",
+      "slug": "thermo-kinetics",
+      "subject_name": "General Chemistry",
+      "subject_id": "3"
+    },
+    {
+      "id": "30014",
+      "name": "Solutions & Electrochemistry",
+      "slug": "solutions-electrochemistry",
+      "subject_name": "General Chemistry",
+      "subject_id": "3"
+    },
+    {
+      "id": "30015",
+      "name": "Biologically Relevant Molecules",
+      "slug": "bio-molecules",
+      "subject_name": "Organic Chemistry",
+      "subject_id": "4"
+    },
+    {
+      "id": "30016",
+      "name": "Intermolecular Interactions",
+      "slug": "intermolecular-forces",
+      "subject_name": "Organic Chemistry",
+      "subject_id": "4"
+    },
+    {
+      "id": "30017",
+      "name": "Separations & Purifications",
+      "slug": "separations-purifications",
+      "subject_name": "Organic Chemistry",
+      "subject_id": "4"
+    },
+    {
+      "id": "30018",
+      "name": "Newtonian Mechanics",
+      "slug": "newtonian-mechanics",
+      "subject_name": "Physics",
+      "subject_id": "5"
+    },
+    {
+      "id": "30019",
+      "name": "Fluid Dynamics",
+      "slug": "fluid-dynamics",
+      "subject_name": "Physics",
+      "subject_id": "5"
+    },
+    {
+      "id": "30020",
+      "name": "Light & Sound",
+      "slug": "light-sound",
+      "subject_name": "Physics",
+      "subject_id": "5"
+    },
+    {
+      "id": "30021",
+      "name": "Electricity & Circuits",
+      "slug": "electricity-circuits",
+      "subject_name": "Physics",
+      "subject_id": "5"
+    },
+    {
+      "id": "30022",
+      "name": "Individual Influences on Behavior",
+      "slug": "individual-behavior",
+      "subject_name": "Psychology & Sociology",
+      "subject_id": "6"
+    },
+    {
+      "id": "30023",
+      "name": "Social Structure & Inequality",
+      "slug": "social-structure",
+      "subject_name": "Psychology & Sociology",
+      "subject_id": "6"
+    },
+    {
+      "id": "30024",
+      "name": "Self-Identity & Social Thinking",
+      "slug": "self-identity",
+      "subject_name": "Psychology & Sociology",
+      "subject_id": "6"
+    },
+    {
+      "id": "30025",
+      "name": "Attitude & Behavior Change",
+      "slug": "attitude-change",
+      "subject_name": "Psychology & Sociology",
+      "subject_id": "6"
+    },
+    {
+      "id": "30026",
+      "name": "Main Idea & Author Tone",
+      "slug": "main-idea-tone",
+      "subject_name": "CARS",
+      "subject_id": "7"
+    },
+    {
+      "id": "30027",
+      "name": "Inference & Application",
+      "slug": "inference-application",
+      "subject_name": "CARS",
+      "subject_id": "7"
+    },
+    {
+      "id": "30028",
+      "name": "Argument Analysis",
+      "slug": "argument-analysis",
+      "subject_name": "CARS",
+      "subject_id": "7"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tslug\tsubject_name\tsubject_id\n30001\tProteins & Amino Acids\tproteins-amino-acids\tBiology\t1\n30002\tDNA Replication & Transcription\tdna-replication\tBiology\t1\n30003\tCell Structure & Organelles\tcell-structure\tBiology\t1\n30004\tNervous & Endocrine Systems\tnervous-endocrine\tBiology\t1\n30005\tCirculatory & Respiratory\tcirculatory-respiratory\tBiology\t1\n30006\tGenetics & Heredity\tgenetics-heredity\tBiology\t1\n30007\tProkaryotes & Viruses\tprokaryotes-viruses\tBiology\t1\n30008\tCell Division & Differentiation\tcell-division\tBiology\t1\n30009\tAmino Acids as Building Blocks\tamino-acids-basics\tBiochemistry\t2\n30010\tEnzyme Kinetics\tenzyme-kinetics\tBiochemistry\t2\n30011\tMetabolic Pathways\tmetabolic-pathways\tBiochemistry\t2\n30012\tAtomic Structure & Periodicity\tatomic-structure\tGeneral Chemistry\t3\n30013\tThermodynamics & Kinetics\tthermo-kinetics\tGeneral Chemistry\t3\n30014\tSolutions & Electrochemistry\tsolutions-electrochemistry\tGeneral Chemistry\t3\n30015\tBiologically Relevant Molecules\tbio-molecules\tOrganic Chemistry\t4\n30016\tIntermolecular Interactions\tintermolecular-forces\tOrganic Chemistry\t4\n30017\tSeparations & Purifications\tseparations-purifications\tOrganic Chemistry\t4\n30018\tNewtonian Mechanics\tnewtonian-mechanics\tPhysics\t5\n30019\tFluid Dynamics\tfluid-dynamics\tPhysics\t5\n30020\tLight & Sound\tlight-sound\tPhysics\t5\n30021\tElectricity & Circuits\telectricity-circuits\tPhysics\t5\n30022\tIndividual Influences on Behavior\tindividual-behavior\tPsychology & Sociology\t6\n30023\tSocial Structure & Inequality\tsocial-structure\tPsychology & Sociology\t6\n30024\tSelf-Identity & Social Thinking\tself-identity\tPsychology & Sociology\t6\n30025\tAttitude & Behavior Change\tattitude-change\tPsychology & Sociology\t6\n30026\tMain Idea & Author Tone\tmain-idea-tone\tCARS\t7\n30027\tInference & Application\tinference-application\tCARS\t7\n30028\tArgument Analysis\targument-analysis\tCARS\t7\n",
+  "stderr": "",
+  "execution_time_ms": 382
+}
