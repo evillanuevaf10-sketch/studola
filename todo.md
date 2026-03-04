@@ -93,3 +93,6 @@
 - [ ] Add per-topic progress bar on SubjectPage topic list
 - [ ] Update all pages to match new medical palette
 - [ ] Remove all Gen Z references from copy — keep language professional and med-student focused
+
+## UI Tweaks
+- [x] Make stat card numbers bold on Dashboard (XP, Level, Streak, Topics Passed)

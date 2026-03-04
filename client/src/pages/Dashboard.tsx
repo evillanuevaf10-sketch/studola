@@ -48,7 +48,7 @@ export default function Dashboard() {
           {statCards.map((s) => (
             <div key={s.label} className={`rounded-2xl p-5 border ${s.bg} ${s.border}`}>
               <s.icon className={`w-5 h-5 mb-3 ${s.iconCls}`} />
-              <div className="text-2xl font-display font-800 text-foreground">{s.value}</div>
+              <div className="text-2xl font-display font-bold text-foreground">{s.value}</div>
               <div className="text-xs text-muted-foreground mt-0.5 font-medium">{s.label}</div>
             </div>
           ))}
