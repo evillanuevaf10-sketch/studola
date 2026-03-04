@@ -55,4 +55,13 @@
 ## Phase 10: Tests, Checkpoint & Delivery
 - [x] Write vitest unit tests for core backend procedures (13 tests passing)
 - [x] Mobile-responsive design throughout
-- [ ] Save checkpoint and deliver live preview
+- [x] Save checkpoint and deliver live preview
+
+## Bug Fixes
+- [x] Fix setState-during-render error on Home page (navigation called during render instead of in useEffect)
+
+## Design Redesign (ecompayouts.com inspired)
+- [x] Redesign global CSS: light white background, medical blue accent, clean typography
+- [x] Redesign Home landing page layout and style
+- [x] Update AppLayout nav and all inner pages to light theme
+- [x] Fix setState-during-render bug in Home.tsx (navigate in render)
