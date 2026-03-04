@@ -79,3 +79,9 @@
 
 ## Content Upload (mcat_master_final.md)
 - [x] Load 501 flashcards and 290 quiz questions from mcat_master_final.md into correct topics
+
+## Gen Z Redesign (Instagram-worthy)
+- [x] Redesign global CSS: dark base, electric violet/purple gradient, neon green accents, bold rounded fonts
+- [x] Redesign Home landing page with bold Gen Z hero, glassmorphism cards, and vibrant CTAs
+- [x] Redesign AppLayout nav with dark glassmorphism style
+- [x] Redesign Dashboard with vibrant stat cards, glowing XP bar, and bold exam cards

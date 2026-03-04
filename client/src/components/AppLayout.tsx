@@ -2,21 +2,20 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { Activity, BookOpen, LayoutDashboard, Trophy, User, MessageSquare, Flame, Star, LogOut, Menu, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Brain, BookOpen, LayoutDashboard, Trophy, User, MessageSquare, Flame, Star, LogOut, Menu, X, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { href: "/exam/step1", icon: BookOpen, label: "Study" },
+  { href: "/study", icon: BookOpen, label: "Study" },
   { href: "/leaderboard", icon: Trophy, label: "Leaderboard" },
   { href: "/chat", icon: MessageSquare, label: "AI Tutor" },
   { href: "/profile", icon: User, label: "Profile" },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const [location, navigate] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { data: stats } = trpc.gamification.stats.useQuery(undefined, { enabled: isAuthenticated });
@@ -26,17 +25,25 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     return null;
   }
 
+  const xp = stats?.xp ?? 0;
+  const level = stats?.level ?? 1;
+  const streak = stats?.streakDays ?? 0;
+  const xpForNextLevel = level * 200;
+  const xpProgress = Math.min((xp % xpForNextLevel) / xpForNextLevel, 1);
+
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      {/* Top Nav — white, clean */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-border h-14 shadow-sm">
-        <div className="container h-full flex items-center justify-between">
+    <div className="min-h-screen flex flex-col">
+      {/* ── Top Nav ── */}
+      <header className="fixed top-0 left-0 right-0 z-50 glass border-b border-border/40">
+        <div className="container h-16 flex items-center justify-between">
           {/* Logo */}
-          <button onClick={() => navigate("/dashboard")} className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
-              <Activity className="w-4 h-4 text-white" />
+          <button onClick={() => navigate("/dashboard")} className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl btn-gradient flex items-center justify-center flex-shrink-0">
+              <Brain className="w-4 h-4 text-white" />
             </div>
-            <span className="font-display font-bold text-lg text-foreground hidden sm:block">MedPass</span>
+            <span className="font-display font-bold text-lg tracking-tight text-foreground hidden sm:block">
+              Med<span className="gradient-text">Pass</span>
+            </span>
           </button>
 
           {/* Desktop Nav */}
@@ -48,10 +55,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   key={item.href}
                   onClick={() => navigate(item.href)}
                   className={cn(
-                    "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+                    "flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-200",
                     active
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-slate-100"
+                      ? "nav-active"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
                   )}
                 >
                   <item.icon className="w-4 h-4" />
@@ -61,66 +68,95 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          {/* Stats + User */}
+          {/* Right side */}
           <div className="flex items-center gap-3">
-            {stats && (
-              <div className="hidden sm:flex items-center gap-3 text-sm">
-                <div className="flex items-center gap-1.5 text-orange-500">
-                  <Flame className="w-4 h-4 flame-pulse" />
-                  <span className="font-semibold">{stats.streakDays}</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-yellow-500">
-                  <Star className="w-4 h-4" />
-                  <span className="font-semibold">{stats.xp} XP</span>
-                </div>
-                <div className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
-                  Lv.{stats.level}
-                </div>
+            {/* Streak */}
+            {streak > 0 && (
+              <div className="hidden sm:flex items-center gap-1 streak-badge">
+                <Flame className="w-3.5 h-3.5 flame-pulse" />
+                {streak}
               </div>
             )}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => logout()}
-              className="hidden md:flex text-muted-foreground hover:text-foreground"
-            >
-              <LogOut className="w-4 h-4" />
-            </Button>
+
+            {/* XP pill */}
+            <div className="hidden sm:flex items-center gap-1.5 glass px-3 py-1.5 rounded-full border border-border/60">
+              <Star className="w-3.5 h-3.5 text-yellow-400" />
+              <span className="text-xs font-bold text-foreground">{xp} XP</span>
+              <span className="text-xs text-muted-foreground">Lv.{level}</span>
+            </div>
+
+            {/* Avatar dropdown */}
+            <div className="relative group hidden md:block">
+              <div className="w-8 h-8 rounded-full btn-gradient flex items-center justify-center cursor-pointer text-white font-bold text-sm">
+                {user?.name?.[0]?.toUpperCase() ?? "U"}
+              </div>
+              <div className="absolute right-0 top-full mt-2 w-48 glass border border-border/60 rounded-2xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 shadow-xl z-50">
+                <div className="px-3 py-2 border-b border-border/40 mb-1">
+                  <p className="text-sm font-bold text-foreground truncate">{user?.name}</p>
+                  <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+                </div>
+                <button
+                  onClick={() => navigate("/profile")}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
+                >
+                  <User className="w-4 h-4" />
+                  Profile
+                </button>
+                <button
+                  onClick={() => logout()}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-destructive hover:bg-destructive/10 transition-colors"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Sign out
+                </button>
+              </div>
+            </div>
+
             {/* Mobile menu toggle */}
-            <Button
-              variant="ghost"
-              size="sm"
-              className="md:hidden"
+            <button
+              className="md:hidden p-2 rounded-xl hover:bg-secondary/60 transition-colors text-muted-foreground"
               onClick={() => setMobileOpen(!mobileOpen)}
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </Button>
+            </button>
           </div>
+        </div>
+
+        {/* XP progress bar */}
+        <div className="xp-bar rounded-none h-[3px]">
+          <div className="xp-bar-fill" style={{ width: `${xpProgress * 100}%` }} />
         </div>
       </header>
 
-      {/* Mobile Nav Drawer */}
+      {/* ── Mobile Drawer ── */}
       {mobileOpen && (
         <div className="fixed inset-0 z-40 md:hidden" onClick={() => setMobileOpen(false)}>
-          <div className="absolute inset-0 bg-black/30" />
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
           <div
-            className="absolute top-14 left-0 right-0 bg-white border-b border-border p-4 shadow-lg"
+            className="absolute top-[67px] left-0 right-0 glass border-b border-border/40 p-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {stats && (
-              <div className="flex items-center gap-4 mb-4 pb-4 border-b border-border">
-                <div className="flex items-center gap-1.5 text-orange-500">
-                  <Flame className="w-4 h-4 flame-pulse" />
-                  <span className="font-semibold text-sm">{stats.streakDays} day streak</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-yellow-500">
-                  <Star className="w-4 h-4" />
-                  <span className="font-semibold text-sm">{stats.xp} XP</span>
-                </div>
-                <div className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-bold">Lv.{stats.level}</div>
+            {/* User info */}
+            <div className="flex items-center gap-3 mb-4 p-3 rounded-2xl stat-card-purple">
+              <div className="w-10 h-10 rounded-full btn-gradient flex items-center justify-center text-white font-bold flex-shrink-0">
+                {user?.name?.[0]?.toUpperCase() ?? "U"}
               </div>
-            )}
-            <nav className="flex flex-col gap-1">
+              <div className="flex-1 min-w-0">
+                <p className="font-bold text-sm text-foreground truncate">{user?.name}</p>
+                <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                  <Star className="w-3 h-3 text-yellow-400" />
+                  <span className="text-xs text-muted-foreground">{xp} XP · Lv.{level}</span>
+                  {streak > 0 && (
+                    <>
+                      <Flame className="w-3 h-3 text-orange-400" />
+                      <span className="text-xs text-muted-foreground">{streak}d streak</span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-1">
               {navItems.map((item) => {
                 const active = location === item.href || (item.href !== "/dashboard" && location.startsWith(item.href));
                 return (
@@ -128,31 +164,34 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     key={item.href}
                     onClick={() => { navigate(item.href); setMobileOpen(false); }}
                     className={cn(
-                      "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors text-left",
+                      "w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-all",
                       active
-                        ? "bg-primary/10 text-primary"
-                        : "text-muted-foreground hover:text-foreground hover:bg-slate-100"
+                        ? "nav-active"
+                        : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
                     )}
                   >
-                    <item.icon className="w-5 h-5" />
-                    {item.label}
+                    <div className="flex items-center gap-3">
+                      <item.icon className="w-4 h-4" />
+                      {item.label}
+                    </div>
+                    <ChevronRight className="w-4 h-4 opacity-40" />
                   </button>
                 );
               })}
               <button
                 onClick={() => logout()}
-                className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-slate-100 transition-colors"
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-destructive hover:bg-destructive/10 transition-colors"
               >
-                <LogOut className="w-5 h-5" />
-                Sign Out
+                <LogOut className="w-4 h-4" />
+                Sign out
               </button>
-            </nav>
+            </div>
           </div>
         </div>
       )}
 
-      {/* Main Content */}
-      <main className="flex-1 pt-14">
+      {/* ── Page Content ── */}
+      <main className="flex-1 pt-[67px]">
         {children}
       </main>
     </div>

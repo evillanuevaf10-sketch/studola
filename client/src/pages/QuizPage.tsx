@@ -110,10 +110,10 @@ export default function QuizPage() {
     return (
       <AppLayout>
         <div className="container py-8 max-w-2xl mx-auto text-center">
-          <div className={cn("w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6", passed ? "bg-emerald-500/20" : "bg-red-500/20")}>
-            {passed ? <Trophy className="w-12 h-12 text-emerald-400" /> : <XCircle className="w-12 h-12 text-red-400" />}
+          <div className={cn("w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 border", passed ? "bg-green-500/20 border-green-500/30" : "bg-red-500/20 border-red-500/30")}>
+            {passed ? <Trophy className="w-12 h-12 text-green-400" /> : <XCircle className="w-12 h-12 text-red-400" />}
           </div>
-          <h2 className="text-4xl font-display font-bold text-foreground mb-2">
+          <h2 className={cn("text-4xl font-black mb-2", passed ? "gradient-text-green" : "text-red-400")}>
             {passed ? "You Passed! 🎉" : "Not Quite Yet"}
           </h2>
           <p className="text-muted-foreground mb-6">
@@ -121,16 +121,16 @@ export default function QuizPage() {
           </p>
 
           <div className="grid grid-cols-3 gap-4 mb-8">
-            <div className="rounded-xl border border-border bg-card p-4">
-              <div className="text-3xl font-display font-bold text-foreground">{Math.round(result.score)}%</div>
+            <div className="glass-card p-4 text-center">
+              <div className={cn("text-3xl font-black", passed ? "gradient-text-green" : "text-red-400")}>{Math.round(result.score)}%</div>
               <div className="text-xs text-muted-foreground mt-1">Your Score</div>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4">
-              <div className="text-3xl font-display font-bold text-yellow-400">+{result.xpGain}</div>
+            <div className="glass-card p-4 text-center stat-card-orange">
+              <div className="text-3xl font-black text-yellow-400">+{result.xpGain}</div>
               <div className="text-xs text-muted-foreground mt-1">XP Earned</div>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4">
-              <div className="text-3xl font-display font-bold text-foreground">{answers.filter((a) => a.correct).length}/{totalQuestions}</div>
+            <div className="glass-card p-4 text-center">
+              <div className="text-3xl font-black gradient-text">{answers.filter((a) => a.correct).length}/{totalQuestions}</div>
               <div className="text-xs text-muted-foreground mt-1">Correct</div>
             </div>
           </div>
@@ -140,8 +140,8 @@ export default function QuizPage() {
             <h3 className="font-display font-semibold text-foreground mb-3">Answer Review</h3>
             <div className="space-y-2">
               {answers.map((a, i) => (
-                <div key={i} className={cn("flex items-center gap-3 rounded-lg border px-4 py-3", a.correct ? "border-emerald-500/30 bg-emerald-500/5" : "border-red-500/30 bg-red-500/5")}>
-                  {a.correct ? <CheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0" /> : <XCircle className="w-4 h-4 text-red-400 flex-shrink-0" />}
+                <div key={i} className={cn("flex items-center gap-3 rounded-xl border px-4 py-3", a.correct ? "border-green-500/30 bg-green-500/8" : "border-red-500/30 bg-red-500/8")}>
+                  {a.correct ? <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" /> : <XCircle className="w-4 h-4 text-red-400 flex-shrink-0" />}
                   <span className="text-sm text-foreground">Question {i + 1}</span>
                   <span className="text-sm text-muted-foreground ml-auto">You: {a.selected} {!a.correct && `· Correct: ${questions[i]?.correctOption}`}</span>
                 </div>
@@ -192,8 +192,8 @@ export default function QuizPage() {
         </div>
 
         {/* Question */}
-        <div className="rounded-xl border border-border bg-card p-6 mb-6">
-          <p className="text-foreground leading-relaxed text-base">{currentQuestion?.question}</p>
+        <div className="glass-card p-6 mb-6 border border-purple-500/20">
+          <p className="text-foreground leading-relaxed text-base font-medium">{currentQuestion?.question}</p>
         </div>
 
         {/* Options */}
@@ -203,11 +203,11 @@ export default function QuizPage() {
             const isCorrect = label === currentQuestion?.correctOption;
             const showResult = !!selectedOption;
 
-            let optionClass = "border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5";
+            let optionClass = "glass border-border text-foreground hover:border-purple-500/40 hover:bg-purple-500/5";
             if (showResult) {
-              if (isCorrect) optionClass = "border-emerald-500/60 bg-emerald-500/10 text-emerald-300";
+              if (isCorrect) optionClass = "border-green-500/60 bg-green-500/10 text-green-300";
               else if (isSelected && !isCorrect) optionClass = "border-red-500/60 bg-red-500/10 text-red-300";
-              else optionClass = "border-border bg-card text-muted-foreground opacity-60";
+              else optionClass = "glass border-border text-muted-foreground opacity-50";
             }
 
             return (
@@ -217,7 +217,7 @@ export default function QuizPage() {
                 onClick={() => handleSelect(label)}
                 className={cn("w-full rounded-xl border p-4 text-left transition-all flex items-start gap-3", optionClass, !selectedOption && "cursor-pointer")}
               >
-                <span className={cn("w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5", showResult && isCorrect ? "bg-emerald-500 text-white" : showResult && isSelected && !isCorrect ? "bg-red-500 text-white" : "bg-muted text-muted-foreground")}>
+                <span className={cn("w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5", showResult && isCorrect ? "bg-green-500 text-white" : showResult && isSelected && !isCorrect ? "bg-red-500 text-white" : "bg-secondary text-muted-foreground")}>
                   {label}
                 </span>
                 <span className="leading-relaxed">{optionTexts[label]}</span>

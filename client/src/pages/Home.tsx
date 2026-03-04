@@ -1,213 +1,167 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
-import { Button } from "@/components/ui/button";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import {
-  Activity, BookOpen, Brain, Flame, Star, Trophy, Zap,
-  ChevronRight, CheckCircle, Mic, ArrowRight, Shield, BarChart3
+  Zap, Trophy, Brain, Flame, Star, ArrowRight,
+  CheckCircle, Sparkles, BookOpen, Target, Lock, ChevronRight
 } from "lucide-react";
 
+const FEATURES = [
+  {
+    icon: Brain,
+    title: "Active Recall",
+    desc: "Flashcards engineered for deep memory encoding — not passive reading.",
+    color: "text-purple-400",
+    bg: "stat-card-purple",
+  },
+  {
+    icon: Zap,
+    title: "Spaced Repetition",
+    desc: "SM-2 algorithm surfaces your weak cards exactly when you're about to forget them.",
+    color: "text-green-400",
+    bg: "stat-card-green",
+  },
+  {
+    icon: Trophy,
+    title: "Gamified Progress",
+    desc: "XP, streaks, badges, and a leaderboard that makes studying feel like a game.",
+    color: "text-pink-400",
+    bg: "stat-card-pink",
+  },
+  {
+    icon: Target,
+    title: "Pass-to-Unlock",
+    desc: "Score 80%+ on a quiz to unlock the next topic. No skipping. No shortcuts.",
+    color: "text-orange-400",
+    bg: "stat-card-orange",
+  },
+  {
+    icon: Sparkles,
+    title: "AI Tutor",
+    desc: "Ask anything. Get high-yield explanations tailored to your weak areas.",
+    color: "text-purple-400",
+    bg: "stat-card-purple",
+  },
+  {
+    icon: BookOpen,
+    title: "All Exams",
+    desc: "MCAT and USMLE Step 2 CK — one app, every exam you need to conquer.",
+    color: "text-green-400",
+    bg: "stat-card-green",
+  },
+];
+
+const STATS = [
+  { value: "500+", label: "Flashcards" },
+  { value: "290+", label: "Quiz Questions" },
+  { value: "10", label: "Topics" },
+  { value: "2", label: "Exams" },
+];
+
+const STEPS = [
+  { step: "01", title: "Pick your exam", desc: "MCAT or Step 2 CK — choose your battlefield." },
+  { step: "02", title: "Learn with flashcards", desc: "Flip, swipe, and record audio answers on the go." },
+  { step: "03", title: "Quiz until you pass", desc: "80% threshold unlocks the next topic. No cheating." },
+  { step: "04", title: "Level up", desc: "Earn XP, climb the leaderboard, flex your badges." },
+];
+
 export default function Home() {
-  const { isAuthenticated, loading } = useAuth();
+  const { user, loading, isAuthenticated } = useAuth();
   const [, navigate] = useLocation();
 
-  // Fix: navigate inside useEffect, never during render
   useEffect(() => {
     if (!loading && isAuthenticated) {
       navigate("/dashboard");
     }
-  }, [isAuthenticated, loading, navigate]);
+  }, [loading, isAuthenticated, navigate]);
 
-  if (loading || isAuthenticated) return null;
-
-  const features = [
-    {
-      icon: BookOpen,
-      title: "Flashcard Learning",
-      desc: "Flip through high-yield cards with spaced repetition that automatically surfaces your weak spots.",
-      color: "bg-blue-50 text-blue-600",
-    },
-    {
-      icon: Brain,
-      title: "Adaptive Quizzes",
-      desc: "USMLE-style questions with detailed explanations. Score 80%+ to unlock the next topic.",
-      color: "bg-violet-50 text-violet-600",
-    },
-    {
-      icon: Zap,
-      title: "XP & Levels",
-      desc: "Earn XP for every card reviewed and quiz passed. Level up as you master more material.",
-      color: "bg-yellow-50 text-yellow-600",
-    },
-    {
-      icon: Flame,
-      title: "Daily Streaks",
-      desc: "Build momentum with streak tracking. Stay consistent, just like Duolingo — but for med school.",
-      color: "bg-orange-50 text-orange-600",
-    },
-    {
-      icon: Trophy,
-      title: "Badges & Leaderboard",
-      desc: "Unlock achievements and compete with classmates on the global leaderboard.",
-      color: "bg-pink-50 text-pink-600",
-    },
-    {
-      icon: Mic,
-      title: "Audio Answers",
-      desc: "Record voice answers to flashcards. Auto-transcribed so you can study hands-free.",
-      color: "bg-emerald-50 text-emerald-600",
-    },
-  ];
-
-  const exams = [
-    { name: "USMLE Step 1", tag: "Basic Sciences", color: "#2563EB", bg: "#EFF6FF" },
-    { name: "USMLE Step 2 CK", tag: "Clinical Knowledge", color: "#0891B2", bg: "#ECFEFF" },
-    { name: "COMLEX Level 1", tag: "Osteopathic", color: "#7C3AED", bg: "#F5F3FF" },
-    { name: "Shelf Exams", tag: "Clerkships", color: "#059669", bg: "#ECFDF5" },
-  ];
-
-  const stats = [
-    { value: "4", label: "Exams Covered" },
-    { value: "40+", label: "Topics Available" },
-    { value: "SM-2", label: "Spaced Repetition" },
-    { value: "AI", label: "Medical Tutor" },
-  ];
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-10 h-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-
+    <div className="min-h-screen overflow-x-hidden">
       {/* ── Nav ── */}
-      <nav className="fixed top-0 left-0 right-0 z-50 glass border-b border-border">
+      <nav className="fixed top-0 left-0 right-0 z-50 glass border-b border-border/40">
         <div className="container flex items-center justify-between h-16">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <Activity className="w-4 h-4 text-white" />
+            <div className="w-8 h-8 rounded-xl btn-gradient flex items-center justify-center">
+              <Brain className="w-4 h-4 text-white" />
             </div>
-            <span className="font-display font-bold text-xl text-foreground">MedPass</span>
+            <span className="font-display font-bold text-lg tracking-tight text-foreground">
+              Med<span className="gradient-text">Pass</span>
+            </span>
           </div>
-          <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-            <a href="#features" className="hover:text-foreground transition-colors">Features</a>
-            <a href="#exams" className="hover:text-foreground transition-colors">Exams</a>
-            <a href="#how" className="hover:text-foreground transition-colors">How it works</a>
-          </div>
-          <Button
-            className="rounded-full px-5 glow-sm"
-            onClick={() => { window.location.href = getLoginUrl(); }}
+          <a
+            href={getLoginUrl()}
+            className="btn-gradient px-5 py-2 text-sm font-bold text-white rounded-full"
           >
-            Get Started <ArrowRight className="w-4 h-4 ml-1.5" />
-          </Button>
+            Get Started Free
+          </a>
         </div>
       </nav>
 
       {/* ── Hero ── */}
-      <section className="pt-32 pb-24 px-4 relative overflow-hidden">
-        {/* Soft blue gradient blob */}
-        <div className="absolute inset-0 hero-gradient pointer-events-none" />
-        <div className="absolute top-24 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-blue-100/60 rounded-full blur-3xl pointer-events-none" />
+      <section className="relative pt-32 pb-24 px-4 overflow-hidden">
+        {/* Background orbs */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div
+            className="absolute top-20 left-1/2 -translate-x-1/2 w-[700px] h-[400px] rounded-full opacity-20 blur-3xl"
+            style={{ background: "radial-gradient(ellipse, oklch(0.64 0.28 295), transparent 70%)" }}
+          />
+          <div
+            className="absolute top-40 right-10 w-64 h-64 rounded-full opacity-10 blur-3xl"
+            style={{ background: "oklch(0.78 0.22 145)" }}
+          />
+          <div
+            className="absolute bottom-10 left-10 w-48 h-48 rounded-full opacity-10 blur-3xl"
+            style={{ background: "oklch(0.75 0.26 330)" }}
+          />
+        </div>
 
-        <div className="container text-center relative z-10 max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-blue-200 bg-blue-50 text-blue-700 text-sm font-medium mb-8">
-            <Shield className="w-3.5 h-3.5" />
-            Built for USMLE, COMLEX &amp; Shelf Exams
+        <div className="container relative text-center max-w-4xl mx-auto">
+          {/* Pill badge */}
+          <div className="inline-flex items-center gap-2 glass px-4 py-2 rounded-full text-sm font-semibold text-purple-300 mb-8 border border-purple-500/30">
+            <Sparkles className="w-4 h-4" />
+            The only MCAT + Step 2 app you need
           </div>
 
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-display font-extrabold mb-6 leading-[1.08] tracking-tight text-foreground">
-            Study smarter.<br />
-            <span className="text-gradient">Pass faster.</span>
+          <h1 className="text-5xl sm:text-6xl md:text-7xl font-black leading-[1.05] tracking-tight mb-6">
+            Study smarter.{" "}
+            <span className="shimmer-text">Pass faster.</span>
+            <br />
+            <span className="gradient-text">Level up.</span>
           </h1>
 
           <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-            MedPass turns med school exam prep into an addictive game. Flashcards, adaptive quizzes, streaks, and XP — everything you need to actually retain what you study.
+            Gamified flashcards + spaced repetition + AI tutor. Built for Gen Z med students who want to actually enjoy studying — and actually pass.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-3 justify-center mb-12">
-            <Button
-              size="lg"
-              className="text-base px-8 rounded-full glow-primary"
-              onClick={() => { window.location.href = getLoginUrl(); }}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+            <a
+              href={getLoginUrl()}
+              className="btn-gradient px-8 py-4 text-base font-bold text-white rounded-full flex items-center gap-2 w-full sm:w-auto justify-center"
             >
-              Start Studying Free <ChevronRight className="w-5 h-5 ml-1" />
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="text-base px-8 rounded-full bg-white"
-              onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
-            >
-              See How It Works
-            </Button>
+              Start studying free
+              <ArrowRight className="w-4 h-4" />
+            </a>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <CheckCircle className="w-4 h-4 text-green-400" />
+              No credit card required
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
-            {["Free to start", "All 4 exams covered", "Mobile-ready"].map((t) => (
-              <div key={t} className="flex items-center gap-1.5">
-                <CheckCircle className="w-4 h-4 text-emerald-500" />
-                {t}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Stats bar ── */}
-      <section className="py-10 border-y border-border bg-white">
-        <div className="container">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            {stats.map((s) => (
-              <div key={s.label}>
-                <div className="text-3xl font-display font-bold text-primary mb-1">{s.value}</div>
-                <div className="text-sm text-muted-foreground">{s.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Exams ── */}
-      <section id="exams" className="py-20 px-4">
-        <div className="container">
-          <div className="text-center mb-12">
-            <p className="text-sm font-semibold text-primary uppercase tracking-widest mb-3">Coverage</p>
-            <h2 className="text-4xl font-display font-bold text-foreground mb-3">Every exam. One platform.</h2>
-            <p className="text-muted-foreground max-w-lg mx-auto">Structured, high-yield content for all major medical licensing exams.</p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {exams.map((exam) => (
-              <div
-                key={exam.name}
-                className="card-hover rounded-2xl border border-border bg-white p-6 text-left shadow-sm"
-              >
-                <div
-                  className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
-                  style={{ backgroundColor: exam.bg }}
-                >
-                  <div className="w-4 h-4 rounded-full" style={{ backgroundColor: exam.color }} />
-                </div>
-                <h3 className="font-display font-bold text-foreground mb-1">{exam.name}</h3>
-                <p className="text-sm text-muted-foreground">{exam.tag}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Features ── */}
-      <section id="features" className="py-20 px-4 bg-slate-50">
-        <div className="container">
-          <div className="text-center mb-12">
-            <p className="text-sm font-semibold text-primary uppercase tracking-widest mb-3">Features</p>
-            <h2 className="text-4xl font-display font-bold text-foreground mb-3">Everything you need to pass</h2>
-            <p className="text-muted-foreground max-w-lg mx-auto">No videos. No lectures. Just active recall, done right.</p>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {features.map((f) => (
-              <div key={f.title} className="card-hover rounded-2xl border border-border bg-white p-6 shadow-sm">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${f.color}`}>
-                  <f.icon className="w-5 h-5" />
-                </div>
-                <h3 className="font-display font-semibold text-foreground mb-2">{f.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
+          {/* Stats row */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto">
+            {STATS.map((s) => (
+              <div key={s.label} className="glass-card p-4 text-center">
+                <div className="text-2xl font-black gradient-text">{s.value}</div>
+                <div className="text-xs text-muted-foreground mt-1 font-medium">{s.label}</div>
               </div>
             ))}
           </div>
@@ -215,59 +169,129 @@ export default function Home() {
       </section>
 
       {/* ── How it works ── */}
-      <section id="how" className="py-20 px-4 bg-white">
-        <div className="container">
+      <section className="py-20 px-4">
+        <div className="container max-w-5xl mx-auto">
           <div className="text-center mb-14">
-            <p className="text-sm font-semibold text-primary uppercase tracking-widest mb-3">Method</p>
-            <h2 className="text-4xl font-display font-bold text-foreground mb-3">The loop that builds mastery</h2>
-            <p className="text-muted-foreground max-w-lg mx-auto">Three steps, repeated until you own the material.</p>
+            <div className="inline-flex items-center gap-2 glass px-4 py-2 rounded-full text-sm font-semibold text-green-400 mb-4 border border-green-500/30">
+              <Zap className="w-4 h-4" />
+              How it works
+            </div>
+            <h2 className="text-4xl sm:text-5xl font-black tracking-tight">
+              Four steps to{" "}
+              <span className="gradient-text-pink">dominate</span> your exam
+            </h2>
           </div>
-          <div className="grid sm:grid-cols-3 gap-8 max-w-3xl mx-auto">
-            {[
-              { step: "01", icon: BookOpen, title: "Learn with flashcards", desc: "Flip through high-yield cards. Mark what you know and what you don't." },
-              { step: "02", icon: BarChart3, title: "Test yourself", desc: "Take a USMLE-style quiz. Score 80%+ to unlock the next topic." },
-              { step: "03", icon: Star, title: "Earn XP & badges", desc: "Get rewarded for every session. Build streaks. Climb the leaderboard." },
-            ].map((item) => (
-              <div key={item.step} className="text-center">
-                <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-5">
-                  <item.icon className="w-6 h-6 text-primary" />
-                </div>
-                <div className="text-xs font-bold text-primary tracking-widest mb-2">{item.step}</div>
-                <h3 className="font-display font-semibold text-foreground mb-2">{item.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {STEPS.map((s, i) => (
+              <div key={s.step} className="glass-card p-6 relative group">
+                <div className="text-5xl font-black gradient-text opacity-30 mb-4 leading-none">{s.step}</div>
+                <h3 className="font-bold text-lg mb-2 text-foreground">{s.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
+                {i < STEPS.length - 1 && (
+                  <ChevronRight className="hidden lg:block absolute -right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground z-10" />
+                )}
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── CTA ── */}
-      <section className="py-20 px-4 bg-slate-50">
-        <div className="container">
-          <div className="max-w-2xl mx-auto rounded-3xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-12 text-center shadow-sm">
-            <h2 className="text-4xl font-display font-bold mb-4 text-foreground">Ready to start?</h2>
-            <p className="text-muted-foreground mb-8 text-lg">Join students already using MedPass to prep smarter.</p>
-            <Button
-              size="lg"
-              className="text-base px-10 rounded-full glow-primary"
-              onClick={() => { window.location.href = getLoginUrl(); }}
-            >
-              Start for Free <ChevronRight className="w-5 h-5 ml-1" />
-            </Button>
+      {/* ── Features ── */}
+      <section className="py-20 px-4">
+        <div className="container max-w-5xl mx-auto">
+          <div className="text-center mb-14">
+            <div className="inline-flex items-center gap-2 glass px-4 py-2 rounded-full text-sm font-semibold text-purple-300 mb-4 border border-purple-500/30">
+              <Star className="w-4 h-4" />
+              Features
+            </div>
+            <h2 className="text-4xl sm:text-5xl font-black tracking-tight">
+              Everything you need,{" "}
+              <span className="gradient-text">nothing you don't</span>
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {FEATURES.map((f) => {
+              const Icon = f.icon;
+              return (
+                <div key={f.title} className={`glass-card-hover p-6 rounded-2xl ${f.bg}`}>
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 glass`}>
+                    <Icon className={`w-5 h-5 ${f.color}`} />
+                  </div>
+                  <h3 className="font-bold text-base mb-2 text-foreground">{f.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
+      {/* ── Pass-to-unlock callout ── */}
+      <section className="py-20 px-4">
+        <div className="container max-w-3xl mx-auto">
+          <div className="glass-card p-10 text-center relative overflow-hidden">
+            <div
+              className="absolute inset-0 opacity-10"
+              style={{
+                background: "radial-gradient(ellipse at center, oklch(0.64 0.28 295), transparent 70%)"
+              }}
+            />
+            <div className="relative">
+              <Lock className="w-12 h-12 mx-auto mb-6 text-purple-400 animate-float" />
+              <h2 className="text-3xl sm:text-4xl font-black mb-4 tracking-tight">
+                No skipping. No shortcuts.
+              </h2>
+              <p className="text-muted-foreground text-lg mb-8 max-w-xl mx-auto leading-relaxed">
+                Score 80% or higher on a quiz to unlock the next topic. The system is designed to ensure you actually know the material — not just think you do.
+              </p>
+              <a
+                href={getLoginUrl()}
+                className="btn-gradient inline-flex items-center gap-2 px-8 py-4 text-base font-bold text-white rounded-full"
+              >
+                <Flame className="w-5 h-5" />
+                Start your streak today
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── CTA ── */}
+      <section className="py-24 px-4">
+        <div className="container max-w-3xl mx-auto text-center">
+          <h2 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight mb-6">
+            Your future patients{" "}
+            <span className="shimmer-text">are counting on you.</span>
+          </h2>
+          <p className="text-muted-foreground text-lg mb-10 max-w-xl mx-auto">
+            Join med students who study smarter, not harder. Free to start.
+          </p>
+          <a
+            href={getLoginUrl()}
+            className="btn-gradient-green inline-flex items-center gap-2 px-10 py-4 text-base font-bold rounded-full"
+          >
+            Get started — it's free
+            <ArrowRight className="w-4 h-4" />
+          </a>
+        </div>
+      </section>
+
       {/* ── Footer ── */}
-      <footer className="border-t border-border py-8 px-4 bg-white">
+      <footer className="border-t border-border/40 py-8 px-4">
         <div className="container flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-primary flex items-center justify-center">
-              <Activity className="w-3.5 h-3.5 text-white" />
+            <div className="w-6 h-6 rounded-lg btn-gradient flex items-center justify-center">
+              <Brain className="w-3 h-3 text-white" />
             </div>
-            <span className="font-display font-bold text-foreground">MedPass</span>
+            <span className="font-bold text-sm text-foreground">
+              Med<span className="gradient-text">Pass</span>
+            </span>
           </div>
-          <p className="text-sm text-muted-foreground">Built for med students who want to actually pass.</p>
+          <p className="text-xs text-muted-foreground">
+            © {new Date().getFullYear()} MedPass. Built for future doctors.
+          </p>
         </div>
       </footer>
     </div>

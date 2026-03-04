@@ -93,7 +93,7 @@ export default function FlashcardsPage() {
     return (
       <AppLayout>
         <div className="container py-8 flex items-center justify-center min-h-[60vh]">
-          <div className="text-muted-foreground">Loading flashcards...</div>
+          <div className="text-muted-foreground animate-pulse">Loading flashcards...</div>
         </div>
       </AppLayout>
     );
@@ -103,12 +103,12 @@ export default function FlashcardsPage() {
     return (
       <AppLayout>
         <div className="container py-8 flex flex-col items-center justify-center min-h-[60vh] text-center">
-          <div className="w-20 h-20 rounded-full bg-emerald-500/20 flex items-center justify-center mb-6">
-            <CheckCircle className="w-10 h-10 text-emerald-400" />
+          <div className="w-20 h-20 rounded-full bg-green-500/20 border border-green-500/30 flex items-center justify-center mb-6">
+            <CheckCircle className="w-10 h-10 text-green-400" />
           </div>
-          <h2 className="text-3xl font-display font-bold text-foreground mb-2">Deck Complete!</h2>
+          <h2 className="text-3xl font-black mb-2 gradient-text-green">Deck Complete! 🎉</h2>
           <p className="text-muted-foreground mb-2">You reviewed all {totalCards} cards.</p>
-          <p className="text-lg font-semibold text-emerald-400 mb-8">
+          <p className="text-lg font-bold text-green-400 mb-8">
             {knownCount}/{totalCards} known ({Math.round((knownCount / totalCards) * 100)}%)
           </p>
           <div className="flex gap-3">
@@ -145,20 +145,18 @@ export default function FlashcardsPage() {
         <div className="flashcard-container mb-6" style={{ height: "340px" }}>
           <div className={cn("flashcard-inner", isFlipped && "flipped", swipeClass)}>
             {/* Front */}
-            <div
-              className="flashcard-front bg-card border border-border flex flex-col items-center justify-center p-8 cursor-pointer select-none"
+            <div className="flashcard-front glass-card flex flex-col items-center justify-center p-8 cursor-pointer select-none border border-purple-500/20 hover:border-purple-500/40 transition-colors"
               onClick={() => setIsFlipped(true)}
             >
-              <Badge variant="secondary" className="mb-4 text-xs">Question</Badge>
-              <p className="text-xl font-medium text-foreground text-center leading-relaxed">{currentCard?.front}</p>
-              {currentCard?.hint && (
+              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-purple-500/20 text-purple-400 border border-purple-500/30 font-semibold">Question</span>
+              <p className="text-xl font-semibold text-foreground text-center leading-relaxed">{currentCard?.front}</p>            {currentCard?.hint && (
                 <p className="mt-4 text-sm text-muted-foreground text-center italic">Hint: {currentCard.hint}</p>
               )}
               <p className="mt-6 text-xs text-muted-foreground">Tap to reveal answer</p>
             </div>
             {/* Back */}
-            <div className="flashcard-back bg-primary/10 border border-primary/30 flex flex-col items-center justify-center p-8 select-none">
-              <Badge className="mb-4 text-xs bg-primary/20 text-primary border-primary/30">Answer</Badge>
+            <div className="flashcard-back glass-card flex flex-col items-center justify-center p-8 select-none border border-green-500/30" style={{background: 'oklch(0.13 0.022 280 / 0.95)'}}>
+              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-green-500/20 text-green-400 border border-green-500/30 font-semibold">Answer</span>
               <p className="text-lg text-foreground text-center leading-relaxed">{currentCard?.back}</p>
               {transcription && (
                 <div className="mt-4 p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 w-full">
@@ -195,14 +193,14 @@ export default function FlashcardsPage() {
             <Button
               size="lg"
               variant="outline"
-              className="flex-1 max-w-[180px] border-red-500/40 text-red-400 hover:bg-red-500/10 hover:text-red-400"
+              className="flex-1 max-w-[180px] border-red-500/40 text-red-400 hover:bg-red-500/10 hover:text-red-400 glass"
               onClick={() => handleAnswer(false)}
             >
               <ThumbsDown className="w-5 h-5 mr-2" /> Still Learning
             </Button>
             <Button
               size="lg"
-              className="flex-1 max-w-[180px] bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="flex-1 max-w-[180px] bg-green-600 hover:bg-green-700 text-white font-bold"
               onClick={() => handleAnswer(true)}
             >
               <ThumbsUp className="w-5 h-5 mr-2" /> Got It!
@@ -215,7 +213,7 @@ export default function FlashcardsPage() {
           {flashcards.slice(Math.max(0, currentIndex - 4), Math.min(totalCards, currentIndex + 5)).map((_, i) => {
             const idx = Math.max(0, currentIndex - 4) + i;
             return (
-              <div key={idx} className={cn("rounded-full transition-all", idx === currentIndex ? "w-4 h-2 bg-primary" : "w-2 h-2 bg-muted")} />
+              <div key={idx} className={cn("rounded-full transition-all", idx === currentIndex ? "w-4 h-2 bg-purple-500" : "w-2 h-2 bg-secondary")} />
             );
           })}
         </div>
