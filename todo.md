@@ -76,3 +76,6 @@
 - [x] Parse mcat_all_topics_content.md.pdf and extract flashcards + quiz questions
 - [x] Map all content to correct topic IDs in the database
 - [x] Bulk-insert all flashcards and quiz questions
+
+## Content Upload (mcat_master_final.md)
+- [x] Load 501 flashcards and 290 quiz questions from mcat_master_final.md into correct topics

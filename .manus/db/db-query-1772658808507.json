@@ -1,0 +1,60 @@
+{
+  "query": "\nSELECT t.name, COUNT(DISTINCT f.id) as flashcards, COUNT(DISTINCT q.id) as quiz_questions\nFROM topics t\nLEFT JOIN flashcards f ON f.topicId = t.id\nLEFT JOIN quiz_questions q ON q.topicId = t.id\nWHERE t.id IN (30001, 30002, 30003, 30004, 30005, 30006, 30007, 30008, 30010, 30011)\nGROUP BY t.id, t.name\nORDER BY t.id;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute \nSELECT t.name, COUNT(DISTINCT f.id) as flashcards, COUNT(DISTINCT q.id) as quiz_questions\nFROM topics t\nLEFT JOIN flashcards f ON f.topicId = t.id\nLEFT JOIN quiz_questions q ON q.topicId = t.id\nWHERE t.id IN (30001, 30002, 30003, 30004, 30005, 30006, 30007, 30008, 30010, 30011)\nGROUP BY t.id, t.name\nORDER BY t.id;\n",
+  "rows": [
+    {
+      "name": "Proteins & Amino Acids",
+      "flashcards": "50",
+      "quiz_questions": "31"
+    },
+    {
+      "name": "DNA Replication & Transcription",
+      "flashcards": "51",
+      "quiz_questions": "31"
+    },
+    {
+      "name": "Cell Structure & Organelles",
+      "flashcards": "50",
+      "quiz_questions": "28"
+    },
+    {
+      "name": "Nervous & Endocrine Systems",
+      "flashcards": "50",
+      "quiz_questions": "31"
+    },
+    {
+      "name": "Circulatory & Respiratory",
+      "flashcards": "50",
+      "quiz_questions": "30"
+    },
+    {
+      "name": "Genetics & Heredity",
+      "flashcards": "50",
+      "quiz_questions": "27"
+    },
+    {
+      "name": "Prokaryotes & Viruses",
+      "flashcards": "49",
+      "quiz_questions": "26"
+    },
+    {
+      "name": "Cell Division & Differentiation",
+      "flashcards": "50",
+      "quiz_questions": "26"
+    },
+    {
+      "name": "Enzyme Kinetics",
+      "flashcards": "51",
+      "quiz_questions": "31"
+    },
+    {
+      "name": "Metabolic Pathways",
+      "flashcards": "50",
+      "quiz_questions": "29"
+    }
+  ],
+  "messages": [],
+  "stdout": "name\tflashcards\tquiz_questions\nProteins & Amino Acids\t50\t31\nDNA Replication & Transcription\t51\t31\nCell Structure & Organelles\t50\t28\nNervous & Endocrine Systems\t50\t31\nCirculatory & Respiratory\t50\t30\nGenetics & Heredity\t50\t27\nProkaryotes & Viruses\t49\t26\nCell Division & Differentiation\t50\t26\nEnzyme Kinetics\t51\t31\nMetabolic Pathways\t50\t29\n",
+  "stderr": "",
+  "execution_time_ms": 371
+}
