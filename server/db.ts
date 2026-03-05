@@ -50,6 +50,7 @@ import {
   customDeckCards,
   groupStudyChallenges,
   groupStudyChallengeProgress,
+  practiceExamAttempts,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -3768,4 +3769,255 @@ export async function bulkImportFromCSV(rows: {
     }
   }
   return { questions: qCount, flashcards: fcCount, errors };
+}
+
+// ─────────────────────────────────────────────
+// Practice Exam Helpers
+// ─────────────────────────────────────────────
+
+import * as fs from "fs";
+import * as path from "path";
+
+export function loadExamData(examId: string) {
+  const filePath = path.join(__dirname, "data/exams", `medpass_${examId}.json`);
+  if (!fs.existsSync(filePath)) return null;
+  const raw = fs.readFileSync(filePath, "utf-8");
+  return JSON.parse(raw);
+}
+
+export function loadAllExamMeta() {
+  const examsDir = path.join(__dirname, "data/exams");
+  const files = fs.readdirSync(examsDir).filter(f => f.endsWith(".json")).sort();
+  return files.map(f => {
+    const raw = JSON.parse(fs.readFileSync(path.join(examsDir, f), "utf-8"));
+    return {
+      examId: raw.exam_id as string,
+      examName: raw.exam_name as string,
+      totalQuestions: raw.total_questions as number,
+      totalTimeMinutes: raw.total_time_minutes as number,
+      sections: (raw.sections as any[]).map((s: any) => ({
+        sectionCode: s.section_code,
+        sectionName: s.section_name,
+        timeMinutes: s.time_minutes,
+        totalQuestions: s.total_questions,
+      })),
+    };
+  });
+}
+
+export async function getExamAttempt(userId: number, examId: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db
+    .select()
+    .from(practiceExamAttempts)
+    .where(and(eq(practiceExamAttempts.userId, userId), eq(practiceExamAttempts.examId, examId)))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function getAllExamAttempts(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(practiceExamAttempts)
+    .where(eq(practiceExamAttempts.userId, userId))
+    .orderBy(desc(practiceExamAttempts.startedAt));
+}
+
+export async function startExamAttempt(userId: number, examId: string, sectionTimeRemaining: number[]) {
+  const db = await getDb();
+  if (!db) return null;
+  // Check if an attempt already exists
+  const existing = await getExamAttempt(userId, examId);
+  if (existing) return existing;
+  await db.insert(practiceExamAttempts).values({
+    userId,
+    examId,
+    status: "in_progress",
+    answers: "{}",
+    flaggedQuestions: "[]",
+    sectionTimeRemaining: JSON.stringify(sectionTimeRemaining),
+    startedAt: new Date(),
+  });
+  return getExamAttempt(userId, examId);
+}
+
+export async function saveExamProgress(
+  userId: number,
+  examId: string,
+  data: {
+    currentSectionIndex?: number;
+    currentQuestionIndex?: number;
+    answers?: Record<string, string>;
+    flaggedQuestions?: string[];
+    sectionTimeRemaining?: number[];
+    isPaused?: boolean;
+    pausedAt?: Date | null;
+  }
+) {
+  const db = await getDb();
+  if (!db) return;
+  const update: Record<string, any> = {};
+  if (data.currentSectionIndex !== undefined) update.currentSectionIndex = data.currentSectionIndex;
+  if (data.currentQuestionIndex !== undefined) update.currentQuestionIndex = data.currentQuestionIndex;
+  if (data.answers !== undefined) update.answers = JSON.stringify(data.answers);
+  if (data.flaggedQuestions !== undefined) update.flaggedQuestions = JSON.stringify(data.flaggedQuestions);
+  if (data.sectionTimeRemaining !== undefined) update.sectionTimeRemaining = JSON.stringify(data.sectionTimeRemaining);
+  if (data.isPaused !== undefined) update.isPaused = data.isPaused;
+  if (data.pausedAt !== undefined) update.pausedAt = data.pausedAt;
+  await db
+    .update(practiceExamAttempts)
+    .set(update)
+    .where(and(eq(practiceExamAttempts.userId, userId), eq(practiceExamAttempts.examId, examId)));
+}
+
+// Score conversion table per section
+function rawPctToScaled(pct: number): number {
+  if (pct >= 96) return 132;
+  if (pct >= 90) return 131;
+  if (pct >= 85) return 130;
+  if (pct >= 80) return 129;
+  if (pct >= 74) return 128;
+  if (pct >= 68) return 127;
+  if (pct >= 62) return 126;
+  if (pct >= 56) return 125;
+  if (pct >= 50) return 124;
+  if (pct >= 44) return 123;
+  if (pct >= 38) return 122;
+  if (pct >= 32) return 121;
+  if (pct >= 26) return 120;
+  if (pct >= 20) return 119;
+  return 118;
+}
+
+// Percentile mapping for total score
+const PERCENTILE_MAP: [number, number][] = [
+  [528, 100], [524, 99], [520, 97], [516, 92], [514, 88],
+  [511, 80], [508, 69], [505, 57], [502, 44], [499, 32],
+  [496, 21], [492, 11], [488, 5], [484, 2], [472, 1],
+];
+
+function totalScoreToPercentile(score: number): number {
+  for (let i = 0; i < PERCENTILE_MAP.length - 1; i++) {
+    const [s1, p1] = PERCENTILE_MAP[i];
+    const [s2, p2] = PERCENTILE_MAP[i + 1];
+    if (score >= s2 && score <= s1) {
+      // linear interpolation
+      const t = (score - s2) / (s1 - s2);
+      return Math.round(p2 + t * (p1 - p2));
+    }
+  }
+  if (score >= 528) return 100;
+  return 1;
+}
+
+export function computeScoreReport(examData: any, answers: Record<string, string>) {
+  const sectionResults: any[] = [];
+  const topicMap: Record<string, { section: string; total: number; correct: number }> = {};
+
+  for (const section of examData.sections) {
+    let sectionTotal = 0;
+    let sectionCorrect = 0;
+    const questionResults: any[] = [];
+
+    const processQuestion = (q: any, passageText?: string, passageId?: string) => {
+      const userAnswer = answers[q.question_id] ?? null;
+      const correct = userAnswer === q.answer;
+      sectionTotal++;
+      if (correct) sectionCorrect++;
+      const topic = q.topic || "General";
+      if (!topicMap[topic]) topicMap[topic] = { section: section.section_code, total: 0, correct: 0 };
+      topicMap[topic].total++;
+      if (correct) topicMap[topic].correct++;
+      questionResults.push({
+        questionId: q.question_id,
+        questionNumber: q.question_number,
+        questionText: q.question,
+        choices: q.choices,
+        correctAnswer: q.answer,
+        userAnswer,
+        isCorrect: correct,
+        explanation: q.explanation,
+        topic,
+        difficulty: q.difficulty,
+        passageText: passageText ?? null,
+        passageId: passageId ?? null,
+      });
+    };
+
+    for (const item of section.items) {
+      if (item.type === "passage") {
+        for (const q of item.questions) {
+          processQuestion(q, item.passage_text, item.passage_id);
+        }
+      } else {
+        // standalone group
+        for (const q of (item.questions || [item])) {
+          processQuestion(q);
+        }
+      }
+    }
+
+    const pct = sectionTotal > 0 ? (sectionCorrect / sectionTotal) * 100 : 0;
+    const scaledScore = rawPctToScaled(pct);
+    sectionResults.push({
+      sectionCode: section.section_code,
+      sectionName: section.section_name,
+      rawCorrect: sectionCorrect,
+      rawTotal: sectionTotal,
+      pctCorrect: Math.round(pct),
+      scaledScore,
+      questions: questionResults,
+    });
+  }
+
+  const totalScaled = sectionResults.reduce((s, r) => s + r.scaledScore, 0);
+  const percentile = totalScoreToPercentile(totalScaled);
+
+  const topicBreakdown = Object.entries(topicMap).map(([topic, d]) => ({
+    topic,
+    section: d.section,
+    total: d.total,
+    correct: d.correct,
+    accuracy: d.total > 0 ? Math.round((d.correct / d.total) * 100) : 0,
+  })).sort((a, b) => a.accuracy - b.accuracy);
+
+  return {
+    totalScaled,
+    percentile,
+    sections: sectionResults,
+    topicBreakdown,
+  };
+}
+
+export async function completeExamAttempt(
+  userId: number,
+  examId: string,
+  answers: Record<string, string>,
+  examData: any
+) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const scoreReport = computeScoreReport(examData, answers);
+  const now = new Date();
+
+  // Determine XP to award
+  const allAttempts = await getAllExamAttempts(userId);
+  const completedCount = allAttempts.filter((a: any) => a.status === "completed").length;
+  const xpToAward = completedCount === 0 ? 500 : 250;
+
+  await db
+    .update(practiceExamAttempts)
+    .set({
+      status: "completed",
+      completedAt: now,
+      answers: JSON.stringify(answers),
+      scoreReport: JSON.stringify(scoreReport),
+      xpAwarded: xpToAward,
+    })
+    .where(and(eq(practiceExamAttempts.userId, userId), eq(practiceExamAttempts.examId, examId)));
+
+  return { scoreReport, xpAwarded: xpToAward, completedCount: completedCount + 1 };
 }

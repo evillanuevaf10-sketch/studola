@@ -151,3 +151,67 @@ describe("protected routes", () => {
     await expect(caller.flashcards.savePosition({ topicId: 1, cardIndex: 5 })).rejects.toThrow();
   });
 });
+
+// ─── Practice Exams Tests ─────────────────────────────────────────────────────
+describe("practiceExams.listExams", () => {
+  it("returns all 15 exam metadata entries", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    const exams = await caller.practiceExams.listExams();
+    expect(Array.isArray(exams)).toBe(true);
+    expect(exams.length).toBe(15);
+  });
+
+  it("each exam has required fields", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    const exams = await caller.practiceExams.listExams();
+    for (const exam of exams) {
+      expect(exam).toHaveProperty("examId");
+      expect(exam).toHaveProperty("examName");
+      expect(exam).toHaveProperty("totalQuestions");
+      expect(exam).toHaveProperty("totalTimeMinutes");
+      expect(Array.isArray(exam.sections)).toBe(true);
+      expect(exam.sections.length).toBe(4);
+    }
+  });
+});
+
+describe("practiceExams.getExamData", () => {
+  it("returns full exam data for exam_1", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    const exam = await caller.practiceExams.getExamData({ examId: "exam_1" });
+    expect(exam).toBeTruthy();
+    expect(exam).toHaveProperty("sections");
+    expect(Array.isArray(exam.sections)).toBe(true);
+  });
+
+  it("throws NOT_FOUND for a non-existent exam", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.practiceExams.getExamData({ examId: "exam_999" })).rejects.toThrow();
+  });
+});
+
+describe("practiceExams protected routes", () => {
+  it("throws UNAUTHORIZED when accessing getAttempt without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.practiceExams.getAttempt({ examId: "exam_1" })).rejects.toThrow();
+  });
+
+  it("throws UNAUTHORIZED when accessing getAllAttempts without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.practiceExams.getAllAttempts()).rejects.toThrow();
+  });
+
+  it("throws UNAUTHORIZED when starting an exam without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(
+      caller.practiceExams.startExam({ examId: "exam_1", sectionTimeRemaining: [95, 90, 95, 90] })
+    ).rejects.toThrow();
+  });
+});

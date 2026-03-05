@@ -29,6 +29,9 @@ import SRSReviewPage from "./pages/SRSReviewPage";
 import SharedDeckPage from "./pages/SharedDeckPage";
 import CustomDecksPage from "./pages/CustomDecksPage";
 import FlashcardSearchPage from "./pages/FlashcardSearchPage";
+import PracticeExamsPage from "./pages/PracticeExamsPage";
+import PracticeExamTakePage from "./pages/PracticeExamTakePage";
+import PracticeExamResultsPage from "./pages/PracticeExamResultsPage";
 import DueCardNotifier from "./components/DueCardNotifier";
 function Router() {
   return (
@@ -58,6 +61,9 @@ function Router() {
       <Route path="/deck/:token" component={SharedDeckPage} />
       <Route path="/my-decks" component={CustomDecksPage} />
       <Route path="/flashcard-search" component={FlashcardSearchPage} />
+      <Route path="/practice-exams" component={PracticeExamsPage} />
+      <Route path="/practice-exams/:examId/take" component={PracticeExamTakePage} />
+      <Route path="/practice-exams/:examId/results" component={PracticeExamResultsPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

@@ -681,3 +681,23 @@ export const groupStudyChallengeProgress = mysqlTable("group_study_challenge_pro
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 export type GroupStudyChallengeProgress = typeof groupStudyChallengeProgress.$inferSelect;
+
+// Practice Exam Attempts
+export const practiceExamAttempts = mysqlTable("practice_exam_attempts", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  examId: varchar("examId", { length: 32 }).notNull(), // e.g. "exam_1"
+  status: mysqlEnum("status", ["not_started", "in_progress", "completed"]).default("not_started").notNull(),
+  currentSectionIndex: int("currentSectionIndex").default(0).notNull(),
+  currentQuestionIndex: int("currentQuestionIndex").default(0).notNull(),
+  answers: text("answers").default("{}").notNull(), // JSON: { questionId: "A"|"B"|"C"|"D" }
+  flaggedQuestions: text("flaggedQuestions").default("[]").notNull(), // JSON: string[]
+  sectionTimeRemaining: text("sectionTimeRemaining").default("[]").notNull(), // JSON: number[] (seconds)
+  isPaused: boolean("isPaused").default(false).notNull(),
+  pausedAt: timestamp("pausedAt"),
+  startedAt: timestamp("startedAt").defaultNow().notNull(),
+  completedAt: timestamp("completedAt"),
+  scoreReport: text("scoreReport"), // JSON: full score report object
+  xpAwarded: int("xpAwarded").default(0).notNull(),
+});
+export type PracticeExamAttempt = typeof practiceExamAttempts.$inferSelect;

@@ -1,0 +1,17 @@
+{
+  "query": "CREATE TABLE `practice_exam_attempts` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`userId` int NOT NULL,\n\t`examId` varchar(32) NOT NULL,\n\t`status` enum('not_started','in_progress','completed') NOT NULL DEFAULT 'not_started',\n\t`currentSectionIndex` int NOT NULL DEFAULT 0,\n\t`currentQuestionIndex` int NOT NULL DEFAULT 0,\n\t`answers` text NOT NULL DEFAULT ('{}'),\n\t`flaggedQuestions` text NOT NULL DEFAULT ('[]'),\n\t`sectionTimeRemaining` text NOT NULL DEFAULT ('[]'),\n\t`isPaused` boolean NOT NULL DEFAULT false,\n\t`pausedAt` timestamp,\n\t`startedAt` timestamp NOT NULL DEFAULT (now()),\n\t`completedAt` timestamp,\n\t`scoreReport` text,\n\t`xpAwarded` int NOT NULL DEFAULT 0,\n\tCONSTRAINT `practice_exam_attempts_id` PRIMARY KEY(`id`)\n);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute CREATE TABLE `practice_exam_attempts` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`userId` int NOT NULL,\n\t`examId` varchar(32) NOT NULL,\n\t`status` enum('not_started','in_progress','completed') NOT NULL DEFAULT 'not_started',\n\t`currentSectionIndex` int NOT NULL DEFAULT 0,\n\t`currentQuestionIndex` int NOT NULL DEFAULT 0,\n\t`answers` text NOT NULL DEFAULT ('{}'),\n\t`flaggedQuestions` text NOT NULL DEFAULT ('[]'),\n\t`sectionTimeRemaining` text NOT NULL DEFAULT ('[]'),\n\t`isPaused` boolean NOT NULL DEFAULT false,\n\t`pausedAt` timestamp,\n\t`startedAt` timestamp NOT NULL DEFAULT (now()),\n\t`completedAt` timestamp,\n\t`scoreReport` text,\n\t`xpAwarded` int NOT NULL DEFAULT 0,\n\tCONSTRAINT `practice_exam_attempts_id` PRIMARY KEY(`id`)\n);",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1064 (42000) at line 1: You have an error in your SQL syntax; check the manual that corresponds to your TiDB version for the right syntax to use line 8 column 39 near \"'{}'),",
+    "\t`flaggedQuestions` text NOT NULL DEFAULT ('[]'),",
+    "\t`sectionTimeRemaining` text NOT NULL DEFAULT ('[]'),",
+    "\t`isPaused` boolean NOT NULL DEFAULT false,",
+    "\t`pausedAt` timestamp,",
+    "\t`startedAt` timestamp NOT NULL DEFAULT (now()),",
+    "\t`completedAt` timestamp,",
+    "\t`scoreReport` text,",
+    "\t`xpAwarded` int NOT NULL DEFAULT 0,",
+    "\tCONSTRAINT `practice_exam_attempts_id` PRIMARY KEY(`id`"
+  ]
+}

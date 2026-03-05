@@ -176,6 +176,13 @@
       "when": 1772745849905,
       "tag": "0024_slimy_sandman",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "5",
+      "when": 1772748993206,
+      "tag": "0025_sour_warpath",
+      "breakpoints": true
     }
   ]
 }

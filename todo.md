@@ -523,3 +523,19 @@
 - [x] Redesign as a live D:H:M:S ticker using setInterval, updating every second
 - [x] Show days, hours, minutes, seconds in individual labeled boxes
 - [x] Teal gradient background (>30 days), amber (≤30 days), red (≤7 days), red-orange (exam day)
+
+## Practice Exams Feature
+- [x] DB: practice_exam_attempts table (userId, examId, status, answers JSON, flaggedQuestions JSON, sectionTimeRemaining JSON, startedAt, completedAt, scoreReport JSON, pausedAt)
+- [x] 15 exam JSON files served from server/data/exams/
+- [x] Backend: startExam / resumeExam procedure
+- [x] Backend: autoSaveAnswers procedure (auto-save every 30s)
+- [x] Backend: completeExam procedure (compute score report, award XP + badges)
+- [x] Backend: getExamAttempt procedure
+- [x] Backend: getAllAttempts procedure (for landing page grid)
+- [x] /practice-exams landing page — 15 exam cards grid with status, best score, score trend chart
+- [x] /practice-exams/:examId/take — full timed exam UI (section timer, question navigator, passage rendering, auto-save, pause, section break screens)
+- [x] /practice-exams/:examId/results — score report (composite, section breakdown, topic accuracy, question review with explanations, weak-area CTA)
+- [x] Nav: Practice Exams added to Study group in AppLayout
+- [x] Dashboard: dark Practice Exams CTA card between Daily Challenge/AI Tutor and Weak-Area Diagnostic
+- [x] XP: 500 XP for first exam, 250 XP for subsequent
+- [x] Badges: "Test Day Ready" (1st exam), "Exam Warrior" (5 exams), "Exam Master" (15 exams)

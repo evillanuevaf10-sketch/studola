@@ -6,7 +6,7 @@ import { useState, useRef } from "react";
 import {
   BookOpen, Flame, Star, Trophy, ChevronRight, CheckCircle, Zap, Brain,
   Sparkles, PlayCircle, ArrowRight, Lock, CalendarDays, Swords, X, ChevronLeft, Bookmark,
-  AlertTriangle, Target, TrendingUp, BarChart3
+  AlertTriangle, Target, TrendingUp, BarChart3, ClipboardList
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -823,6 +823,25 @@ export default function Dashboard() {
             </div>
           </button>
         </div>
+
+        {/* Practice Exams CTA */}
+        <button
+          onClick={() => navigate("/practice-exams")}
+          className="w-full mb-6 rounded-2xl p-5 text-left border bg-gradient-to-r from-slate-900 to-slate-800 border-slate-700 hover:border-slate-500 transition-all shadow-sm hover:shadow-lg group"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                <ClipboardList className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <p className="font-bold text-sm text-white">Full-Length Practice Exams</p>
+                <p className="text-xs text-slate-400">15 MCAT exams · 230 questions each · Timed & scored</p>
+              </div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all shrink-0" />
+          </div>
+        </button>
 
         {/* Weak-Area Diagnostic Engine */}
         {weakAreaStats && weakAreaStats.length > 0 && (

@@ -219,9 +219,15 @@ import {
   deleteFlashcard,
   getFlashcardsForAdmin,
   bulkImportFromCSV,
+  loadExamData,
+  loadAllExamMeta,
+  getExamAttempt,
+  getAllExamAttempts,
+  startExamAttempt,
+  saveExamProgress,
+  completeExamAttempt,
 } from "./db";
 import { storagePut } from "./storage";
-
 export const appRouter = router({
   system: systemRouter,
 
@@ -2144,6 +2150,87 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const me = await getUserByOpenId(ctx.user.openId);
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
         return getMonthlyWrapped(me.id, input.month);
+      }),
+  }),
+  practiceExams: router({
+    listExams: publicProcedure.query(async () => {
+      return loadAllExamMeta();
+    }),
+    getExamData: publicProcedure
+      .input(z.object({ examId: z.string() }))
+      .query(async ({ input }) => {
+        const data = loadExamData(input.examId);
+        if (!data) throw new TRPCError({ code: "NOT_FOUND", message: "Exam not found" });
+        return data;
+      }),
+    getAttempt: protectedProcedure
+      .input(z.object({ examId: z.string() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getExamAttempt(me.id, input.examId);
+      }),
+    getAllAttempts: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getAllExamAttempts(me.id);
+    }),
+    startExam: protectedProcedure
+      .input(z.object({ examId: z.string(), sectionTimeRemaining: z.array(z.number()) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return startExamAttempt(me.id, input.examId, input.sectionTimeRemaining);
+      }),
+    saveProgress: protectedProcedure
+      .input(z.object({
+        examId: z.string(),
+        currentSectionIndex: z.number().optional(),
+        currentQuestionIndex: z.number().optional(),
+        answers: z.record(z.string(), z.string()).optional(),
+        flaggedQuestions: z.array(z.string()).optional(),
+        sectionTimeRemaining: z.array(z.number()).optional(),
+        isPaused: z.boolean().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const { examId, ...rest } = input;
+        await saveExamProgress(me.id, examId, rest);
+        return { ok: true };
+      }),
+    completeExam: protectedProcedure
+      .input(z.object({
+        examId: z.string(),
+        answers: z.record(z.string(), z.string()),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const examData = loadExamData(input.examId);
+        if (!examData) throw new TRPCError({ code: "NOT_FOUND", message: "Exam not found" });
+        const result = await completeExamAttempt(me.id, input.examId, input.answers as Record<string, string>, examData);
+        // Award XP
+        if (result.xpAwarded > 0) {
+          await updateUserXP(me.id, result.xpAwarded);
+        }
+        // Award badges based on completed count
+        const badgeMap: Record<number, string> = { 1: "Test Day Ready", 5: "Exam Warrior", 15: "Exam Master" };
+        const badgeName = badgeMap[result.completedCount];
+        let newBadge = null;
+        if (badgeName) {
+          const allBadges = await getAllBadges();
+          const badge = allBadges.find((b: any) => b.name === badgeName);
+          if (badge) {
+            const userBadges = await getUserBadges(me.id);
+            const alreadyHas = userBadges.some((ub: any) => ub.badgeId === badge.id);
+            if (!alreadyHas) {
+              await awardBadge(me.id, String(badge.id));
+              newBadge = badge;
+            }
+          }
+        }
+        return { scoreReport: result.scoreReport, xpAwarded: result.xpAwarded, newBadge };
       }),
   }),
 });
