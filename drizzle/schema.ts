@@ -619,3 +619,15 @@ export const sharedDecks = mysqlTable("shared_decks", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 export type SharedDeck = typeof sharedDecks.$inferSelect;
+
+// ─── Score Prediction Snapshots ───────────────────────────────────────────────
+export const scorePredictionSnapshots = mysqlTable("score_prediction_snapshots", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  snapshotDate: varchar("snapshotDate", { length: 10 }).notNull(), // YYYY-MM-DD
+  composite: int("composite").notNull(),
+  bandLow: int("bandLow").notNull(),
+  bandHigh: int("bandHigh").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type ScorePredictionSnapshot = typeof scorePredictionSnapshots.$inferSelect;

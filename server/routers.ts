@@ -196,6 +196,9 @@ import {
   getFocusZone,
   getWeakAreaDrillQuestions,
   getScorePrediction,
+  saveScoreSnapshot,
+  getScoreHistory,
+  getTopicAccuracyForUser,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -438,6 +441,13 @@ export const appRouter = router({
         const result = await addXPWithCombo(ctx.user.id, baseXp, passed);
         await updateStreakWithFreeze(ctx.user.id);
         const newBadges = await checkAndAwardBadges(ctx.user.id);
+        // Save score snapshot (fire-and-forget, non-blocking)
+        saveScoreSnapshot(ctx.user.id).catch(() => {});
+        // Weak-area drop detection
+        const topicAccuracy = await getTopicAccuracyForUser(ctx.user.id, input.topicId);
+        const weakAreaAlert = topicAccuracy && topicAccuracy.accuracy < 50 && topicAccuracy.totalAttempts >= 2
+          ? { topicName: topicAccuracy.topicName, accuracy: topicAccuracy.accuracy }
+          : null;
         return {
           score,
           passed,
@@ -448,6 +458,7 @@ export const appRouter = router({
           perAnswerXp,
           completionXp,
           newBadges,
+          weakAreaAlert,
         };
       }),
     history: protectedProcedure.input(z.object({ topicId: z.number() })).query(async ({ input, ctx }) => {
@@ -1816,6 +1827,11 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
       const examDate = await getExamDate(me.id);
       return getScorePrediction(me.id, examDate);
+    }),
+    history: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getScoreHistory(me.id);
     }),
   }),
   // ── Shared Decks ──────────────────────────────────────────────────────────

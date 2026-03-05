@@ -462,3 +462,15 @@
 - [x] Dashboard: Score Predictor widget showing projected band (e.g. "508–513") with confidence bar
 - [x] Widget: section breakdown (B/B, C/P, P/S, CARS) with per-section accuracy
 - [x] Widget: shown only when user has enough data (≥20 questions answered)
+
+## Score Predictor History Graph
+- [x] DB: score_prediction_snapshots table (userId, composite, bandLow, bandHigh, snapshotDate)
+- [x] Backend: saveScoreSnapshot — called after quiz completion, stores today's composite if not already stored
+- [x] Backend: getScoreHistory — returns last 30 daily snapshots for the user
+- [x] Dashboard: replace static confidence bar with a 30-day trend line chart (Recharts AreaChart)
+- [x] Chart: shows composite score over time with band shading, only visible when ≥3 snapshots exist; fallback bar shown otherwise
+
+## Weak-Area Drop Notifications
+- [x] Backend: after saveQuizAttempt, compute new topic accuracy; if it drops below 50%, return a warning flag in the quiz result
+- [x] QuizPage / quiz completion handler: read the flag and fire a sonner toast with topic name, new accuracy, and "Drill Now" button
+- [x] "Drill Now" toast action: navigates to /dashboard?drill=1 which auto-opens the WeakAreaDrillModal via useEffect

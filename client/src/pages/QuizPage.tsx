@@ -28,7 +28,7 @@ export default function QuizPage() {
   const [showExplanation, setShowExplanation] = useState(false);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [quizDone, setQuizDone] = useState(false);
-  const [result, setResult] = useState<{ score: number; passed: boolean; xpGain: number; newBadges: string[] } | null>(null);
+  const [result, setResult] = useState<{ score: number; passed: boolean; xpGain: number; newBadges: string[]; weakAreaAlert?: { topicName: string; accuracy: number } | null } | null>(null);
   const [answerAnim, setAnswerAnim] = useState<"correct" | "wrong" | null>(null);
 
   const currentQuestion = questions?.[currentIndex];
@@ -70,6 +70,18 @@ export default function QuizPage() {
         utils.progress.all.invalidate();
         if (res.newBadges.length > 0) {
           toast.success(`New badge unlocked: ${res.newBadges[0]}! 🏆`);
+        }
+        if (res.weakAreaAlert) {
+          toast.warning(
+            `Your score on ${res.weakAreaAlert.topicName} dropped to ${res.weakAreaAlert.accuracy}% — drill it now?`,
+            {
+              duration: 8000,
+              action: {
+                label: "Drill Now",
+                onClick: () => navigate("/dashboard?drill=1"),
+              },
+            }
+          );
         }
       } catch {
         toast.error("Failed to submit quiz");

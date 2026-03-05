@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE `score_prediction_snapshots` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`userId` int NOT NULL,\n\t`snapshotDate` varchar(10) NOT NULL,\n\t`composite` int NOT NULL,\n\t`bandLow` int NOT NULL,\n\t`bandHigh` int NOT NULL,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `score_prediction_snapshots_id` PRIMARY KEY(`id`)\n);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute CREATE TABLE `score_prediction_snapshots` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`userId` int NOT NULL,\n\t`snapshotDate` varchar(10) NOT NULL,\n\t`composite` int NOT NULL,\n\t`bandLow` int NOT NULL,\n\t`bandHigh` int NOT NULL,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `score_prediction_snapshots_id` PRIMARY KEY(`id`)\n);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 178
+}

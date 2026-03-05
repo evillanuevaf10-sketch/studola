@@ -11,6 +11,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, Area, AreaChart } from "recharts";
+import { useEffect } from "react";
 
 // ─── Daily Challenge Modal ────────────────────────────────────────────────────
 function DailyChallengeModal({ onClose }: { onClose: () => void }) {
@@ -336,9 +338,20 @@ export default function Dashboard() {
   const { data: focusZone } = trpc.weakArea.focusZone.useQuery();
   const { data: weakAreaStats } = trpc.weakArea.stats.useQuery();
   const { data: scorePrediction } = trpc.scorePrediction.get.useQuery();
+  const { data: scoreHistory } = trpc.scorePrediction.history.useQuery();
 
   const [showChallenge, setShowChallenge] = useState(false);
   const [showDrill, setShowDrill] = useState(false);
+
+  // Auto-open drill modal when redirected from weak-area toast
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("drill") === "1") {
+      setShowDrill(true);
+      // Clean up the URL without triggering a navigation
+      window.history.replaceState({}, "", "/dashboard");
+    }
+  }, []);
 
   // Exam countdown
   const daysUntilExam = (() => {
@@ -786,20 +799,53 @@ export default function Dashboard() {
                 <p className="text-xs text-blue-500 font-semibold">Projected MCAT Range</p>
               </div>
             </div>
-            {/* Confidence band bar */}
-            <div className="relative mb-4">
-              <div className="w-full h-3 bg-blue-100 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-blue-400 to-indigo-500 rounded-full transition-all"
-                  style={{ width: `${((scorePrediction.composite - 472) / 56) * 100}%` }}
-                />
+            {/* 30-day trend line or fallback bar */}
+            {scoreHistory && scoreHistory.length >= 3 ? (
+              <div className="mb-4">
+                <p className="text-[10px] text-muted-foreground mb-1 font-semibold uppercase tracking-wide">30-Day Trajectory</p>
+                <ResponsiveContainer width="100%" height={100}>
+                  <AreaChart data={scoreHistory.map((s) => ({ date: s.snapshotDate.slice(5), score: s.composite, low: s.bandLow, high: s.bandHigh }))} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.25} />
+                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <XAxis dataKey="date" tick={{ fontSize: 9, fill: "#94a3b8" }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
+                    <YAxis domain={[472, 528]} tick={{ fontSize: 9, fill: "#94a3b8" }} tickLine={false} axisLine={false} />
+                    <Tooltip
+                      contentStyle={{ fontSize: 11, borderRadius: 8, border: "1px solid #e2e8f0", padding: "4px 8px" }}
+                      formatter={(v: number) => [v, "Score"]}
+                      labelFormatter={(l) => `Date: ${l}`}
+                    />
+                    <ReferenceLine y={500} stroke="#cbd5e1" strokeDasharray="3 3" />
+                    <Area type="monotone" dataKey="score" stroke="#3b82f6" strokeWidth={2} fill="url(#scoreGrad)" dot={{ r: 3, fill: "#3b82f6" }} activeDot={{ r: 5 }} />
+                  </AreaChart>
+                </ResponsiveContainer>
+                <div className="flex justify-between text-[10px] text-muted-foreground mt-0.5">
+                  <span>472 (lowest)</span>
+                  <span className="font-semibold text-blue-600">Current: {scorePrediction.composite}</span>
+                  <span>528 (perfect)</span>
+                </div>
               </div>
-              <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
-                <span>472</span>
-                <span className="font-semibold text-blue-600">You: {scorePrediction.composite}</span>
-                <span>528</span>
+            ) : (
+              <div className="relative mb-4">
+                <div className="w-full h-3 bg-blue-100 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-blue-400 to-indigo-500 rounded-full transition-all"
+                    style={{ width: `${((scorePrediction.composite - 472) / 56) * 100}%` }}
+                  />
+                </div>
+                <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+                  <span>472</span>
+                  <span className="font-semibold text-blue-600">You: {scorePrediction.composite}</span>
+                  <span>528</span>
+                </div>
+                {(!scoreHistory || scoreHistory.length < 3) && (
+                  <p className="text-[10px] text-muted-foreground mt-1 text-center">Trend line unlocks after 3 quiz sessions</p>
+                )}
               </div>
-            </div>
+            )}
             {/* Section breakdown */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {scorePrediction.sections.map((s) => (

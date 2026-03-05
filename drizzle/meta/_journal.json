@@ -155,6 +155,13 @@
       "when": 1772742074634,
       "tag": "0021_sleepy_grandmaster",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "5",
+      "when": 1772743995973,
+      "tag": "0022_good_stephen_strange",
+      "breakpoints": true
     }
   ]
 }

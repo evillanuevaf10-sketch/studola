@@ -45,6 +45,7 @@ import {
   spinWheelAttempts,
   monthlyWrapped,
   sharedDecks,
+  scorePredictionSnapshots,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -3296,5 +3297,68 @@ export async function getScorePrediction(userId: number, examDate?: string | nul
     dcModifier,
     daysModifier,
     hasEnoughData: totalQuestions >= 20,
+  };
+}
+
+// ── Score Prediction Snapshots ────────────────────────────────────────────────
+export async function saveScoreSnapshot(userId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+  // Only store one snapshot per day per user
+  const existing = await db.select({ id: scorePredictionSnapshots.id })
+    .from(scorePredictionSnapshots)
+    .where(and(eq(scorePredictionSnapshots.userId, userId), eq(scorePredictionSnapshots.snapshotDate, today)))
+    .limit(1);
+  if (existing.length > 0) return;
+  // Compute today's prediction
+  const examDate = await getExamDate(userId);
+  const prediction = await getScorePrediction(userId, examDate);
+  if (!prediction || !prediction.hasEnoughData) return;
+  await db.insert(scorePredictionSnapshots).values({
+    userId,
+    snapshotDate: today,
+    composite: prediction.composite,
+    bandLow: prediction.bandLow,
+    bandHigh: prediction.bandHigh,
+  });
+}
+
+export async function getScoreHistory(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const rows = await db.select({
+    snapshotDate: scorePredictionSnapshots.snapshotDate,
+    composite: scorePredictionSnapshots.composite,
+    bandLow: scorePredictionSnapshots.bandLow,
+    bandHigh: scorePredictionSnapshots.bandHigh,
+  })
+    .from(scorePredictionSnapshots)
+    .where(and(
+      eq(scorePredictionSnapshots.userId, userId),
+      gte(scorePredictionSnapshots.snapshotDate, thirtyDaysAgo),
+    ))
+    .orderBy(asc(scorePredictionSnapshots.snapshotDate));
+  return rows;
+}
+
+// ── Weak-Area Drop Detection ──────────────────────────────────────────────────
+// Returns the current average accuracy for a topic after the latest attempt.
+// Used to detect if a topic just dropped below 50%.
+export async function getTopicAccuracyForUser(userId: number, topicId: number): Promise<{ topicName: string; accuracy: number; totalAttempts: number } | null> {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db.select({
+    avgScore: sql<number>`AVG(${quizAttempts.score})`,
+    totalAttempts: sql<number>`COUNT(*)`,
+  }).from(quizAttempts)
+    .where(and(eq(quizAttempts.userId, userId), eq(quizAttempts.topicId, topicId)));
+  if (!rows.length || rows[0].totalAttempts === 0) return null;
+  const topicRow = await db.select({ name: topics.name }).from(topics).where(eq(topics.id, topicId)).limit(1);
+  return {
+    topicName: topicRow[0]?.name ?? "Unknown",
+    accuracy: Math.round(rows[0].avgScore),
+    totalAttempts: rows[0].totalAttempts,
   };
 }
