@@ -567,54 +567,48 @@ export default function Dashboard() {
       <div className="container py-8">
         {/* Exam Countdown Ticker — top of page */}
         {countdown !== null && (
-          <div className={`mb-6 w-full rounded-2xl p-5 shadow-sm border ${
-            countdown.total <= 0
-              ? "bg-gradient-to-r from-red-500 to-orange-500 border-red-400"
+          <div className="mb-6 w-full rounded-2xl overflow-hidden shadow-md border border-white/10" style={{
+            background: countdown.total <= 0
+              ? "linear-gradient(135deg, #ef4444 0%, #f97316 100%)"
               : countdown.days <= 7
-              ? "bg-gradient-to-r from-red-50 to-orange-50 border-red-200"
-              : countdown.days <= 30
-              ? "bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200"
-              : "bg-gradient-to-br from-teal-600 to-cyan-700 border-teal-500"
-          }`}>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              ? "linear-gradient(135deg, #dc2626 0%, #ea580c 100%)"
+              : "linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0e7490 100%)"
+          }}>
+            <div className="flex items-center justify-between px-6 py-5">
+              {/* Left: label + message */}
               <div>
-                <p className={`text-xs font-bold uppercase tracking-widest mb-1 ${
-                  countdown.total <= 0 ? "text-white/80" : countdown.days <= 30 ? "text-amber-600" : "text-teal-100"
-                }`}>
-                  📅 {countdown.total <= 0 ? "Exam Day!" : "MCAT Countdown"}
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/50 mb-1">
+                  {countdown.total <= 0 ? "Exam Day" : "MCAT Exam"}
                 </p>
-                <p className={`text-sm font-medium ${
-                  countdown.total <= 0 ? "text-white" : countdown.days <= 7 ? "text-red-700" : countdown.days <= 30 ? "text-amber-800" : "text-white/90"
-                }`}>
+                <p className="text-white font-display font-bold text-xl leading-tight">
                   {countdown.total <= 0
-                    ? "Good luck today! You've got this."
+                    ? "Good luck today 🍀"
+                    : countdown.days === 1
+                    ? "1 day to go"
+                    : `${countdown.days} days to go`}
+                </p>
+                <p className="text-white/50 text-xs mt-1">
+                  {countdown.total <= 0
+                    ? "You\'ve prepared for this."
                     : countdown.days <= 7
-                    ? "Final stretch — stay focused!"
+                    ? "Final stretch — stay locked in."
                     : countdown.days <= 30
-                    ? "Keep your momentum going every day."
-                    : "Consistent daily study is your best prep."}
+                    ? "One focused session at a time."
+                    : "Every day of prep compounds."}
                 </p>
               </div>
-              <div className="flex items-center gap-2 sm:gap-3">
-                {[{ value: countdown.days, label: "Days" }, { value: countdown.hours, label: "Hrs" }, { value: countdown.minutes, label: "Min" }, { value: countdown.seconds, label: "Sec" }].map(({ value, label }) => (
-                  <div key={label} className={`flex flex-col items-center justify-center rounded-xl px-3 py-2 min-w-[52px] ${
-                    countdown.total <= 0 ? "bg-white/20" : countdown.days <= 30 ? "bg-white border border-amber-200" : "bg-white/15"
-                  }`}>
-                    <span className={`text-2xl font-display font-bold tabular-nums leading-none ${
-                      countdown.total <= 0 ? "text-white" : countdown.days <= 7 ? "text-red-600" : countdown.days <= 30 ? "text-amber-700" : "text-white"
-                    }`}>
-                      {String(value).padStart(2, "0")}
-                    </span>
-                    <span className={`text-[10px] font-semibold uppercase tracking-wider mt-0.5 ${
-                      countdown.total <= 0 ? "text-white/70" : countdown.days <= 30 ? "text-muted-foreground" : "text-white/60"
-                    }`}>{label}</span>
+
+              {/* Right: big day number + edit */}
+              <div className="flex items-center gap-4">
+                <div className="text-center">
+                  <div className="text-6xl font-display font-black text-white tabular-nums leading-none" style={{ textShadow: "0 2px 20px rgba(0,0,0,0.3)" }}>
+                    {countdown.total <= 0 ? "0" : String(countdown.days)}
                   </div>
-                ))}
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-white/40 mt-1">Days</div>
+                </div>
                 <button
                   onClick={() => navigate("/profile")}
-                  className={`text-xs font-semibold ml-1 transition-colors ${
-                    countdown.total <= 0 || countdown.days > 30 ? "text-white/60 hover:text-white" : "text-muted-foreground hover:text-foreground"
-                  }`}
+                  className="text-[11px] font-semibold text-white/30 hover:text-white/70 transition-colors self-start mt-1"
                 >
                   Edit
                 </button>
