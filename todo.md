@@ -165,3 +165,8 @@
 - [x] Challenge button on Leaderboard row -> pre-fills BattlesPage create flow with opponent context
 - [x] Owner notification when opponent joins a battle (notifyOwner call in join mutation)
 - [x] Per-question countdown timer (30s) in live battle UI -- auto-submits on timeout
+
+## Round 3 Improvements
+- [x] Battle rematch shortcut -- pre-fills same topic and wager on result screen
+- [x] Battle history on Profile page -- win/loss record and recent battles
+- [x] 30-second countdown timer on Boss Battle questions

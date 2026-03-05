@@ -570,7 +570,13 @@ export default function BattlesPage() {
             <Button variant="outline" className="flex-1" onClick={() => { setView("lobby"); setBattleId(null); refetchMyBattles(); refetchOpen(); }}>
               Back to Lobby
             </Button>
-            <Button className="flex-1 bg-teal-600 hover:bg-teal-700 text-white" onClick={() => { setView("create"); setBattleId(null); }}>
+            <Button className="flex-1 bg-teal-600 hover:bg-teal-700 text-white" onClick={() => {
+              // Pre-fill topic and wager from the finished battle
+              if (battleState?.topicId) setSelectedTopicId(battleState.topicId);
+              if (battleState?.xpWager) setXpWager(battleState.xpWager);
+              setBattleId(null);
+              setView("create");
+            }}>
               <Swords className="w-4 h-4 mr-2" /> Rematch
             </Button>
           </div>

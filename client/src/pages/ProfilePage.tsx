@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Flame, Star, Trophy, Zap, CheckCircle, Lock, Shield, AlertTriangle, Target } from "lucide-react";
+import { Flame, Star, Trophy, Zap, CheckCircle, Lock, Shield, AlertTriangle, Target, Swords } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -26,6 +26,7 @@ export default function ProfilePage() {
   const { data: allBadges } = trpc.gamification.allBadges.useQuery();
   const { data: allProgress } = trpc.progress.all.useQuery();
   const { data: weakTopics } = trpc.gamification.weakTopics.useQuery();
+  const { data: myBattles } = trpc.battles.myBattles.useQuery();
   const buyFreeze = trpc.gamification.buyStreakFreeze.useMutation({
     onSuccess: (res) => {
       if (res.success) { toast.success(res.message); utils.gamification.stats.invalidate(); }
@@ -37,6 +38,11 @@ export default function ProfilePage() {
   const earnedBadgeIds = new Set(myBadges?.map((b) => b.badge.id) || []);
   const streakFreezes = stats?.streakFreezes ?? 0;
   const weeklyXp = stats?.weeklyXp ?? 0;
+  const finishedBattles = myBattles?.filter((b) => b.status === "finished") ?? [];
+  const wins = finishedBattles.filter((b) => b.won).length;
+  const losses = finishedBattles.filter((b) => !b.won && !b.tied).length;
+  const ties = finishedBattles.filter((b) => b.tied).length;
+  const totalXpFromBattles = finishedBattles.reduce((sum, b) => sum + (b.won ? (b.xpTransferred ?? 0) : -(b.xpTransferred ?? 0)), 0);
 
   // Categorize badges
   const streakBadges = allBadges?.filter((b) => b.slug.includes("streak")) || [];
@@ -197,6 +203,74 @@ export default function ProfilePage() {
           </div>
         )}
 
+        {/* Battle History */}
+        {(myBattles && myBattles.length > 0) && (
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-display font-bold text-foreground flex items-center gap-2">
+                <Swords className="w-5 h-5 text-red-500" /> Battle Record
+              </h2>
+              <span className="text-sm text-muted-foreground">{finishedBattles.length} battles</span>
+            </div>
+            {/* Win/Loss summary */}
+            <div className="grid grid-cols-3 gap-3 mb-4">
+              <div className="bg-green-50 border border-green-200 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-green-600">{wins}</p>
+                <p className="text-xs text-green-700 font-medium mt-0.5">Wins</p>
+              </div>
+              <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-red-600">{losses}</p>
+                <p className="text-xs text-red-700 font-medium mt-0.5">Losses</p>
+              </div>
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-slate-600">{ties}</p>
+                <p className="text-xs text-slate-600 font-medium mt-0.5">Ties</p>
+              </div>
+            </div>
+            {/* Net XP from battles */}
+            <div className={cn(
+              "rounded-xl border px-4 py-3 mb-4 flex items-center justify-between",
+              totalXpFromBattles >= 0 ? "bg-teal-50 border-teal-200" : "bg-red-50 border-red-200"
+            )}>
+              <span className="text-sm font-medium text-foreground">Net XP from battles</span>
+              <span className={cn("font-bold text-sm", totalXpFromBattles >= 0 ? "text-teal-700" : "text-red-600")}>
+                {totalXpFromBattles >= 0 ? "+" : ""}{totalXpFromBattles} XP
+              </span>
+            </div>
+            {/* Recent battles list */}
+            <div className="space-y-2">
+              {myBattles.slice(0, 5).map((b) => (
+                <div key={b.id} className="flex items-center gap-3 bg-white border border-border rounded-xl px-4 py-3">
+                  <div className={cn(
+                    "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0",
+                    b.status !== "finished" ? "bg-yellow-100 text-yellow-600"
+                    : b.tied ? "bg-slate-100 text-slate-600"
+                    : b.won ? "bg-green-100 text-green-600"
+                    : "bg-red-100 text-red-600"
+                  )}>
+                    {b.status !== "finished" ? "⏳" : b.tied ? "=" : b.won ? "W" : "L"}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-foreground truncate">vs {b.opponentName}</p>
+                    <p className="text-xs text-muted-foreground">{b.topicName}</p>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    {b.status === "finished" ? (
+                      <>
+                        <p className="text-xs font-medium text-foreground">{b.myScore ?? 0}% vs {b.oppScore ?? 0}%</p>
+                        <p className={cn("text-xs font-bold", b.won ? "text-green-600" : b.tied ? "text-slate-500" : "text-red-500")}>
+                          {b.won ? `+${b.xpTransferred}` : b.tied ? "±0" : `-${b.xpTransferred}`} XP
+                        </p>
+                      </>
+                    ) : (
+                      <span className="text-xs text-muted-foreground capitalize">{b.status}</span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         {/* Badges */}
         <div>
           <div className="flex items-center justify-between mb-4">

@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useParams, useLocation } from "wouter";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Swords, ChevronLeft, Trophy, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -49,6 +49,8 @@ export default function BossBattlePage() {
   const [bossHp, setBossHp] = useState(100);
   const [playerHp, setPlayerHp] = useState(100);
   const [shake, setShake] = useState<"boss" | "player" | null>(null);
+  const [timeLeft, setTimeLeft] = useState(30);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const boss = getBoss(subject?.name);
   const totalQ = questions?.length || 30;
@@ -61,6 +63,30 @@ export default function BossBattlePage() {
     if (selected) return;
     setSelected(opt);
   };
+  // Per-question countdown timer — resets on question change, auto-selects on timeout
+  useEffect(() => {
+    if (phase !== "battle" || !question || selected !== null) return;
+    setTimeLeft(30);
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      setTimeLeft((t) => {
+        if (t <= 1) {
+          clearInterval(timerRef.current!);
+          handleSelect("A"); // auto-select first option as forfeit (counts as wrong)
+          return 0;
+        }
+        return t - 1;
+      });
+    }, 1000);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentQ, phase]);
+  // Clear timer when answer is selected
+  useEffect(() => {
+    if (selected !== null && timerRef.current) {
+      clearInterval(timerRef.current);
+    }
+  }, [selected]);
 
   const handleNext = async () => {
     if (!question || !selected) return;
@@ -200,10 +226,23 @@ export default function BossBattlePage() {
 
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-semibold text-muted-foreground">Question {currentQ + 1} / {totalQ}</span>
-              <div className="flex gap-0.5">
-                {Array.from({ length: Math.min(totalQ, 30) }).map((_, i) => (
-                  <div key={i} className={cn("w-1.5 h-3 rounded-sm", i < currentQ ? "bg-teal-500" : i === currentQ ? "bg-amber-400" : "bg-slate-200")} />
-                ))}
+              <div className="flex items-center gap-3">
+                {/* Countdown timer */}
+                {!selected && (
+                  <div className={cn(
+                    "w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold transition-all",
+                    timeLeft > 10 ? "border-teal-400 text-teal-600"
+                    : timeLeft > 5 ? "border-amber-400 text-amber-600"
+                    : "border-red-500 text-red-600 animate-pulse"
+                  )}>
+                    {timeLeft}
+                  </div>
+                )}
+                <div className="flex gap-0.5">
+                  {Array.from({ length: Math.min(totalQ, 30) }).map((_, i) => (
+                    <div key={i} className={cn("w-1.5 h-3 rounded-sm", i < currentQ ? "bg-teal-500" : i === currentQ ? "bg-amber-400" : "bg-slate-200")} />
+                  ))}
+                </div>
               </div>
             </div>
 
