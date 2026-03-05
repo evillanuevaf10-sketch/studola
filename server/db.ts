@@ -356,15 +356,17 @@ export async function getUserBadges(userId: number) {
   return db.select({ badge: badges, earnedAt: userBadges.earnedAt }).from(userBadges).innerJoin(badges, eq(userBadges.badgeId, badges.id)).where(eq(userBadges.userId, userId));
 }
 
-export async function awardBadge(userId: number, badgeSlug: string) {
+export async function awardBadge(userId: number, badgeSlug: string): Promise<boolean> {
   const db = await getDb();
-  if (!db) return;
+  if (!db) return false;
   const badge = await db.select().from(badges).where(eq(badges.slug, badgeSlug)).limit(1);
-  if (!badge[0]) return;
+  if (!badge[0]) return false;
   const existing = await db.select().from(userBadges).where(and(eq(userBadges.userId, userId), eq(userBadges.badgeId, badge[0].id))).limit(1);
   if (!existing[0]) {
     await db.insert(userBadges).values({ userId, badgeId: badge[0].id });
+    return true; // newly awarded
   }
+  return false; // already had it
 }
 
 export async function checkAndAwardBadges(userId: number) {
@@ -374,20 +376,24 @@ export async function checkAndAwardBadges(userId: number) {
   if (!user[0]) return [];
   const awarded: string[] = [];
   const { xp, streakDays } = user[0];
-
-  if (xp >= 100) { await awardBadge(userId, "xp-100"); awarded.push("xp-100"); }
-  if (xp >= 500) { await awardBadge(userId, "xp-500"); awarded.push("xp-500"); }
-  if (xp >= 1000) { await awardBadge(userId, "xp-1000"); awarded.push("xp-1000"); }
-  if (streakDays >= 3) { await awardBadge(userId, "streak-3"); awarded.push("streak-3"); }
-  if (streakDays >= 7) { await awardBadge(userId, "streak-7"); awarded.push("streak-7"); }
-  if (streakDays >= 30) { await awardBadge(userId, "streak-30"); awarded.push("streak-30"); }
-
+  // Helper: award badge and log activity if newly awarded
+  const awardAndLog = async (slug: string, name: string) => {
+    const wasNew = await awardBadge(userId, slug);
+    awarded.push(slug);
+    if (wasNew) {
+      await logActivity(userId, "badge_earned", { slug, name });
+    }
+  };
+  if (xp >= 100) await awardAndLog("xp-100", "XP Milestone: 100");
+  if (xp >= 500) await awardAndLog("xp-500", "XP Milestone: 500");
+  if (xp >= 1000) await awardAndLog("xp-1000", "XP Milestone: 1000");
+  if (streakDays >= 3) await awardAndLog("streak-3", "3-Day Streak");
+  if (streakDays >= 7) await awardAndLog("streak-7", "7-Day Streak");
+  if (streakDays >= 30) await awardAndLog("streak-30", "30-Day Streak");
   const passedAttempts = await db.select().from(quizAttempts).where(and(eq(quizAttempts.userId, userId), eq(quizAttempts.passed, true))).limit(1);
-  if (passedAttempts.length > 0) { await awardBadge(userId, "first-pass"); awarded.push("first-pass"); }
-
+  if (passedAttempts.length > 0) await awardAndLog("first-pass", "First Pass");
   const perfectAttempts = await db.select().from(quizAttempts).where(and(eq(quizAttempts.userId, userId), eq(quizAttempts.score, 100))).limit(1);
-  if (perfectAttempts.length > 0) { await awardBadge(userId, "perfect-score"); awarded.push("perfect-score"); }
-
+  if (perfectAttempts.length > 0) await awardAndLog("perfect-score", "Perfect Score");
   return awarded;
 }
 
@@ -512,9 +518,13 @@ export async function addXPWithCombo(userId: number, baseXp: number, correct: bo
   const xpEarned = Math.round(baseXp * multiplier);
 
   const newXp = (user[0].xp || 0) + xpEarned;
+  const oldLevel = Math.floor((user[0].xp || 0) / 200) + 1;
   const newLevel = Math.floor(newXp / 200) + 1;
-
-  // Reset weekly XP if it's a new week (Monday reset)
+  // Log level-up activity if level changed
+  if (newLevel > oldLevel) {
+    await logActivity(userId, "level_up", { level: newLevel, xp: newXp });
+  }
+  // Reset weekly XP if it's a new week (Monday reset))
   const now = new Date();
   const resetAt = user[0].weeklyXpResetAt;
   let newWeeklyXp = (user[0].weeklyXp || 0) + xpEarned;
@@ -563,6 +573,10 @@ export async function updateStreakWithFreeze(userId: number) {
     newStreak = 1;
   }
   await db.update(users).set({ streakDays: newStreak }).where(eq(users.id, userId));
+  // Log streak milestone activity
+  if (newStreak > 0 && (newStreak % 7 === 0 || newStreak === 3 || newStreak === 1)) {
+    await logActivity(userId, "streak", { days: newStreak });
+  }
   return newStreak;
 }
 // ─── Gamification: Weekly Leaderboard ────────────────────────────────────────
@@ -1256,13 +1270,56 @@ export async function searchUsers(query: string, limit = 10) {
 }
 
 // ─── Study Groups ─────────────────────────────────────────────────────────────
-export async function createStudyGroup(creatorId: number, name: string, description?: string) {
+export async function createStudyGroup(creatorId: number, name: string, description?: string, isPublic = false, maxMembers = 10) {
   const db = await getDb();
   if (!db) return null;
-  const [result] = await db.insert(studyGroups).values({ name, description, creatorId });
+  const [result] = await db.insert(studyGroups).values({ name, description, creatorId, isPublic, maxMembers });
   const groupId = (result as { insertId: number }).insertId;
   await db.insert(groupMembers).values({ groupId, userId: creatorId, role: "owner" });
   return groupId;
+}
+export async function generateInviteToken(groupId: number, requesterId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  // Only owner can generate token
+  const [member] = await db.select({ role: groupMembers.role }).from(groupMembers)
+    .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, requesterId))).limit(1);
+  if (!member || member.role !== "owner") return null;
+  const token = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  await db.update(studyGroups).set({ inviteToken: token }).where(eq(studyGroups.id, groupId));
+  return token;
+}
+export async function joinByToken(token: string, userId: number) {
+  const db = await getDb();
+  if (!db) return { success: false, error: "db" };
+  const [group] = await db.select().from(studyGroups).where(eq(studyGroups.inviteToken, token)).limit(1);
+  if (!group) return { success: false, error: "invalid_token" };
+  // Check member cap
+  const [countRow] = await db.select({ count: sql<number>`COUNT(*)` }).from(groupMembers).where(eq(groupMembers.groupId, group.id));
+  const memberCount = Number(countRow?.count ?? 0);
+  if (memberCount >= group.maxMembers) return { success: false, error: "full", groupId: group.id };
+  await addGroupMember(group.id, userId);
+  return { success: true, groupId: group.id };
+}
+export async function browsePublicGroups(limit = 20) {
+  const db = await getDb();
+  if (!db) return [];
+  const groups = await db.select().from(studyGroups).where(eq(studyGroups.isPublic, true)).orderBy(desc(studyGroups.createdAt)).limit(limit);
+  if (groups.length === 0) return [];
+  const ids = groups.map((g) => g.id);
+  const counts = await db.select({ groupId: groupMembers.groupId, count: sql<number>`COUNT(*)` })
+    .from(groupMembers).where(inArray(groupMembers.groupId, ids)).groupBy(groupMembers.groupId);
+  const countMap = Object.fromEntries(counts.map((c) => [c.groupId, c.count]));
+  return groups.map((g) => ({ ...g, memberCount: Number(countMap[g.id] ?? 1) }));
+}
+export async function updateGroupSettings(groupId: number, requesterId: number, settings: { isPublic?: boolean; maxMembers?: number; name?: string; description?: string }) {
+  const db = await getDb();
+  if (!db) return false;
+  const [member] = await db.select({ role: groupMembers.role }).from(groupMembers)
+    .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, requesterId))).limit(1);
+  if (!member || member.role !== "owner") return false;
+  await db.update(studyGroups).set(settings).where(eq(studyGroups.id, groupId));
+  return true;
 }
 
 export async function getMyGroups(userId: number) {
@@ -1315,6 +1372,12 @@ export async function addGroupMember(groupId: number, userId: number) {
   if (!db) return;
   const already = await isGroupMember(groupId, userId);
   if (already) return;
+  // Enforce maxMembers cap
+  const [group] = await db.select({ maxMembers: studyGroups.maxMembers }).from(studyGroups).where(eq(studyGroups.id, groupId)).limit(1);
+  if (group) {
+    const [countRow] = await db.select({ count: sql<number>`COUNT(*)` }).from(groupMembers).where(eq(groupMembers.groupId, groupId));
+    if (Number(countRow?.count ?? 0) >= group.maxMembers) return;
+  }
   await db.insert(groupMembers).values({ groupId, userId, role: "member" });
 }
 

@@ -2,29 +2,39 @@ import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { useState, useRef, useEffect } from "react";
-import { Users, Plus, MessageCircle, Trophy, ArrowLeft, Send, Crown, LogOut, Flame, Zap } from "lucide-react";
+import { Users, Plus, MessageCircle, Trophy, ArrowLeft, Send, Crown, LogOut, Flame, Zap, Link2, Globe, Lock, Settings, Copy, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { useLocation } from "wouter";
 
-type GroupView = "list" | "chat" | "leaderboard";
+type GroupView = "list" | "browse" | "chat" | "leaderboard" | "settings";
 
 export default function StudyGroupsPage() {
   const { user } = useAuth();
+  const [, navigate] = useLocation();
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
   const [view, setView] = useState<GroupView>("list");
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newDesc, setNewDesc] = useState("");
+  const [newIsPublic, setNewIsPublic] = useState(false);
+  const [newMaxMembers, setNewMaxMembers] = useState(10);
   const [messageInput, setMessageInput] = useState("");
+  const [copiedInvite, setCopiedInvite] = useState(false);
+  const [settingsPublic, setSettingsPublic] = useState(false);
+  const [settingsMax, setSettingsMax] = useState(10);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const utils = trpc.useUtils();
 
   const { data: groups, isLoading: loadingGroups } = trpc.studyGroups.list.useQuery(undefined, { enabled: !!user });
+  const { data: publicGroups, isLoading: loadingPublic } = trpc.studyGroups.browse.useQuery(undefined, { enabled: view === "browse" });
   const { data: detail } = trpc.studyGroups.detail.useQuery(
     { groupId: selectedGroupId! },
     { enabled: !!selectedGroupId && !!user }
@@ -34,13 +44,23 @@ export default function StudyGroupsPage() {
     { enabled: !!selectedGroupId && view === "chat" && !!user, refetchInterval: 3000 }
   );
 
+  // Sync settings state when detail loads
+  useEffect(() => {
+    if (detail) {
+      setSettingsPublic(detail.isPublic ?? false);
+      setSettingsMax(detail.maxMembers ?? 10);
+    }
+  }, [detail]);
+
   const createGroup = trpc.studyGroups.create.useMutation({
     onSuccess: () => {
       utils.studyGroups.list.invalidate();
       setCreateOpen(false);
       setNewName("");
       setNewDesc("");
-      toast.success("Group created! Invite friends from their public profiles.");
+      setNewIsPublic(false);
+      setNewMaxMembers(10);
+      toast.success("Group created!");
     },
   });
 
@@ -60,11 +80,63 @@ export default function StudyGroupsPage() {
     },
   });
 
+  const generateInvite = trpc.studyGroups.generateInvite.useMutation({
+    onSuccess: (data) => {
+      const url = `${window.location.origin}/groups/join?token=${data.token}`;
+      navigator.clipboard.writeText(url).then(() => {
+        setCopiedInvite(true);
+        toast.success("Invite link copied to clipboard!");
+        setTimeout(() => setCopiedInvite(false), 3000);
+      });
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const joinByToken = trpc.studyGroups.joinByToken.useMutation({
+    onSuccess: (data) => {
+      utils.studyGroups.list.invalidate();
+      if (data.groupId != null) setSelectedGroupId(data.groupId);
+      setView("chat");
+      toast.success("Joined group!");
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const joinPublicGroup = trpc.studyGroups.join.useMutation({
+    onSuccess: (_, vars) => {
+      utils.studyGroups.list.invalidate();
+      setSelectedGroupId(vars.groupId);
+      setView("chat");
+      toast.success("Joined group!");
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const updateSettings = trpc.studyGroups.updateSettings.useMutation({
+    onSuccess: () => {
+      utils.studyGroups.detail.invalidate({ groupId: selectedGroupId! });
+      utils.studyGroups.list.invalidate();
+      toast.success("Settings saved");
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
   useEffect(() => {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, [messages]);
+
+  // Handle /groups/join?token=... on mount
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+    if (token && user) {
+      joinByToken.mutate({ token });
+      // Clean up URL
+      window.history.replaceState({}, "", "/groups");
+    }
+  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSend = () => {
     if (!messageInput.trim() || !selectedGroupId) return;
@@ -79,14 +151,16 @@ export default function StudyGroupsPage() {
   };
 
   const selectedGroup = groups?.find((g) => g.id === selectedGroupId);
+  const isOwner = detail?.members.some((m) => m.userId === detail.creatorId && m.role === "owner" && m.name === user?.name);
+  const myGroupIds = new Set(groups?.map((g) => g.id) ?? []);
 
-  // ── Group List ──────────────────────────────────────────────────────────────
-  if (view === "list" || !selectedGroupId) {
+  // ── Group List / Browse ──────────────────────────────────────────────────────
+  if (view === "list" || view === "browse" || !selectedGroupId) {
     return (
       <AppLayout>
         <div className="container py-8 max-w-2xl mx-auto">
           {/* Header */}
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center justify-between mb-6">
             <div>
               <div className="flex items-center gap-3 mb-1">
                 <div className="w-10 h-10 rounded-full bg-violet-100 border-2 border-violet-300 flex items-center justify-center">
@@ -122,10 +196,28 @@ export default function StudyGroupsPage() {
                     rows={3}
                     className="rounded-xl resize-none"
                   />
+                  <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                    <div>
+                      <Label className="text-sm font-semibold">Public group</Label>
+                      <p className="text-xs text-muted-foreground">Anyone can find and join</p>
+                    </div>
+                    <Switch checked={newIsPublic} onCheckedChange={setNewIsPublic} />
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Label className="text-sm font-semibold whitespace-nowrap">Max members</Label>
+                    <Input
+                      type="number"
+                      min={2}
+                      max={50}
+                      value={newMaxMembers}
+                      onChange={(e) => setNewMaxMembers(Math.min(50, Math.max(2, Number(e.target.value))))}
+                      className="rounded-xl w-24"
+                    />
+                  </div>
                   <Button
                     className="w-full bg-violet-600 hover:bg-violet-700 text-white rounded-xl"
                     disabled={newName.trim().length < 2 || createGroup.isPending}
-                    onClick={() => createGroup.mutate({ name: newName.trim(), description: newDesc.trim() || undefined })}
+                    onClick={() => createGroup.mutate({ name: newName.trim(), description: newDesc.trim() || undefined, isPublic: newIsPublic, maxMembers: newMaxMembers })}
                   >
                     {createGroup.isPending ? "Creating…" : "Create Group"}
                   </Button>
@@ -134,56 +226,137 @@ export default function StudyGroupsPage() {
             </Dialog>
           </div>
 
-          {/* Group Cards */}
-          {loadingGroups ? (
-            <div className="space-y-3">
-              {[...Array(3)].map((_, i) => <div key={i} className="h-20 rounded-2xl bg-slate-100 animate-pulse" />)}
-            </div>
-          ) : !groups || groups.length === 0 ? (
-            <div className="text-center py-16 px-6 bg-violet-50 border border-violet-200 rounded-2xl">
-              <Users className="w-10 h-10 text-violet-400 mx-auto mb-3" />
-              <p className="text-sm font-semibold text-violet-700 mb-1">No groups yet</p>
-              <p className="text-xs text-violet-500 mb-4">Create one and invite your study buddies.</p>
-              <Button
-                className="bg-violet-600 hover:bg-violet-700 text-white rounded-xl gap-2"
-                onClick={() => setCreateOpen(true)}
-              >
-                <Plus className="w-4 h-4" /> Create your first group
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {groups.map((group) => (
-                <button
-                  key={group.id}
-                  onClick={() => { setSelectedGroupId(group.id); setView("chat"); }}
-                  className="w-full text-left bg-white border border-border rounded-2xl p-4 hover:border-violet-300 hover:shadow-sm transition-all group"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-400 to-purple-600 flex items-center justify-center text-white font-bold text-sm">
+          {/* My Groups / Browse Tabs */}
+          <div className="flex bg-slate-100 rounded-xl p-1 mb-6">
+            <button
+              onClick={() => setView("list")}
+              className={cn("flex-1 py-2 rounded-lg text-sm font-semibold transition-all",
+                view === "list" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
+            >
+              My Groups
+            </button>
+            <button
+              onClick={() => setView("browse")}
+              className={cn("flex-1 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5",
+                view === "browse" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
+            >
+              <Globe className="w-3.5 h-3.5" /> Browse
+            </button>
+          </div>
+
+          {/* My Groups */}
+          {view === "list" && (
+            loadingGroups ? (
+              <div className="space-y-3">
+                {[...Array(3)].map((_, i) => <div key={i} className="h-20 rounded-2xl bg-slate-100 animate-pulse" />)}
+              </div>
+            ) : !groups || groups.length === 0 ? (
+              <div className="text-center py-16 px-6 bg-violet-50 border border-violet-200 rounded-2xl">
+                <Users className="w-10 h-10 text-violet-400 mx-auto mb-3" />
+                <p className="text-sm font-semibold text-violet-700 mb-1">No groups yet</p>
+                <p className="text-xs text-violet-500 mb-4">Create one or browse public groups.</p>
+                <div className="flex gap-2 justify-center">
+                  <Button className="bg-violet-600 hover:bg-violet-700 text-white rounded-xl gap-2" onClick={() => setCreateOpen(true)}>
+                    <Plus className="w-4 h-4" /> Create
+                  </Button>
+                  <Button variant="outline" className="rounded-xl gap-2 bg-white" onClick={() => setView("browse")}>
+                    <Globe className="w-4 h-4" /> Browse
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {groups.map((group) => (
+                  <button
+                    key={group.id}
+                    onClick={() => { setSelectedGroupId(group.id); setView("chat"); }}
+                    className="w-full text-left bg-white border border-border rounded-2xl p-4 hover:border-violet-300 hover:shadow-sm transition-all group"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-400 to-purple-600 flex items-center justify-center text-white font-bold text-sm">
+                          {group.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-1.5">
+                            <p className="font-semibold text-sm text-foreground group-hover:text-violet-700 transition-colors">{group.name}</p>
+                            {group.isPublic ? <Globe className="w-3 h-3 text-teal-500" /> : <Lock className="w-3 h-3 text-slate-400" />}
+                          </div>
+                          {group.description && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{group.description}</p>}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Users className="w-3.5 h-3.5" />
+                        <span>{group.memberCount}/{group.maxMembers}</span>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )
+          )}
+
+          {/* Browse Public Groups */}
+          {view === "browse" && (
+            loadingPublic ? (
+              <div className="space-y-3">
+                {[...Array(4)].map((_, i) => <div key={i} className="h-20 rounded-2xl bg-slate-100 animate-pulse" />)}
+              </div>
+            ) : !publicGroups || publicGroups.length === 0 ? (
+              <div className="text-center py-16 px-6 bg-teal-50 border border-teal-200 rounded-2xl">
+                <Globe className="w-10 h-10 text-teal-400 mx-auto mb-3" />
+                <p className="text-sm font-semibold text-teal-700 mb-1">No public groups yet</p>
+                <p className="text-xs text-teal-500 mb-4">Create the first public group and let others find you!</p>
+                <Button className="bg-teal-600 hover:bg-teal-700 text-white rounded-xl gap-2" onClick={() => { setNewIsPublic(true); setCreateOpen(true); }}>
+                  <Plus className="w-4 h-4" /> Create Public Group
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {publicGroups.map((group) => {
+                  const alreadyMember = myGroupIds.has(group.id);
+                  const isFull = group.memberCount >= group.maxMembers;
+                  return (
+                    <div key={group.id} className="bg-white border border-border rounded-2xl p-4 flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
                         {group.name.charAt(0).toUpperCase()}
                       </div>
-                      <div>
-                        <p className="font-semibold text-sm text-foreground group-hover:text-violet-700 transition-colors">{group.name}</p>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <p className="font-semibold text-sm text-foreground truncate">{group.name}</p>
+                          <Globe className="w-3 h-3 text-teal-500 flex-shrink-0" />
+                        </div>
                         {group.description && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{group.description}</p>}
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {group.memberCount}/{group.maxMembers} members{isFull ? " · Full" : ""}
+                        </p>
                       </div>
+                      {alreadyMember ? (
+                        <Button size="sm" variant="outline" className="rounded-xl bg-white text-xs" onClick={() => { setSelectedGroupId(group.id); setView("chat"); }}>
+                          Open
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          className="rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs"
+                          disabled={isFull || joinPublicGroup.isPending}
+                          onClick={() => joinPublicGroup.mutate({ groupId: group.id })}
+                        >
+                          {isFull ? "Full" : "Join"}
+                        </Button>
+                      )}
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Users className="w-3.5 h-3.5" />
-                      <span>{group.memberCount}</span>
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
+                  );
+                })}
+              </div>
+            )
           )}
         </div>
       </AppLayout>
     );
   }
 
-  // ── Group Detail (Chat / Leaderboard) ───────────────────────────────────────
+  // ── Group Detail (Chat / Leaderboard / Settings) ─────────────────────────────
   return (
     <AppLayout>
       <div className="container py-6 max-w-2xl mx-auto flex flex-col" style={{ height: "calc(100vh - 64px)" }}>
@@ -199,9 +372,31 @@ export default function StudyGroupsPage() {
             {selectedGroup?.name.charAt(0).toUpperCase()}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-sm text-foreground truncate">{selectedGroup?.name}</p>
-            <p className="text-xs text-muted-foreground">{detail?.members.length ?? "…"} members</p>
+            <div className="flex items-center gap-1.5">
+              <p className="font-semibold text-sm text-foreground truncate">{selectedGroup?.name}</p>
+              {selectedGroup?.isPublic ? <Globe className="w-3 h-3 text-teal-500" /> : <Lock className="w-3 h-3 text-slate-400" />}
+            </div>
+            <p className="text-xs text-muted-foreground">{detail?.members.length ?? "…"}/{selectedGroup?.maxMembers ?? "…"} members</p>
           </div>
+          {/* Invite link button (all members) */}
+          <button
+            onClick={() => generateInvite.mutate({ groupId: selectedGroupId! })}
+            className="p-2 rounded-xl hover:bg-violet-50 text-muted-foreground hover:text-violet-600 transition-colors"
+            title="Copy invite link"
+            disabled={generateInvite.isPending}
+          >
+            {copiedInvite ? <Check className="w-4 h-4 text-teal-500" /> : <Link2 className="w-4 h-4" />}
+          </button>
+          {/* Settings (owner only) */}
+          {isOwner && (
+            <button
+              onClick={() => setView(view === "settings" ? "chat" : "settings")}
+              className={cn("p-2 rounded-xl transition-colors", view === "settings" ? "bg-violet-100 text-violet-600" : "hover:bg-slate-100 text-muted-foreground hover:text-foreground")}
+              title="Group settings"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+          )}
           <button
             onClick={() => leaveGroup.mutate({ groupId: selectedGroupId! })}
             className="p-2 rounded-xl hover:bg-red-50 text-muted-foreground hover:text-red-500 transition-colors"
@@ -212,22 +407,24 @@ export default function StudyGroupsPage() {
         </div>
 
         {/* Tab Toggle */}
-        <div className="flex bg-slate-100 rounded-xl p-1 mb-4 flex-shrink-0">
-          <button
-            onClick={() => setView("chat")}
-            className={cn("flex-1 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5",
-              view === "chat" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
-          >
-            <MessageCircle className="w-3.5 h-3.5" /> Chat
-          </button>
-          <button
-            onClick={() => setView("leaderboard")}
-            className={cn("flex-1 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5",
-              view === "leaderboard" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
-          >
-            <Trophy className="w-3.5 h-3.5" /> Leaderboard
-          </button>
-        </div>
+        {view !== "settings" && (
+          <div className="flex bg-slate-100 rounded-xl p-1 mb-4 flex-shrink-0">
+            <button
+              onClick={() => setView("chat")}
+              className={cn("flex-1 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5",
+                view === "chat" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
+            >
+              <MessageCircle className="w-3.5 h-3.5" /> Chat
+            </button>
+            <button
+              onClick={() => setView("leaderboard")}
+              className={cn("flex-1 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5",
+                view === "leaderboard" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
+            >
+              <Trophy className="w-3.5 h-3.5" /> Leaderboard
+            </button>
+          </div>
+        )}
 
         {/* Chat View */}
         {view === "chat" && (
@@ -324,6 +521,63 @@ export default function StudyGroupsPage() {
                 </div>
               ))
             )}
+          </div>
+        )}
+
+        {/* Settings View (owner only) */}
+        {view === "settings" && isOwner && (
+          <div className="flex-1 overflow-y-auto space-y-5 pb-4">
+            <div className="bg-white border border-border rounded-2xl p-5 space-y-4">
+              <h3 className="font-semibold text-sm text-foreground">Group Settings</h3>
+
+              {/* Invite link */}
+              <div className="p-3 bg-violet-50 border border-violet-200 rounded-xl">
+                <p className="text-xs font-semibold text-violet-700 mb-1">Invite Link</p>
+                <p className="text-xs text-violet-600 mb-3">Share this link to invite anyone directly to the group.</p>
+                <Button
+                  size="sm"
+                  className="bg-violet-600 hover:bg-violet-700 text-white rounded-xl gap-2 text-xs"
+                  onClick={() => generateInvite.mutate({ groupId: selectedGroupId! })}
+                  disabled={generateInvite.isPending}
+                >
+                  {copiedInvite ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedInvite ? "Copied!" : "Copy Invite Link"}
+                </Button>
+              </div>
+
+              {/* Public toggle */}
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label className="text-sm font-semibold">Public group</Label>
+                  <p className="text-xs text-muted-foreground">Visible in Browse tab for anyone to join</p>
+                </div>
+                <Switch checked={settingsPublic} onCheckedChange={setSettingsPublic} />
+              </div>
+
+              {/* Max members */}
+              <div className="flex items-center gap-3">
+                <div className="flex-1">
+                  <Label className="text-sm font-semibold">Max members</Label>
+                  <p className="text-xs text-muted-foreground">2–50 members allowed</p>
+                </div>
+                <Input
+                  type="number"
+                  min={2}
+                  max={50}
+                  value={settingsMax}
+                  onChange={(e) => setSettingsMax(Math.min(50, Math.max(2, Number(e.target.value))))}
+                  className="rounded-xl w-24"
+                />
+              </div>
+
+              <Button
+                className="w-full bg-teal-600 hover:bg-teal-700 text-white rounded-xl"
+                disabled={updateSettings.isPending}
+                onClick={() => updateSettings.mutate({ groupId: selectedGroupId!, isPublic: settingsPublic, maxMembers: settingsMax })}
+              >
+                {updateSettings.isPending ? "Saving…" : "Save Settings"}
+              </Button>
+            </div>
           </div>
         )}
       </div>

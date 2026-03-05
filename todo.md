@@ -263,3 +263,17 @@
 - [x] PublicProfilePage: activity feed section
 - [x] LeaderboardPage Friends tab: follow suggestions when friend list is sparse
 - [x] App.tsx: /groups route + nav link
+
+## Social Features v5
+- [x] DB: add inviteToken, isPublic, maxMembers columns to study_groups + migration
+- [x] Backend: generateInviteToken procedure (creates/refreshes token)
+- [x] Backend: joinByToken procedure (validates token, enforces maxMembers cap)
+- [x] Backend: browsePublicGroups procedure (lists public groups with member counts)
+- [x] Backend: wire logActivity into checkAndAwardBadges (badge_earned events)
+- [x] Backend: wire logActivity into addXPWithCombo level-up detection (level_up events)
+- [x] Backend: wire logActivity into topic pass (topic_passed events)
+- [x] Backend: wire logActivity into streak update (streak events)
+- [x] StudyGroupsPage: Copy invite link button inside group detail header
+- [x] StudyGroupsPage: Browse tab showing public groups with join button
+- [x] StudyGroupsPage: /groups/join?token=... route that auto-joins and redirects
+- [x] StudyGroupsPage: group settings (toggle public/private, set max members) for owner

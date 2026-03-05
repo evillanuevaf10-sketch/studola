@@ -6,6 +6,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { notifyOwner } from "./_core/notification";
 import { ENV } from "./_core/env";
 import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import { TRPCError } from "@trpc/server";
 import { transcribeAudio } from "./_core/voiceTranscription";
 import {
   addXPWithCombo,
@@ -97,6 +98,10 @@ import {
   logActivity,
   getUserActivityFeed,
   getFollowSuggestions,
+  generateInviteToken,
+  joinByToken,
+  browsePublicGroups,
+  updateGroupSettings,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -848,12 +853,57 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       return getMyGroups(me.id);
     }),
     create: protectedProcedure
-      .input(z.object({ name: z.string().min(2).max(64), description: z.string().max(256).optional() }))
+      .input(z.object({
+        name: z.string().min(2).max(64),
+        description: z.string().max(256).optional(),
+        isPublic: z.boolean().default(false),
+        maxMembers: z.number().min(2).max(50).default(10),
+      }))
       .mutation(async ({ input, ctx }) => {
         const me = await getUserByOpenId(ctx.user.openId);
         if (!me) throw new Error("User not found");
-        const groupId = await createStudyGroup(me.id, input.name, input.description);
+        const groupId = await createStudyGroup(me.id, input.name, input.description, input.isPublic, input.maxMembers);
         return { groupId };
+      }),
+    browse: publicProcedure.query(async () => {
+      return browsePublicGroups();
+    }),
+    generateInvite: protectedProcedure
+      .input(z.object({ groupId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const token = await generateInviteToken(input.groupId, me.id);
+        if (!token) throw new TRPCError({ code: "FORBIDDEN", message: "Only the group owner can generate an invite link" });
+        return { token };
+      }),
+    joinByToken: protectedProcedure
+      .input(z.object({ token: z.string() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const result = await joinByToken(input.token, me.id);
+        if (!result.success) {
+          if (result.error === "full") throw new TRPCError({ code: "PRECONDITION_FAILED", message: "This group is full" });
+          throw new TRPCError({ code: "NOT_FOUND", message: "Invalid invite link" });
+        }
+        return { groupId: result.groupId };
+      }),
+    updateSettings: protectedProcedure
+      .input(z.object({
+        groupId: z.number(),
+        isPublic: z.boolean().optional(),
+        maxMembers: z.number().min(2).max(50).optional(),
+        name: z.string().min(2).max(64).optional(),
+        description: z.string().max(256).optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const { groupId, ...settings } = input;
+        const ok = await updateGroupSettings(groupId, me.id, settings);
+        if (!ok) throw new TRPCError({ code: "FORBIDDEN", message: "Only the group owner can update settings" });
+        return { success: true };
       }),
     detail: protectedProcedure
       .input(z.object({ groupId: z.number() }))

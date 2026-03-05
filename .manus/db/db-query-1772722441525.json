@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE `study_groups` ADD `inviteToken` varchar(64);\nALTER TABLE `study_groups` ADD `isPublic` boolean DEFAULT false NOT NULL;\nALTER TABLE `study_groups` ADD `maxMembers` int DEFAULT 10 NOT NULL;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute ALTER TABLE `study_groups` ADD `inviteToken` varchar(64);\nALTER TABLE `study_groups` ADD `isPublic` boolean DEFAULT false NOT NULL;\nALTER TABLE `study_groups` ADD `maxMembers` int DEFAULT 10 NOT NULL;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1416
+}

@@ -57,6 +57,9 @@ export const studyGroups = mysqlTable("study_groups", {
   name: varchar("name", { length: 64 }).notNull(),
   description: text("description"),
   creatorId: int("creatorId").notNull(),
+  inviteToken: varchar("inviteToken", { length: 64 }),
+  isPublic: boolean("isPublic").default(false).notNull(),
+  maxMembers: int("maxMembers").default(10).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 export type StudyGroup = typeof studyGroups.$inferSelect;
