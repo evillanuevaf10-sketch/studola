@@ -29,6 +29,8 @@ export const users = mysqlTable("users", {
   weeklyXp: int("weeklyXp").default(0).notNull(),
   weeklyXpResetAt: timestamp("weeklyXpResetAt"),
   comboCount: int("comboCount").default(0).notNull(),
+  // Username slug
+  username: varchar("username", { length: 32 }).unique(),
   // Social links
   instagramHandle: varchar("instagramHandle", { length: 64 }),
   twitterHandle: varchar("twitterHandle", { length: 64 }),
@@ -40,8 +42,15 @@ export const users = mysqlTable("users", {
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
-
-// ─── Exams ────────────────────────────────────────────────────────────────────
+// ─── User Follows ─────────────────────────────────────────────────────────────
+export const userFollows = mysqlTable("user_follows", {
+  id: int("id").autoincrement().primaryKey(),
+  followerId: int("followerId").notNull(),
+  followingId: int("followingId").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type UserFollow = typeof userFollows.$inferSelect;
+// ─── Exams ─────────────────────────────────────────────────────────────────────
 export const exams = mysqlTable("exams", {
   id: int("id").autoincrement().primaryKey(),
   slug: varchar("slug", { length: 64 }).notNull().unique(),

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useLocation } from "wouter";
 
-type Tab = "weekly" | "alltime";
+type Tab = "weekly" | "alltime" | "friends";
 
 function getTier(xp: number): { name: string; color: string; bg: string; border: string } {
   if (xp >= 5000) return { name: "Diamond", color: "text-cyan-500", bg: "bg-cyan-50", border: "border-cyan-300" };
@@ -22,9 +22,13 @@ export default function LeaderboardPage() {
 
   const { data: allTime, isLoading: loadingAll } = trpc.gamification.leaderboard.useQuery();
   const { data: weekly, isLoading: loadingWeekly } = trpc.gamification.weeklyLeaderboard.useQuery();
+  const { data: friends, isLoading: loadingFriends } = trpc.gamification.friendsLeaderboard.useQuery(
+    undefined,
+    { enabled: !!user }
+  );
 
-  const isLoading = tab === "weekly" ? loadingWeekly : loadingAll;
-  const leaderboard = tab === "weekly" ? weekly : allTime;
+  const isLoading = tab === "weekly" ? loadingWeekly : tab === "friends" ? loadingFriends : loadingAll;
+  const leaderboard = tab === "weekly" ? weekly : tab === "friends" ? friends : allTime;
 
   const medalColors = ["text-amber-500", "text-slate-400", "text-amber-700"];
   const medalBgs = [
@@ -82,7 +86,25 @@ export default function LeaderboardPage() {
             <Trophy className="w-3.5 h-3.5 inline mr-1.5" />
             All Time
           </button>
+          {user && (
+            <button
+              onClick={() => setTab("friends")}
+              className={cn(
+                "flex-1 py-2 rounded-lg text-sm font-semibold transition-all",
+                tab === "friends" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <span className="inline mr-1 text-base leading-none">👥</span>
+              Friends
+            </button>
+          )}
         </div>
+        {tab === "friends" && !loadingFriends && (!friends || friends.length <= 1) && (
+          <div className="text-center py-8 px-6 bg-teal-50 border border-teal-200 rounded-2xl mb-6">
+            <p className="text-sm font-semibold text-teal-700 mb-1">No friends yet</p>
+            <p className="text-xs text-teal-600">Visit a student's public profile and hit Follow to see them here.</p>
+          </div>
+        )}
 
         {/* List */}
         {isLoading ? (
@@ -184,7 +206,7 @@ export default function LeaderboardPage() {
               );
             })}
 
-            {(!leaderboard || leaderboard.length === 0) && (
+            {(!leaderboard || leaderboard.length === 0) && tab !== "friends" && (
               <div className="text-center py-16 text-muted-foreground bg-white border border-dashed border-border rounded-2xl">
                 <Trophy className="w-12 h-12 mx-auto mb-3 text-slate-300" />
                 <p>No rankings yet. Be the first to earn XP!</p>

@@ -74,6 +74,14 @@ import {
   updateInstagramHandle,
   updateSocialLinks,
   getPublicProfile,
+  setUsername,
+  isUsernameAvailable,
+  getUserByUsername,
+  followUser,
+  unfollowUser,
+  isFollowing,
+  getFollowCounts,
+  getFriendsLeaderboard,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -107,13 +115,67 @@ export const appRouter = router({
         return { success: true };
       }),
     publicProfile: publicProcedure
-      .input(z.object({ userId: z.number() }))
-      .query(async ({ input }) => {
-        const profile = await getPublicProfile(input.userId);
+      .input(z.object({ userId: z.number().optional(), username: z.string().optional() }))
+      .query(async ({ input, ctx }) => {
+        let profile;
+        if (input.username) {
+          const u = await getUserByUsername(input.username);
+          if (!u) throw new Error("Profile not found");
+          profile = await getPublicProfile(u.id);
+        } else if (input.userId) {
+          profile = await getPublicProfile(input.userId);
+        } else {
+          throw new Error("userId or username required");
+        }
         if (!profile) throw new Error("Profile not found");
         const badges = await getUserBadges(profile.id);
-        return { ...profile, badges };
+        // Check if current user is following this profile
+        let isFollowingProfile = false;
+        if (ctx.user) {
+          const me = await getUserByOpenId(ctx.user.openId);
+          if (me) isFollowingProfile = await isFollowing(me.id, profile.id);
+        }
+        const counts = await getFollowCounts(profile.id);
+        return { ...profile, badges, isFollowing: isFollowingProfile, ...counts };
       }),
+    setUsername: protectedProcedure
+      .input(z.object({ username: z.string().min(3).max(32).regex(/^[a-zA-Z0-9_-]+$/, "Only letters, numbers, hyphens and underscores") }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new Error("User not found");
+        const available = await isUsernameAvailable(input.username, me.id);
+        if (!available) throw new Error("Username already taken");
+        await setUsername(me.id, input.username);
+        return { success: true };
+      }),
+    checkUsername: publicProcedure
+      .input(z.object({ username: z.string() }))
+      .query(async ({ input }) => {
+        const available = await isUsernameAvailable(input.username);
+        return { available };
+      }),
+    follow: protectedProcedure
+      .input(z.object({ userId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new Error("User not found");
+        if (me.id === input.userId) throw new Error("Cannot follow yourself");
+        await followUser(me.id, input.userId);
+        return { success: true };
+      }),
+    unfollow: protectedProcedure
+      .input(z.object({ userId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new Error("User not found");
+        await unfollowUser(me.id, input.userId);
+        return { success: true };
+      }),
+    followCounts: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) return { following: 0, followers: 0 };
+      return getFollowCounts(me.id);
+    }),
   }),
 
   // ─── Exams ──────────────────────────────────────────────────────────────────
@@ -282,6 +344,11 @@ export const appRouter = router({
     }),
     weeklyLeaderboard: publicProcedure.query(async () => {
       return getWeeklyLeaderboard(20);
+    }),
+    friendsLeaderboard: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) return [];
+      return getFriendsLeaderboard(me.id);
     }),
     myBadges: protectedProcedure.query(async ({ ctx }) => {
       return getUserBadges(ctx.user.id);

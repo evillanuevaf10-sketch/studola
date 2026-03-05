@@ -82,6 +82,26 @@ export default function ProfilePage() {
     if (cleaned && !/^[a-zA-Z0-9-]{3,100}$/.test(cleaned)) { toast.error("Invalid LinkedIn username"); return; }
     updateSocialLinks.mutate({ linkedinHandle: cleaned || null });
   };
+  // Username state
+  const [unEditing, setUnEditing] = useState(false);
+  const [unInput, setUnInput] = useState("");
+  const [unChecking, setUnChecking] = useState(false);
+  const [unAvailable, setUnAvailable] = useState<boolean | null>(null);
+  const setUsername = trpc.auth.setUsername.useMutation({
+    onSuccess: () => {
+      toast.success("Username set!");
+      utils.auth.me.invalidate();
+      setUnEditing(false);
+      setUnAvailable(null);
+    },
+    onError: (err) => toast.error(err.message),
+  });
+  const checkUsernameQuery = trpc.auth.checkUsername.useQuery(
+    { username: unInput },
+    { enabled: unEditing && unInput.length >= 3 && /^[a-zA-Z0-9_-]+$/.test(unInput) }
+  );
+  const { data: followCounts } = trpc.auth.followCounts.useQuery();
+
   const earnedBadgeIds = new Set(myBadges?.map((b) => b.badge.id) || []);
   const weeklyXp = stats?.weeklyXp ?? 0;
   const finishedBattles = myBattles?.filter((b) => b.status === "finished") ?? [];
@@ -352,11 +372,112 @@ export default function ProfilePage() {
           </div>
         </div>
 
+        {/* Username Card */}
+        <div className="bg-white rounded-2xl border border-border shadow-sm p-4 mb-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center flex-shrink-0">
+                <span className="text-white font-bold text-sm">@</span>
+              </div>
+              <div>
+                <p className="font-bold text-sm text-foreground">Username</p>
+                {user?.username ? (
+                  <p className="text-sm font-semibold text-teal-600">@{user.username}</p>
+                ) : (
+                  <p className="text-xs text-muted-foreground">Set a username for a clean share link</p>
+                )}
+              </div>
+            </div>
+            {!unEditing && (
+              <button onClick={() => { setUnInput(user?.username || ""); setUnEditing(true); }}
+                className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border border-teal-200 text-teal-600 hover:bg-teal-50 transition-colors">
+                <Pencil className="w-3 h-3" />{user?.username ? "Edit" : "Set"}
+              </button>
+            )}
+          </div>
+          {unEditing && (
+            <div className="mt-3">
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-semibold">@</span>
+                  <input type="text" value={unInput}
+                    onChange={(e) => setUnInput(e.target.value.replace(/[^a-zA-Z0-9_-]/g, "").toLowerCase())}
+                    onKeyDown={(e) => { if (e.key === "Enter" && checkUsernameQuery.data?.available) setUsername.mutate({ username: unInput }); if (e.key === "Escape") setUnEditing(false); }}
+                    placeholder="yourname" maxLength={32} autoFocus
+                    className="w-full pl-7 pr-3 py-2 rounded-xl border border-teal-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-teal-50/40" />
+                </div>
+                <button onClick={() => setUsername.mutate({ username: unInput })}
+                  disabled={setUsername.isPending || !checkUsernameQuery.data?.available || unInput.length < 3}
+                  className="w-9 h-9 rounded-xl flex items-center justify-center bg-gradient-to-br from-teal-400 to-cyan-500 text-white hover:opacity-90 transition-opacity disabled:opacity-40 flex-shrink-0">
+                  {setUsername.isPending ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Check className="w-4 h-4" />}
+                </button>
+                <button onClick={() => setUnEditing(false)}
+                  className="w-9 h-9 rounded-xl flex items-center justify-center border border-border text-muted-foreground hover:bg-slate-100 transition-colors flex-shrink-0">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {unInput.length >= 3 && (
+                <p className={cn("mt-1.5 text-xs font-semibold",
+                  checkUsernameQuery.isLoading ? "text-muted-foreground" :
+                  checkUsernameQuery.data?.available ? "text-teal-600" : "text-red-500"
+                )}>
+                  {checkUsernameQuery.isLoading ? "Checking..." :
+                   checkUsernameQuery.data?.available ? "✓ Available" : "✗ Already taken"}
+                </p>
+              )}
+              <p className="mt-1 text-xs text-muted-foreground">Letters, numbers, hyphens and underscores only. Min 3 chars.</p>
+            </div>
+          )}
+          {/* Follow counts */}
+          {(followCounts?.following || followCounts?.followers) ? (
+            <div className="mt-3 flex items-center gap-4 pt-3 border-t border-border">
+              <span className="text-xs text-muted-foreground"><span className="font-bold text-foreground">{followCounts.following}</span> Following</span>
+              <span className="text-xs text-muted-foreground"><span className="font-bold text-foreground">{followCounts.followers}</span> Followers</span>
+            </div>
+          ) : null}
+        </div>
+
+        {/* Profile Completion Bar */}
+        {(() => {
+          const steps = [
+            { label: "Set a username", done: !!user?.username },
+            { label: "Connect Instagram", done: !!user?.instagramHandle },
+            { label: "Connect X (Twitter)", done: !!user?.twitterHandle },
+            { label: "Connect LinkedIn", done: !!user?.linkedinHandle },
+            { label: "Earn a 3-day streak", done: (stats?.streakDays ?? 0) >= 3 },
+          ];
+          const done = steps.filter((s) => s.done).length;
+          const pct = Math.round((done / steps.length) * 100);
+          if (pct === 100) return null;
+          return (
+            <div className="bg-white rounded-2xl border border-border shadow-sm p-4 mb-4">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm font-bold text-foreground">Profile completion</p>
+                <span className="text-sm font-bold text-teal-600">{pct}%</span>
+              </div>
+              <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-3">
+                <div className="h-full bg-gradient-to-r from-teal-400 to-cyan-500 rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {steps.map((s) => (
+                  <span key={s.label} className={cn(
+                    "inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border font-medium",
+                    s.done ? "bg-teal-50 border-teal-200 text-teal-700 line-through opacity-60" : "bg-slate-50 border-slate-200 text-slate-600"
+                  )}>
+                    {s.done ? <Check className="w-3 h-3" /> : <span className="w-3 h-3 rounded-full border border-slate-300 inline-block" />}
+                    {s.label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
         {/* Share Profile Button */}
         {user?.id && (
           <div className="mb-6 flex justify-end">
             <a
-              href={`/u/${user.id}`}
+              href={user?.username ? `/u/${user.username}` : `/u/${user.id}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border border-teal-200 text-teal-700 bg-teal-50 hover:bg-teal-100 transition-colors"

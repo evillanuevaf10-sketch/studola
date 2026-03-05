@@ -221,3 +221,18 @@
 - [x] LeaderboardPage: show IG icon + handle next to each student row
 - [x] Public profile page at /u/:username (stats, badges, social links, share button)
 - [x] Add Share Profile button on ProfilePage linking to /u/:username
+
+## Social Features v2
+- [x] Add username column to users table (unique, nullable) + DB migration
+- [x] Backend: setUsername procedure (validate uniqueness, alphanumeric + hyphens)
+- [x] Backend: getPublicProfile by username slug (fallback to numeric id)
+- [x] ProfilePage: username editor card
+- [x] ProfilePage: profile completion progress bar (avatar placeholder, username, IG, Twitter, LinkedIn, streak)
+- [x] DB schema: user_follows table (followerId, followingId)
+- [x] Backend: follow/unfollow procedures
+- [x] Backend: getFollowing list, getFollowers count
+- [x] Backend: friendsLeaderboard procedure (only users the current user follows)
+- [x] LeaderboardPage: Friends tab (shows following leaderboard)
+- [x] PublicProfilePage: Follow/Unfollow button
+- [x] PublicProfilePage: use /u/:username slug (fallback to /u/:id)
+- [x] Share Profile button uses username slug if set

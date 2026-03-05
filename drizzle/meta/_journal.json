@@ -71,6 +71,13 @@
       "when": 1772719215167,
       "tag": "0009_abnormal_mauler",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1772720143441,
+      "tag": "0010_lush_titanium_man",
+      "breakpoints": true
     }
   ]
 }

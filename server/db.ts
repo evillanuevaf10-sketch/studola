@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
   InsertUser,
@@ -20,6 +20,7 @@ import {
   passages,
   passageQuestions,
   passageAttempts,
+  userFollows,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -1093,6 +1094,7 @@ export async function getPublicProfile(userId: number) {
   const result = await db.select({
     id: users.id,
     name: users.name,
+    username: users.username,
     level: users.level,
     xp: users.xp,
     streakDays: users.streakDays,
@@ -1102,4 +1104,98 @@ export async function getPublicProfile(userId: number) {
     createdAt: users.createdAt,
   }).from(users).where(eq(users.id, userId)).limit(1);
   return result[0];
+}
+
+// ─── Username ─────────────────────────────────────────────────────────────────
+export async function setUsername(userId: number, username: string) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set({ username }).where(eq(users.id, userId));
+}
+
+export async function isUsernameAvailable(username: string, excludeUserId?: number) {
+  const db = await getDb();
+  if (!db) return false;
+  const result = await db.select({ id: users.id }).from(users).where(eq(users.username, username)).limit(1);
+  if (result.length === 0) return true;
+  return excludeUserId !== undefined && result[0].id === excludeUserId;
+}
+
+export async function getUserByUsername(username: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select({
+    id: users.id,
+    name: users.name,
+    username: users.username,
+    level: users.level,
+    xp: users.xp,
+    streakDays: users.streakDays,
+    instagramHandle: users.instagramHandle,
+    twitterHandle: users.twitterHandle,
+    linkedinHandle: users.linkedinHandle,
+    createdAt: users.createdAt,
+  }).from(users).where(eq(users.username, username)).limit(1);
+  return result[0];
+}
+
+// ─── Follows ──────────────────────────────────────────────────────────────────
+export async function followUser(followerId: number, followingId: number) {
+  const db = await getDb();
+  if (!db) return;
+  // Ignore if already following
+  const existing = await db.select({ id: userFollows.id }).from(userFollows)
+    .where(and(eq(userFollows.followerId, followerId), eq(userFollows.followingId, followingId))).limit(1);
+  if (existing.length > 0) return;
+  await db.insert(userFollows).values({ followerId, followingId });
+}
+
+export async function unfollowUser(followerId: number, followingId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.delete(userFollows).where(and(eq(userFollows.followerId, followerId), eq(userFollows.followingId, followingId)));
+}
+
+export async function isFollowing(followerId: number, followingId: number) {
+  const db = await getDb();
+  if (!db) return false;
+  const result = await db.select({ id: userFollows.id }).from(userFollows)
+    .where(and(eq(userFollows.followerId, followerId), eq(userFollows.followingId, followingId))).limit(1);
+  return result.length > 0;
+}
+
+export async function getFollowingIds(followerId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({ followingId: userFollows.followingId }).from(userFollows).where(eq(userFollows.followerId, followerId));
+}
+
+export async function getFollowCounts(userId: number) {
+  const db = await getDb();
+  if (!db) return { following: 0, followers: 0 };
+  const [followingRows, followerRows] = await Promise.all([
+    db.select({ id: userFollows.id }).from(userFollows).where(eq(userFollows.followerId, userId)),
+    db.select({ id: userFollows.id }).from(userFollows).where(eq(userFollows.followingId, userId)),
+  ]);
+  return { following: followingRows.length, followers: followerRows.length };
+}
+
+export async function getFriendsLeaderboard(followerId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const followingIds = (await getFollowingIds(followerId)).map((r) => r.followingId);
+  // Always include self
+  const ids = Array.from(new Set([followerId, ...followingIds]));
+  if (ids.length === 0) return [];
+  const result = await db.select({
+    id: users.id,
+    name: users.name,
+    username: users.username,
+    xp: users.xp,
+    weeklyXp: users.weeklyXp,
+    level: users.level,
+    streakDays: users.streakDays,
+    instagramHandle: users.instagramHandle,
+  }).from(users).where(inArray(users.id, ids)).orderBy(desc(users.xp));
+  return result;
 }
