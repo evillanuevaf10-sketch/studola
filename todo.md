@@ -194,3 +194,8 @@
 - [x] Routes: /passages and /passages/:passageIndex added to App.tsx
 - [x] Seeded 128 passages with 906 questions across 34 topics
 - [x] Zero TypeScript errors, 14 tests passing
+
+## Passage Improvements
+- [x] Passage progress bar on TopicPage Passages card (e.g. "2/3 passages completed")
+- [x] Passages stats section on ProfilePage (total completed, avg score, perfect count)
+- [x] Boss Battle unlock requires all 3 passages completed per topic in subject

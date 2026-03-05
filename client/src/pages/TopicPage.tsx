@@ -156,10 +156,24 @@ export default function TopicPage() {
                     </p>
                   </div>
                 </div>
+                {passagesUnlocked && passageCount > 0 && (
+                  <div className="mb-3">
+                    <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                      <span>{completedPassages} of {passageCount} passages completed</span>
+                      <span>{passageCount > 0 ? Math.round((completedPassages / passageCount) * 100) : 0}%</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-amber-500 transition-all duration-500"
+                        style={{ width: `${passageCount > 0 ? (completedPassages / passageCount) * 100 : 0}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
                 <p className="text-sm text-muted-foreground mb-4">
                   {passagesUnlocked && passageCount > 0
-                    ? completedPassages > 0
-                      ? `${completedPassages} of ${passageCount} passages completed.`
+                    ? completedPassages === passageCount && passageCount > 0
+                      ? "All passages completed! Great work."
                       : "Apply your knowledge to full MCAT-style reading passages."
                     : passageCount === 0
                       ? "No passages available for this topic yet."

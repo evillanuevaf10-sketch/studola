@@ -67,6 +67,8 @@ import {
   getPassageWithQuestions,
   getPassageAttemptsByUser,
   getPassageCompletionMap,
+  getPassageStatsForUser,
+  getPassageCompletionCountForSubject,
   recordPassageAttempt,
 } from "./db";
 import { storagePut } from "./storage";
@@ -662,6 +664,16 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         return getPassageWithQuestions(input.passageId);
       }),
 
+    // Get passage completion counts per topic for a subject (for Boss Battle unlock)
+    completionBySubject: protectedProcedure
+      .input(z.object({ subjectId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        return getPassageCompletionCountForSubject(ctx.user.id, input.subjectId);
+      }),
+    // Get global passage stats for the current user
+    stats: protectedProcedure.query(async ({ ctx }) => {
+      return getPassageStatsForUser(ctx.user.id);
+    }),
     // Submit passage completion and award XP
     complete: protectedProcedure
       .input(

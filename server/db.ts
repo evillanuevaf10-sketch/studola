@@ -992,3 +992,47 @@ export async function getPassageCompletionMap(userId: number, topicId: number): 
   }
   return map;
 }
+
+export async function getPassageStatsForUser(userId: number) {
+  const db = await getDb();
+  if (!db) return { totalCompleted: 0, avgScore: 0, perfectCount: 0, totalXpEarned: 0 };
+  // Get best attempt per passage
+  const attempts = await db
+    .select()
+    .from(passageAttempts)
+    .where(eq(passageAttempts.userId, userId));
+  // Deduplicate: keep best score per passage
+  const best: Record<number, typeof attempts[0]> = {};
+  for (const a of attempts) {
+    if (!best[a.passageId] || a.score > best[a.passageId].score) {
+      best[a.passageId] = a;
+    }
+  }
+  const bestList = Object.values(best);
+  const totalCompleted = bestList.length;
+  const avgScore = totalCompleted > 0
+    ? Math.round(bestList.reduce((sum, a) => sum + (a.score / a.total) * 100, 0) / totalCompleted)
+    : 0;
+  const perfectCount = bestList.filter((a) => a.score === a.total).length;
+  const totalXpEarned = bestList.reduce((sum, a) => sum + a.xpEarned, 0);
+  return { totalCompleted, avgScore, perfectCount, totalXpEarned };
+}
+
+
+
+export async function getPassageCompletionCountForSubject(userId: number, subjectId: number): Promise<{ topicId: number; completedCount: number; totalCount: number }[]> {
+  const db = await getDb();
+  if (!db) return [];
+  // Get all topics for this subject
+  const topicList = await db.select({ id: topics.id }).from(topics).where(eq(topics.subjectId, subjectId));
+  const results = await Promise.all(topicList.map(async (t) => {
+    const [passageRows, attemptRows] = await Promise.all([
+      db.select({ id: passages.id }).from(passages).where(eq(passages.topicId, t.id)),
+      db.select({ passageId: passageAttempts.passageId }).from(passageAttempts).where(eq(passageAttempts.userId, userId)),
+    ]);
+    const completedIds = new Set(attemptRows.map((a) => a.passageId));
+    const completedCount = passageRows.filter((p) => completedIds.has(p.id)).length;
+    return { topicId: t.id, completedCount, totalCount: passageRows.length };
+  }));
+  return results;
+}

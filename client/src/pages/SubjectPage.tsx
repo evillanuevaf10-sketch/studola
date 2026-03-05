@@ -11,6 +11,14 @@ export default function SubjectPage() {
   const { data: subject } = trpc.subjects.bySlug.useQuery({ slug: params.subjectSlug, examSlug: params.examSlug });
   const { data: topics, isLoading } = trpc.topics.bySubject.useQuery({ subjectSlug: params.subjectSlug, examSlug: params.examSlug });
 
+  const subjectId = subject?.id;
+  const { data: passageCompletion } = trpc.passages.completionBySubject.useQuery(
+    { subjectId: subjectId! },
+    { enabled: !!subjectId }
+  );
+  // Boss Battle unlocks when: 50% topics passed AND all passages completed for passed topics
+  const topicsWithPassages = passageCompletion?.filter((p) => p.totalCount > 0) ?? [];
+  const allPassagesCompleted = topicsWithPassages.length === 0 || topicsWithPassages.every((p) => p.completedCount >= p.totalCount);
   const passedCount = topics?.filter((t) => t.status === "passed").length || 0;
   const totalCount = topics?.length || 0;
   const progressPct = totalCount > 0 ? (passedCount / totalCount) * 100 : 0;
@@ -56,7 +64,7 @@ export default function SubjectPage() {
                   ? "bg-gradient-to-r from-red-900 to-slate-900 border-red-800 hover:from-red-800 hover:to-slate-800"
                   : "bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed"
               )}
-              disabled={progressPct < 50}
+              disabled={progressPct < 50 || !allPassagesCompleted}
             >
               <div className="w-10 h-10 rounded-xl bg-red-600/30 flex items-center justify-center flex-shrink-0">
                 <Swords className="w-5 h-5 text-red-300" />
@@ -64,10 +72,10 @@ export default function SubjectPage() {
               <div className="flex-1">
                 <p className="font-bold text-white text-sm">Boss Battle</p>
                 <p className="text-xs text-slate-400">
-                  {progressPct >= 50 ? "30-question mega-quiz · 400+ XP reward" : `Complete 50% of topics to unlock (${Math.round(progressPct)}% done)`}
+                  {progressPct < 50 ? `Complete 50% of topics to unlock (${Math.round(progressPct)}% done)` : !allPassagesCompleted ? "Complete all passages for each passed topic to unlock" : "30-question mega-quiz · 400+ XP reward"}
                 </p>
               </div>
-              {progressPct >= 50 && (
+              {(progressPct >= 50 && allPassagesCompleted) && (
                 <div className="text-amber-400 font-bold text-sm flex items-center gap-1">
                   <Trophy className="w-4 h-4" /> 400+ XP
                 </div>

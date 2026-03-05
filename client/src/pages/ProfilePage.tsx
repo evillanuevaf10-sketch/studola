@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Flame, Star, Trophy, Zap, CheckCircle, Lock, AlertTriangle, Target, Swords } from "lucide-react";
+import { Flame, Star, Trophy, Zap, CheckCircle, Lock, AlertTriangle, Target, Swords, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -27,6 +27,7 @@ export default function ProfilePage() {
   const { data: allProgress } = trpc.progress.all.useQuery();
   const { data: weakTopics } = trpc.gamification.weakTopics.useQuery();
   const { data: myBattles } = trpc.battles.myBattles.useQuery();
+  const { data: passageStats } = trpc.passages.stats.useQuery();
 
   const totalPassed = allProgress?.filter((p) => p.status === "passed").length || 0;
   const earnedBadgeIds = new Set(myBadges?.map((b) => b.badge.id) || []);
@@ -158,7 +159,36 @@ export default function ProfilePage() {
           </div>
         )}
 
-        {/* Battle History */}
+        {/* Passages Stats */}
+        {passageStats && passageStats.totalCompleted > 0 && (
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-display font-bold text-foreground flex items-center gap-2">
+                <FileText className="w-5 h-5 text-amber-500" /> Passages
+              </h2>
+              <span className="text-sm text-muted-foreground">{passageStats.totalCompleted} completed</span>
+            </div>
+            <div className="grid grid-cols-3 gap-3 mb-4">
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-amber-600">{passageStats.totalCompleted}</p>
+                <p className="text-xs text-amber-700 font-medium mt-0.5">Completed</p>
+              </div>
+              <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-blue-600">{passageStats.avgScore}%</p>
+                <p className="text-xs text-blue-700 font-medium mt-0.5">Avg Score</p>
+              </div>
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-emerald-600">{passageStats.perfectCount}</p>
+                <p className="text-xs text-emerald-700 font-medium mt-0.5">Perfect 100%</p>
+              </div>
+            </div>
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex items-center justify-between">
+              <span className="text-sm font-medium text-foreground">Total XP from passages</span>
+              <span className="font-bold text-sm text-amber-700">+{passageStats.totalXpEarned} XP</span>
+            </div>
+          </div>
+        )}
+                {/* Battle History */}
         {(myBattles && myBattles.length > 0) && (
           <div>
             <div className="flex items-center justify-between mb-4">
