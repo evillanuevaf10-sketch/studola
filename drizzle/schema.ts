@@ -267,3 +267,21 @@ export const battleAnswers = mysqlTable("battle_answers", {
 });
 
 export type BattleAnswer = typeof battleAnswers.$inferSelect;
+// ─── Daily Challenge Seeds ────────────────────────────────────────────────────
+export const dailyChallengeSeeds = mysqlTable("daily_challenge_seeds", {
+  id: int("id").autoincrement().primaryKey(),
+  challengeDate: varchar("challengeDate", { length: 10 }).notNull().unique(), // YYYY-MM-DD
+  topicId: int("topicId").notNull(),
+  questionIds: json("questionIds").$type<number[]>().notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type DailyChallengeSeed = typeof dailyChallengeSeeds.$inferSelect;
+// ─── Mastery Decay Log ────────────────────────────────────────────────────────
+export const masteryDecayLog = mysqlTable("mastery_decay_log", {
+  id: int("id").autoincrement().primaryKey(),
+  runDate: varchar("runDate", { length: 10 }).notNull(), // YYYY-MM-DD
+  usersAffected: int("usersAffected").default(0).notNull(),
+  topicsDecayed: int("topicsDecayed").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type MasteryDecayLog = typeof masteryDecayLog.$inferSelect;

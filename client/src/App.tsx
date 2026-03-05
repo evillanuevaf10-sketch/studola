@@ -16,6 +16,7 @@ import ProfilePage from "./pages/ProfilePage";
 import ChatPage from "./pages/ChatPage";
 import BossBattlePage from "./pages/BossBattlePage";
 import BattlesPage from "./pages/BattlesPage";
+import AdminPage from "./pages/AdminPage";
 
 function Router() {
   return (
@@ -32,6 +33,7 @@ function Router() {
       <Route path="/chat" component={ChatPage} />
       <Route path="/exam/:examSlug/subject/:subjectSlug/boss-battle" component={BossBattlePage} />
       <Route path="/battles" component={BattlesPage} />
+      <Route path="/admin" component={AdminPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

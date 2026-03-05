@@ -2,7 +2,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { Brain, BookOpen, LayoutDashboard, Trophy, User, MessageSquare, Flame, Star, LogOut, Menu, X, ChevronRight, Swords } from "lucide-react";
+import { Brain, BookOpen, LayoutDashboard, Trophy, User, MessageSquare, Flame, Star, LogOut, Menu, X, ChevronRight, Swords, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +13,7 @@ const navItems = [
   { href: "/battles", icon: Swords, label: "Battles" },
   { href: "/chat", icon: MessageSquare, label: "AI Tutor" },
   { href: "/profile", icon: User, label: "Profile" },
+  { href: "/admin", icon: ShieldCheck, label: "Admin" },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {

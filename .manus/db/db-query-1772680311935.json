@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE `daily_challenge_seeds` (\n  `id` int AUTO_INCREMENT NOT NULL,\n  `challengeDate` varchar(10) NOT NULL,\n  `topicId` int NOT NULL,\n  `questionIds` json NOT NULL,\n  `createdAt` timestamp NOT NULL DEFAULT (now()),\n  CONSTRAINT `daily_challenge_seeds_id` PRIMARY KEY(`id`),\n  CONSTRAINT `daily_challenge_seeds_challengeDate_unique` UNIQUE(`challengeDate`)\n);\nCREATE TABLE `mastery_decay_log` (\n  `id` int AUTO_INCREMENT NOT NULL,\n  `runDate` varchar(10) NOT NULL,\n  `usersAffected` int NOT NULL DEFAULT 0,\n  `topicsDecayed` int NOT NULL DEFAULT 0,\n  `createdAt` timestamp NOT NULL DEFAULT (now()),\n  CONSTRAINT `mastery_decay_log_id` PRIMARY KEY(`id`)\n);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute CREATE TABLE `daily_challenge_seeds` (\n  `id` int AUTO_INCREMENT NOT NULL,\n  `challengeDate` varchar(10) NOT NULL,\n  `topicId` int NOT NULL,\n  `questionIds` json NOT NULL,\n  `createdAt` timestamp NOT NULL DEFAULT (now()),\n  CONSTRAINT `daily_challenge_seeds_id` PRIMARY KEY(`id`),\n  CONSTRAINT `daily_challenge_seeds_challengeDate_unique` UNIQUE(`challengeDate`)\n);\nCREATE TABLE `mastery_decay_log` (\n  `id` int AUTO_INCREMENT NOT NULL,\n  `runDate` varchar(10) NOT NULL,\n  `usersAffected` int NOT NULL DEFAULT 0,\n  `topicsDecayed` int NOT NULL DEFAULT 0,\n  `createdAt` timestamp NOT NULL DEFAULT (now()),\n  CONSTRAINT `mastery_decay_log_id` PRIMARY KEY(`id`)\n);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 239
+}

@@ -170,3 +170,9 @@
 - [x] Battle rematch shortcut -- pre-fills same topic and wager on result screen
 - [x] Battle history on Profile page -- win/loss record and recent battles
 - [x] 30-second countdown timer on Boss Battle questions
+
+## Auto-Seeding & Decay
+- [x] Daily Challenge auto-seeding -- picks 10 random questions each day, runs on server start + midnight cron
+- [x] Admin page to view today's daily challenge questions and trigger manual reseed
+- [x] Mastery XP decay -- reduces masteryScore by 5 pts/day for topics not reviewed in 7+ days
+- [x] Decay runs on server start + nightly cron, visible on Profile mastery section

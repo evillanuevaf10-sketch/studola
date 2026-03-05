@@ -829,3 +829,103 @@ export async function getUserBattles(userId: number) {
   }));
   return enriched;
 }
+
+// ─── Daily Challenge Seeder ───────────────────────────────────────────────────
+export async function getTodaysDailyChallengeSeed() {
+  const db = await getDb();
+  if (!db) return null;
+  const { dailyChallengeSeeds } = await import("../drizzle/schema");
+  const today = new Date().toISOString().split("T")[0];
+  const result = await db.select().from(dailyChallengeSeeds).where(eq(dailyChallengeSeeds.challengeDate, today)).limit(1);
+  return result[0] || null;
+}
+
+export async function seedDailyChallenge(date?: string): Promise<{ topicId: number; questionIds: number[]; topicName: string } | null> {
+  const db = await getDb();
+  if (!db) return null;
+  const { dailyChallengeSeeds } = await import("../drizzle/schema");
+  const targetDate = date || new Date().toISOString().split("T")[0];
+  // Check if already seeded for this date
+  const existing = await db.select().from(dailyChallengeSeeds).where(eq(dailyChallengeSeeds.challengeDate, targetDate)).limit(1);
+  if (existing[0]) {
+    const topic = await getTopicById(existing[0].topicId);
+    return { topicId: existing[0].topicId, questionIds: existing[0].questionIds, topicName: topic?.name || "Unknown" };
+  }
+  // Pick a random topic that has at least 10 questions
+  const allTopics = await db.select({ id: topics.id, name: topics.name }).from(topics).orderBy(asc(topics.id));
+  // Shuffle and find one with enough questions
+  const shuffledTopics = allTopics.sort(() => Math.random() - 0.5);
+  let selectedTopic: { id: number; name: string } | null = null;
+  let selectedQuestionIds: number[] = [];
+  for (const t of shuffledTopics) {
+    const qs = await getQuizQuestionsByTopic(t.id);
+    if (qs.length >= 10) {
+      selectedTopic = t;
+      selectedQuestionIds = qs.sort(() => Math.random() - 0.5).slice(0, 10).map((q) => q.id);
+      break;
+    }
+  }
+  if (!selectedTopic || selectedQuestionIds.length === 0) return null;
+  // Save the seed
+  await db.insert(dailyChallengeSeeds).values({
+    challengeDate: targetDate,
+    topicId: selectedTopic.id,
+    questionIds: selectedQuestionIds,
+  });
+  return { topicId: selectedTopic.id, questionIds: selectedQuestionIds, topicName: selectedTopic.name };
+}
+
+export async function getDailyChallengeSeeds(limit = 7) {
+  const db = await getDb();
+  if (!db) return [];
+  const { dailyChallengeSeeds } = await import("../drizzle/schema");
+  const seeds = await db.select().from(dailyChallengeSeeds).orderBy(desc(dailyChallengeSeeds.challengeDate)).limit(limit);
+  return Promise.all(seeds.map(async (s) => {
+    const topic = await getTopicById(s.topicId);
+    return { ...s, topicName: topic?.name || "Unknown" };
+  }));
+}
+
+// ─── Mastery Decay Job ────────────────────────────────────────────────────────
+export async function runMasteryDecay(): Promise<{ usersAffected: number; topicsDecayed: number }> {
+  const db = await getDb();
+  if (!db) return { usersAffected: 0, topicsDecayed: 0 };
+  const { masteryDecayLog } = await import("../drizzle/schema");
+  const today = new Date().toISOString().split("T")[0];
+  // Check if decay already ran today
+  const alreadyRan = await db.select().from(masteryDecayLog).where(eq(masteryDecayLog.runDate, today)).limit(1);
+  if (alreadyRan[0]) return { usersAffected: alreadyRan[0].usersAffected, topicsDecayed: alreadyRan[0].topicsDecayed };
+  // Find all topic progress records not updated in 7+ days
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const staleProgress = await db.select().from(userTopicProgress).where(
+    and(
+      sql`${userTopicProgress.updatedAt} < ${sevenDaysAgo}`,
+      sql`${userTopicProgress.bestScore} > 0`
+    )
+  );
+  // Apply 5-point decay to bestScore (floor at 0)
+  const affectedUserIds = new Set<number>();
+  let topicsDecayed = 0;
+  for (const p of staleProgress) {
+    const newScore = Math.max(0, (p.bestScore || 0) - 5);
+    if (newScore !== p.bestScore) {
+      await db.update(userTopicProgress)
+        .set({ bestScore: newScore })
+        .where(eq(userTopicProgress.id, p.id));
+      affectedUserIds.add(p.userId);
+      topicsDecayed++;
+    }
+  }
+  const usersAffected = affectedUserIds.size;
+  // Log the decay run
+  await db.insert(masteryDecayLog).values({ runDate: today, usersAffected, topicsDecayed });
+  return { usersAffected, topicsDecayed };
+}
+
+export async function getMasteryDecayLogs(limit = 10) {
+  const db = await getDb();
+  if (!db) return [];
+  const { masteryDecayLog } = await import("../drizzle/schema");
+  return db.select().from(masteryDecayLog).orderBy(desc(masteryDecayLog.runDate)).limit(limit);
+}

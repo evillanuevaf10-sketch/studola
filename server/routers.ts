@@ -59,6 +59,11 @@ import {
   getOpenBattles,
   getUserBattles,
   getUserById,
+  seedDailyChallenge,
+  getDailyChallengeSeeds,
+  runMasteryDecay,
+  getMasteryDecayLogs,
+  getTodaysDailyChallengeSeed,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -595,6 +600,45 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       const user = await getUserByOpenId(ctx.user.openId);
       if (!user) return [];
       return getUserBattles(user.id);
+    }),
+  }),
+  admin: router({
+    // Get today's daily challenge seed info
+    todaySeed: protectedProcedure.query(async () => {
+      const seed = await getTodaysDailyChallengeSeed();
+      if (!seed) return null;
+      const { getTopicById, getQuizQuestionsByTopic } = await import("./db");
+      const topic = await getTopicById(seed.topicId);
+      const allQ = await getQuizQuestionsByTopic(seed.topicId);
+      const qMap = new Map(allQ.map((q) => [q.id, q]));
+      const questions = seed.questionIds.map((id) => qMap.get(id)).filter(Boolean);
+      return { ...seed, topicName: topic?.name ?? "Unknown", questions };
+    }),
+    // Get recent seeds history
+    seedHistory: protectedProcedure.query(async () => {
+      return getDailyChallengeSeeds(7);
+    }),
+    // Manually trigger a reseed for today (admin use)
+    reseedToday: protectedProcedure.mutation(async () => {
+      const { dailyChallengeSeeds } = await import("../drizzle/schema");
+      const { getDb } = await import("./db");
+      const db = await getDb();
+      if (db) {
+        const today = new Date().toISOString().split("T")[0];
+        await db.delete(dailyChallengeSeeds).where(
+          (await import("drizzle-orm")).eq(dailyChallengeSeeds.challengeDate, today)
+        );
+      }
+      const result = await seedDailyChallenge();
+      return result ?? { topicId: 0, questionIds: [], topicName: "No topics available" };
+    }),
+    // Get mastery decay logs
+    decayLogs: protectedProcedure.query(async () => {
+      return getMasteryDecayLogs(10);
+    }),
+    // Manually trigger mastery decay (admin use)
+    runDecay: protectedProcedure.mutation(async () => {
+      return runMasteryDecay();
     }),
   }),
 });
