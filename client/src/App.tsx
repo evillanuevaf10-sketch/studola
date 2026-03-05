@@ -26,6 +26,7 @@ import SpinWheelPage from "./pages/SpinWheelPage";
 import CommunityQuestionsPage from "./pages/CommunityQuestionsPage";
 import WrappedPage from "./pages/WrappedPage";
 import SRSReviewPage from "./pages/SRSReviewPage";
+import SharedDeckPage from "./pages/SharedDeckPage";
 import DueCardNotifier from "./components/DueCardNotifier";
 function Router() {
   return (
@@ -52,6 +53,7 @@ function Router() {
       <Route path="/community-questions" component={CommunityQuestionsPage} />
       <Route path="/wrapped" component={WrappedPage} />
       <Route path="/review" component={SRSReviewPage} />
+      <Route path="/deck/:token" component={SharedDeckPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

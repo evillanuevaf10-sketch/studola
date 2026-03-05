@@ -188,6 +188,9 @@ import {
   savePushSubscription,
   setExamDate,
   getExamDate,
+  createSharedDeck,
+  getSharedDeckByToken,
+  importSharedDeck,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -1781,6 +1784,34 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
         await setExamDate(me.id, input.examDate);
         return { success: true };
+      }),
+  }),
+  // ── Shared Decks ──────────────────────────────────────────────────────────
+  sharedDecks: router({
+    create: protectedProcedure
+      .input(z.object({ topicId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const result = await createSharedDeck(me.id, input.topicId);
+        if (!result) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        return result;
+      }),
+    getByToken: publicProcedure
+      .input(z.object({ token: z.string() }))
+      .query(async ({ input }) => {
+        const deck = await getSharedDeckByToken(input.token);
+        if (!deck) throw new TRPCError({ code: "NOT_FOUND", message: "Deck not found" });
+        return deck;
+      }),
+    import: protectedProcedure
+      .input(z.object({ token: z.string() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const result = await importSharedDeck(me.id, input.token);
+        if (!result) throw new TRPCError({ code: "NOT_FOUND", message: "Deck not found" });
+        return result;
       }),
   }),
   // ── Monthly Wrapped ───────────────────────────────────────────────────────

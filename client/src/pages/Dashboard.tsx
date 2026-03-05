@@ -60,7 +60,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="bg-gradient-to-r from-violet-500 to-purple-600 p-5 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -77,7 +77,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1">
           {step === "intro" && (
             <div className="text-center py-4">
               {challenge?.alreadyCompleted ? (
@@ -149,7 +149,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
           {step === "result" && result && (
             <div className="text-center py-4">
               <div className="text-5xl mb-3">{result.score >= 80 ? "🏆" : result.score >= 60 ? "👍" : "💪"}</div>
-              <h3 className="text-2xl font-bold text-foreground mb-1">{result.score}%</h3>
+              <h3 className="text-xl sm:text-2xl font-bold text-foreground mb-1">{result.score}%</h3>
               <p className="text-muted-foreground text-sm mb-4">
                 {result.score >= 80 ? "Excellent work!" : result.score >= 60 ? "Good effort!" : "Keep practicing!"}
               </p>

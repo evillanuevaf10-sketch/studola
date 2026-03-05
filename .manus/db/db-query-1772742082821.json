@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE `shared_decks` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`topicId` int NOT NULL,\n\t`creatorId` int NOT NULL,\n\t`shareToken` varchar(32) NOT NULL,\n\t`title` varchar(128) NOT NULL,\n\t`description` text,\n\t`cardCount` int NOT NULL DEFAULT 0,\n\t`importCount` int NOT NULL DEFAULT 0,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `shared_decks_id` PRIMARY KEY(`id`),\n\tCONSTRAINT `shared_decks_shareToken_unique` UNIQUE(`shareToken`)\n);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute CREATE TABLE `shared_decks` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`topicId` int NOT NULL,\n\t`creatorId` int NOT NULL,\n\t`shareToken` varchar(32) NOT NULL,\n\t`title` varchar(128) NOT NULL,\n\t`description` text,\n\t`cardCount` int NOT NULL DEFAULT 0,\n\t`importCount` int NOT NULL DEFAULT 0,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `shared_decks_id` PRIMARY KEY(`id`),\n\tCONSTRAINT `shared_decks_shareToken_unique` UNIQUE(`shareToken`)\n);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 242
+}

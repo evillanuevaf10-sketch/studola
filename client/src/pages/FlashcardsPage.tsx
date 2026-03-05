@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
 import { useState, useCallback, useEffect, useRef } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, RotateCcw, CheckCircle, Zap, ArrowRight, Bookmark, BookmarkCheck, StickyNote, X, BookOpen } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, RotateCcw, CheckCircle, Zap, ArrowRight, Bookmark, BookmarkCheck, StickyNote, X, BookOpen, Share2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -92,6 +92,30 @@ export default function FlashcardsPage() {
   const [xpPerCard] = useState(() => 5 + Math.floor(Math.random() * 6)); // 5–10 XP
   const [bonusXp] = useState(() => 15 + Math.floor(Math.random() * 36)); // 15–50 XP bonus
   const containerRef = useRef<HTMLDivElement>(null);
+  // Share deck state
+  const [shareLink, setShareLink] = useState<string | null>(null);
+  const [shareCopied, setShareCopied] = useState(false);
+  const [shareLoading, setShareLoading] = useState(false);
+  const createSharedDeck = trpc.sharedDecks.create.useMutation();
+  const handleShareDeck = useCallback(async () => {
+    if (shareLink) {
+      await navigator.clipboard.writeText(shareLink);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
+      return;
+    }
+    setShareLoading(true);
+    try {
+      const result = await createSharedDeck.mutateAsync({ topicId });
+      const link = `${window.location.origin}/deck/${result.shareToken}`;
+      setShareLink(link);
+      await navigator.clipboard.writeText(link);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
+    } finally {
+      setShareLoading(false);
+    }
+  }, [shareLink, createSharedDeck, topicId]);
   // Last review result (for next-review label)
   const [lastReviewInterval, setLastReviewInterval] = useState<number | null>(null);
   // Combo state
@@ -358,6 +382,16 @@ export default function FlashcardsPage() {
                   title="Add note"
                 >
                   <StickyNote className="w-4 h-4 text-muted-foreground" />
+                </button>
+                <button
+                  onClick={handleShareDeck}
+                  disabled={shareLoading}
+                  className="p-1.5 rounded-lg hover:bg-teal-50 transition-colors disabled:opacity-50"
+                  title={shareLink ? "Copy share link" : "Share this deck"}
+                >
+                  {shareCopied
+                    ? <Check className="w-4 h-4 text-teal-500" />
+                    : <Share2 className="w-4 h-4 text-muted-foreground" />}
                 </button>
               </>
             )}

@@ -44,6 +44,7 @@ import {
   communityQuestionVotes,
   spinWheelAttempts,
   monthlyWrapped,
+  sharedDecks,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -2980,4 +2981,96 @@ export async function getExamDate(userId: number): Promise<string | null> {
   if (!db) return null;
   const [row] = await db.select({ examDate: users.examDate }).from(users).where(eq(users.id, userId)).limit(1);
   return row?.examDate ?? null;
+}
+
+// ─── Shared Flashcard Decks ───────────────────────────────────────────────────
+function generateShareToken(): string {
+  const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+  let token = "";
+  for (let i = 0; i < 12; i++) token += chars[Math.floor(Math.random() * chars.length)];
+  return token;
+}
+
+export async function createSharedDeck(userId: number, topicId: number): Promise<{ shareToken: string; cardCount: number } | null> {
+  const db = await getDb();
+  if (!db) return null;
+  // Count cards in this topic
+  const [countRow] = await db.select({ count: sql<number>`count(*)` }).from(flashcards).where(eq(flashcards.topicId, topicId));
+  const cardCount = countRow?.count ?? 0;
+  // Get topic name for title
+  const [topicRow] = await db.select({ name: topics.name }).from(topics).where(eq(topics.id, topicId)).limit(1);
+  const title = topicRow?.name ?? "Shared Deck";
+  // Check if user already shared this topic
+  const [existing] = await db.select().from(sharedDecks).where(and(eq(sharedDecks.creatorId, userId), eq(sharedDecks.topicId, topicId))).limit(1);
+  if (existing) return { shareToken: existing.shareToken, cardCount: existing.cardCount };
+  // Generate unique token
+  let shareToken = generateShareToken();
+  let attempts = 0;
+  while (attempts < 5) {
+    const [dup] = await db.select({ id: sharedDecks.id }).from(sharedDecks).where(eq(sharedDecks.shareToken, shareToken)).limit(1);
+    if (!dup) break;
+    shareToken = generateShareToken();
+    attempts++;
+  }
+  await db.insert(sharedDecks).values({ topicId, creatorId: userId, shareToken, title, cardCount });
+  return { shareToken, cardCount };
+}
+
+export async function getSharedDeckByToken(token: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const [deck] = await db.select({
+    id: sharedDecks.id,
+    topicId: sharedDecks.topicId,
+    creatorId: sharedDecks.creatorId,
+    shareToken: sharedDecks.shareToken,
+    title: sharedDecks.title,
+    description: sharedDecks.description,
+    cardCount: sharedDecks.cardCount,
+    importCount: sharedDecks.importCount,
+    createdAt: sharedDecks.createdAt,
+    creatorName: users.name,
+  }).from(sharedDecks)
+    .leftJoin(users, eq(sharedDecks.creatorId, users.id))
+    .where(eq(sharedDecks.shareToken, token))
+    .limit(1);
+  if (!deck) return null;
+  // Get a preview of the first 5 cards
+  const previewCards = await db.select({ front: flashcards.front, back: flashcards.back })
+    .from(flashcards)
+    .where(eq(flashcards.topicId, deck.topicId))
+    .orderBy(asc(flashcards.sortOrder))
+    .limit(5);
+  return { ...deck, previewCards };
+}
+
+export async function importSharedDeck(userId: number, token: string): Promise<{ imported: number } | null> {
+  const db = await getDb();
+  if (!db) return null;
+  const [deck] = await db.select().from(sharedDecks).where(eq(sharedDecks.shareToken, token)).limit(1);
+  if (!deck) return null;
+  // Get all cards from the topic
+  const cards = await db.select({ id: flashcards.id }).from(flashcards).where(eq(flashcards.topicId, deck.topicId));
+  if (!cards.length) return { imported: 0 };
+  // Find which cards the user doesn't already have in SRS
+  const existing = await db.select({ flashcardId: spacedRepetitionCards.flashcardId }).from(spacedRepetitionCards)
+    .where(and(eq(spacedRepetitionCards.userId, userId), inArray(spacedRepetitionCards.flashcardId, cards.map(c => c.id))));
+  const existingIds = new Set(existing.map(e => e.flashcardId));
+  const newCards = cards.filter(c => !existingIds.has(c.id));
+  if (newCards.length > 0) {
+    const now = Date.now();
+    await db.insert(spacedRepetitionCards).values(
+      newCards.map(c => ({
+        userId,
+        flashcardId: c.id,
+        dueAt: now,
+        interval: 1,
+        easeFactor: 2.5,
+        repetitions: 0,
+      }))
+    );
+  }
+  // Increment import count
+  await db.update(sharedDecks).set({ importCount: deck.importCount + 1 }).where(eq(sharedDecks.id, deck.id));
+  return { imported: newCards.length };
 }

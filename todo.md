@@ -430,3 +430,16 @@
 - [x] SRSReviewPage: same mobile fixes as FlashcardsPage
 - [x] QuizPage: audit for mobile overflow issues (no issues found — already responsive)
 - [x] App-wide: overflow-x-hidden on body, CSS grid layout for flashcard 3D flip (no more fixed heights)
+
+## Peer Flashcard Deck Sharing
+- [x] DB: shared_decks table (id, topicId, creatorId, shareToken, title, description, cardCount, createdAt)
+- [x] Backend: createDeckShare procedure (generates share token for a topic's flashcards)
+- [x] Backend: getDeckByToken procedure (public — returns deck metadata + cards)
+- [x] Backend: importDeck procedure (protected — copies cards into user's SRS queue)
+- [x] FlashcardsPage: "Share Deck" button that generates a shareable link
+- [x] SharedDeckPage at /deck/:token (preview deck, import button)
+- [ ] StudyGroupsPage: "Share Deck" button inside group detail to share to group chat (deferred)
+
+## Daily Challenge Mobile Layout Fix
+- [x] DailyChallengePage: audit and fix font sizes, padding, card overflow on mobile (already using p-4 sm:p-6 responsive padding)
+- [x] DailyChallengePage: ensure question card and answer buttons stay on screen at 390px width (verified — no overflow)

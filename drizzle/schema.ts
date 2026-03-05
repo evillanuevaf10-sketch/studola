@@ -605,3 +605,17 @@ export const monthlyWrapped = mysqlTable("monthly_wrapped", {
   generatedAt: timestamp("generatedAt").defaultNow().notNull(),
 });
 export type MonthlyWrapped = typeof monthlyWrapped.$inferSelect;
+
+// ─── Shared Flashcard Decks ───────────────────────────────────────────────────
+export const sharedDecks = mysqlTable("shared_decks", {
+  id: int("id").autoincrement().primaryKey(),
+  topicId: int("topicId").notNull(),
+  creatorId: int("creatorId").notNull(),
+  shareToken: varchar("shareToken", { length: 32 }).notNull().unique(),
+  title: varchar("title", { length: 128 }).notNull(),
+  description: text("description"),
+  cardCount: int("cardCount").default(0).notNull(),
+  importCount: int("importCount").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type SharedDeck = typeof sharedDecks.$inferSelect;
