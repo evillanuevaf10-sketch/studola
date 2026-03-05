@@ -200,6 +200,25 @@ import {
   getScoreHistory,
   getTopicAccuracyForUser,
   getSectionDrillQuestions,
+  getCustomDecks,
+  getCustomDeckWithCards,
+  createCustomDeck,
+  updateCustomDeck,
+  deleteCustomDeck,
+  addCustomDeckCard,
+  updateCustomDeckCard,
+  deleteCustomDeckCard,
+  searchFlashcards,
+  getGroupLeaderboard,
+  createGroupStudyChallenge,
+  getGroupStudyChallenges,
+  getGroupChallengeProgress,
+  createQuestion,
+  createFlashcard,
+  updateFlashcard,
+  deleteFlashcard,
+  getFlashcardsForAdmin,
+  bulkImportFromCSV,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -410,6 +429,13 @@ export const appRouter = router({
         await upsertTopicProgress(ctx.user.id, input.topicId, { flashcardsCompleted: input.count, status: "in_progress" });
         return { success: true };
       }),
+    search: protectedProcedure
+      .input(z.object({ query: z.string().min(1).max(100) }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return searchFlashcards(me.id, input.query);
+      }),
     savePosition: protectedProcedure
       .input(z.object({ topicId: z.number(), cardIndex: z.number().min(0) }))
       .mutation(async ({ input, ctx }) => {
@@ -444,6 +470,25 @@ export const appRouter = router({
         const newBadges = await checkAndAwardBadges(ctx.user.id);
         // Save score snapshot (fire-and-forget, non-blocking)
         saveScoreSnapshot(ctx.user.id).catch(() => {});
+        // Score milestone detection — check if composite crossed a threshold for the first time
+        const MILESTONES = [500, 505, 510, 515, 520];
+        let scoreMilestone: number | null = null;
+        try {
+          const examDate = await getExamDate(ctx.user.id);
+          const prediction = await getScorePrediction(ctx.user.id, examDate);
+          if (prediction?.hasEnoughData) {
+            const history = await getScoreHistory(ctx.user.id);
+            const prevComposites = history.filter(h => !h.sectionName).map(h => h.composite);
+            const prevMax = prevComposites.length > 1 ? Math.max(...prevComposites.slice(0, -1)) : 0;
+            const newComposite = prediction.composite;
+            for (const m of MILESTONES) {
+              if (newComposite >= m && prevMax < m) {
+                scoreMilestone = m;
+                break;
+              }
+            }
+          }
+        } catch { /* non-critical */ }
         // Weak-area drop detection
         const topicAccuracy = await getTopicAccuracyForUser(ctx.user.id, input.topicId);
         const weakAreaAlert = topicAccuracy && topicAccuracy.accuracy < 50 && topicAccuracy.totalAttempts >= 2
@@ -460,6 +505,7 @@ export const appRouter = router({
           completionXp,
           newBadges,
           weakAreaAlert,
+          scoreMilestone,
         };
       }),
     history: protectedProcedure.input(z.object({ topicId: z.number() })).query(async ({ input, ctx }) => {
@@ -525,11 +571,11 @@ export const appRouter = router({
         comboCount: user?.comboCount || 0,
         xpToNextLevel: 200 - ((user?.xp || 0) % 200),
         xpProgress: ((user?.xp || 0) % 200) / 200,
-        dueCount,
+         dueCount,
         streakRecovery,
+        lastStudiedAt: user?.lastStudiedAt ?? null,
       };
     }),
-
     weakTopics: protectedProcedure.query(async ({ ctx }) => {
       const user = await getUserByOpenId(ctx.user.openId);
       if (!user) return [];
@@ -1302,6 +1348,47 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const milestone = getGroupMilestone(totalXp);
         return { totalXp, ...milestone, milestones: GROUP_XP_MILESTONES };
       }),
+    // ── Group Leaderboard ─────────────────────────────────────────────────────
+    groupLeaderboard: protectedProcedure
+      .input(z.object({ groupId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getGroupLeaderboard(input.groupId);
+      }),
+    // ── Group Study Challenges ────────────────────────────────────────────────
+    createStudyChallenge: protectedProcedure
+      .input(z.object({
+        groupId: z.number(),
+        title: z.string().min(3).max(128),
+        description: z.string().max(256).optional(),
+        targetType: z.enum(["cards", "quizzes", "xp"]),
+        targetCount: z.number().min(1).max(1000),
+        deadlineHours: z.number().min(1).max(168).default(24),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const deadline = new Date(Date.now() + input.deadlineHours * 3600 * 1000);
+        return createGroupStudyChallenge(
+          input.groupId, me.id, input.title, input.description,
+          input.targetType, input.targetCount, deadline
+        );
+      }),
+    listStudyChallenges: protectedProcedure
+      .input(z.object({ groupId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getGroupStudyChallenges(input.groupId);
+      }),
+    challengeProgress: protectedProcedure
+      .input(z.object({ challengeId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getGroupChallengeProgress(input.challengeId);
+      }),
     // ── Weekly Recap ──────────────────────────────────────────────────────────
     triggerWeeklyRecap: protectedProcedure
       .mutation(async ({ ctx }) => {
@@ -1557,9 +1644,93 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         await deleteQuestion(input.id);
         return { success: true };
       }),
+    addQuestion: protectedProcedure
+      .input(z.object({
+        topicId: z.number(),
+        question: z.string().min(1),
+        optionA: z.string().min(1),
+        optionB: z.string().min(1),
+        optionC: z.string().min(1),
+        optionD: z.string().min(1),
+        correctOption: z.enum(["A", "B", "C", "D"]),
+        explanation: z.string().optional(),
+        difficulty: z.enum(["easy", "medium", "hard"]).default("medium"),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me || me.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        return createQuestion(input);
+      }),
+    listFlashcards: protectedProcedure
+      .input(z.object({ topicId: z.number().optional(), search: z.string().optional(), limit: z.number().default(50), offset: z.number().default(0) }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me || me.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        return getFlashcardsForAdmin(input.topicId, input.search, input.limit, input.offset);
+      }),
+    addFlashcard: protectedProcedure
+      .input(z.object({
+        topicId: z.number(),
+        front: z.string().min(1),
+        back: z.string().min(1),
+        hint: z.string().optional(),
+        frontImageUrl: z.string().optional(),
+        backImageUrl: z.string().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me || me.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        return createFlashcard(input);
+      }),
+    updateFlashcard: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        front: z.string().optional(),
+        back: z.string().optional(),
+        hint: z.string().optional(),
+        frontImageUrl: z.string().optional(),
+        backImageUrl: z.string().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me || me.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        const { id, ...data } = input;
+        await updateFlashcard(id, data);
+        return { success: true };
+      }),
+    deleteFlashcard: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me || me.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        await deleteFlashcard(input.id);
+        return { success: true };
+      }),
+    importCSV: protectedProcedure
+      .input(z.object({
+        rows: z.array(z.object({
+          type: z.enum(["question", "flashcard"]),
+          topicId: z.number(),
+          question: z.string().optional(),
+          optionA: z.string().optional(),
+          optionB: z.string().optional(),
+          optionC: z.string().optional(),
+          optionD: z.string().optional(),
+          correctOption: z.enum(["A", "B", "C", "D"]).optional(),
+          explanation: z.string().optional(),
+          difficulty: z.enum(["easy", "medium", "hard"]).optional(),
+          front: z.string().optional(),
+          back: z.string().optional(),
+          hint: z.string().optional(),
+        }))
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me || me.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        return bulkImportFromCSV(input.rows);
+      }),
   }),
-
-  // ── Social Feed ──────────────────────────────────────────────────────────────
+  // ── Social Feed ───────────────────────────────────────────────────────────────
   feed: router({
     list: protectedProcedure
       .input(z.object({ limit: z.number().default(30) }))
@@ -1839,6 +2010,19 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       .query(async ({ input }) => {
         return getSectionDrillQuestions(input.section, 10);
       }),
+    submitSectionDrill: protectedProcedure
+      .input(z.object({
+        section: z.enum(["bb", "cp", "ps", "cars"]),
+        score: z.number().min(0).max(100), // 0-100 accuracy %
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        // Convert 0-100 accuracy to 118-132 section score scale
+        const sectionScore = Math.round(118 + (input.score / 100) * 14);
+        await saveScoreSnapshot(me.id, input.section, sectionScore);
+        return { saved: true, sectionScore };
+      }),
   }),
   // ── Shared Decks ──────────────────────────────────────────────────────────
   sharedDecks: router({
@@ -1875,6 +2059,74 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const result = await shareDeckToGroup(me.id, input.groupId, input.topicId);
         if (!result) throw new TRPCError({ code: "FORBIDDEN", message: "Not a group member or deck creation failed" });
         return result;
+      }),
+  }),
+  // ── Custom Decks ─────────────────────────────────────────────────────────
+  customDecks: router({
+    list: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getCustomDecks(me.id);
+    }),
+    get: protectedProcedure
+      .input(z.object({ deckId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const deck = await getCustomDeckWithCards(me.id, input.deckId);
+        if (!deck) throw new TRPCError({ code: "NOT_FOUND" });
+        return deck;
+      }),
+    create: protectedProcedure
+      .input(z.object({ title: z.string().min(1).max(128), description: z.string().optional() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const id = await createCustomDeck(me.id, input.title, input.description);
+        if (!id) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        return { id };
+      }),
+    update: protectedProcedure
+      .input(z.object({ deckId: z.number(), title: z.string().min(1).max(128), description: z.string().optional() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return updateCustomDeck(me.id, input.deckId, input.title, input.description);
+      }),
+    delete: protectedProcedure
+      .input(z.object({ deckId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return deleteCustomDeck(me.id, input.deckId);
+      }),
+    addCard: protectedProcedure
+      .input(z.object({ deckId: z.number(), front: z.string().min(1), back: z.string().min(1), frontImageUrl: z.string().optional(), backImageUrl: z.string().optional() }))
+      .mutation(async ({ input }) => {
+        const id = await addCustomDeckCard(input.deckId, input.front, input.back, input.frontImageUrl, input.backImageUrl);
+        if (!id) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        return { id };
+      }),
+    updateCard: protectedProcedure
+      .input(z.object({ cardId: z.number(), front: z.string().min(1), back: z.string().min(1), frontImageUrl: z.string().optional(), backImageUrl: z.string().optional() }))
+      .mutation(async ({ input }) => {
+        return updateCustomDeckCard(input.cardId, input.front, input.back, input.frontImageUrl, input.backImageUrl);
+      }),
+    deleteCard: protectedProcedure
+      .input(z.object({ cardId: z.number() }))
+      .mutation(async ({ input }) => {
+        return deleteCustomDeckCard(input.cardId);
+      }),
+    uploadImage: protectedProcedure
+      .input(z.object({ base64: z.string(), mimeType: z.string().default("image/jpeg"), side: z.enum(["front", "back"]) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const buffer = Buffer.from(input.base64, "base64");
+        const ext = input.mimeType.split("/")[1] || "jpg";
+        const key = `custom-deck-images/${me.id}/${Date.now()}-${input.side}.${ext}`;
+        const { url } = await storagePut(key, buffer, input.mimeType);
+        return { url };
       }),
   }),
   // ── Monthly Wrapped ───────────────────────────────────────────────────────

@@ -162,6 +162,20 @@
       "when": 1772743995973,
       "tag": "0022_good_stephen_strange",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "5",
+      "when": 1772745423937,
+      "tag": "0023_powerful_zzzax",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "5",
+      "when": 1772745849905,
+      "tag": "0024_slimy_sandman",
+      "breakpoints": true
     }
   ]
 }

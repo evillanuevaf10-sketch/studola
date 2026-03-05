@@ -333,6 +333,7 @@ const SECTION_COLORS: Record<string, { header: string; btn: string; ring: string
 };
 function SectionDrillModal({ section, accuracy, onClose }: { section: string; accuracy: number | null; onClose: () => void }) {
   const { data: questions, isLoading } = trpc.scorePrediction.sectionDrill.useQuery({ section: section as "bb" | "cp" | "ps" | "cars" });
+  const submitDrill = trpc.scorePrediction.submitSectionDrill.useMutation();
   const [current, setCurrent] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -402,6 +403,9 @@ function SectionDrillModal({ section, accuracy, onClose }: { section: string; ac
 
   const handleNext = () => {
     if (current + 1 >= questions.length) {
+      const allResults = [...results, { correct: selected === q?.correctOption }];
+      const pct = Math.round((allResults.filter(r => r.correct).length / questions.length) * 100);
+      submitDrill.mutate({ section: section as "bb" | "cp" | "ps" | "cars", score: pct });
       setDone(true);
     } else {
       setCurrent((c) => c + 1);

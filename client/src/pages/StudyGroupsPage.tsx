@@ -235,6 +235,29 @@ export default function StudyGroupsPage() {
     { groupId: selectedGroupId! },
     { enabled: !!selectedGroupId && view === "challenge" && challengeTab === "history" }
   );
+  // Group leaderboard sub-tab
+  const [lbTab, setLbTab] = useState<"xp" | "challenges">("xp");
+  // New SRS study challenge form
+  const [newChallengeOpen, setNewChallengeOpen] = useState(false);
+  const [newChallengeTitle, setNewChallengeTitle] = useState("");
+  const [newChallengeDesc, setNewChallengeDesc] = useState("");
+  const [newChallengeType, setNewChallengeType] = useState<"cards" | "quizzes" | "xp">("cards");
+  const [newChallengeTarget, setNewChallengeTarget] = useState(20);
+  const [newChallengeHours, setNewChallengeHours] = useState(24);
+  const { data: groupStudyChallenges } = trpc.studyGroups.listStudyChallenges.useQuery(
+    { groupId: selectedGroupId! },
+    { enabled: !!selectedGroupId && view === "leaderboard" && lbTab === "challenges" && !!user }
+  );
+  const createStudyChallenge = trpc.studyGroups.createStudyChallenge.useMutation({
+    onSuccess: () => {
+      utils.studyGroups.listStudyChallenges.invalidate({ groupId: selectedGroupId! });
+      setNewChallengeOpen(false);
+      setNewChallengeTitle("");
+      setNewChallengeDesc("");
+      toast.success("Study challenge created!");
+    },
+    onError: (e) => toast.error(e.message),
+  });
   // Share deck to group
   const [shareDeckOpen, setShareDeckOpen] = useState(false);
   const [shareDeckSearch, setShareDeckSearch] = useState("");
@@ -795,6 +818,72 @@ export default function StudyGroupsPage() {
         {/* Leaderboard View */}
         {view === "leaderboard" && (
           <div className="flex-1 overflow-y-auto space-y-2">
+            {/* Leaderboard sub-tabs */}
+            <div className="flex gap-1 bg-slate-100 rounded-xl p-1 mb-2">
+              <button onClick={() => setLbTab("xp")} className={cn("flex-1 text-xs font-semibold py-1.5 rounded-lg transition-all", lbTab === "xp" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}>XP Rankings</button>
+              <button onClick={() => setLbTab("challenges")} className={cn("flex-1 text-xs font-semibold py-1.5 rounded-lg transition-all", lbTab === "challenges" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}>Study Challenges</button>
+            </div>
+            {/* Study Challenges tab */}
+            {lbTab === "challenges" && (
+              <div className="space-y-3 pb-4">
+                {isOwner && (
+                  <Button size="sm" className="w-full rounded-xl text-xs gap-1.5" onClick={() => setNewChallengeOpen(true)}>
+                    <Plus className="w-3.5 h-3.5" /> New Challenge
+                  </Button>
+                )}
+                {newChallengeOpen && (
+                  <div className="bg-white border border-border rounded-2xl p-4 space-y-3">
+                    <p className="text-sm font-bold">Create Study Challenge</p>
+                    <Input placeholder="Title (e.g. 20 Cards Today!)" value={newChallengeTitle} onChange={e => setNewChallengeTitle(e.target.value)} className="rounded-xl text-xs" />
+                    <Input placeholder="Description (optional)" value={newChallengeDesc} onChange={e => setNewChallengeDesc(e.target.value)} className="rounded-xl text-xs" />
+                    <div className="flex gap-2">
+                      {(["cards", "quizzes", "xp"] as const).map(t => (
+                        <button key={t} onClick={() => setNewChallengeType(t)} className={cn("flex-1 text-xs py-1.5 rounded-lg border font-semibold transition-all", newChallengeType === t ? "bg-violet-600 text-white border-violet-600" : "border-border text-muted-foreground hover:border-violet-400")}>{t}</button>
+                      ))}
+                    </div>
+                    <div className="flex gap-2 items-center">
+                      <span className="text-xs text-muted-foreground">Target:</span>
+                      <Input type="number" min={1} max={1000} value={newChallengeTarget} onChange={e => setNewChallengeTarget(Number(e.target.value))} className="rounded-xl text-xs w-20" />
+                      <span className="text-xs text-muted-foreground">Deadline (hrs):</span>
+                      <Input type="number" min={1} max={168} value={newChallengeHours} onChange={e => setNewChallengeHours(Number(e.target.value))} className="rounded-xl text-xs w-20" />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" className="flex-1 rounded-xl text-xs" onClick={() => setNewChallengeOpen(false)}>Cancel</Button>
+                      <Button size="sm" className="flex-1 rounded-xl text-xs" disabled={!newChallengeTitle.trim() || createStudyChallenge.isPending} onClick={() => createStudyChallenge.mutate({ groupId: selectedGroupId!, title: newChallengeTitle, description: newChallengeDesc || undefined, targetType: newChallengeType, targetCount: newChallengeTarget, deadlineHours: newChallengeHours })}>Create</Button>
+                    </div>
+                  </div>
+                )}
+                {(!groupStudyChallenges || groupStudyChallenges.length === 0) ? (
+                  <div className="flex flex-col items-center justify-center py-10 gap-2">
+                    <Trophy className="w-8 h-8 text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground">No study challenges yet</p>
+                    {isOwner && <p className="text-xs text-muted-foreground">Create one above to motivate the group!</p>}
+                  </div>
+                ) : groupStudyChallenges.map((ch) => {
+                  const deadline = new Date(ch.deadline);
+                  const expired = deadline < new Date();
+                  const pct = Math.min(100, 0); // progress would need per-user tracking
+                  return (
+                    <div key={ch.id} className={cn("bg-white border rounded-2xl p-4 space-y-2", expired ? "border-slate-200 opacity-60" : "border-violet-200")}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-bold text-foreground">{ch.title}</p>
+                          {ch.description && <p className="text-xs text-muted-foreground">{ch.description}</p>}
+                        </div>
+                        <span className={cn("text-[10px] px-2 py-0.5 rounded-full font-semibold flex-shrink-0", expired ? "bg-slate-100 text-slate-500" : "bg-violet-100 text-violet-700")}>{expired ? "Ended" : "Active"}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <span className="font-semibold text-foreground">{ch.targetCount} {ch.targetType}</span>
+                        <span>·</span>
+                        <span>{expired ? "Ended" : `Due ${deadline.toLocaleDateString()}`}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {lbTab === "xp" && (
+              <div className="space-y-2">
             {/* Group XP Pool */}
             {groupXP && (
               <div className="px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl mb-1">
@@ -865,11 +954,12 @@ export default function StudyGroupsPage() {
                     )}
                   </div>
                 </div>
-              ))
+               ))
+            )}
+              </div>
             )}
           </div>
         )}
-
         {/* Challenge View */}
         {view === "challenge" && (
           <>

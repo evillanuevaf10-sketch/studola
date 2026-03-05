@@ -485,3 +485,35 @@
 - [x] Backend: generateWeeklyDigestForUser enriched with projected MCAT band via getScorePrediction
 - [x] Server: cron job updated to run every Sunday at 8am UTC (was Monday 9am)
 - [x] Notification content: projected MCAT band, top 3 weak areas, streak, due cards, days to exam
+
+## Score Predictor Enhancements
+- [x] Section drill history: save section drill scores as score_prediction_snapshots with sectionName tag
+- [x] Score Predictor breakdown modal: clicking composite band opens full-screen modal with per-section trend lines
+- [x] Score trajectory milestone alerts: toast when projected composite crosses 500, 505, 510, 515, 520 for first time
+
+## Flashcard Enhancements
+- [x] SRS difficulty override: "Too Easy" (quality=5) / "Too Hard" (quality=1) buttons on flashcard flip
+- [x] Flashcard image support: frontImageUrl/backImageUrl columns added, rendered in flip UI
+- [x] Custom deck builder: create/edit/delete personal decks with add card interface at /my-decks
+- [x] Flashcard search: full-text search across all flashcards at /flashcard-search
+
+## Quiz Enhancements
+- [x] Timed quiz mode: optional 90s countdown per question with visual clock, auto-advance on timeout
+- [x] Quiz review mode: "Review Mistakes" button after quiz replays wrong answers with explanations
+- [x] Passage-based question support: passage text rendered above questions that have a passageId
+- [x] Adaptive quiz difficulty: bias toward hard questions when topic accuracy > 80% after 3+ attempts
+
+## Social Enhancements
+- [x] Group leaderboard: weekly XP rankings tab inside study group detail
+- [x] Group study challenges: admin posts challenge with target + shared progress bar for all members
+- [x] Public profile page: /u/:username showing XP, level, badges, streak, exam countdown (opt-in)
+
+## Engagement Enhancements
+- [x] Streak rescue reminder: in-app toast at 8pm if no SRS/quiz activity that day
+- [x] Badge unlock celebration: full-screen confetti animation on badge earn
+
+## Admin Enhancements
+- [x] Admin panel tabs: System, Questions, Flashcards, CSV Import
+- [x] Admin question editor: add/edit/delete quiz questions per topic
+- [x] Admin flashcard editor: add/edit/delete flashcards per topic with image URL support
+- [x] Content import via CSV: bulk-upload questions or flashcards from CSV file or paste

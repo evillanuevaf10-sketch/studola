@@ -46,6 +46,10 @@ import {
   monthlyWrapped,
   sharedDecks,
   scorePredictionSnapshots,
+  customDecks,
+  customDeckCards,
+  groupStudyChallenges,
+  groupStudyChallengeProgress,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -3301,14 +3305,39 @@ export async function getScorePrediction(userId: number, examDate?: string | nul
 }
 
 // ── Score Prediction Snapshots ────────────────────────────────────────────────
-export async function saveScoreSnapshot(userId: number): Promise<void> {
+export async function saveScoreSnapshot(userId: number, sectionName?: string, sectionScore?: number): Promise<void> {
   const db = await getDb();
   if (!db) return;
   const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
-  // Only store one snapshot per day per user
+  if (sectionName && sectionScore != null) {
+    // Section drill snapshot — always insert (multiple per day allowed for different sections)
+    const existingSection = await db.select({ id: scorePredictionSnapshots.id })
+      .from(scorePredictionSnapshots)
+      .where(and(
+        eq(scorePredictionSnapshots.userId, userId),
+        eq(scorePredictionSnapshots.snapshotDate, today),
+        sql`${scorePredictionSnapshots.sectionName} = ${sectionName}`,
+      ))
+      .limit(1);
+    if (existingSection.length > 0) return;
+    await db.insert(scorePredictionSnapshots).values({
+      userId,
+      snapshotDate: today,
+      composite: sectionScore,
+      bandLow: Math.max(118, sectionScore - 3),
+      bandHigh: Math.min(132, sectionScore + 3),
+      sectionName,
+    } as typeof scorePredictionSnapshots.$inferInsert);
+    return;
+  }
+  // Composite snapshot — only one per day
   const existing = await db.select({ id: scorePredictionSnapshots.id })
     .from(scorePredictionSnapshots)
-    .where(and(eq(scorePredictionSnapshots.userId, userId), eq(scorePredictionSnapshots.snapshotDate, today)))
+    .where(and(
+      eq(scorePredictionSnapshots.userId, userId),
+      eq(scorePredictionSnapshots.snapshotDate, today),
+      isNull(scorePredictionSnapshots.sectionName),
+    ))
     .limit(1);
   if (existing.length > 0) return;
   // Compute today's prediction
@@ -3321,7 +3350,7 @@ export async function saveScoreSnapshot(userId: number): Promise<void> {
     composite: prediction.composite,
     bandLow: prediction.bandLow,
     bandHigh: prediction.bandHigh,
-  });
+  } as typeof scorePredictionSnapshots.$inferInsert);
 }
 
 export async function getScoreHistory(userId: number) {
@@ -3333,6 +3362,7 @@ export async function getScoreHistory(userId: number) {
     composite: scorePredictionSnapshots.composite,
     bandLow: scorePredictionSnapshots.bandLow,
     bandHigh: scorePredictionSnapshots.bandHigh,
+    sectionName: scorePredictionSnapshots.sectionName,
   })
     .from(scorePredictionSnapshots)
     .where(and(
@@ -3389,4 +3419,353 @@ export async function getSectionDrillQuestions(sectionName: string, count = 10) 
     .orderBy(sql`RAND()`)
     .limit(count);
   return qs;
+}
+
+// ── Custom Decks ──────────────────────────────────────────────────────────────
+export async function getCustomDecks(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const decks = await db.select().from(customDecks)
+    .where(eq(customDecks.userId, userId))
+    .orderBy(desc(customDecks.updatedAt));
+  // Attach card count to each deck
+  const results = await Promise.all(decks.map(async (deck) => {
+    const [{ count }] = await db.select({ count: sql<number>`COUNT(*)` })
+      .from(customDeckCards).where(eq(customDeckCards.deckId, deck.id));
+    return { ...deck, cardCount: count };
+  }));
+  return results;
+}
+
+export async function getCustomDeckWithCards(userId: number, deckId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const [deck] = await db.select().from(customDecks)
+    .where(and(eq(customDecks.id, deckId), eq(customDecks.userId, userId))).limit(1);
+  if (!deck) return null;
+  const cards = await db.select().from(customDeckCards)
+    .where(eq(customDeckCards.deckId, deckId))
+    .orderBy(customDeckCards.sortOrder, customDeckCards.createdAt);
+  return { ...deck, cards };
+}
+
+export async function createCustomDeck(userId: number, title: string, description?: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const [result] = await db.insert(customDecks).values({ userId, title, description: description ?? null });
+  return result.insertId;
+}
+
+export async function updateCustomDeck(userId: number, deckId: number, title: string, description?: string) {
+  const db = await getDb();
+  if (!db) return false;
+  await db.update(customDecks)
+    .set({ title, description: description ?? null })
+    .where(and(eq(customDecks.id, deckId), eq(customDecks.userId, userId)));
+  return true;
+}
+
+export async function deleteCustomDeck(userId: number, deckId: number) {
+  const db = await getDb();
+  if (!db) return false;
+  await db.delete(customDeckCards).where(eq(customDeckCards.deckId, deckId));
+  await db.delete(customDecks).where(and(eq(customDecks.id, deckId), eq(customDecks.userId, userId)));
+  return true;
+}
+
+export async function addCustomDeckCard(deckId: number, front: string, back: string, frontImageUrl?: string, backImageUrl?: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const [result] = await db.insert(customDeckCards).values({
+    deckId, front, back,
+    frontImageUrl: frontImageUrl ?? null,
+    backImageUrl: backImageUrl ?? null,
+    sortOrder: 0,
+  });
+  return result.insertId;
+}
+
+export async function updateCustomDeckCard(cardId: number, front: string, back: string, frontImageUrl?: string, backImageUrl?: string) {
+  const db = await getDb();
+  if (!db) return false;
+  await db.update(customDeckCards)
+    .set({ front, back, frontImageUrl: frontImageUrl ?? null, backImageUrl: backImageUrl ?? null })
+    .where(eq(customDeckCards.id, cardId));
+  return true;
+}
+
+export async function deleteCustomDeckCard(cardId: number) {
+  const db = await getDb();
+  if (!db) return false;
+  await db.delete(customDeckCards).where(eq(customDeckCards.id, cardId));
+  return true;
+}
+
+// ── Flashcard Search ──────────────────────────────────────────────────────────
+export async function searchFlashcards(userId: number, query: string, limit = 30) {
+  const db = await getDb();
+  if (!db || !query.trim()) return [];
+  const pattern = `%${query.trim()}%`;
+  const rows = await db
+    .select({
+      id: flashcards.id,
+      front: flashcards.front,
+      back: flashcards.back,
+      hint: flashcards.hint,
+      frontImageUrl: flashcards.frontImageUrl,
+      backImageUrl: flashcards.backImageUrl,
+      topicId: flashcards.topicId,
+      topicName: topics.name,
+      subjectName: subjects.name,
+    })
+    .from(flashcards)
+    .innerJoin(topics, eq(flashcards.topicId, topics.id))
+    .innerJoin(subjects, eq(topics.subjectId, subjects.id))
+    .where(
+      sql`(${flashcards.front} LIKE ${pattern} OR ${flashcards.back} LIKE ${pattern})`
+    )
+    .limit(limit);
+  return rows;
+}
+
+// ── Group Leaderboard ─────────────────────────────────────────────────────────
+export async function getGroupLeaderboard(groupId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  // Return group members ordered by total XP (weekly approximation via total XP)
+  const rows = await db
+    .select({
+      userId: groupMembers.userId,
+      username: users.username,
+      name: users.name,
+      avatarUrl: users.avatarUrl,
+      xp: users.xp,
+      level: users.level,
+      streakDays: users.streakDays,
+      joinedAt: groupMembers.joinedAt,
+    })
+    .from(groupMembers)
+    .innerJoin(users, eq(groupMembers.userId, users.id))
+    .where(eq(groupMembers.groupId, groupId))
+    .orderBy(desc(users.xp));
+  return rows;
+}
+
+// ── Group Study Challenges ────────────────────────────────────────────────────
+export async function createGroupStudyChallenge(
+  groupId: number,
+  createdBy: number,
+  title: string,
+  description: string | undefined,
+  targetType: "cards" | "quizzes" | "xp",
+  targetCount: number,
+  deadline: Date
+) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const [result] = await db.insert(groupStudyChallenges).values({
+    groupId,
+    createdBy,
+    title,
+    description,
+    targetType,
+    targetCount,
+    deadline,
+  });
+  return { id: (result as any).insertId as number };
+}
+
+export async function getGroupStudyChallenges(groupId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const challenges = await db
+    .select()
+    .from(groupStudyChallenges)
+    .where(eq(groupStudyChallenges.groupId, groupId))
+    .orderBy(desc(groupStudyChallenges.createdAt));
+  return challenges;
+}
+
+export async function getGroupChallengeProgress(challengeId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const rows = await db
+    .select({
+      userId: groupStudyChallengeProgress.userId,
+      progress: groupStudyChallengeProgress.progress,
+      username: users.username,
+      name: users.name,
+      avatarUrl: users.avatarUrl,
+    })
+    .from(groupStudyChallengeProgress)
+    .innerJoin(users, eq(groupStudyChallengeProgress.userId, users.id))
+    .where(eq(groupStudyChallengeProgress.challengeId, challengeId))
+    .orderBy(desc(groupStudyChallengeProgress.progress));
+  return rows;
+}
+
+export async function updateGroupChallengeProgress(challengeId: number, userId: number, delta: number) {
+  const db = await getDb();
+  if (!db) return;
+  // Upsert progress
+  await db
+    .insert(groupStudyChallengeProgress)
+    .values({ challengeId, userId, progress: delta })
+    .onDuplicateKeyUpdate({ set: { progress: sql`progress + ${delta}` } });
+}
+
+// ─── Admin: Create / Edit / Delete Questions & Flashcards ────────────────────
+
+export async function createQuestion(data: {
+  topicId: number;
+  question: string;
+  optionA: string;
+  optionB: string;
+  optionC: string;
+  optionD: string;
+  correctOption: "A" | "B" | "C" | "D";
+  explanation?: string;
+  difficulty?: "easy" | "medium" | "hard";
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const [result] = await db.insert(quizQuestions).values({
+    topicId: data.topicId,
+    question: data.question,
+    optionA: data.optionA,
+    optionB: data.optionB,
+    optionC: data.optionC,
+    optionD: data.optionD,
+    correctOption: data.correctOption,
+    explanation: data.explanation ?? null,
+    difficulty: data.difficulty ?? "medium",
+    sortOrder: 0,
+  });
+  return { id: (result as { insertId: number }).insertId };
+}
+
+export async function createFlashcard(data: {
+  topicId: number;
+  front: string;
+  back: string;
+  hint?: string;
+  frontImageUrl?: string;
+  backImageUrl?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const [result] = await db.insert(flashcards).values({
+    topicId: data.topicId,
+    front: data.front,
+    back: data.back,
+    hint: data.hint ?? null,
+    frontImageUrl: data.frontImageUrl ?? null,
+    backImageUrl: data.backImageUrl ?? null,
+    sortOrder: 0,
+  });
+  return { id: (result as { insertId: number }).insertId };
+}
+
+export async function updateFlashcard(id: number, data: {
+  front?: string;
+  back?: string;
+  hint?: string;
+  frontImageUrl?: string;
+  backImageUrl?: string;
+}) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(flashcards).set(data).where(eq(flashcards.id, id));
+}
+
+export async function deleteFlashcard(id: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.delete(flashcards).where(eq(flashcards.id, id));
+}
+
+export async function getFlashcardsForAdmin(topicId?: number, search?: string, limit = 50, offset = 0) {
+  const db = await getDb();
+  if (!db) return [];
+  const conditions = [];
+  if (topicId) conditions.push(eq(flashcards.topicId, topicId));
+  if (search) conditions.push(sql`(${flashcards.front} LIKE ${`%${search}%`} OR ${flashcards.back} LIKE ${`%${search}%`})`);
+  const rows = await db
+    .select({
+      id: flashcards.id,
+      topicId: flashcards.topicId,
+      front: flashcards.front,
+      back: flashcards.back,
+      hint: flashcards.hint,
+      frontImageUrl: flashcards.frontImageUrl,
+      backImageUrl: flashcards.backImageUrl,
+      topicName: topics.name,
+    })
+    .from(flashcards)
+    .leftJoin(topics, eq(flashcards.topicId, topics.id))
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .orderBy(desc(flashcards.createdAt))
+    .limit(limit)
+    .offset(offset);
+  return rows;
+}
+
+// Bulk import from CSV rows — returns counts of created questions and flashcards
+export async function bulkImportFromCSV(rows: {
+  type: "question" | "flashcard";
+  topicId: number;
+  // question fields
+  question?: string;
+  optionA?: string;
+  optionB?: string;
+  optionC?: string;
+  optionD?: string;
+  correctOption?: "A" | "B" | "C" | "D";
+  explanation?: string;
+  difficulty?: "easy" | "medium" | "hard";
+  // flashcard fields
+  front?: string;
+  back?: string;
+  hint?: string;
+}[]): Promise<{ questions: number; flashcards: number; errors: string[] }> {
+  const errors: string[] = [];
+  let qCount = 0;
+  let fcCount = 0;
+  for (const row of rows) {
+    try {
+      if (row.type === "question") {
+        if (!row.question || !row.optionA || !row.optionB || !row.optionC || !row.optionD || !row.correctOption) {
+          errors.push(`Row skipped: missing required question fields`);
+          continue;
+        }
+        await createQuestion({
+          topicId: row.topicId,
+          question: row.question,
+          optionA: row.optionA,
+          optionB: row.optionB,
+          optionC: row.optionC,
+          optionD: row.optionD,
+          correctOption: row.correctOption,
+          explanation: row.explanation,
+          difficulty: row.difficulty,
+        });
+        qCount++;
+      } else {
+        if (!row.front || !row.back) {
+          errors.push(`Row skipped: missing front or back for flashcard`);
+          continue;
+        }
+        await createFlashcard({
+          topicId: row.topicId,
+          front: row.front,
+          back: row.back,
+          hint: row.hint,
+        });
+        fcCount++;
+      }
+    } catch (e) {
+      errors.push(`Row error: ${(e as Error).message}`);
+    }
+  }
+  return { questions: qCount, flashcards: fcCount, errors };
 }

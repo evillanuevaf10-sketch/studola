@@ -213,6 +213,8 @@ export const flashcards = mysqlTable("flashcards", {
   back: text("back").notNull(),
   hint: text("hint"),
   tags: json("tags").$type<string[]>(),
+  frontImageUrl: text("frontImageUrl"),
+  backImageUrl: text("backImageUrl"),
   sortOrder: int("sortOrder").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
@@ -628,6 +630,54 @@ export const scorePredictionSnapshots = mysqlTable("score_prediction_snapshots",
   composite: int("composite").notNull(),
   bandLow: int("bandLow").notNull(),
   bandHigh: int("bandHigh").notNull(),
+  sectionName: varchar("sectionName", { length: 16 }), // null = composite, "bb"/"cp"/"ps"/"cars" = section drill
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 export type ScorePredictionSnapshot = typeof scorePredictionSnapshots.$inferSelect;
+
+
+// ─── Custom Decks ─────────────────────────────────────────────────────────────
+export const customDecks = mysqlTable("custom_decks", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  title: varchar("title", { length: 128 }).notNull(),
+  description: text("description"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type CustomDeck = typeof customDecks.$inferSelect;
+
+export const customDeckCards = mysqlTable("custom_deck_cards", {
+  id: int("id").autoincrement().primaryKey(),
+  deckId: int("deckId").notNull(),
+  front: text("front").notNull(),
+  back: text("back").notNull(),
+  frontImageUrl: text("frontImageUrl"),
+  backImageUrl: text("backImageUrl"),
+  sortOrder: int("sortOrder").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type CustomDeckCard = typeof customDeckCards.$inferSelect;
+
+// ─── Group Study Challenges (SRS-style) ───────────────────────────────────────
+export const groupStudyChallenges = mysqlTable("group_study_challenges", {
+  id: int("id").autoincrement().primaryKey(),
+  groupId: int("groupId").notNull(),
+  createdBy: int("createdBy").notNull(),
+  title: varchar("title", { length: 128 }).notNull(),
+  description: text("description"),
+  targetType: mysqlEnum("targetType", ["cards", "quizzes", "xp"]).default("cards").notNull(),
+  targetCount: int("targetCount").default(20).notNull(),
+  deadline: timestamp("deadline").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type GroupStudyChallenge = typeof groupStudyChallenges.$inferSelect;
+
+export const groupStudyChallengeProgress = mysqlTable("group_study_challenge_progress", {
+  id: int("id").autoincrement().primaryKey(),
+  challengeId: int("challengeId").notNull(),
+  userId: int("userId").notNull(),
+  progress: int("progress").default(0).notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type GroupStudyChallengeProgress = typeof groupStudyChallengeProgress.$inferSelect;

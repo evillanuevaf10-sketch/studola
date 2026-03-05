@@ -3,8 +3,8 @@ import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, Calendar, TrendingDown, CheckCircle, AlertTriangle, BookOpen, Zap, ShieldOff, Pencil, Trash2, ChevronDown, ChevronUp, X, Save } from "lucide-react";
-import { useState } from "react";
+import { RefreshCw, Calendar, TrendingDown, CheckCircle, AlertTriangle, BookOpen, Zap, ShieldOff, Pencil, Trash2, ChevronDown, ChevronUp, X, Save, Plus, Upload, FileText, Image } from "lucide-react";
+import { useState, useRef } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
@@ -16,27 +16,19 @@ export default function AdminPage() {
 
   const isAdmin = isAuthenticated && user?.role === "admin";
 
-  // All hooks must be called unconditionally
+  // ── Daily Challenge / Decay ──────────────────────────────────────────────────
   const { data: todaySeed, isLoading: seedLoading } = trpc.admin.todaySeed.useQuery(undefined, { enabled: isAdmin });
   const { data: seedHistory } = trpc.admin.seedHistory.useQuery(undefined, { enabled: isAdmin });
   const { data: decayLogs } = trpc.admin.decayLogs.useQuery(undefined, { enabled: isAdmin });
 
   const reseed = trpc.admin.reseedToday.useMutation({
-    onSuccess: (res) => {
-      toast.success(`Reseeded! Topic: ${res.topicName}`);
-      utils.admin.todaySeed.invalidate();
-      utils.admin.seedHistory.invalidate();
-    },
+    onSuccess: (res) => { toast.success(`Reseeded! Topic: ${res.topicName}`); utils.admin.todaySeed.invalidate(); utils.admin.seedHistory.invalidate(); },
     onError: (err) => toast.error(`Reseed failed: ${err.message}`),
   });
-
   const triggerDecay = trpc.admin.runDecay.useMutation({
     onSuccess: (res) => {
-      if (res.topicsDecayed > 0) {
-        toast.success(`Decay ran: ${res.topicsDecayed} topics decayed across ${res.usersAffected} users`);
-      } else {
-        toast.info("Decay already ran today — nothing to do");
-      }
+      if (res.topicsDecayed > 0) toast.success(`Decay ran: ${res.topicsDecayed} topics decayed across ${res.usersAffected} users`);
+      else toast.info("Decay already ran today — nothing to do");
       utils.admin.decayLogs.invalidate();
     },
     onError: (err) => toast.error(`Decay failed: ${err.message}`),
@@ -44,51 +36,147 @@ export default function AdminPage() {
 
   const today = new Date().toISOString().split("T")[0];
 
-  // ── Bulk Question Editor state ──────────────────────────────────────────────
-  const [qEditorOpen, setQEditorOpen] = useState(false);
-  const [qTopicFilter, setQTopicFilter] = useState("");
-  const [editingQuestion, setEditingQuestion] = useState<{
-    id: number; question: string; optionA: string; optionB: string; optionC: string; optionD: string;
-    correctOption: string; explanation: string | null;
-  } | null>(null);
-  const [editForm, setEditForm] = useState({ question: "", optionA: "", optionB: "", optionC: "", optionD: "", correctOption: "A", explanation: "" });
-  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  // ── Admin panel tabs ─────────────────────────────────────────────────────────
+  const [activeTab, setActiveTab] = useState<"system" | "questions" | "flashcards" | "csv">("system");
 
-  const { data: allTopics } = trpc.topics.listAll.useQuery(undefined, { enabled: isAdmin && qEditorOpen });
-  const selectedTopicId = allTopics?.find((t: { id: number; name: string }) => t.name.toLowerCase().includes(qTopicFilter.toLowerCase()))?.id;
+  // ── Question Editor ──────────────────────────────────────────────────────────
+  const [qTopicFilter, setQTopicFilter] = useState("");
+  const [editingQuestion, setEditingQuestion] = useState<{ id: number; question: string; optionA: string; optionB: string; optionC: string; optionD: string; correctOption: string; explanation: string | null } | null>(null);
+  const [editForm, setEditForm] = useState({ question: "", optionA: "", optionB: "", optionC: "", optionD: "", correctOption: "A", explanation: "" });
+  const [confirmDeleteQId, setConfirmDeleteQId] = useState<number | null>(null);
+  const [showAddQuestion, setShowAddQuestion] = useState(false);
+  const [addQForm, setAddQForm] = useState({ question: "", optionA: "", optionB: "", optionC: "", optionD: "", correctOption: "A" as "A"|"B"|"C"|"D", explanation: "", difficulty: "medium" as "easy"|"medium"|"hard" });
+
+  const { data: allTopics } = trpc.topics.listAll.useQuery(undefined, { enabled: isAdmin });
+  const selectedQTopicId = allTopics?.find((t: { id: number; name: string }) => t.name.toLowerCase().includes(qTopicFilter.toLowerCase()))?.id;
   const { data: topicQuestions, isLoading: qLoading } = trpc.adminQuestions.list.useQuery(
-    { topicId: selectedTopicId! },
-    { enabled: isAdmin && qEditorOpen && !!selectedTopicId }
+    { topicId: selectedQTopicId! },
+    { enabled: isAdmin && activeTab === "questions" && !!selectedQTopicId }
   );
 
   const updateQuestion = trpc.adminQuestions.update.useMutation({
-    onSuccess: () => {
-      toast.success("Question updated!");
-      utils.adminQuestions.list.invalidate();
-      setEditingQuestion(null);
-    },
+    onSuccess: () => { toast.success("Question updated!"); utils.adminQuestions.list.invalidate(); setEditingQuestion(null); },
     onError: (err) => toast.error(err.message),
   });
-
   const deleteQuestion = trpc.adminQuestions.delete.useMutation({
-    onSuccess: () => {
-      toast.success("Question deleted!");
-      utils.adminQuestions.list.invalidate();
-      setConfirmDeleteId(null);
-    },
+    onSuccess: () => { toast.success("Question deleted!"); utils.adminQuestions.list.invalidate(); setConfirmDeleteQId(null); },
+    onError: (err) => toast.error(err.message),
+  });
+  const addQuestion = trpc.adminQuestions.addQuestion.useMutation({
+    onSuccess: () => { toast.success("Question added!"); utils.adminQuestions.list.invalidate(); setShowAddQuestion(false); setAddQForm({ question: "", optionA: "", optionB: "", optionC: "", optionD: "", correctOption: "A", explanation: "", difficulty: "medium" }); },
     onError: (err) => toast.error(err.message),
   });
 
-  const startEdit = (q: NonNullable<typeof topicQuestions>[number]) => {
+  const startEditQ = (q: NonNullable<typeof topicQuestions>[number]) => {
     setEditingQuestion(q);
-    setEditForm({
-      question: q.question, optionA: q.optionA, optionB: q.optionB,
-      optionC: q.optionC, optionD: q.optionD, correctOption: q.correctOption,
-      explanation: q.explanation ?? "",
-    });
+    setEditForm({ question: q.question, optionA: q.optionA, optionB: q.optionB, optionC: q.optionC, optionD: q.optionD, correctOption: q.correctOption, explanation: q.explanation ?? "" });
   };
 
-  // Role guard — render access-denied screen for non-admins
+  // ── Flashcard Editor ─────────────────────────────────────────────────────────
+  const [fcTopicFilter, setFcTopicFilter] = useState("");
+  const [editingFc, setEditingFc] = useState<{ id: number; topicId: number; front: string; back: string; hint: string | null; frontImageUrl: string | null; backImageUrl: string | null } | null>(null);
+  const [fcEditForm, setFcEditForm] = useState({ front: "", back: "", hint: "", frontImageUrl: "", backImageUrl: "" });
+  const [confirmDeleteFcId, setConfirmDeleteFcId] = useState<number | null>(null);
+  const [showAddFc, setShowAddFc] = useState(false);
+  const [addFcForm, setAddFcForm] = useState({ front: "", back: "", hint: "", frontImageUrl: "", backImageUrl: "" });
+
+  const selectedFcTopicId = allTopics?.find((t: { id: number; name: string }) => t.name.toLowerCase().includes(fcTopicFilter.toLowerCase()))?.id;
+  const { data: topicFlashcards, isLoading: fcLoading } = trpc.adminQuestions.listFlashcards.useQuery(
+    { topicId: selectedFcTopicId! },
+    { enabled: isAdmin && activeTab === "flashcards" && !!selectedFcTopicId }
+  );
+
+  const updateFc = trpc.adminQuestions.updateFlashcard.useMutation({
+    onSuccess: () => { toast.success("Flashcard updated!"); utils.adminQuestions.listFlashcards.invalidate(); setEditingFc(null); },
+    onError: (err) => toast.error(err.message),
+  });
+  const deleteFc = trpc.adminQuestions.deleteFlashcard.useMutation({
+    onSuccess: () => { toast.success("Flashcard deleted!"); utils.adminQuestions.listFlashcards.invalidate(); setConfirmDeleteFcId(null); },
+    onError: (err) => toast.error(err.message),
+  });
+  const addFc = trpc.adminQuestions.addFlashcard.useMutation({
+    onSuccess: () => { toast.success("Flashcard added!"); utils.adminQuestions.listFlashcards.invalidate(); setShowAddFc(false); setAddFcForm({ front: "", back: "", hint: "", frontImageUrl: "", backImageUrl: "" }); },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const startEditFc = (fc: NonNullable<typeof topicFlashcards>[number]) => {
+    setEditingFc({ ...fc, topicId: selectedFcTopicId! });
+    setFcEditForm({ front: fc.front, back: fc.back, hint: fc.hint ?? "", frontImageUrl: fc.frontImageUrl ?? "", backImageUrl: fc.backImageUrl ?? "" });
+  };
+
+  // ── CSV Import ───────────────────────────────────────────────────────────────
+  const [csvText, setCsvText] = useState("");
+  const [csvPreview, setCsvPreview] = useState<{ type: string; topicName: string; preview: string }[]>([]);
+  const [csvTopicMap, setCsvTopicMap] = useState<Record<string, number>>({});
+  const csvFileRef = useRef<HTMLInputElement>(null);
+
+  const importCSV = trpc.adminQuestions.importCSV.useMutation({
+    onSuccess: (res) => {
+      toast.success(`Imported: ${res.questions} questions, ${res.flashcards} flashcards${res.errors.length > 0 ? ` (${res.errors.length} errors)` : ""}`);
+      if (res.errors.length > 0) toast.warning(res.errors.slice(0, 3).join("\n"));
+      setCsvText(""); setCsvPreview([]);
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  function parseCSV(text: string) {
+    const lines = text.trim().split("\n");
+    if (lines.length < 2) return [];
+    const headers = lines[0].split(",").map(h => h.trim().toLowerCase().replace(/"/g, ""));
+    return lines.slice(1).map(line => {
+      const vals = line.split(",").map(v => v.trim().replace(/^"|"$/g, ""));
+      const row: Record<string, string> = {};
+      headers.forEach((h, i) => { row[h] = vals[i] ?? ""; });
+      return row;
+    });
+  }
+
+  function handleCSVChange(text: string) {
+    setCsvText(text);
+    const rows = parseCSV(text);
+    setCsvPreview(rows.slice(0, 5).map(r => ({
+      type: r.type || "question",
+      topicName: r.topic || r.topicname || "",
+      preview: r.question || r.front || "(empty)",
+    })));
+  }
+
+  function handleCSVFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => handleCSVChange(ev.target?.result as string);
+    reader.readAsText(file);
+  }
+
+  function submitCSV() {
+    const rows = parseCSV(csvText);
+    if (rows.length === 0) { toast.error("No rows found in CSV"); return; }
+    const mapped = rows.map(r => {
+      const topicName = r.topic || r.topicname || "";
+      const topicId = csvTopicMap[topicName] || allTopics?.find((t: { id: number; name: string }) => t.name.toLowerCase() === topicName.toLowerCase())?.id;
+      if (!topicId) return null;
+      return {
+        type: (r.type === "flashcard" ? "flashcard" : "question") as "question" | "flashcard",
+        topicId,
+        question: r.question,
+        optionA: r.optiona || r.option_a,
+        optionB: r.optionb || r.option_b,
+        optionC: r.optionc || r.option_c,
+        optionD: r.optiond || r.option_d,
+        correctOption: (r.correctoption || r.correct_option || "A").toUpperCase() as "A"|"B"|"C"|"D",
+        explanation: r.explanation,
+        difficulty: (r.difficulty as "easy"|"medium"|"hard") || undefined,
+        front: r.front,
+        back: r.back,
+        hint: r.hint,
+      };
+    }).filter(Boolean) as Parameters<typeof importCSV.mutate>[0]["rows"];
+    if (mapped.length === 0) { toast.error("No rows could be matched to topics. Check your topic names."); return; }
+    importCSV.mutate({ rows: mapped });
+  }
+
+  // ── Role guard ───────────────────────────────────────────────────────────────
   if (isAuthenticated && user && !isAdmin) {
     return (
       <AppLayout>
@@ -106,282 +194,448 @@ export default function AdminPage() {
 
   return (
     <AppLayout>
-      <div className="container py-8 max-w-4xl mx-auto space-y-8">
+      <div className="container py-8 max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div>
           <h1 className="text-3xl font-display font-bold text-foreground">Admin Panel</h1>
-          <p className="text-muted-foreground mt-1">Manage daily challenge seeding and mastery decay jobs</p>
+          <p className="text-muted-foreground mt-1">Manage content, jobs, and imports</p>
         </div>
 
-        {/* Daily Challenge Seed Status */}
-        <Card className="border-2">
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Calendar className="w-5 h-5 text-teal-500" />
-                Daily Challenge — {today}
-              </CardTitle>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => reseed.mutate()}
-                disabled={reseed.isPending}
-                className="gap-2"
-              >
-                <RefreshCw className={cn("w-3.5 h-3.5", reseed.isPending && "animate-spin")} />
-                {reseed.isPending ? "Reseeding…" : "Reseed Today"}
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {seedLoading ? (
-              <div className="flex items-center gap-2 text-muted-foreground py-4">
-                <div className="animate-spin w-4 h-4 border-2 border-teal-500 border-t-transparent rounded-full" />
-                Loading seed status…
-              </div>
-            ) : todaySeed ? (
-              <div className="space-y-4">
-                <div className="flex items-center gap-3 bg-teal-50 border border-teal-200 rounded-xl px-4 py-3">
-                  <CheckCircle className="w-5 h-5 text-teal-500 flex-shrink-0" />
-                  <div>
-                    <p className="font-semibold text-teal-800">Seeded successfully</p>
-                    <p className="text-sm text-teal-700">Topic: <span className="font-bold">{todaySeed.topicName}</span> · {todaySeed.questionIds.length} questions</p>
-                  </div>
+        {/* Tab navigation */}
+        <div className="flex gap-1 bg-slate-100 rounded-2xl p-1">
+          {(["system", "questions", "flashcards", "csv"] as const).map(tab => (
+            <button key={tab} onClick={() => setActiveTab(tab)}
+              className={cn("flex-1 text-sm font-semibold py-2 rounded-xl transition-all capitalize",
+                activeTab === tab ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
+              )}>
+              {tab === "csv" ? "CSV Import" : tab === "questions" ? "Questions" : tab === "flashcards" ? "Flashcards" : "System"}
+            </button>
+          ))}
+        </div>
+
+        {/* ── SYSTEM TAB ── */}
+        {activeTab === "system" && (
+          <div className="space-y-6">
+            {/* Daily Challenge Seed Status */}
+            <Card className="border-2">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <Calendar className="w-5 h-5 text-teal-500" />
+                    Daily Challenge — {today}
+                  </CardTitle>
+                  <Button size="sm" variant="outline" onClick={() => reseed.mutate()} disabled={reseed.isPending} className="gap-2">
+                    <RefreshCw className={cn("w-3.5 h-3.5", reseed.isPending && "animate-spin")} />
+                    {reseed.isPending ? "Reseeding…" : "Reseed Today"}
+                  </Button>
                 </div>
-                {/* Question list */}
-                <div>
-                  <p className="text-sm font-semibold text-muted-foreground mb-2">Today's 10 Questions</p>
-                  <div className="space-y-1.5">
-                    {(todaySeed.questions as Array<{ id: number; question: string; correctOption: string }>).map((q, i) => (
-                      <div key={q.id} className="flex items-start gap-2 bg-white border border-border rounded-lg px-3 py-2">
-                        <span className="text-xs font-bold text-muted-foreground bg-slate-100 px-1.5 py-0.5 rounded flex-shrink-0 mt-0.5">Q{i + 1}</span>
-                        <p className="text-sm text-foreground leading-relaxed flex-1">{q.question}</p>
-                        <span className="text-xs font-bold text-teal-600 bg-teal-50 px-1.5 py-0.5 rounded flex-shrink-0 mt-0.5">✓ {q.correctOption}</span>
+              </CardHeader>
+              <CardContent>
+                {seedLoading ? (
+                  <div className="flex items-center gap-2 text-muted-foreground py-4">
+                    <div className="animate-spin w-4 h-4 border-2 border-teal-500 border-t-transparent rounded-full" />
+                    Loading seed status…
+                  </div>
+                ) : todaySeed ? (
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3 bg-teal-50 border border-teal-200 rounded-xl px-4 py-3">
+                      <CheckCircle className="w-5 h-5 text-teal-500 flex-shrink-0" />
+                      <div>
+                        <p className="font-semibold text-teal-800">Seeded successfully</p>
+                        <p className="text-sm text-teal-700">Topic: <span className="font-bold">{todaySeed.topicName}</span> · {todaySeed.questionIds.length} questions</p>
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <p className="text-sm font-semibold text-muted-foreground">Today's 10 Questions</p>
+                      {(todaySeed.questions as Array<{ id: number; question: string; correctOption: string }>).map((q, i) => (
+                        <div key={q.id} className="flex items-start gap-2 bg-white border border-border rounded-lg px-3 py-2">
+                          <span className="text-xs font-bold text-muted-foreground bg-slate-100 px-1.5 py-0.5 rounded flex-shrink-0 mt-0.5">Q{i + 1}</span>
+                          <p className="text-sm text-foreground leading-relaxed flex-1">{q.question}</p>
+                          <span className="text-xs font-bold text-teal-600 bg-teal-50 px-1.5 py-0.5 rounded flex-shrink-0 mt-0.5">✓ {q.correctOption}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+                    <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0" />
+                    <div>
+                      <p className="font-semibold text-amber-800">Not seeded yet</p>
+                      <p className="text-sm text-amber-700">Click "Reseed Today" to manually trigger.</p>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Seed History */}
+            {seedHistory && seedHistory.length > 0 && (
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <BookOpen className="w-5 h-5 text-violet-500" />
+                    Seed History (Last 7 Days)
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    {seedHistory.map((s) => (
+                      <div key={s.id} className="flex items-center justify-between bg-white border border-border rounded-xl px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", s.challengeDate === today ? "bg-teal-100 text-teal-700" : "bg-slate-100 text-slate-600")}>
+                            {s.challengeDate === today ? "TODAY" : s.challengeDate}
+                          </span>
+                          <span className="text-sm font-medium text-foreground">{(s as { topicName?: string }).topicName ?? "Unknown"}</span>
+                        </div>
+                        <span className="text-xs text-muted-foreground">{s.questionIds.length} questions</span>
                       </div>
                     ))}
                   </div>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
-                <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0" />
-                <div>
-                  <p className="font-semibold text-amber-800">Not seeded yet</p>
-                  <p className="text-sm text-amber-700">Click "Reseed Today" to manually trigger, or wait for the scheduler to run.</p>
-                </div>
-              </div>
+                </CardContent>
+              </Card>
             )}
-          </CardContent>
-        </Card>
 
-        {/* Seed History */}
-        {seedHistory && seedHistory.length > 0 && (
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <BookOpen className="w-5 h-5 text-violet-500" />
-                Seed History (Last 7 Days)
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                {seedHistory.map((s) => (
-                  <div key={s.id} className="flex items-center justify-between bg-white border border-border rounded-xl px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <span className={cn(
-                        "text-xs font-bold px-2 py-0.5 rounded-full",
-                        s.challengeDate === today ? "bg-teal-100 text-teal-700" : "bg-slate-100 text-slate-600"
-                      )}>
-                        {s.challengeDate === today ? "TODAY" : s.challengeDate}
-                      </span>
-                      <span className="text-sm font-medium text-foreground">{(s as { topicName?: string }).topicName ?? "Unknown"}</span>
-                    </div>
-                    <span className="text-xs text-muted-foreground">{s.questionIds.length} questions</span>
+            {/* Mastery Decay */}
+            <Card className="border-2">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <TrendingDown className="w-5 h-5 text-orange-500" />
+                    Mastery Decay Job
+                  </CardTitle>
+                  <Button size="sm" variant="outline" onClick={() => triggerDecay.mutate()} disabled={triggerDecay.isPending} className="gap-2">
+                    <Zap className={cn("w-3.5 h-3.5", triggerDecay.isPending && "animate-pulse")} />
+                    {triggerDecay.isPending ? "Running…" : "Run Now"}
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="bg-orange-50 border border-orange-200 rounded-xl px-4 py-3 mb-4">
+                  <p className="text-sm text-orange-800"><span className="font-semibold">How it works:</span> Topics not reviewed in 7+ days have their best score reduced by 5 points (floor 0) every midnight UTC.</p>
+                </div>
+                {decayLogs && decayLogs.length > 0 ? (
+                  <div className="space-y-2">
+                    {decayLogs.map((log) => (
+                      <div key={log.id} className="flex items-center justify-between bg-white border border-border rounded-xl px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", log.runDate === today ? "bg-orange-100 text-orange-700" : "bg-slate-100 text-slate-600")}>
+                            {log.runDate === today ? "TODAY" : log.runDate}
+                          </span>
+                          <span className="text-sm text-foreground">{log.topicsDecayed > 0 ? `${log.topicsDecayed} topics decayed` : "Nothing to decay"}</span>
+                        </div>
+                        <span className="text-xs text-muted-foreground">{log.usersAffected} user{log.usersAffected !== 1 ? "s" : ""} affected</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No decay runs yet. Runs automatically at midnight UTC.</p>
+                )}
+              </CardContent>
+            </Card>
+          </div>
         )}
 
-        {/* Mastery Decay */}
-        <Card className="border-2">
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <TrendingDown className="w-5 h-5 text-orange-500" />
-                Mastery Decay Job
-              </CardTitle>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => triggerDecay.mutate()}
-                disabled={triggerDecay.isPending}
-                className="gap-2"
-              >
-                <Zap className={cn("w-3.5 h-3.5", triggerDecay.isPending && "animate-pulse")} />
-                {triggerDecay.isPending ? "Running…" : "Run Now"}
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="bg-orange-50 border border-orange-200 rounded-xl px-4 py-3 mb-4">
-              <p className="text-sm text-orange-800">
-                <span className="font-semibold">How it works:</span> Every day at midnight UTC, topics not reviewed in 7+ days have their best score reduced by 5 points (floor 0). This keeps mastery ratings honest and encourages regular review.
-              </p>
-            </div>
-            {decayLogs && decayLogs.length > 0 ? (
-              <div className="space-y-2">
-                <p className="text-sm font-semibold text-muted-foreground mb-2">Recent Decay Runs</p>
-                {decayLogs.map((log) => (
-                  <div key={log.id} className="flex items-center justify-between bg-white border border-border rounded-xl px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <span className={cn(
-                        "text-xs font-bold px-2 py-0.5 rounded-full",
-                        log.runDate === today ? "bg-orange-100 text-orange-700" : "bg-slate-100 text-slate-600"
-                      )}>
-                        {log.runDate === today ? "TODAY" : log.runDate}
-                      </span>
-                      <span className="text-sm text-foreground">
-                        {log.topicsDecayed > 0
-                          ? `${log.topicsDecayed} topics decayed`
-                          : "Nothing to decay"}
-                      </span>
-                    </div>
-                    <span className="text-xs text-muted-foreground">
-                      {log.usersAffected} user{log.usersAffected !== 1 ? "s" : ""} affected
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">No decay runs yet. The job runs automatically at midnight UTC.</p>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Info box */}
-        <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-600">
-          <p className="font-semibold mb-1">Automatic scheduling</p>
-          <p>Both jobs run automatically on server start (idempotent — won't re-run if already done today) and then again every midnight UTC. You only need to use the manual triggers here if you want to force a refresh.</p>
-        </div>
-
-        {/* ── Bulk Question Editor ── */}
-        <Card className="border-2">
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <BookOpen className="w-5 h-5 text-violet-500" />
-                Bulk Question Editor
-              </CardTitle>
-              <Button variant="outline" size="sm" onClick={() => setQEditorOpen(!qEditorOpen)}>
-                {qEditorOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                {qEditorOpen ? "Collapse" : "Expand"}
-              </Button>
-            </div>
-          </CardHeader>
-          {qEditorOpen && (
-            <CardContent>
-              <div className="mb-4">
-                <label className="text-sm font-semibold text-foreground block mb-1">Filter by topic name</label>
-                <input
-                  type="text" value={qTopicFilter} onChange={(e) => setQTopicFilter(e.target.value)}
-                  placeholder="e.g. Biochemistry" className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300"
-                />
-                {allTopics && qTopicFilter && (
-                  <div className="mt-1 max-h-40 overflow-y-auto border border-border rounded-xl bg-white shadow-sm">
-                    {allTopics
-                      .filter((t: { id: number; name: string }) => t.name.toLowerCase().includes(qTopicFilter.toLowerCase()))
-                      .slice(0, 10)
-                      .map((t: { id: number; name: string }) => (
-                        <button key={t.id} onClick={() => setQTopicFilter(t.name)}
-                          className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 transition-colors">
-                          {t.name}
-                        </button>
-                      ))}
-                  </div>
-                )}
-              </div>
-
-              {qLoading && <p className="text-sm text-muted-foreground">Loading questions…</p>}
-
-              {topicQuestions && topicQuestions.length === 0 && (
-                <p className="text-sm text-muted-foreground">No questions found for this topic.</p>
-              )}
-
-              {topicQuestions && topicQuestions.length > 0 && (
-                <div className="space-y-3">
-                  <p className="text-xs text-muted-foreground">{topicQuestions.length} questions</p>
-                  {topicQuestions.map((q: { id: number; question: string; optionA: string; optionB: string; optionC: string; optionD: string; correctOption: "A"|"B"|"C"|"D"; explanation: string | null }) => (
-                    <div key={q.id} className="border border-border rounded-xl p-4 bg-slate-50">
-                      {editingQuestion?.id === q.id ? (
-                        <div className="space-y-3">
-                          <textarea value={editForm.question} onChange={(e) => setEditForm({ ...editForm, question: e.target.value })}
-                            rows={3} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-white resize-none" placeholder="Question text" />
-                          {(["A", "B", "C", "D"] as const).map((opt) => (
-                            <div key={opt} className="flex items-center gap-2">
-                              <span className={cn("w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0",
-                                editForm.correctOption === opt ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600"
-                              )}>{opt}</span>
-                              <input type="text" value={editForm[`option${opt}` as keyof typeof editForm]}
-                                onChange={(e) => setEditForm({ ...editForm, [`option${opt}`]: e.target.value })}
-                                className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-white"
-                                placeholder={`Option ${opt}`} />
-                              <button onClick={() => setEditForm({ ...editForm, correctOption: opt })}
-                                className={cn("text-xs px-2 py-1 rounded-lg border transition-colors",
-                                  editForm.correctOption === opt ? "bg-emerald-500 text-white border-emerald-500" : "border-border text-muted-foreground hover:bg-slate-100"
-                                )}>Correct</button>
-                            </div>
-                          ))}
-                          <textarea value={editForm.explanation} onChange={(e) => setEditForm({ ...editForm, explanation: e.target.value })}
-                            rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-white resize-none" placeholder="Explanation (optional)" />
-                          <div className="flex gap-2">
-                            <Button size="sm" onClick={() => updateQuestion.mutate({ id: q.id, ...editForm, correctOption: editForm.correctOption as "A"|"B"|"C"|"D" })} disabled={updateQuestion.isPending}>
-                              <Save className="w-3.5 h-3.5 mr-1" />{updateQuestion.isPending ? "Saving..." : "Save"}
-                            </Button>
-                            <Button size="sm" variant="outline" onClick={() => setEditingQuestion(null)}>
-                              <X className="w-3.5 h-3.5 mr-1" />Cancel
-                            </Button>
-                          </div>
-                        </div>
-                      ) : (
-                        <div>
-                          <p className="text-sm font-medium text-foreground mb-2">{q.question}</p>
-                          <div className="grid grid-cols-2 gap-1 mb-2">
-                            {(["A", "B", "C", "D"] as const).map((opt) => (
-                              <div key={opt} className={cn("text-xs px-2 py-1 rounded-lg",
-                                q.correctOption === opt ? "bg-emerald-100 text-emerald-700 font-semibold" : "bg-slate-100 text-slate-600"
-                              )}>
-                                {opt}: {q[`option${opt}` as keyof typeof q] as string}
-                              </div>
-                            ))}
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Button size="sm" variant="outline" onClick={() => startEdit(q)}>
-                              <Pencil className="w-3.5 h-3.5 mr-1" />Edit
-                            </Button>
-                            {confirmDeleteId === q.id ? (
-                              <>
-                                <Button size="sm" variant="destructive" onClick={() => deleteQuestion.mutate({ id: q.id })} disabled={deleteQuestion.isPending}>
-                                  {deleteQuestion.isPending ? "Deleting..." : "Confirm Delete"}
-                                </Button>
-                                <Button size="sm" variant="outline" onClick={() => setConfirmDeleteId(null)}>Cancel</Button>
-                              </>
-                            ) : (
-                              <Button size="sm" variant="outline" className="text-red-500 border-red-200 hover:bg-red-50" onClick={() => setConfirmDeleteId(q.id)}>
-                                <Trash2 className="w-3.5 h-3.5 mr-1" />Delete
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
+        {/* ── QUESTIONS TAB ── */}
+        {activeTab === "questions" && (
+          <div className="space-y-4">
+            {/* Topic filter */}
+            <div>
+              <label className="text-sm font-semibold text-foreground block mb-1">Filter by topic name</label>
+              <input type="text" value={qTopicFilter} onChange={(e) => setQTopicFilter(e.target.value)}
+                placeholder="e.g. Biochemistry" className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300" />
+              {allTopics && qTopicFilter && (
+                <div className="mt-1 max-h-40 overflow-y-auto border border-border rounded-xl bg-white shadow-sm">
+                  {allTopics.filter((t: { id: number; name: string }) => t.name.toLowerCase().includes(qTopicFilter.toLowerCase())).slice(0, 10).map((t: { id: number; name: string }) => (
+                    <button key={t.id} onClick={() => setQTopicFilter(t.name)} className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 transition-colors">{t.name}</button>
                   ))}
                 </div>
               )}
-            </CardContent>
-          )}
-        </Card>
+            </div>
+
+            {/* Add Question form */}
+            {selectedQTopicId && (
+              <div>
+                <Button size="sm" variant="outline" onClick={() => setShowAddQuestion(!showAddQuestion)} className="gap-2 mb-3">
+                  <Plus className="w-3.5 h-3.5" />{showAddQuestion ? "Cancel" : "Add Question"}
+                </Button>
+                {showAddQuestion && (
+                  <Card className="border-2 border-violet-200 bg-violet-50">
+                    <CardContent className="pt-4 space-y-3">
+                      <p className="text-sm font-semibold text-violet-800">New Question</p>
+                      <textarea value={addQForm.question} onChange={(e) => setAddQForm({ ...addQForm, question: e.target.value })}
+                        rows={3} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-white resize-none" placeholder="Question text" />
+                      {(["A", "B", "C", "D"] as const).map((opt) => (
+                        <div key={opt} className="flex items-center gap-2">
+                          <span className={cn("w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0",
+                            addQForm.correctOption === opt ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600")}>{opt}</span>
+                          <input type="text" value={addQForm[`option${opt}` as keyof typeof addQForm] as string}
+                            onChange={(e) => setAddQForm({ ...addQForm, [`option${opt}`]: e.target.value })}
+                            className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-white" placeholder={`Option ${opt}`} />
+                          <button onClick={() => setAddQForm({ ...addQForm, correctOption: opt })}
+                            className={cn("text-xs px-2 py-1 rounded-lg border transition-colors",
+                              addQForm.correctOption === opt ? "bg-emerald-500 text-white border-emerald-500" : "border-border text-muted-foreground hover:bg-slate-100")}>Correct</button>
+                        </div>
+                      ))}
+                      <textarea value={addQForm.explanation} onChange={(e) => setAddQForm({ ...addQForm, explanation: e.target.value })}
+                        rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-white resize-none" placeholder="Explanation (optional)" />
+                      <div className="flex items-center gap-2">
+                        <select value={addQForm.difficulty} onChange={(e) => setAddQForm({ ...addQForm, difficulty: e.target.value as "easy"|"medium"|"hard" })}
+                          className="px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-white">
+                          <option value="easy">Easy</option>
+                          <option value="medium">Medium</option>
+                          <option value="hard">Hard</option>
+                        </select>
+                        <Button size="sm" onClick={() => addQuestion.mutate({ topicId: selectedQTopicId, ...addQForm })} disabled={addQuestion.isPending || !addQForm.question}>
+                          <Save className="w-3.5 h-3.5 mr-1" />{addQuestion.isPending ? "Saving..." : "Save Question"}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            )}
+
+            {qLoading && <p className="text-sm text-muted-foreground">Loading questions…</p>}
+            {topicQuestions && topicQuestions.length === 0 && <p className="text-sm text-muted-foreground">No questions found for this topic.</p>}
+            {topicQuestions && topicQuestions.length > 0 && (
+              <div className="space-y-3">
+                <p className="text-xs text-muted-foreground">{topicQuestions.length} questions</p>
+                {topicQuestions.map((q: { id: number; question: string; optionA: string; optionB: string; optionC: string; optionD: string; correctOption: "A"|"B"|"C"|"D"; explanation: string | null }) => (
+                  <div key={q.id} className="border border-border rounded-xl p-4 bg-slate-50">
+                    {editingQuestion?.id === q.id ? (
+                      <div className="space-y-3">
+                        <textarea value={editForm.question} onChange={(e) => setEditForm({ ...editForm, question: e.target.value })}
+                          rows={3} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-white resize-none" />
+                        {(["A", "B", "C", "D"] as const).map((opt) => (
+                          <div key={opt} className="flex items-center gap-2">
+                            <span className={cn("w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0",
+                              editForm.correctOption === opt ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600")}>{opt}</span>
+                            <input type="text" value={editForm[`option${opt}` as keyof typeof editForm]}
+                              onChange={(e) => setEditForm({ ...editForm, [`option${opt}`]: e.target.value })}
+                              className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-white" />
+                            <button onClick={() => setEditForm({ ...editForm, correctOption: opt })}
+                              className={cn("text-xs px-2 py-1 rounded-lg border transition-colors",
+                                editForm.correctOption === opt ? "bg-emerald-500 text-white border-emerald-500" : "border-border text-muted-foreground hover:bg-slate-100")}>Correct</button>
+                          </div>
+                        ))}
+                        <textarea value={editForm.explanation} onChange={(e) => setEditForm({ ...editForm, explanation: e.target.value })}
+                          rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-white resize-none" placeholder="Explanation" />
+                        <div className="flex gap-2">
+                          <Button size="sm" onClick={() => updateQuestion.mutate({ id: q.id, ...editForm, correctOption: editForm.correctOption as "A"|"B"|"C"|"D" })} disabled={updateQuestion.isPending}>
+                            <Save className="w-3.5 h-3.5 mr-1" />{updateQuestion.isPending ? "Saving..." : "Save"}
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => setEditingQuestion(null)}><X className="w-3.5 h-3.5 mr-1" />Cancel</Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div>
+                        <p className="text-sm font-medium text-foreground mb-2">{q.question}</p>
+                        <div className="grid grid-cols-2 gap-1 mb-2">
+                          {(["A", "B", "C", "D"] as const).map((opt) => (
+                            <div key={opt} className={cn("text-xs px-2 py-1 rounded-lg", q.correctOption === opt ? "bg-emerald-100 text-emerald-700 font-semibold" : "bg-slate-100 text-slate-600")}>
+                              {opt}: {q[`option${opt}` as keyof typeof q] as string}
+                            </div>
+                          ))}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button size="sm" variant="outline" onClick={() => startEditQ(q)}><Pencil className="w-3.5 h-3.5 mr-1" />Edit</Button>
+                          {confirmDeleteQId === q.id ? (
+                            <>
+                              <Button size="sm" variant="destructive" onClick={() => deleteQuestion.mutate({ id: q.id })} disabled={deleteQuestion.isPending}>
+                                {deleteQuestion.isPending ? "Deleting..." : "Confirm Delete"}
+                              </Button>
+                              <Button size="sm" variant="outline" onClick={() => setConfirmDeleteQId(null)}>Cancel</Button>
+                            </>
+                          ) : (
+                            <Button size="sm" variant="outline" className="text-red-500 border-red-200 hover:bg-red-50" onClick={() => setConfirmDeleteQId(q.id)}>
+                              <Trash2 className="w-3.5 h-3.5 mr-1" />Delete
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── FLASHCARDS TAB ── */}
+        {activeTab === "flashcards" && (
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-semibold text-foreground block mb-1">Filter by topic name</label>
+              <input type="text" value={fcTopicFilter} onChange={(e) => setFcTopicFilter(e.target.value)}
+                placeholder="e.g. Biochemistry" className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300" />
+              {allTopics && fcTopicFilter && (
+                <div className="mt-1 max-h-40 overflow-y-auto border border-border rounded-xl bg-white shadow-sm">
+                  {allTopics.filter((t: { id: number; name: string }) => t.name.toLowerCase().includes(fcTopicFilter.toLowerCase())).slice(0, 10).map((t: { id: number; name: string }) => (
+                    <button key={t.id} onClick={() => setFcTopicFilter(t.name)} className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 transition-colors">{t.name}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {selectedFcTopicId && (
+              <div>
+                <Button size="sm" variant="outline" onClick={() => setShowAddFc(!showAddFc)} className="gap-2 mb-3">
+                  <Plus className="w-3.5 h-3.5" />{showAddFc ? "Cancel" : "Add Flashcard"}
+                </Button>
+                {showAddFc && (
+                  <Card className="border-2 border-teal-200 bg-teal-50">
+                    <CardContent className="pt-4 space-y-3">
+                      <p className="text-sm font-semibold text-teal-800">New Flashcard</p>
+                      <textarea value={addFcForm.front} onChange={(e) => setAddFcForm({ ...addFcForm, front: e.target.value })}
+                        rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-white resize-none" placeholder="Front (question/term)" />
+                      <textarea value={addFcForm.back} onChange={(e) => setAddFcForm({ ...addFcForm, back: e.target.value })}
+                        rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-white resize-none" placeholder="Back (answer/definition)" />
+                      <input type="text" value={addFcForm.hint} onChange={(e) => setAddFcForm({ ...addFcForm, hint: e.target.value })}
+                        className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-white" placeholder="Hint (optional)" />
+                      <div className="flex items-center gap-2">
+                        <Image className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                        <input type="text" value={addFcForm.frontImageUrl} onChange={(e) => setAddFcForm({ ...addFcForm, frontImageUrl: e.target.value })}
+                          className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-white" placeholder="Front image URL (optional)" />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Image className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                        <input type="text" value={addFcForm.backImageUrl} onChange={(e) => setAddFcForm({ ...addFcForm, backImageUrl: e.target.value })}
+                          className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-white" placeholder="Back image URL (optional)" />
+                      </div>
+                      <Button size="sm" onClick={() => addFc.mutate({ topicId: selectedFcTopicId, ...addFcForm })} disabled={addFc.isPending || !addFcForm.front || !addFcForm.back}>
+                        <Save className="w-3.5 h-3.5 mr-1" />{addFc.isPending ? "Saving..." : "Save Flashcard"}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            )}
+
+            {fcLoading && <p className="text-sm text-muted-foreground">Loading flashcards…</p>}
+            {topicFlashcards && topicFlashcards.length === 0 && <p className="text-sm text-muted-foreground">No flashcards found for this topic.</p>}
+            {topicFlashcards && topicFlashcards.length > 0 && (
+              <div className="space-y-3">
+                <p className="text-xs text-muted-foreground">{topicFlashcards.length} flashcards</p>
+                {topicFlashcards.map((fc: { id: number; topicId: number; front: string; back: string; hint: string | null; frontImageUrl: string | null; backImageUrl: string | null; topicName: string | null }) => (
+                  <div key={fc.id} className="border border-border rounded-xl p-4 bg-slate-50">
+                    {editingFc?.id === fc.id ? (
+                      <div className="space-y-3">
+                        <textarea value={fcEditForm.front} onChange={(e) => setFcEditForm({ ...fcEditForm, front: e.target.value })}
+                          rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-white resize-none" placeholder="Front" />
+                        <textarea value={fcEditForm.back} onChange={(e) => setFcEditForm({ ...fcEditForm, back: e.target.value })}
+                          rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-white resize-none" placeholder="Back" />
+                        <input type="text" value={fcEditForm.hint} onChange={(e) => setFcEditForm({ ...fcEditForm, hint: e.target.value })}
+                          className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-white" placeholder="Hint" />
+                        <input type="text" value={fcEditForm.frontImageUrl} onChange={(e) => setFcEditForm({ ...fcEditForm, frontImageUrl: e.target.value })}
+                          className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-white" placeholder="Front image URL" />
+                        <input type="text" value={fcEditForm.backImageUrl} onChange={(e) => setFcEditForm({ ...fcEditForm, backImageUrl: e.target.value })}
+                          className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-white" placeholder="Back image URL" />
+                        <div className="flex gap-2">
+                          <Button size="sm" onClick={() => updateFc.mutate({ id: fc.id, ...fcEditForm })} disabled={updateFc.isPending}>
+                            <Save className="w-3.5 h-3.5 mr-1" />{updateFc.isPending ? "Saving..." : "Save"}
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => setEditingFc(null)}><X className="w-3.5 h-3.5 mr-1" />Cancel</Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div>
+                        <div className="grid grid-cols-2 gap-3 mb-2">
+                          <div>
+                            <p className="text-[10px] font-semibold text-muted-foreground uppercase mb-1">Front</p>
+                            <p className="text-sm text-foreground">{fc.front}</p>
+                            {fc.frontImageUrl && <img src={fc.frontImageUrl} alt="front" className="mt-1 max-h-16 rounded-lg object-contain" />}
+                          </div>
+                          <div>
+                            <p className="text-[10px] font-semibold text-muted-foreground uppercase mb-1">Back</p>
+                            <p className="text-sm text-foreground">{fc.back}</p>
+                            {fc.backImageUrl && <img src={fc.backImageUrl} alt="back" className="mt-1 max-h-16 rounded-lg object-contain" />}
+                          </div>
+                        </div>
+                        {fc.hint && <p className="text-xs text-muted-foreground mb-2">Hint: {fc.hint}</p>}
+                        <div className="flex items-center gap-2">
+                          <Button size="sm" variant="outline" onClick={() => startEditFc(fc)}><Pencil className="w-3.5 h-3.5 mr-1" />Edit</Button>
+                          {confirmDeleteFcId === fc.id ? (
+                            <>
+                              <Button size="sm" variant="destructive" onClick={() => deleteFc.mutate({ id: fc.id })} disabled={deleteFc.isPending}>
+                                {deleteFc.isPending ? "Deleting..." : "Confirm Delete"}
+                              </Button>
+                              <Button size="sm" variant="outline" onClick={() => setConfirmDeleteFcId(null)}>Cancel</Button>
+                            </>
+                          ) : (
+                            <Button size="sm" variant="outline" className="text-red-500 border-red-200 hover:bg-red-50" onClick={() => setConfirmDeleteFcId(fc.id)}>
+                              <Trash2 className="w-3.5 h-3.5 mr-1" />Delete
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── CSV IMPORT TAB ── */}
+        {activeTab === "csv" && (
+          <div className="space-y-4">
+            <Card className="border-2">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <FileText className="w-5 h-5 text-blue-500" />
+                  CSV Import
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-sm text-blue-800 space-y-1">
+                  <p className="font-semibold">CSV Format</p>
+                  <p>For questions: <code className="bg-blue-100 px-1 rounded">type,topic,question,optionA,optionB,optionC,optionD,correctOption,explanation,difficulty</code></p>
+                  <p>For flashcards: <code className="bg-blue-100 px-1 rounded">type,topic,front,back,hint</code></p>
+                  <p className="text-xs text-blue-600 mt-1">Set <code className="bg-blue-100 px-1 rounded">type</code> to <code>question</code> or <code>flashcard</code>. Topic name must match exactly.</p>
+                </div>
+
+                {/* File upload */}
+                <div>
+                  <input ref={csvFileRef} type="file" accept=".csv,.txt" onChange={handleCSVFile} className="hidden" />
+                  <Button variant="outline" size="sm" onClick={() => csvFileRef.current?.click()} className="gap-2">
+                    <Upload className="w-3.5 h-3.5" />Upload CSV File
+                  </Button>
+                </div>
+
+                {/* Paste area */}
+                <div>
+                  <label className="text-sm font-semibold text-foreground block mb-1">Or paste CSV content</label>
+                  <textarea value={csvText} onChange={(e) => handleCSVChange(e.target.value)}
+                    rows={8} className="w-full px-3 py-2 rounded-xl border border-border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-300 bg-white resize-none"
+                    placeholder={"type,topic,question,optionA,optionB,optionC,optionD,correctOption,explanation\nquestion,Biochemistry,What is ATP?,Energy currency,Protein,Lipid,DNA,A,ATP is the primary energy currency of the cell"} />
+                </div>
+
+                {/* Preview */}
+                {csvPreview.length > 0 && (
+                  <div>
+                    <p className="text-sm font-semibold text-foreground mb-2">Preview (first 5 rows)</p>
+                    <div className="space-y-1.5">
+                      {csvPreview.map((row, i) => (
+                        <div key={i} className="flex items-center gap-3 bg-white border border-border rounded-lg px-3 py-2">
+                          <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", row.type === "flashcard" ? "bg-teal-100 text-teal-700" : "bg-violet-100 text-violet-700")}>
+                            {row.type}
+                          </span>
+                          <span className="text-xs text-muted-foreground bg-slate-100 px-2 py-0.5 rounded-full">{row.topicName || "no topic"}</span>
+                          <p className="text-sm text-foreground flex-1 truncate">{row.preview}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <Button onClick={submitCSV} disabled={!csvText || importCSV.isPending} className="gap-2">
+                  <Upload className="w-4 h-4" />
+                  {importCSV.isPending ? "Importing…" : "Import All Rows"}
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </div>
     </AppLayout>
   );

@@ -454,6 +454,13 @@ export default function FlashcardsPage() {
               <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-semibold">
                 Question
               </span>
+              {currentCard?.frontImageUrl && (
+                <img
+                  src={currentCard.frontImageUrl}
+                  alt="Card image"
+                  className="max-h-40 rounded-xl object-contain mb-3 border border-border"
+                />
+              )}
               <p className="text-sm sm:text-lg font-semibold text-foreground text-center leading-relaxed">
                 {currentCard?.front}
               </p>
@@ -473,6 +480,13 @@ export default function FlashcardsPage() {
               <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-100 text-teal-700 border border-teal-300 font-semibold">
                 Answer
               </span>
+              {currentCard?.backImageUrl && (
+                <img
+                  src={currentCard.backImageUrl}
+                  alt="Card image"
+                  className="max-h-40 rounded-xl object-contain mb-3 border border-teal-200"
+                />
+              )}
               <p className="text-sm sm:text-base text-foreground text-center leading-relaxed">
                 {currentCard?.back}
               </p>
@@ -505,20 +519,28 @@ export default function FlashcardsPage() {
           </div>
         ) : (
           <div>
-            <div className="flex items-center justify-center gap-4 mb-1">
+            <div className="flex items-center justify-center gap-2 mb-1">
               <button
                 onClick={() => handleAnswer(false, 1)}
-                className="flex flex-col items-center justify-center rounded-2xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-4 sm:px-8 py-3 sm:py-3.5 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[160px]"
+                className="flex flex-col items-center justify-center rounded-2xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-3 sm:px-6 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[140px]"
               >
-                <span className="text-base font-bold leading-none">Struggled</span>
-                <span className="text-[11px] mt-1 opacity-70 leading-none">Review soon</span>
+                <span className="text-sm font-bold leading-none">Struggled</span>
+                <span className="text-[10px] mt-1 opacity-70 leading-none">Review soon</span>
               </button>
               <button
                 onClick={() => handleAnswer(true, 4)}
-                className="flex flex-col items-center justify-center rounded-2xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 px-4 sm:px-8 py-3 sm:py-3.5 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[160px]"
+                className="flex flex-col items-center justify-center rounded-2xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 px-3 sm:px-6 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[140px]"
               >
-                <span className="text-base font-bold leading-none">Got It</span>
-                <span className="text-[11px] mt-1 opacity-70 leading-none">Good interval</span>
+                <span className="text-sm font-bold leading-none">Got It</span>
+                <span className="text-[10px] mt-1 opacity-70 leading-none">Good interval</span>
+              </button>
+              <button
+                onClick={() => handleAnswer(true, 5)}
+                className="flex flex-col items-center justify-center rounded-2xl border-2 border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 sm:px-4 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[100px]"
+                title="Too easy — extends review interval significantly"
+              >
+                <span className="text-sm font-bold leading-none">Easy</span>
+                <span className="text-[10px] mt-1 opacity-70 leading-none">Long interval</span>
               </button>
             </div>
             {lastReviewInterval !== null && (

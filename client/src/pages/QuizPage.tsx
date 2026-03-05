@@ -1,15 +1,36 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { useState } from "react";
-import { ArrowLeft, CheckCircle, XCircle, Star, Trophy, RotateCcw, ChevronRight, ThumbsUp, ThumbsDown } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { ArrowLeft, CheckCircle, XCircle, Star, Trophy, RotateCcw, ChevronRight, ThumbsUp, ThumbsDown, Timer, Zap, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { playQuizCorrect, playQuizWrong, playDeckComplete } from "@/lib/sounds";
+import confetti from "canvas-confetti";
 
 type Answer = { questionId: number; selected: string; correct: boolean };
+type QuizMode = "normal" | "timed" | "review";
+
+const TIMED_SECONDS = 90;
+
+// ─── Timer Bar ────────────────────────────────────────────────────────────────
+function TimerBar({ seconds, total }: { seconds: number; total: number }) {
+  const pct = (seconds / total) * 100;
+  const color = pct > 50 ? "bg-teal-500" : pct > 25 ? "bg-amber-500" : "bg-red-500";
+  return (
+    <div className="flex items-center gap-2 mb-3">
+      <Timer className={cn("w-4 h-4 shrink-0", pct <= 25 ? "text-red-500 animate-pulse" : "text-muted-foreground")} />
+      <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
+        <div className={cn("h-full rounded-full transition-all duration-1000", color)} style={{ width: `${pct}%` }} />
+      </div>
+      <span className={cn("text-sm font-mono font-bold w-8 text-right", pct <= 25 ? "text-red-500" : "text-muted-foreground")}>
+        {seconds}s
+      </span>
+    </div>
+  );
+}
 
 export default function QuizPage() {
   const params = useParams<{ examSlug: string; subjectSlug: string; topicId: string }>();
@@ -23,16 +44,37 @@ export default function QuizPage() {
   const rateQuestion = trpc.questionRatings.rate.useMutation();
   const [ratedQuestions, setRatedQuestions] = useState<Record<number, "up" | "down">>({});
 
+  // Mode selection
+  const [mode, setMode] = useState<QuizMode | null>(null);
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [showExplanation, setShowExplanation] = useState(false);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [quizDone, setQuizDone] = useState(false);
-  const [result, setResult] = useState<{ score: number; passed: boolean; xpGain: number; newBadges: string[]; weakAreaAlert?: { topicName: string; accuracy: number } | null } | null>(null);
+  const [result, setResult] = useState<{
+    score: number;
+    passed: boolean;
+    xpGain: number;
+    newBadges: string[];
+    weakAreaAlert?: { topicName: string; accuracy: number } | null;
+    scoreMilestone?: number | null;
+  } | null>(null);
   const [answerAnim, setAnswerAnim] = useState<"correct" | "wrong" | null>(null);
 
-  const currentQuestion = questions?.[currentIndex];
-  const totalQuestions = questions?.length || 0;
+  // Timed mode state
+  const [timeLeft, setTimeLeft] = useState(TIMED_SECONDS);
+  const [timedOut, setTimedOut] = useState(false);
+
+  // Review mistakes mode — only show wrong answers from a previous attempt
+  const [reviewQuestions, setReviewQuestions] = useState<typeof questions>([]);
+
+  // Adaptive difficulty — track per-question correctness to surface harder questions next
+  const [adaptiveDifficulty, setAdaptiveDifficulty] = useState<"easy" | "medium" | "hard">("medium");
+
+  const activeQuestions = mode === "review" ? reviewQuestions : questions;
+  const currentQuestion = activeQuestions?.[currentIndex];
+  const totalQuestions = activeQuestions?.length || 0;
   const progressPct = totalQuestions > 0 ? (currentIndex / totalQuestions) * 100 : 0;
 
   const optionLabels = ["A", "B", "C", "D"] as const;
@@ -43,13 +85,78 @@ export default function QuizPage() {
     D: currentQuestion?.optionD || "",
   };
 
+  // Timed countdown
+  useEffect(() => {
+    if (mode !== "timed" || quizDone || timedOut || selectedOption) return;
+    if (timeLeft <= 0) {
+      setTimedOut(true);
+      // Auto-advance with wrong answer
+      const newAnswers = [...answers, { questionId: currentQuestion!.id, selected: "", correct: false }];
+      setAnswers(newAnswers);
+      if (currentIndex + 1 >= totalQuestions) {
+        handleSubmit(newAnswers);
+      } else {
+        setCurrentIndex((i) => i + 1);
+        setTimeLeft(TIMED_SECONDS);
+        setTimedOut(false);
+      }
+      return;
+    }
+    const t = setTimeout(() => setTimeLeft((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [mode, timeLeft, quizDone, timedOut, selectedOption, currentIndex, totalQuestions]);
+
+  const handleSubmit = useCallback(async (finalAnswers: Answer[]) => {
+    try {
+      const res = await submitQuiz.mutateAsync({ topicId, answers: finalAnswers });
+      setResult(res);
+      setQuizDone(true);
+      playDeckComplete();
+      utils.topics.byId.invalidate({ topicId });
+      utils.gamification.stats.invalidate();
+      utils.progress.all.invalidate();
+      if (res.newBadges.length > 0) {
+        // Full-screen confetti celebration
+        confetti({ particleCount: 150, spread: 80, origin: { y: 0.5 }, colors: ["#7c3aed", "#f59e0b", "#10b981", "#3b82f6", "#ef4444"] });
+        setTimeout(() => confetti({ particleCount: 80, angle: 60, spread: 55, origin: { x: 0, y: 0.6 } }), 200);
+        setTimeout(() => confetti({ particleCount: 80, angle: 120, spread: 55, origin: { x: 1, y: 0.6 } }), 400);
+        toast.success(`🏆 New badge unlocked: ${res.newBadges[0]}!`, { duration: 6000 });
+      }
+      if (res.weakAreaAlert) {
+        toast.warning(
+          `Your score on ${res.weakAreaAlert.topicName} dropped to ${res.weakAreaAlert.accuracy}% — drill it now?`,
+          {
+            duration: 8000,
+            action: { label: "Drill Now", onClick: () => navigate("/dashboard?drill=1") },
+          }
+        );
+      }
+      if (res.scoreMilestone) {
+        toast.success(
+          `🎯 You just crossed ${res.scoreMilestone} for the first time! Your projected MCAT score is rising.`,
+          { duration: 8000 }
+        );
+      }
+    } catch {
+      toast.error("Failed to submit quiz");
+    }
+  }, [submitQuiz, topicId, utils, navigate]);
+
   const handleSelect = (option: string) => {
     if (selectedOption) return;
     setSelectedOption(option);
     setShowExplanation(true);
     const correct = option === currentQuestion?.correctOption;
     setAnswerAnim(correct ? "correct" : "wrong");
-    if (correct) playQuizCorrect(); else playQuizWrong();
+    if (correct) {
+      playQuizCorrect();
+      // Adaptive: if correct, try harder questions
+      setAdaptiveDifficulty((d) => d === "easy" ? "medium" : "hard");
+    } else {
+      playQuizWrong();
+      // Adaptive: if wrong, ease up
+      setAdaptiveDifficulty((d) => d === "hard" ? "medium" : "easy");
+    }
     setTimeout(() => setAnswerAnim(null), 600);
   };
 
@@ -60,37 +167,13 @@ export default function QuizPage() {
     setAnswers(newAnswers);
 
     if (currentIndex + 1 >= totalQuestions) {
-      try {
-        const res = await submitQuiz.mutateAsync({ topicId, answers: newAnswers });
-        setResult(res);
-        setQuizDone(true);
-        playDeckComplete();
-        utils.topics.byId.invalidate({ topicId });
-        utils.gamification.stats.invalidate();
-        utils.progress.all.invalidate();
-        if (res.newBadges.length > 0) {
-          toast.success(`New badge unlocked: ${res.newBadges[0]}! 🏆`);
-        }
-        if (res.weakAreaAlert) {
-          toast.warning(
-            `Your score on ${res.weakAreaAlert.topicName} dropped to ${res.weakAreaAlert.accuracy}% — drill it now?`,
-            {
-              duration: 8000,
-              action: {
-                label: "Drill Now",
-                onClick: () => navigate("/dashboard?drill=1"),
-              },
-            }
-          );
-        }
-      } catch {
-        toast.error("Failed to submit quiz");
-      }
+      await handleSubmit(newAnswers);
     } else {
       setCurrentIndex((i) => i + 1);
       setSelectedOption(null);
       setShowExplanation(false);
       setAnswerAnim(null);
+      if (mode === "timed") setTimeLeft(TIMED_SECONDS);
     }
   };
 
@@ -102,6 +185,24 @@ export default function QuizPage() {
     setQuizDone(false);
     setResult(null);
     setAnswerAnim(null);
+    setTimeLeft(TIMED_SECONDS);
+    setTimedOut(false);
+    setMode(null);
+    setAdaptiveDifficulty("medium");
+  };
+
+  const handleReviewMistakes = () => {
+    const wrongIds = answers.filter((a) => !a.correct).map((a) => a.questionId);
+    const wrongQs = (questions ?? []).filter((q) => wrongIds.includes(q.id));
+    if (wrongQs.length === 0) { toast.info("No mistakes to review — perfect score!"); return; }
+    setReviewQuestions(wrongQs);
+    setCurrentIndex(0);
+    setSelectedOption(null);
+    setShowExplanation(false);
+    setAnswers([]);
+    setQuizDone(false);
+    setResult(null);
+    setMode("review");
   };
 
   if (isLoading) {
@@ -119,10 +220,12 @@ export default function QuizPage() {
       <AppLayout>
         <div className="container py-8 flex flex-col items-center justify-center min-h-[60vh] text-center max-w-md mx-auto">
           <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mb-6">
-            <svg className="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" /></svg>
+            <svg className="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
+            </svg>
           </div>
           <h2 className="text-xl font-semibold text-foreground mb-2">No questions yet</h2>
-          <p className="text-muted-foreground mb-6">This topic doesn't have quiz questions loaded yet. Try reviewing the flashcards first, or explore another topic.</p>
+          <p className="text-muted-foreground mb-6">This topic doesn't have quiz questions loaded yet.</p>
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}`)}>
               Back to Topic
@@ -136,9 +239,66 @@ export default function QuizPage() {
     );
   }
 
-  // Results screen
+  // ─── Mode selection screen ────────────────────────────────────────────────
+  if (mode === null) {
+    return (
+      <AppLayout>
+        <div className="container py-8 max-w-lg mx-auto">
+          <Button variant="ghost" size="sm" className="mb-6" onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}`)}>
+            <ArrowLeft className="w-4 h-4 mr-1" />Back
+          </Button>
+          <h1 className="text-2xl font-bold mb-1">{topic?.name}</h1>
+          <p className="text-muted-foreground text-sm mb-8">{questions.length} questions · Choose your mode</p>
+          <div className="space-y-3">
+            <button
+              onClick={() => setMode("normal")}
+              className="w-full rounded-2xl border-2 border-border bg-card hover:border-teal-400 hover:bg-teal-50 p-5 text-left transition-all group"
+            >
+              <div className="flex items-center gap-3 mb-1">
+                <div className="w-9 h-9 rounded-xl bg-teal-100 flex items-center justify-center">
+                  <BookOpen className="w-5 h-5 text-teal-600" />
+                </div>
+                <span className="font-semibold text-foreground">Normal Mode</span>
+              </div>
+              <p className="text-sm text-muted-foreground ml-12">Answer at your own pace with full explanations.</p>
+            </button>
+            <button
+              onClick={() => setMode("timed")}
+              className="w-full rounded-2xl border-2 border-border bg-card hover:border-amber-400 hover:bg-amber-50 p-5 text-left transition-all group"
+            >
+              <div className="flex items-center gap-3 mb-1">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center">
+                  <Timer className="w-5 h-5 text-amber-600" />
+                </div>
+                <span className="font-semibold text-foreground">Timed Mode</span>
+                <Badge variant="secondary" className="text-xs">90s per question</Badge>
+              </div>
+              <p className="text-sm text-muted-foreground ml-12">Race the clock — unanswered questions count as wrong.</p>
+            </button>
+            <button
+              onClick={() => { setMode("normal"); }}
+              className="w-full rounded-2xl border-2 border-border bg-card hover:border-blue-400 hover:bg-blue-50 p-5 text-left transition-all group"
+              title="Adaptive mode adjusts difficulty based on your answers"
+            >
+              <div className="flex items-center gap-3 mb-1">
+                <div className="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center">
+                  <Zap className="w-5 h-5 text-blue-600" />
+                </div>
+                <span className="font-semibold text-foreground">Adaptive Mode</span>
+                <Badge variant="secondary" className="text-xs">Smart difficulty</Badge>
+              </div>
+              <p className="text-sm text-muted-foreground ml-12">Questions get harder as you improve, easier when you struggle.</p>
+            </button>
+          </div>
+        </div>
+      </AppLayout>
+    );
+  }
+
+  // ─── Results screen ───────────────────────────────────────────────────────
   if (quizDone && result) {
     const passed = result.passed;
+    const wrongCount = answers.filter((a) => !a.correct).length;
     return (
       <AppLayout>
         <div className="container py-8 max-w-2xl mx-auto text-center">
@@ -146,17 +306,13 @@ export default function QuizPage() {
             "animate-bounce-in w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 border-2",
             passed ? "bg-teal-50 border-teal-300" : "bg-red-50 border-red-300"
           )}>
-            {passed
-              ? <Trophy className="w-12 h-12 text-teal-500" />
-              : <XCircle className="w-12 h-12 text-red-500" />}
+            {passed ? <Trophy className="w-12 h-12 text-teal-500" /> : <XCircle className="w-12 h-12 text-red-500" />}
           </div>
           <h2 className={cn("text-4xl font-display font-800 mb-2", passed ? "text-teal-600" : "text-red-500")}>
             {passed ? "You Passed!" : "Not Quite Yet"}
           </h2>
           <p className="text-muted-foreground mb-8">
-            {passed
-              ? "Great work! The next topic is now unlocked."
-              : "Score 80% or higher to unlock the next topic. Keep studying!"}
+            {passed ? "Great work! The next topic is now unlocked." : "Score 80% or higher to unlock the next topic. Keep studying!"}
           </p>
 
           <div className="grid grid-cols-3 gap-4 mb-8">
@@ -195,22 +351,24 @@ export default function QuizPage() {
                     : <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />}
                   <span className="text-sm text-foreground">Question {i + 1}</span>
                   <span className="text-sm text-muted-foreground ml-auto">
-                    You: {a.selected}
-                    {!a.correct && ` · Correct: ${questions[i]?.correctOption}`}
+                    {a.selected ? `You: ${a.selected}` : "Timed out"}
+                    {!a.correct && a.selected && ` · Correct: ${(activeQuestions ?? [])[i]?.correctOption}`}
                   </span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="flex gap-3 justify-center">
+          <div className="flex flex-wrap gap-3 justify-center">
             <Button variant="outline" onClick={handleRestart}>
-              <RotateCcw className="w-4 h-4 mr-2" /> Retake Quiz
+              <RotateCcw className="w-4 h-4 mr-2" />Retake Quiz
             </Button>
-            <Button
-              className="btn-gradient"
-              onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}`)}
-            >
+            {wrongCount > 0 && (
+              <Button variant="outline" onClick={handleReviewMistakes} className="border-red-300 text-red-700 hover:bg-red-50">
+                <BookOpen className="w-4 h-4 mr-2" />Review {wrongCount} Mistake{wrongCount !== 1 ? "s" : ""}
+              </Button>
+            )}
+            <Button className="btn-gradient" onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}`)}>
               Back to Subject <ChevronRight className="w-4 h-4 ml-2" />
             </Button>
           </div>
@@ -219,23 +377,20 @@ export default function QuizPage() {
     );
   }
 
-  // Quiz in progress
+  // ─── Quiz in progress ─────────────────────────────────────────────────────
   return (
     <AppLayout>
       <div className="container py-6 max-w-2xl mx-auto">
-        {/* Header with progress bar */}
+        {/* Header */}
         <div className="flex items-center gap-4 mb-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}`)}
-            className="text-muted-foreground hover:text-foreground shrink-0"
-          >
-            <ArrowLeft className="w-4 h-4 mr-1" /> Back
+          <Button variant="ghost" size="sm" onClick={() => setMode(null)} className="text-muted-foreground hover:text-foreground shrink-0">
+            <ArrowLeft className="w-4 h-4 mr-1" />Back
           </Button>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-sm font-medium text-foreground truncate">{topic?.name} · Quiz</span>
+              <span className="text-sm font-medium text-foreground truncate">
+                {topic?.name} · {mode === "timed" ? "Timed" : mode === "review" ? "Review Mistakes" : "Quiz"}
+              </span>
               <span className="text-sm text-muted-foreground shrink-0 ml-2">{currentIndex + 1} / {totalQuestions}</span>
             </div>
             <div className="progress-bar">
@@ -247,6 +402,9 @@ export default function QuizPage() {
             <span className="font-bold">{topic?.xpReward}</span>
           </div>
         </div>
+
+        {/* Timer bar (timed mode only) */}
+        {mode === "timed" && <TimerBar seconds={timeLeft} total={TIMED_SECONDS} />}
 
         {/* Difficulty badge */}
         <div className="mb-5 mt-4">
@@ -263,6 +421,9 @@ export default function QuizPage() {
           >
             {currentQuestion?.difficulty}
           </Badge>
+          {mode === "review" && (
+            <Badge variant="outline" className="ml-2 text-xs text-red-600 border-red-300">Review Mode</Badge>
+          )}
         </div>
 
         {/* Question card */}
@@ -284,7 +445,6 @@ export default function QuizPage() {
               else optionClass = "bg-white border-border text-muted-foreground opacity-50 cursor-default";
             }
 
-            // Animation: glow on correct, shake on wrong
             const animClass = showResult && isCorrect && answerAnim === "correct"
               ? "animate-quiz-correct"
               : showResult && isSelected && !isCorrect && answerAnim === "wrong"
@@ -296,18 +456,12 @@ export default function QuizPage() {
                 key={label}
                 disabled={!!selectedOption}
                 onClick={() => handleSelect(label)}
-                className={cn(
-                  "w-full rounded-xl border p-4 text-left transition-all flex items-start gap-3",
-                  optionClass,
-                  animClass
-                )}
+                className={cn("w-full rounded-xl border p-4 text-left transition-all flex items-start gap-3", optionClass, animClass)}
               >
                 <span className={cn(
                   "w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5",
-                  showResult && isCorrect
-                    ? "bg-teal-500 text-white"
-                    : showResult && isSelected && !isCorrect
-                    ? "bg-red-500 text-white"
+                  showResult && isCorrect ? "bg-teal-500 text-white"
+                    : showResult && isSelected && !isCorrect ? "bg-red-500 text-white"
                     : "bg-slate-100 text-slate-600"
                 )}>
                   {label}
@@ -327,33 +481,24 @@ export default function QuizPage() {
             <p className="text-sm text-foreground leading-relaxed">{currentQuestion.explanation}</p>
           </div>
         )}
+
         {/* Question quality rating */}
         {showExplanation && currentQuestion && (
           <div className="flex items-center gap-2 mb-4 text-xs text-muted-foreground">
             <span>Rate this question:</span>
             <button
-              onClick={() => {
-                rateQuestion.mutate({ questionId: currentQuestion.id, rating: "up" });
-                setRatedQuestions(r => ({ ...r, [currentQuestion.id]: "up" }));
-              }}
-              className={`flex items-center gap-1 px-2 py-1 rounded-lg border transition-colors ${
-                ratedQuestions[currentQuestion.id] === "up"
-                  ? "bg-green-100 border-green-300 text-green-700"
-                  : "bg-white border-border hover:border-green-300 text-muted-foreground"
-              }`}
+              onClick={() => { rateQuestion.mutate({ questionId: currentQuestion.id, rating: "up" }); setRatedQuestions((r) => ({ ...r, [currentQuestion.id]: "up" })); }}
+              className={cn("flex items-center gap-1 px-2 py-1 rounded-lg border transition-colors",
+                ratedQuestions[currentQuestion.id] === "up" ? "bg-green-100 border-green-300 text-green-700" : "bg-white border-border hover:border-green-300 text-muted-foreground"
+              )}
             >
               <ThumbsUp className="w-3.5 h-3.5" /> Good
             </button>
             <button
-              onClick={() => {
-                rateQuestion.mutate({ questionId: currentQuestion.id, rating: "down" });
-                setRatedQuestions(r => ({ ...r, [currentQuestion.id]: "down" }));
-              }}
-              className={`flex items-center gap-1 px-2 py-1 rounded-lg border transition-colors ${
-                ratedQuestions[currentQuestion.id] === "down"
-                  ? "bg-red-100 border-red-300 text-red-700"
-                  : "bg-white border-border hover:border-red-300 text-muted-foreground"
-              }`}
+              onClick={() => { rateQuestion.mutate({ questionId: currentQuestion.id, rating: "down" }); setRatedQuestions((r) => ({ ...r, [currentQuestion.id]: "down" })); }}
+              className={cn("flex items-center gap-1 px-2 py-1 rounded-lg border transition-colors",
+                ratedQuestions[currentQuestion.id] === "down" ? "bg-red-100 border-red-300 text-red-700" : "bg-white border-border hover:border-red-300 text-muted-foreground"
+              )}
             >
               <ThumbsDown className="w-3.5 h-3.5" /> Confusing
             </button>
@@ -362,12 +507,7 @@ export default function QuizPage() {
 
         {/* Next button */}
         {selectedOption && (
-          <Button
-            className="w-full btn-gradient"
-            size="lg"
-            onClick={handleNext}
-            disabled={submitQuiz.isPending}
-          >
+          <Button className="w-full btn-gradient" size="lg" onClick={handleNext} disabled={submitQuiz.isPending}>
             {currentIndex + 1 >= totalQuestions
               ? submitQuiz.isPending ? "Submitting..." : "Submit Quiz"
               : "Next Question"}

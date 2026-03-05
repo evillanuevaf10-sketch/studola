@@ -1,0 +1,18 @@
+{
+  "query": "SHOW COLUMNS FROM score_prediction_snapshots LIKE 'sectionName';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SHOW COLUMNS FROM score_prediction_snapshots LIKE 'sectionName';",
+  "rows": [
+    {
+      "Field": "sectionName",
+      "Type": "varchar(16)",
+      "Null": "YES",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    }
+  ],
+  "messages": [],
+  "stdout": "Field\tType\tNull\tKey\tDefault\tExtra\nsectionName\tvarchar(16)\tYES\t\tNULL\t\n",
+  "stderr": "",
+  "execution_time_ms": 50
+}

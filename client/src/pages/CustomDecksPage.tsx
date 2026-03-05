@@ -1,0 +1,426 @@
+import AppLayout from "@/components/AppLayout";
+import { trpc } from "@/lib/trpc";
+import { useState, useRef, useCallback } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, ChevronLeft, ChevronRight, RotateCcw, Check } from "lucide-react";
+import { toast } from "sonner";
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+type DeckCard = {
+  id: number;
+  front: string;
+  back: string;
+  frontImageUrl?: string | null;
+  backImageUrl?: string | null;
+};
+
+type Deck = {
+  id: number;
+  title: string;
+  description?: string | null;
+  cardCount: number;
+  updatedAt: Date;
+};
+
+// ─── Study Mode ───────────────────────────────────────────────────────────────
+function StudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () => void }) {
+  const [idx, setIdx] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [known, setKnown] = useState<Set<number>>(new Set());
+  const [done, setDone] = useState(false);
+
+  const card = cards[idx];
+
+  const handleAnswer = (correct: boolean) => {
+    if (correct) setKnown((s) => { const n = new Set(s); n.add(card.id); return n; });
+    setFlipped(false);
+    setTimeout(() => {
+      if (idx + 1 >= cards.length) setDone(true);
+      else setIdx(idx + 1);
+    }, 200);
+  };
+
+  if (done) {
+    return (
+      <div className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center gap-6 p-6">
+        <div className="w-20 h-20 rounded-full bg-teal-100 flex items-center justify-center">
+          <Check className="w-10 h-10 text-teal-600" />
+        </div>
+        <h2 className="text-2xl font-bold">Deck Complete!</h2>
+        <p className="text-muted-foreground text-center">
+          You got <span className="font-semibold text-teal-600">{known.size}</span> out of <span className="font-semibold">{cards.length}</span> cards correct.
+        </p>
+        <div className="flex gap-3">
+          <Button variant="outline" onClick={() => { setIdx(0); setFlipped(false); setKnown(new Set()); setDone(false); }}>
+            <RotateCcw className="w-4 h-4 mr-2" />Restart
+          </Button>
+          <Button onClick={onClose}>Back to Decks</Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 bg-background flex flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-3 border-b">
+        <Button variant="ghost" size="sm" onClick={onClose}><ArrowLeft className="w-4 h-4 mr-1" />Exit</Button>
+        <span className="text-sm font-medium text-muted-foreground">{idx + 1} / {cards.length}</span>
+        <Badge variant="outline">{known.size} known</Badge>
+      </div>
+
+      {/* Card */}
+      <div className="flex-1 flex flex-col items-center justify-center p-6 gap-6">
+        <div
+          className="w-full max-w-lg min-h-[220px] rounded-2xl border-2 border-border bg-card shadow-lg flex flex-col items-center justify-center p-8 cursor-pointer select-none transition-all"
+          onClick={() => setFlipped(!flipped)}
+        >
+          {!flipped ? (
+            <>
+              <span className="text-xs font-semibold text-teal-600 mb-4 uppercase tracking-wide">Question</span>
+              {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-3" />}
+              <p className="text-lg font-semibold text-center">{card.front}</p>
+              <p className="text-xs text-muted-foreground mt-6">Tap to reveal</p>
+            </>
+          ) : (
+            <>
+              <span className="text-xs font-semibold text-teal-600 mb-4 uppercase tracking-wide">Answer</span>
+              {card.backImageUrl && <img src={card.backImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-3" />}
+              <p className="text-base text-center">{card.back}</p>
+            </>
+          )}
+        </div>
+
+        {flipped && (
+          <div className="flex gap-4 w-full max-w-lg">
+            <button
+              onClick={() => handleAnswer(false)}
+              className="flex-1 py-3 rounded-2xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 font-bold transition-all active:scale-95"
+            >
+              Struggled
+            </button>
+            <button
+              onClick={() => handleAnswer(true)}
+              className="flex-1 py-3 rounded-2xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 font-bold transition-all active:scale-95"
+            >
+              Got It
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Card Editor ──────────────────────────────────────────────────────────────
+function CardEditor({
+  deckId,
+  card,
+  onSave,
+  onCancel,
+}: {
+  deckId: number;
+  card?: DeckCard;
+  onSave: () => void;
+  onCancel: () => void;
+}) {
+  const [front, setFront] = useState(card?.front ?? "");
+  const [back, setBack] = useState(card?.back ?? "");
+  const [frontImageUrl, setFrontImageUrl] = useState(card?.frontImageUrl ?? "");
+  const [backImageUrl, setBackImageUrl] = useState(card?.backImageUrl ?? "");
+  const [uploading, setUploading] = useState<"front" | "back" | null>(null);
+  const frontInputRef = useRef<HTMLInputElement>(null);
+  const backInputRef = useRef<HTMLInputElement>(null);
+  const utils = trpc.useUtils();
+
+  const addCard = trpc.customDecks.addCard.useMutation({ onSuccess: () => { utils.customDecks.get.invalidate({ deckId }); onSave(); } });
+  const updateCard = trpc.customDecks.updateCard.useMutation({ onSuccess: () => { utils.customDecks.get.invalidate({ deckId }); onSave(); } });
+  const uploadImage = trpc.customDecks.uploadImage.useMutation();
+
+  const handleImageUpload = useCallback(async (file: File, side: "front" | "back") => {
+    if (file.size > 4 * 1024 * 1024) { toast.error("Image must be under 4MB"); return; }
+    setUploading(side);
+    try {
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const base64 = (e.target?.result as string).split(",")[1];
+        const result = await uploadImage.mutateAsync({ base64, mimeType: file.type, side });
+        if (side === "front") setFrontImageUrl(result.url);
+        else setBackImageUrl(result.url);
+        setUploading(null);
+      };
+      reader.readAsDataURL(file);
+    } catch {
+      toast.error("Image upload failed");
+      setUploading(null);
+    }
+  }, [uploadImage]);
+
+  const handleSave = () => {
+    if (!front.trim() || !back.trim()) { toast.error("Both front and back are required"); return; }
+    if (card) {
+      updateCard.mutate({ cardId: card.id, front, back, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined });
+    } else {
+      addCard.mutate({ deckId, front, back, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined });
+    }
+  };
+
+  return (
+    <div className="border rounded-xl p-4 bg-card space-y-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {/* Front */}
+        <div className="space-y-2">
+          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Front</label>
+          <Textarea value={front} onChange={(e) => setFront(e.target.value)} placeholder="Question or term..." rows={3} />
+          <div className="flex items-center gap-2">
+            {frontImageUrl ? (
+              <div className="relative">
+                <img src={frontImageUrl} alt="" className="h-16 rounded-lg object-cover border" />
+                <button onClick={() => setFrontImageUrl("")} className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"><X className="w-2.5 h-2.5" /></button>
+              </div>
+            ) : (
+              <Button variant="outline" size="sm" onClick={() => frontInputRef.current?.click()} disabled={uploading === "front"}>
+                <Upload className="w-3.5 h-3.5 mr-1" />{uploading === "front" ? "Uploading..." : "Add Image"}
+              </Button>
+            )}
+            <input ref={frontInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], "front")} />
+          </div>
+        </div>
+        {/* Back */}
+        <div className="space-y-2">
+          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Back</label>
+          <Textarea value={back} onChange={(e) => setBack(e.target.value)} placeholder="Answer or definition..." rows={3} />
+          <div className="flex items-center gap-2">
+            {backImageUrl ? (
+              <div className="relative">
+                <img src={backImageUrl} alt="" className="h-16 rounded-lg object-cover border" />
+                <button onClick={() => setBackImageUrl("")} className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"><X className="w-2.5 h-2.5" /></button>
+              </div>
+            ) : (
+              <Button variant="outline" size="sm" onClick={() => backInputRef.current?.click()} disabled={uploading === "back"}>
+                <Upload className="w-3.5 h-3.5 mr-1" />{uploading === "back" ? "Uploading..." : "Add Image"}
+              </Button>
+            )}
+            <input ref={backInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], "back")} />
+          </div>
+        </div>
+      </div>
+      <div className="flex gap-2 justify-end">
+        <Button variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
+        <Button size="sm" onClick={handleSave} disabled={addCard.isPending || updateCard.isPending}>
+          {card ? "Save Changes" : "Add Card"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// ─── Deck Detail View ─────────────────────────────────────────────────────────
+function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) {
+  const { data: deck, isLoading } = trpc.customDecks.get.useQuery({ deckId });
+  const [addingCard, setAddingCard] = useState(false);
+  const [editingCardId, setEditingCardId] = useState<number | null>(null);
+  const [studyMode, setStudyMode] = useState(false);
+  const utils = trpc.useUtils();
+
+  const deleteCard = trpc.customDecks.deleteCard.useMutation({
+    onSuccess: () => utils.customDecks.get.invalidate({ deckId }),
+    onError: () => toast.error("Failed to delete card"),
+  });
+
+  if (isLoading) return (
+    <AppLayout>
+      <div className="container py-8 flex items-center justify-center min-h-[60vh]">
+        <div className="text-muted-foreground animate-pulse">Loading deck...</div>
+      </div>
+    </AppLayout>
+  );
+
+  if (!deck) return null;
+
+  if (studyMode && deck.cards.length > 0) {
+    return <StudyMode cards={deck.cards} onClose={() => setStudyMode(false)} />;
+  }
+
+  return (
+    <AppLayout>
+      <div className="container py-6 max-w-3xl">
+        {/* Header */}
+        <div className="flex items-center gap-3 mb-6">
+          <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft className="w-4 h-4 mr-1" />My Decks</Button>
+        </div>
+        <div className="flex items-start justify-between mb-6">
+          <div>
+            <h1 className="text-2xl font-bold">{deck.title}</h1>
+            {deck.description && <p className="text-muted-foreground mt-1">{deck.description}</p>}
+            <Badge variant="secondary" className="mt-2">{deck.cards.length} cards</Badge>
+          </div>
+          <Button onClick={() => setStudyMode(true)} disabled={deck.cards.length === 0} className="btn-gradient">
+            <BookOpen className="w-4 h-4 mr-2" />Study
+          </Button>
+        </div>
+
+        {/* Card list */}
+        <div className="space-y-3 mb-4">
+          {deck.cards.map((card, i) => (
+            editingCardId === card.id ? (
+              <CardEditor key={card.id} deckId={deckId} card={card} onSave={() => setEditingCardId(null)} onCancel={() => setEditingCardId(null)} />
+            ) : (
+              <div key={card.id} className="border rounded-xl p-4 bg-card flex gap-4 items-start">
+                <span className="text-xs text-muted-foreground font-mono mt-0.5 w-5 shrink-0">{i + 1}</span>
+                <div className="flex-1 grid grid-cols-2 gap-4 min-w-0">
+                  <div>
+                    {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="h-12 rounded-lg object-cover mb-1 border" />}
+                    <p className="text-sm font-medium truncate">{card.front}</p>
+                  </div>
+                  <div>
+                    {card.backImageUrl && <img src={card.backImageUrl} alt="" className="h-12 rounded-lg object-cover mb-1 border" />}
+                    <p className="text-sm text-muted-foreground truncate">{card.back}</p>
+                  </div>
+                </div>
+                <div className="flex gap-1 shrink-0">
+                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setEditingCardId(card.id)}><Pencil className="w-3.5 h-3.5" /></Button>
+                  <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500 hover:text-red-600" onClick={() => deleteCard.mutate({ cardId: card.id })}><Trash2 className="w-3.5 h-3.5" /></Button>
+                </div>
+              </div>
+            )
+          ))}
+        </div>
+
+        {/* Add card */}
+        {addingCard ? (
+          <CardEditor deckId={deckId} onSave={() => setAddingCard(false)} onCancel={() => setAddingCard(false)} />
+        ) : (
+          <Button variant="outline" className="w-full" onClick={() => setAddingCard(true)}>
+            <Plus className="w-4 h-4 mr-2" />Add Card
+          </Button>
+        )}
+      </div>
+    </AppLayout>
+  );
+}
+
+// ─── Main Page ────────────────────────────────────────────────────────────────
+export default function CustomDecksPage() {
+  const { data: decks, isLoading } = trpc.customDecks.list.useQuery();
+  const [selectedDeckId, setSelectedDeckId] = useState<number | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [editingDeck, setEditingDeck] = useState<Deck | null>(null);
+  const [newTitle, setNewTitle] = useState("");
+  const [newDesc, setNewDesc] = useState("");
+  const utils = trpc.useUtils();
+
+  const createDeck = trpc.customDecks.create.useMutation({
+    onSuccess: (data) => {
+      utils.customDecks.list.invalidate();
+      setCreating(false);
+      setNewTitle("");
+      setNewDesc("");
+      setSelectedDeckId(data.id);
+    },
+    onError: () => toast.error("Failed to create deck"),
+  });
+
+  const updateDeck = trpc.customDecks.update.useMutation({
+    onSuccess: () => { utils.customDecks.list.invalidate(); setEditingDeck(null); },
+    onError: () => toast.error("Failed to update deck"),
+  });
+
+  const deleteDeck = trpc.customDecks.delete.useMutation({
+    onSuccess: () => utils.customDecks.list.invalidate(),
+    onError: () => toast.error("Failed to delete deck"),
+  });
+
+  if (selectedDeckId !== null) {
+    return <DeckDetail deckId={selectedDeckId} onBack={() => setSelectedDeckId(null)} />;
+  }
+
+  return (
+    <AppLayout>
+      <div className="container py-6 max-w-3xl">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-2xl font-bold">My Decks</h1>
+            <p className="text-muted-foreground text-sm mt-1">Create and study your own custom flashcard decks</p>
+          </div>
+          <Button onClick={() => setCreating(true)} className="btn-gradient">
+            <Plus className="w-4 h-4 mr-2" />New Deck
+          </Button>
+        </div>
+
+        {/* Create form */}
+        {creating && (
+          <div className="border rounded-xl p-4 bg-card mb-4 space-y-3">
+            <h3 className="font-semibold">New Deck</h3>
+            <Input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Deck title..." maxLength={128} />
+            <Textarea value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder="Description (optional)..." rows={2} />
+            <div className="flex gap-2 justify-end">
+              <Button variant="outline" size="sm" onClick={() => { setCreating(false); setNewTitle(""); setNewDesc(""); }}>Cancel</Button>
+              <Button size="sm" onClick={() => { if (!newTitle.trim()) { toast.error("Title is required"); return; } createDeck.mutate({ title: newTitle, description: newDesc || undefined }); }} disabled={createDeck.isPending}>
+                Create Deck
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Edit form */}
+        {editingDeck && (
+          <div className="border rounded-xl p-4 bg-card mb-4 space-y-3">
+            <h3 className="font-semibold">Edit Deck</h3>
+            <Input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Deck title..." maxLength={128} />
+            <Textarea value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder="Description (optional)..." rows={2} />
+            <div className="flex gap-2 justify-end">
+              <Button variant="outline" size="sm" onClick={() => setEditingDeck(null)}>Cancel</Button>
+              <Button size="sm" onClick={() => { if (!newTitle.trim()) { toast.error("Title is required"); return; } updateDeck.mutate({ deckId: editingDeck.id, title: newTitle, description: newDesc || undefined }); }} disabled={updateDeck.isPending}>
+                Save Changes
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Deck list */}
+        {isLoading ? (
+          <div className="space-y-3">
+            {[1, 2, 3].map((i) => <div key={i} className="h-20 rounded-xl bg-muted animate-pulse" />)}
+          </div>
+        ) : decks && decks.length > 0 ? (
+          <div className="space-y-3">
+            {decks.map((deck) => (
+              <div key={deck.id} className="border rounded-xl p-4 bg-card hover:shadow-md transition-shadow flex items-center gap-4 cursor-pointer" onClick={() => setSelectedDeckId(deck.id)}>
+                <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center shrink-0">
+                  <BookOpen className="w-5 h-5 text-teal-600" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold truncate">{deck.title}</p>
+                  {deck.description && <p className="text-sm text-muted-foreground truncate">{deck.description}</p>}
+                  <p className="text-xs text-muted-foreground mt-0.5">{deck.cardCount} cards</p>
+                </div>
+                <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditingDeck(deck as Deck); setNewTitle(deck.title); setNewDesc(deck.description ?? ""); }}>
+                    <Pencil className="w-3.5 h-3.5" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:text-red-600" onClick={() => { if (confirm("Delete this deck and all its cards?")) deleteDeck.mutate({ deckId: deck.id }); }}>
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center py-20 text-center">
+            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
+              <BookOpen className="w-8 h-8 text-muted-foreground" />
+            </div>
+            <h3 className="font-semibold text-lg mb-1">No decks yet</h3>
+            <p className="text-muted-foreground text-sm mb-4">Create your first custom flashcard deck to get started.</p>
+            <Button onClick={() => setCreating(true)} className="btn-gradient"><Plus className="w-4 h-4 mr-2" />Create Deck</Button>
+          </div>
+        )}
+      </div>
+    </AppLayout>
+  );
+}
