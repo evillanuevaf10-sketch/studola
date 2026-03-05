@@ -61,6 +61,17 @@ export default function ProfilePage() {
     onSuccess: () => { toast.success("Email preference saved!"); utils.emailPrefs.get.invalidate(); },
     onError: () => toast.error("Failed to save preference"),
   });
+  const { data: examDateData } = trpc.examDate.get.useQuery();
+  const [examDateInput, setExamDateInput] = useState("");
+  const [examDateEditing, setExamDateEditing] = useState(false);
+  const setExamDate = trpc.examDate.set.useMutation({
+    onSuccess: () => {
+      toast.success("Exam date saved!");
+      utils.examDate.get.invalidate();
+      setExamDateEditing(false);
+    },
+    onError: () => toast.error("Failed to save exam date"),
+  });
   const totalPassed = allProgress?.filter((p) => p.status === "passed").length || 0;
 
   // Instagram handle state
@@ -611,6 +622,71 @@ export default function ProfilePage() {
             </div>
           </div>
         )}
+
+        {/* Exam Date Picker */}
+        <div className="bg-white rounded-2xl border border-border shadow-sm p-4 mb-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3 flex-1 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0">
+                <span className="text-lg">📅</span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-bold text-sm text-foreground">Exam Date</p>
+                {examDateEditing ? (
+                  <div className="flex items-center gap-2 mt-1">
+                    <input
+                      type="date"
+                      value={examDateInput}
+                      onChange={(e) => setExamDateInput(e.target.value)}
+                      min={new Date().toISOString().split("T")[0]}
+                      className="text-xs border border-border rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    />
+                    <button
+                      onClick={() => setExamDate.mutate({ examDate: examDateInput || null })}
+                      disabled={setExamDate.isPending}
+                      className="text-xs font-bold text-white bg-blue-500 hover:bg-blue-600 px-2.5 py-1 rounded-lg transition-colors"
+                    >
+                      Save
+                    </button>
+                    <button
+                      onClick={() => setExamDateEditing(false)}
+                      className="text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    {examDateData?.examDate
+                      ? (() => {
+                          const today = new Date(); today.setHours(0,0,0,0);
+                          const exam = new Date(examDateData.examDate + "T00:00:00");
+                          const diff = Math.ceil((exam.getTime() - today.getTime()) / (1000*60*60*24));
+                          return diff > 0 ? `${new Date(examDateData.examDate + "T00:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })} — ${diff} day${diff !== 1 ? "s" : ""} away` : "Exam date has passed";
+                        })()
+                      : "Set your exam date to see a countdown on the Dashboard"}
+                  </p>
+                )}
+              </div>
+            </div>
+            {!examDateEditing && (
+              <button
+                onClick={() => { setExamDateInput(examDateData?.examDate ?? ""); setExamDateEditing(true); }}
+                className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors flex-shrink-0 ml-2"
+              >
+                {examDateData?.examDate ? "Edit" : "Set date"}
+              </button>
+            )}
+          </div>
+          {examDateData?.examDate && !examDateEditing && (
+            <button
+              onClick={() => setExamDate.mutate({ examDate: null })}
+              className="mt-2 text-xs text-muted-foreground hover:text-red-500 transition-colors"
+            >
+              Clear exam date
+            </button>
+          )}
+        </div>
 
         {/* Email Notification Preferences */}
         <div className="bg-white rounded-2xl border border-border shadow-sm p-4 mb-4">

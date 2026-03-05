@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `examDate` varchar(10);

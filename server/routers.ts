@@ -186,6 +186,8 @@ import {
   incrementRecoveryProgress,
   getReviewHeatmap,
   savePushSubscription,
+  setExamDate,
+  getExamDate,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -1764,6 +1766,22 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
       return { emailOptIn: me.emailOptIn ?? true };
     }),
+  }),
+  // ── Exam Date ──────────────────────────────────────────────────────────────
+  examDate: router({
+    get: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) return { examDate: null };
+      return { examDate: me.examDate ?? null };
+    }),
+    set: protectedProcedure
+      .input(z.object({ examDate: z.string().nullable() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await setExamDate(me.id, input.examDate);
+        return { success: true };
+      }),
   }),
   // ── Monthly Wrapped ───────────────────────────────────────────────────────
   wrapped: router({

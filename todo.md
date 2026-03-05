@@ -412,3 +412,10 @@
 - [x] Backend: savePushSubscription procedure (stores Web Push subscription object)
 - [x] ProfilePage: "Enable due-card reminders" toggle (requests browser Notification permission)
 - [x] DueCardNotifier: fires in-app toast on app load when user has due cards + reminders enabled
+
+## Step 2 CK Coming Soon + Exam Countdown Timer
+- [x] Mark Step 2 CK as "Coming Soon" on Dashboard exam cards and ExamPage (locked/greyed with badge)
+- [x] DB: add examDate (nullable date string) to users table + migration
+- [x] Backend: setExamDate procedure (save/clear exam date)
+- [x] Dashboard: exam countdown banner ("X days until your MCAT") when examDate is set
+- [x] ProfilePage: exam date picker card (set/clear exam date)

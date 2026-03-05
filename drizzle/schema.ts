@@ -48,6 +48,7 @@ export const users = mysqlTable("users", {
   recoveryCardsReviewed: int("recoveryCardsReviewed").default(0).notNull(),
   // Push notifications
   pushSubscription: text("pushSubscription"),
+  examDate: varchar("examDate", { length: 10 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),

@@ -52,6 +52,29 @@ export default function ExamPage() {
   }
   const examPct = totalTopics > 0 ? Math.round((totalPassed / totalTopics) * 100) : 0;
 
+  if (params.examSlug === "step2") {
+    return (
+      <AppLayout>
+        <div className="container py-16 flex flex-col items-center justify-center text-center">
+          <button
+            onClick={() => navigate("/dashboard")}
+            className="self-start mb-8 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors font-semibold"
+          >
+            <ArrowLeft className="w-4 h-4" /> Back to Dashboard
+          </button>
+          <div className="w-20 h-20 rounded-3xl bg-amber-100 border-2 border-amber-200 flex items-center justify-center mb-6">
+            <BookOpen className="w-10 h-10 text-amber-500" />
+          </div>
+          <span className="text-xs font-bold uppercase tracking-widest bg-amber-100 text-amber-700 px-3 py-1.5 rounded-full border border-amber-200 mb-4">Coming Soon</span>
+          <h1 className="text-3xl font-black text-foreground mb-3">USMLE Step 2 CK</h1>
+          <p className="text-muted-foreground max-w-md text-sm leading-relaxed">
+            Step 2 CK content is under development. We're building comprehensive question banks, flashcard decks, and clinical reasoning passages — stay tuned.
+          </p>
+        </div>
+      </AppLayout>
+    );
+  }
+
   return (
     <AppLayout>
       <div className="container py-8">

@@ -199,8 +199,19 @@ export default function Dashboard() {
   const toggleBookmark = trpc.bookmarks.toggle.useMutation({
     onSuccess: () => utils.bookmarks.list.invalidate(),
   });
+  const { data: examDateData } = trpc.examDate.get.useQuery();
 
   const [showChallenge, setShowChallenge] = useState(false);
+
+  // Exam countdown
+  const daysUntilExam = (() => {
+    if (!examDateData?.examDate) return null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const exam = new Date(examDateData.examDate + "T00:00:00");
+    const diff = Math.ceil((exam.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    return diff;
+  })();
 
   const totalPassed = allProgress?.filter((p) => p.status === "passed").length || 0;
   const xp = stats?.xp ?? 0;
@@ -386,6 +397,54 @@ export default function Dashboard() {
           </div>
         )}
 
+        {/* Exam Countdown Banner */}
+        {daysUntilExam !== null && (
+          <div className="mb-6">
+            <div className={`w-full rounded-2xl p-5 shadow-sm border ${
+              daysUntilExam <= 7
+                ? "bg-gradient-to-r from-red-50 to-orange-50 border-red-200"
+                : daysUntilExam <= 30
+                ? "bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200"
+                : "bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200"
+            }`}>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                    daysUntilExam <= 7 ? "bg-red-100" : daysUntilExam <= 30 ? "bg-amber-100" : "bg-blue-100"
+                  }`}>
+                    <CalendarDays className={`w-6 h-6 ${
+                      daysUntilExam <= 7 ? "text-red-500" : daysUntilExam <= 30 ? "text-amber-500" : "text-blue-500"
+                    }`} />
+                  </div>
+                  <div>
+                    <p className={`text-xs font-bold uppercase tracking-widest mb-0.5 ${
+                      daysUntilExam <= 7 ? "text-red-500" : daysUntilExam <= 30 ? "text-amber-600" : "text-blue-600"
+                    }`}>
+                      {daysUntilExam <= 0 ? "📅 Exam Day!" : "📅 Exam Countdown"}
+                    </p>
+                    <h3 className="text-lg font-display font-bold text-foreground leading-tight">
+                      {daysUntilExam <= 0
+                        ? "Good luck today!"
+                        : daysUntilExam === 1
+                        ? "1 day until your exam"
+                        : `${daysUntilExam} days until your exam`}
+                    </h3>
+                    <p className="text-sm text-muted-foreground mt-0.5">
+                      {daysUntilExam <= 7 ? "Final stretch — stay focused!" : daysUntilExam <= 30 ? "Keep your momentum going" : "Consistent daily study is your best prep"}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => navigate("/profile")}
+                  className="text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
+                >
+                  Edit date
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Daily Challenge + Quick Actions */}
         <div className="grid sm:grid-cols-2 gap-4 mb-6">
           {/* Daily Challenge */}
@@ -446,17 +505,23 @@ export default function Dashboard() {
               {exams?.map((exam) => {
                 const cfg = examConfig[exam.slug] ?? examConfig["mcat"];
                 const Icon = cfg.icon;
+                const isComingSoon = exam.slug === "step2";
                 return (
                   <button
                     key={exam.id}
-                    onClick={() => navigate(`/exam/${exam.slug}`)}
-                    className={`rounded-2xl p-6 text-left group border transition-colors ${cfg.bg} ${cfg.border}`}
+                    onClick={() => { if (!isComingSoon) navigate(`/exam/${exam.slug}`); }}
+                    disabled={isComingSoon}
+                    className={`rounded-2xl p-6 text-left group border transition-colors ${cfg.bg} ${cfg.border} ${isComingSoon ? "opacity-60 cursor-not-allowed" : ""}`}
                   >
                     <div className="flex items-center justify-between mb-4">
                       <div className={`w-11 h-11 rounded-xl ${cfg.iconBg} flex items-center justify-center`}>
                         <Icon className={`w-5 h-5 ${cfg.iconColor}`} />
                       </div>
-                      <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                      {isComingSoon ? (
+                        <span className="text-xs font-bold uppercase tracking-wide bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full border border-amber-200">Coming Soon</span>
+                      ) : (
+                        <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                      )}
                     </div>
                     <h3 className="font-display font-700 text-foreground mb-1">{exam.name}</h3>
                     <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{exam.description}</p>

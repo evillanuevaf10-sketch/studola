@@ -1,0 +1,20 @@
+{
+  "query": "SELECT id, name, slug FROM exams;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT id, name, slug FROM exams;",
+  "rows": [
+    {
+      "id": "1",
+      "name": "MCAT",
+      "slug": "mcat"
+    },
+    {
+      "id": "2",
+      "name": "USMLE Step 2 CK",
+      "slug": "step2"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tslug\n1\tMCAT\tmcat\n2\tUSMLE Step 2 CK\tstep2\n",
+  "stderr": "",
+  "execution_time_ms": 58
+}

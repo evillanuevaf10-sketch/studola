@@ -2967,3 +2967,17 @@ export async function savePushSubscription(userId: number, subscription: string 
   if (!db) return;
   await db.update(users).set({ pushSubscription: subscription }).where(eq(users.id, userId));
 }
+
+// ─── Exam Date ────────────────────────────────────────────────────────────────
+export async function setExamDate(userId: number, examDate: string | null) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set({ examDate }).where(eq(users.id, userId));
+}
+
+export async function getExamDate(userId: number): Promise<string | null> {
+  const db = await getDb();
+  if (!db) return null;
+  const [row] = await db.select({ examDate: users.examDate }).from(users).where(eq(users.id, userId)).limit(1);
+  return row?.examDate ?? null;
+}
