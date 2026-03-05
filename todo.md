@@ -114,6 +114,3 @@
 
 ## Content Upload (mcat_weeks5_6_master.md)
 - [x] Parse and load all 9 topics × 100 flashcards + ~98 quiz questions (900 + 885 total) from mcat_weeks5_6_master.md
-
-## Content Upload (mcat_weeks7_8_master_cleaned.md)
-- [x] Parse and load all 7 topics (699 FC + 662 Q) from mcat_weeks7_8_master_cleaned.md — DB now at 49 topics, 4,303 FC, 3,345 Q
