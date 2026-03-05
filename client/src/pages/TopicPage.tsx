@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, BookOpen, Brain, CheckCircle, Star, Clock, BarChart2 } from "lucide-react";
+import { ArrowLeft, BookOpen, Brain, CheckCircle, Star, BarChart2, FileText, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,11 +16,15 @@ export default function TopicPage() {
   const { data: questions } = trpc.quiz.questions.useQuery({ topicId });
   const { data: classAvg } = trpc.quiz.classAverage.useQuery({ topicId });
   const { data: history } = trpc.quiz.history.useQuery({ topicId });
+  const { data: passageList } = trpc.passages.list.useQuery({ topicId });
 
   const topic = topicData;
   const progress = topicData?.progress;
   const isPassed = progress?.status === "passed";
   const hasAttempted = (progress?.quizAttempts || 0) > 0;
+  const passagesUnlocked = isPassed;
+  const passageCount = passageList?.length ?? 0;
+  const completedPassages = passageList?.filter((p) => p.completion !== null).length ?? 0;
 
   const basePath = `/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}`;
 
@@ -70,20 +74,23 @@ export default function TopicPage() {
 
             {/* Study Path */}
             <h2 className="text-xl font-display font-semibold text-foreground mb-4">Study Path</h2>
-            <div className="grid sm:grid-cols-2 gap-4 mb-8">
-              {/* Flashcards */}
+            <div className="grid sm:grid-cols-3 gap-4 mb-8">
+              {/* Step 1: Flashcards */}
               <div className="rounded-xl border border-border bg-card p-6">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-12 h-12 rounded-xl bg-violet-500/20 flex items-center justify-center">
                     <BookOpen className="w-6 h-6 text-violet-400" />
                   </div>
                   <div>
-                    <h3 className="font-display font-semibold text-foreground">Flashcards</h3>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-display font-semibold text-foreground">Flashcards</h3>
+                      <span className="text-xs text-muted-foreground bg-muted rounded-full px-2 py-0.5">Step 1</span>
+                    </div>
                     <p className="text-sm text-muted-foreground">{flashcards?.length || 0} cards to review</p>
                   </div>
                 </div>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Learn the material first. Flip through cards, mark what you know, and let spaced repetition handle the rest.
+                  Learn the material first. Flip through cards and let spaced repetition handle the rest.
                 </p>
                 <Button className="w-full" onClick={() => navigate(`${basePath}/flashcards`)}>
                   <BookOpen className="w-4 h-4 mr-2" />
@@ -93,19 +100,22 @@ export default function TopicPage() {
                 </Button>
               </div>
 
-              {/* Quiz */}
+              {/* Step 2: Quiz */}
               <div className={cn("rounded-xl border bg-card p-6", isPassed ? "border-emerald-500/30" : "border-border")}>
                 <div className="flex items-center gap-3 mb-4">
                   <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center", isPassed ? "bg-emerald-500/20" : "bg-blue-500/20")}>
                     <Brain className={cn("w-6 h-6", isPassed ? "text-emerald-400" : "text-blue-400")} />
                   </div>
                   <div>
-                    <h3 className="font-display font-semibold text-foreground">Quiz</h3>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-display font-semibold text-foreground">Quiz</h3>
+                      <span className="text-xs text-muted-foreground bg-muted rounded-full px-2 py-0.5">Step 2</span>
+                    </div>
                     <p className="text-sm text-muted-foreground">{questions?.length || 0} questions · 80% to pass</p>
                   </div>
                 </div>
                 <p className="text-sm text-muted-foreground mb-4">
-                  {isPassed ? "You've passed this quiz! Retake to improve your score." : "Score 80% or higher to unlock the next topic."}
+                  {isPassed ? "You've passed this quiz! Retake to improve your score." : "Score 80% or higher to unlock Passages."}
                 </p>
                 <Button
                   className={cn("w-full", isPassed && "bg-emerald-600 hover:bg-emerald-700")}
@@ -114,6 +124,60 @@ export default function TopicPage() {
                 >
                   <Brain className="w-4 h-4 mr-2" />
                   {isPassed ? "Retake Quiz" : hasAttempted ? "Try Again" : "Take Quiz"}
+                </Button>
+              </div>
+
+              {/* Step 3: Passages */}
+              <div className={cn(
+                "rounded-xl border bg-card p-6 transition-all",
+                passagesUnlocked && passageCount > 0
+                  ? "border-amber-500/30"
+                  : "border-border opacity-70"
+              )}>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className={cn(
+                    "w-12 h-12 rounded-xl flex items-center justify-center",
+                    passagesUnlocked && passageCount > 0 ? "bg-amber-500/20" : "bg-muted"
+                  )}>
+                    {passagesUnlocked && passageCount > 0
+                      ? <FileText className="w-6 h-6 text-amber-400" />
+                      : <Lock className="w-6 h-6 text-muted-foreground" />
+                    }
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-display font-semibold text-foreground">Passages</h3>
+                      <span className="text-xs text-muted-foreground bg-muted rounded-full px-2 py-0.5">Step 3</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {passageCount > 0
+                        ? `${passageCount} MCAT-style passages · Easy / Medium / Hard`
+                        : "MCAT-style passages · Easy / Medium / Hard"}
+                    </p>
+                  </div>
+                </div>
+                <p className="text-sm text-muted-foreground mb-4">
+                  {passagesUnlocked && passageCount > 0
+                    ? completedPassages > 0
+                      ? `${completedPassages} of ${passageCount} passages completed.`
+                      : "Apply your knowledge to full MCAT-style reading passages."
+                    : passageCount === 0
+                      ? "No passages available for this topic yet."
+                      : "Pass the quiz with 80%+ to unlock passages."}
+                </p>
+                <Button
+                  className={cn("w-full", passagesUnlocked && passageCount > 0 && "bg-amber-600 hover:bg-amber-700")}
+                  onClick={() => navigate(`${basePath}/passages`)}
+                  disabled={!passagesUnlocked || passageCount === 0}
+                >
+                  <FileText className="w-4 h-4 mr-2" />
+                  {!passagesUnlocked
+                    ? "Locked — Pass Quiz First"
+                    : passageCount === 0
+                      ? "No Passages Available"
+                      : completedPassages > 0
+                        ? `Continue Passages (${completedPassages}/${passageCount})`
+                        : "Start Passages"}
                 </Button>
               </div>
             </div>

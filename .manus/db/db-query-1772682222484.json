@@ -1,0 +1,146 @@
+{
+  "query": "SELECT topicId, COUNT(*) as flashcard_count FROM flashcards WHERE topicId IN (30001,30002,30003,30004,30005,30006,30007,30008,30011,30012,30013,30015,30016,30017,30018,30019,30020,30021,30022,30023,30024,30025,30026,30027,30028,30040,30041,30042,30043,30044,30045,30046,60006,60008,60013) GROUP BY topicId ORDER BY topicId;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT topicId, COUNT(*) as flashcard_count FROM flashcards WHERE topicId IN (30001,30002,30003,30004,30005,30006,30007,30008,30011,30012,30013,30015,30016,30017,30018,30019,30020,30021,30022,30023,30024,30025,30026,30027,30028,30040,30041,30042,30043,30044,30045,30046,60006,60008,60013) GROUP BY topicId ORDER BY topicId;",
+  "rows": [
+    {
+      "topicId": "30001",
+      "flashcard_count": "220"
+    },
+    {
+      "topicId": "30002",
+      "flashcard_count": "122"
+    },
+    {
+      "topicId": "30003",
+      "flashcard_count": "245"
+    },
+    {
+      "topicId": "30004",
+      "flashcard_count": "220"
+    },
+    {
+      "topicId": "30005",
+      "flashcard_count": "242"
+    },
+    {
+      "topicId": "30006",
+      "flashcard_count": "238"
+    },
+    {
+      "topicId": "30007",
+      "flashcard_count": "218"
+    },
+    {
+      "topicId": "30008",
+      "flashcard_count": "404"
+    },
+    {
+      "topicId": "30011",
+      "flashcard_count": "130"
+    },
+    {
+      "topicId": "30012",
+      "flashcard_count": "126"
+    },
+    {
+      "topicId": "30013",
+      "flashcard_count": "130"
+    },
+    {
+      "topicId": "30015",
+      "flashcard_count": "130"
+    },
+    {
+      "topicId": "30016",
+      "flashcard_count": "114"
+    },
+    {
+      "topicId": "30017",
+      "flashcard_count": "130"
+    },
+    {
+      "topicId": "30018",
+      "flashcard_count": "130"
+    },
+    {
+      "topicId": "30019",
+      "flashcard_count": "112"
+    },
+    {
+      "topicId": "30020",
+      "flashcard_count": "127"
+    },
+    {
+      "topicId": "30021",
+      "flashcard_count": "130"
+    },
+    {
+      "topicId": "30022",
+      "flashcard_count": "118"
+    },
+    {
+      "topicId": "30023",
+      "flashcard_count": "390"
+    },
+    {
+      "topicId": "30024",
+      "flashcard_count": "253"
+    },
+    {
+      "topicId": "30025",
+      "flashcard_count": "120"
+    },
+    {
+      "topicId": "30026",
+      "flashcard_count": "118"
+    },
+    {
+      "topicId": "30027",
+      "flashcard_count": "122"
+    },
+    {
+      "topicId": "30028",
+      "flashcard_count": "118"
+    },
+    {
+      "topicId": "30040",
+      "flashcard_count": "122"
+    },
+    {
+      "topicId": "30042",
+      "flashcard_count": "124"
+    },
+    {
+      "topicId": "30043",
+      "flashcard_count": "230"
+    },
+    {
+      "topicId": "30044",
+      "flashcard_count": "116"
+    },
+    {
+      "topicId": "30045",
+      "flashcard_count": "100"
+    },
+    {
+      "topicId": "30046",
+      "flashcard_count": "325"
+    },
+    {
+      "topicId": "60006",
+      "flashcard_count": "100"
+    },
+    {
+      "topicId": "60008",
+      "flashcard_count": "118"
+    },
+    {
+      "topicId": "60013",
+      "flashcard_count": "116"
+    }
+  ],
+  "messages": [],
+  "stdout": "topicId\tflashcard_count\n30001\t220\n30002\t122\n30003\t245\n30004\t220\n30005\t242\n30006\t238\n30007\t218\n30008\t404\n30011\t130\n30012\t126\n30013\t130\n30015\t130\n30016\t114\n30017\t130\n30018\t130\n30019\t112\n30020\t127\n30021\t130\n30022\t118\n30023\t390\n30024\t253\n30025\t120\n30026\t118\n30027\t122\n30028\t118\n30040\t122\n30042\t124\n30043\t230\n30044\t116\n30045\t100\n30046\t325\n60006\t100\n60008\t118\n60013\t116\n",
+  "stderr": "",
+  "execution_time_ms": 73
+}

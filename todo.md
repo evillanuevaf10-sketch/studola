@@ -182,3 +182,15 @@
 - [x] Remove buyStreakFreeze and updateStreakWithFreeze helpers from db.ts
 - [x] Remove buyStreakFreeze procedure from routers.ts
 - [x] Remove freeze UI from Dashboard, ProfilePage, AppLayout
+
+## Passages Feature
+- [x] Parse all 3 passage files (bio_biochem, chem_phys, psych_soc_cars)
+- [x] DB schema: passages, passage_questions, passage_attempts tables
+- [x] Backend: getPassagesByTopic, getPassageWithQuestions, recordPassageAttempt helpers
+- [x] tRPC procedures: passages.list, passages.get, passages.complete
+- [x] TopicPage: Passages card as 3rd study path step (locked until Quiz ≥ 80%)
+- [x] PassagesListPage: shows 3 passages with difficulty badges and completion status
+- [x] PassageReaderPage: passage text + one-at-a-time questions + answer feedback + score summary + XP award
+- [x] Routes: /passages and /passages/:passageIndex added to App.tsx
+- [x] Seeded 128 passages with 906 questions across 34 topics
+- [x] Zero TypeScript errors, 14 tests passing

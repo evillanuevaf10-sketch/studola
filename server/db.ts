@@ -17,6 +17,9 @@ import {
   userBadges,
   userTopicProgress,
   users,
+  passages,
+  passageQuestions,
+  passageAttempts,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -904,4 +907,88 @@ export async function getMasteryDecayLogs(limit = 10) {
   if (!db) return [];
   const { masteryDecayLog } = await import("../drizzle/schema");
   return db.select().from(masteryDecayLog).orderBy(desc(masteryDecayLog.runDate)).limit(limit);
+}
+
+// ─── Passages ─────────────────────────────────────────────────────────────────
+
+export async function getPassagesByTopic(topicId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(passages)
+    .where(eq(passages.topicId, topicId))
+    .orderBy(asc(passages.sortOrder), asc(passages.id));
+}
+
+export async function getPassageWithQuestions(passageId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const [passage] = await db
+    .select()
+    .from(passages)
+    .where(eq(passages.id, passageId))
+    .limit(1);
+  if (!passage) return null;
+  const questions = await db
+    .select()
+    .from(passageQuestions)
+    .where(eq(passageQuestions.passageId, passageId))
+    .orderBy(asc(passageQuestions.sortOrder));
+  return { ...passage, questions };
+}
+
+export async function getPassageAttemptsByUser(userId: number, topicId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  // Get all passage IDs for this topic
+  const topicPassages = await db
+    .select({ id: passages.id })
+    .from(passages)
+    .where(eq(passages.topicId, topicId));
+  if (topicPassages.length === 0) return [];
+  const passageIds = topicPassages.map((p) => p.id);
+  // Get attempts for these passages
+  const attempts = await db
+    .select()
+    .from(passageAttempts)
+    .where(
+      and(
+        eq(passageAttempts.userId, userId),
+        sql`${passageAttempts.passageId} IN (${sql.join(passageIds.map((id) => sql`${id}`), sql`, `)})`
+      )
+    )
+    .orderBy(desc(passageAttempts.completedAt));
+  return attempts;
+}
+
+export async function recordPassageAttempt(
+  userId: number,
+  passageId: number,
+  score: number,
+  total: number,
+  xpEarned: number
+) {
+  const db = await getDb();
+  if (!db) return null;
+  const [result] = await db.insert(passageAttempts).values({
+    userId,
+    passageId,
+    score,
+    total,
+    xpEarned,
+  });
+  return result;
+}
+
+export async function getPassageCompletionMap(userId: number, topicId: number): Promise<Record<number, { score: number; total: number; xpEarned: number }>> {
+  const attempts = await getPassageAttemptsByUser(userId, topicId);
+  const map: Record<number, { score: number; total: number; xpEarned: number }> = {};
+  for (const a of attempts) {
+    // Keep best score per passage
+    if (!map[a.passageId] || a.score > map[a.passageId].score) {
+      map[a.passageId] = { score: a.score, total: a.total, xpEarned: a.xpEarned };
+    }
+  }
+  return map;
 }

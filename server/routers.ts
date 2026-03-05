@@ -63,6 +63,11 @@ import {
   runMasteryDecay,
   getMasteryDecayLogs,
   getTodaysDailyChallengeSeed,
+  getPassagesByTopic,
+  getPassageWithQuestions,
+  getPassageAttemptsByUser,
+  getPassageCompletionMap,
+  recordPassageAttempt,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -634,6 +639,52 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
     runDecay: protectedProcedure.mutation(async () => {
       return runMasteryDecay();
     }),
+  }),
+  passages: router({
+    // Get all passages for a topic (with completion status)
+    list: protectedProcedure
+      .input(z.object({ topicId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const [topicPassages, completionMap] = await Promise.all([
+          getPassagesByTopic(input.topicId),
+          getPassageCompletionMap(ctx.user.id, input.topicId),
+        ]);
+        return topicPassages.map((p) => ({
+          ...p,
+          completion: completionMap[p.id] ?? null,
+        }));
+      }),
+
+    // Get a single passage with all its questions
+    get: protectedProcedure
+      .input(z.object({ passageId: z.number() }))
+      .query(async ({ input }) => {
+        return getPassageWithQuestions(input.passageId);
+      }),
+
+    // Submit passage completion and award XP
+    complete: protectedProcedure
+      .input(
+        z.object({
+          passageId: z.number(),
+          score: z.number(),
+          total: z.number(),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        const baseXP = 10;
+        const bonusXP = input.score === input.total ? 5 : 0;
+        const xpEarned = baseXP + bonusXP;
+        await recordPassageAttempt(
+          ctx.user.id,
+          input.passageId,
+          input.score,
+          input.total,
+          xpEarned
+        );
+        await addXPWithCombo(ctx.user.id, xpEarned, true);
+        return { xpEarned, perfect: bonusXP > 0 };
+      }),
   }),
 });
 export type AppRouter = typeof appRouter;

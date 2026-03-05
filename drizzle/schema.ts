@@ -284,3 +284,41 @@ export const masteryDecayLog = mysqlTable("mastery_decay_log", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 export type MasteryDecayLog = typeof masteryDecayLog.$inferSelect;
+
+// ─── Passages ─────────────────────────────────────────────────────────────────
+export const passages = mysqlTable("passages", {
+  id: int("id").autoincrement().primaryKey(),
+  topicId: int("topicId").notNull(),
+  difficulty: mysqlEnum("difficulty", ["easy", "medium", "hard"]).notNull(),
+  passageText: text("passageText").notNull(),
+  sortOrder: int("sortOrder").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type Passage = typeof passages.$inferSelect;
+
+// ─── Passage Questions ────────────────────────────────────────────────────────
+export const passageQuestions = mysqlTable("passage_questions", {
+  id: int("id").autoincrement().primaryKey(),
+  passageId: int("passageId").notNull(),
+  question: text("question").notNull(),
+  optionA: text("optionA").notNull(),
+  optionB: text("optionB").notNull(),
+  optionC: text("optionC").notNull(),
+  optionD: text("optionD").notNull(),
+  correctOption: varchar("correctOption", { length: 1 }).notNull(),
+  explanation: text("explanation"),
+  sortOrder: int("sortOrder").default(0).notNull(),
+});
+export type PassageQuestion = typeof passageQuestions.$inferSelect;
+
+// ─── Passage Attempts ─────────────────────────────────────────────────────────
+export const passageAttempts = mysqlTable("passage_attempts", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  passageId: int("passageId").notNull(),
+  score: int("score").notNull(),         // number of correct answers
+  total: int("total").notNull(),          // total questions in passage
+  xpEarned: int("xpEarned").default(0).notNull(),
+  completedAt: timestamp("completedAt").defaultNow().notNull(),
+});
+export type PassageAttempt = typeof passageAttempts.$inferSelect;

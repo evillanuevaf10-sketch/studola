@@ -17,6 +17,8 @@ import ChatPage from "./pages/ChatPage";
 import BossBattlePage from "./pages/BossBattlePage";
 import BattlesPage from "./pages/BattlesPage";
 import AdminPage from "./pages/AdminPage";
+import PassagesListPage from "./pages/PassagesListPage";
+import PassageReaderPage from "./pages/PassageReaderPage";
 
 function Router() {
   return (
@@ -28,6 +30,8 @@ function Router() {
       <Route path="/exam/:examSlug/subject/:subjectSlug/topic/:topicId" component={TopicPage} />
       <Route path="/exam/:examSlug/subject/:subjectSlug/topic/:topicId/flashcards" component={FlashcardsPage} />
       <Route path="/exam/:examSlug/subject/:subjectSlug/topic/:topicId/quiz" component={QuizPage} />
+      <Route path="/exam/:examSlug/subject/:subjectSlug/topic/:topicId/passages" component={PassagesListPage} />
+      <Route path="/exam/:examSlug/subject/:subjectSlug/topic/:topicId/passages/:passageIndex" component={PassageReaderPage} />
       <Route path="/leaderboard" component={LeaderboardPage} />
       <Route path="/profile" component={ProfilePage} />
       <Route path="/chat" component={ChatPage} />
