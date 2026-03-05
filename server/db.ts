@@ -3362,3 +3362,31 @@ export async function getTopicAccuracyForUser(userId: number, topicId: number): 
     totalAttempts: rows[0].totalAttempts,
   };
 }
+
+// ── Section Drill Questions ───────────────────────────────────────────────────
+// MCAT_SECTIONS is defined above in the Score Predictor block; re-export the mapping here
+const SECTION_MAP: Record<string, number[]> = {
+  bb:   [1, 2],
+  cp:   [3, 4, 5],
+  ps:   [6],
+  cars: [7],
+};
+
+export async function getSectionDrillQuestions(sectionName: string, count = 10) {
+  const db = await getDb();
+  if (!db) return [];
+  const subjectIds = SECTION_MAP[sectionName.toLowerCase()];
+  if (!subjectIds || subjectIds.length === 0) return [];
+  // Get topic IDs for the section's subjects
+  const topicRows = await db.select({ id: topics.id })
+    .from(topics)
+    .where(inArray(topics.subjectId, subjectIds));
+  if (!topicRows.length) return [];
+  const topicIds = topicRows.map((t) => t.id);
+  // Pull random questions from those topics
+  const qs = await db.select().from(quizQuestions)
+    .where(inArray(quizQuestions.topicId, topicIds))
+    .orderBy(sql`RAND()`)
+    .limit(count);
+  return qs;
+}

@@ -474,3 +474,14 @@
 - [x] Backend: after saveQuizAttempt, compute new topic accuracy; if it drops below 50%, return a warning flag in the quiz result
 - [x] QuizPage / quiz completion handler: read the flag and fire a sonner toast with topic name, new accuracy, and "Drill Now" button
 - [x] "Drill Now" toast action: navigates to /dashboard?drill=1 which auto-opens the WeakAreaDrillModal via useEffect
+
+## Score Predictor Section Drill-Down
+- [x] Backend: getSectionDrillQuestions(sectionName, count) — returns 10 random questions from topics mapped to the given MCAT section
+- [x] Dashboard: section cards in Score Predictor widget become clickable buttons with hover "Drill →" hint
+- [x] Dashboard: SectionDrillModal — per-section color theme, accuracy context in header, full quiz flow
+- [x] Modal header shows section name and current accuracy
+
+## Weekly Score Digest
+- [x] Backend: generateWeeklyDigestForUser enriched with projected MCAT band via getScorePrediction
+- [x] Server: cron job updated to run every Sunday at 8am UTC (was Monday 9am)
+- [x] Notification content: projected MCAT band, top 3 weak areas, streak, due cards, days to exam

@@ -318,6 +318,153 @@ function WeakAreaDrillModal({ onClose }: { onClose: () => void }) {
     </div>
   );
 }
+// ─── Section Drill Modal ──────────────────────────────────────────────────────
+const SECTION_LABELS: Record<string, string> = {
+  bb: "B/B — Bio & Biochem",
+  cp: "C/P — Chem & Physics",
+  ps: "P/S — Psych & Soc",
+  cars: "CARS",
+};
+const SECTION_COLORS: Record<string, { header: string; btn: string; ring: string }> = {
+  bb:   { header: "from-teal-500 to-emerald-600",  btn: "bg-teal-500 hover:bg-teal-600",   ring: "border-teal-400 bg-teal-50 text-teal-700" },
+  cp:   { header: "from-blue-500 to-indigo-600",   btn: "bg-blue-500 hover:bg-blue-600",   ring: "border-blue-400 bg-blue-50 text-blue-700" },
+  ps:   { header: "from-violet-500 to-purple-600", btn: "bg-violet-500 hover:bg-violet-600", ring: "border-violet-400 bg-violet-50 text-violet-700" },
+  cars: { header: "from-amber-500 to-orange-600",  btn: "bg-amber-500 hover:bg-amber-600",  ring: "border-amber-400 bg-amber-50 text-amber-700" },
+};
+function SectionDrillModal({ section, accuracy, onClose }: { section: string; accuracy: number | null; onClose: () => void }) {
+  const { data: questions, isLoading } = trpc.scorePrediction.sectionDrill.useQuery({ section: section as "bb" | "cp" | "ps" | "cars" });
+  const [current, setCurrent] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const [results, setResults] = useState<{ correct: boolean }[]>([]);
+  const [done, setDone] = useState(false);
+  const colors = SECTION_COLORS[section] ?? SECTION_COLORS.bb;
+  const label = SECTION_LABELS[section] ?? section.toUpperCase();
+
+  if (isLoading || !questions) {
+    return (
+      <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl p-8 text-center">
+          <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-sm text-muted-foreground">Loading {label} questions…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (questions.length === 0) {
+    return (
+      <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl p-8 max-w-sm w-full text-center">
+          <BookOpen className="w-10 h-10 text-blue-500 mx-auto mb-3" />
+          <p className="font-bold text-foreground mb-2">No questions yet for {label}</p>
+          <p className="text-sm text-muted-foreground mb-4">Questions for this section haven't been loaded yet.</p>
+          <Button onClick={onClose} className="w-full">Close</Button>
+        </div>
+      </div>
+    );
+  }
+
+  const q = questions[current];
+  const totalCorrect = results.filter((r) => r.correct).length;
+
+  if (done) {
+    const pct = Math.round((totalCorrect / questions.length) * 100);
+    return (
+      <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl p-8 max-w-sm w-full text-center">
+          <div className={cn("w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4", colors.ring.split(" ")[1])}>
+            <TrendingUp className="w-8 h-8 text-blue-600" />
+          </div>
+          <h3 className="text-xl font-bold text-foreground mb-1">Drill Complete!</h3>
+          <p className="text-xs text-muted-foreground mb-1">{label}</p>
+          <p className="text-3xl font-black text-blue-600 mb-1">{pct}%</p>
+          <p className="text-sm text-muted-foreground mb-6">{totalCorrect} / {questions.length} correct</p>
+          <Button onClick={onClose} className={cn("w-full text-white", colors.btn)}>Done</Button>
+        </div>
+      </div>
+    );
+  }
+
+  const opts = [
+    { key: "A", text: q.optionA },
+    { key: "B", text: q.optionB },
+    { key: "C", text: q.optionC },
+    { key: "D", text: q.optionD },
+  ];
+
+  const handleSelect = (key: string) => {
+    if (revealed) return;
+    setSelected(key);
+    setRevealed(true);
+    setResults((prev) => [...prev, { correct: key === q.correctOption }]);
+  };
+
+  const handleNext = () => {
+    if (current + 1 >= questions.length) {
+      setDone(true);
+    } else {
+      setCurrent((c) => c + 1);
+      setSelected(null);
+      setRevealed(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+        <div className={cn("bg-gradient-to-r px-5 py-4 flex items-center justify-between", colors.header)}>
+          <div>
+            <p className="text-xs text-white/80 font-semibold uppercase tracking-wide">{label} Drill</p>
+            {accuracy != null && <p className="text-white/70 text-xs">Current accuracy: {accuracy}%</p>}
+            <p className="text-white font-bold text-sm">{current + 1} / {questions.length}</p>
+          </div>
+          <button onClick={onClose} className="text-white/70 hover:text-white transition-colors">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        <div className="h-1 bg-blue-100">
+          <div className={cn("h-full transition-all", colors.btn.split(" ")[0])} style={{ width: `${(current / questions.length) * 100}%` }} />
+        </div>
+        <div className="p-5">
+          <p className="text-sm font-semibold text-foreground mb-4 leading-relaxed">{q.question}</p>
+          <div className="space-y-2 mb-4">
+            {opts.map((opt) => {
+              const isCorrect = opt.key === q.correctOption;
+              const isSelected = opt.key === selected;
+              return (
+                <button
+                  key={opt.key}
+                  onClick={() => handleSelect(opt.key)}
+                  className={cn(
+                    "w-full text-left px-4 py-3 rounded-xl border text-sm transition-all",
+                    !revealed && "hover:border-blue-300 hover:bg-blue-50 border-border bg-white",
+                    revealed && isCorrect && "border-teal-400 bg-teal-50 text-teal-700 font-semibold",
+                    revealed && isSelected && !isCorrect && "border-red-400 bg-red-50 text-red-700",
+                    revealed && !isSelected && !isCorrect && "border-border bg-slate-50 text-muted-foreground opacity-60"
+                  )}
+                >
+                  <span className="font-bold mr-2">{opt.key}.</span>{opt.text}
+                </button>
+              );
+            })}
+          </div>
+          {revealed && q.explanation && (
+            <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-4">
+              <p className="text-xs text-blue-700 leading-relaxed">{q.explanation}</p>
+            </div>
+          )}
+          {revealed && (
+            <Button onClick={handleNext} className={cn("w-full text-white", colors.btn)}>
+              {current + 1 >= questions.length ? "See Results" : "Next Question"}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Dashboard ────────────────────────────────────────────────────────────────
 export default function Dashboard() {
   const { user } = useAuth();
@@ -342,6 +489,7 @@ export default function Dashboard() {
 
   const [showChallenge, setShowChallenge] = useState(false);
   const [showDrill, setShowDrill] = useState(false);
+  const [activeSectionDrill, setActiveSectionDrill] = useState<{ section: string; accuracy: number | null } | null>(null);
 
   // Auto-open drill modal when redirected from weak-area toast
   useEffect(() => {
@@ -393,6 +541,13 @@ export default function Dashboard() {
     <AppLayout>
       {showChallenge && <DailyChallengeModal onClose={() => setShowChallenge(false)} />}
       {showDrill && <WeakAreaDrillModal onClose={() => setShowDrill(false)} />}
+      {activeSectionDrill && (
+        <SectionDrillModal
+          section={activeSectionDrill.section}
+          accuracy={activeSectionDrill.accuracy}
+          onClose={() => setActiveSectionDrill(null)}
+        />
+      )}
 
       <div className="container py-8">
         {/* Welcome */}
@@ -846,20 +1001,26 @@ export default function Dashboard() {
                 )}
               </div>
             )}
-            {/* Section breakdown */}
+            {/* Section breakdown — each card is clickable to launch a section drill */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {scorePrediction.sections.map((s) => (
-                <div key={s.name} className="bg-white/70 rounded-xl p-3 text-center border border-blue-100">
+                <button
+                  key={s.name}
+                  onClick={() => setActiveSectionDrill({ section: s.name, accuracy: s.accuracy ?? null })}
+                  className="bg-white/70 rounded-xl p-3 text-center border border-blue-100 hover:border-blue-300 hover:bg-blue-50 transition-all group cursor-pointer"
+                  title={`Drill ${s.label}`}
+                >
                   <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide mb-1">{s.label}</p>
                   {s.sectionScore != null ? (
                     <>
                       <p className="text-lg font-black text-blue-700">{s.sectionScore}</p>
                       <p className="text-[10px] text-muted-foreground">{s.accuracy}% accuracy</p>
+                      <p className="text-[10px] text-blue-500 font-semibold mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity">Drill →</p>
                     </>
                   ) : (
                     <p className="text-xs text-muted-foreground mt-1">No data yet</p>
                   )}
-                </div>
+                </button>
               ))}
             </div>
             <p className="text-[10px] text-muted-foreground mt-3 text-center">

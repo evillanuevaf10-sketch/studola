@@ -199,6 +199,7 @@ import {
   saveScoreSnapshot,
   getScoreHistory,
   getTopicAccuracyForUser,
+  getSectionDrillQuestions,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -1833,6 +1834,11 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
       return getScoreHistory(me.id);
     }),
+    sectionDrill: protectedProcedure
+      .input(z.object({ section: z.enum(["bb", "cp", "ps", "cars"]) }))
+      .query(async ({ input }) => {
+        return getSectionDrillQuestions(input.section, 10);
+      }),
   }),
   // ── Shared Decks ──────────────────────────────────────────────────────────
   sharedDecks: router({

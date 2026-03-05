@@ -6,7 +6,7 @@
  * Both jobs run once on server start (to catch up if the server was down at midnight)
  * and then again every day at midnight UTC.
  */
-import { seedDailyChallenge, runMasteryDecay, getAllOptedInUsers, generateWeeklyDigestForUser } from "./db";
+import { seedDailyChallenge, runMasteryDecay, getAllOptedInUsers, generateWeeklyDigestForUser, getScorePrediction, getExamDate } from "./db";
 import { notifyOwner } from "./_core/notification";
 
 async function runDailySeed() {
@@ -42,17 +42,17 @@ function msUntilMidnightUTC(): number {
 }
 
 /**
- * Returns ms until next Monday 9:00 AM UTC.
+ * Returns ms until next Sunday 8:00 AM UTC.
  * Used to schedule the weekly digest.
  */
-function msUntilMondayMorningUTC(): number {
+function msUntilSundayMorningUTC(): number {
   const now = new Date();
   const day = now.getUTCDay(); // 0=Sun, 1=Mon, ...
-  const daysUntilMonday = day === 1 ? (now.getUTCHours() < 9 ? 0 : 7) : (8 - day) % 7 || 7;
-  const nextMonday = new Date(Date.UTC(
-    now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysUntilMonday, 9, 0, 0
+  const daysUntilSunday = day === 0 ? (now.getUTCHours() < 8 ? 0 : 7) : (7 - day);
+  const nextSunday = new Date(Date.UTC(
+    now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysUntilSunday, 8, 0, 0
   ));
-  return nextMonday.getTime() - now.getTime();
+  return nextSunday.getTime() - now.getTime();
 }
 
 async function runWeeklyDigest() {
@@ -67,6 +67,9 @@ async function runWeeklyDigest() {
       try {
         const digest = await generateWeeklyDigestForUser(user.id);
         if (!digest) continue;
+        // Enrich with score prediction
+        const examDate = await getExamDate(user.id);
+        const prediction = await getScorePrediction(user.id, examDate);
         const streakNote = digest.streakDays > 0
           ? `\n🔥 Current streak: ${digest.streakDays} day${digest.streakDays !== 1 ? "s" : ""}`
           : "";
@@ -74,8 +77,12 @@ async function runWeeklyDigest() {
           ? `\n🧠 ${digest.dueCount} flashcard${digest.dueCount !== 1 ? "s" : ""} due for review — don't let your streak slip!`
           : "\n✅ No flashcards due — you're all caught up!";
         const weakNote = digest.weakTopics.length > 0
-          ? `\n📉 Weakest topics this week: ${digest.weakTopics.map((t: { topicName: string }) => t.topicName).join(", ")}`
+          ? `\n📉 Top 3 weak areas: ${digest.weakTopics.map((t: { topicName: string }) => t.topicName).join(", ")}`
           : "";
+        const scoreNote = prediction?.hasEnoughData
+          ? `\n🎯 Projected MCAT range: ${prediction.bandLow}–${prediction.bandHigh} (composite ~${prediction.composite})`
+          : "";
+        const examNote = examDate ? `\n📅 Days until exam: ${Math.max(0, Math.ceil((new Date(examDate).getTime() - Date.now()) / 86400000))}` : "";
         const content = [
           `Hi ${digest.name}! Here's your MedPass weekly recap:`,
           ``,
@@ -88,6 +95,8 @@ async function runWeeklyDigest() {
           streakNote,
           dueNote,
           weakNote,
+          scoreNote,
+          examNote,
           ``,
           `Keep up the momentum — every card counts! 💪`,
         ].filter(Boolean).join("\n");
@@ -121,12 +130,12 @@ export function startScheduler() {
     await runDailySeed();
     await runDecay();
   });
-  // Weekly digest — every Monday 9:00 AM UTC
-  const weeklyDelay = msUntilMondayMorningUTC();
+  // Weekly digest — every Sunday 8:00 AM UTC
+  const weeklyDelay = msUntilSundayMorningUTC();
   setTimeout(() => {
     runWeeklyDigest();
     setInterval(runWeeklyDigest, 7 * 24 * 60 * 60 * 1000);
   }, weeklyDelay);
   const daysUntil = Math.round(weeklyDelay / (1000 * 60 * 60 * 24));
-  console.log(`[Scheduler] Started — daily challenge seeder, mastery decay, and weekly digest (next in ~${daysUntil}d) active`);
+  console.log(`[Scheduler] Started — daily challenge seeder, mastery decay, and weekly digest (next Sunday in ~${daysUntil}d) active`);
 }
