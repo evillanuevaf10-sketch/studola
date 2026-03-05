@@ -107,6 +107,11 @@ import {
   startGroupSession,
   endGroupSession,
   getActiveGroupSession,
+  getGroupSessionHistory,
+  getWeeklySessionCount,
+  getAnnouncementReactions,
+  toggleAnnouncementReaction,
+  setTopicOfWeek,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -245,6 +250,13 @@ export const appRouter = router({
 
   // ─── Topics ─────────────────────────────────────────────────────────────────
   topics: router({
+    listAll: publicProcedure.query(async () => {
+      const db = await (await import("./db")).getDb();
+      if (!db) return [];
+      const { topics: topicsTable } = await import("../drizzle/schema");
+      const { asc } = await import("drizzle-orm");
+      return db.select({ id: topicsTable.id, name: topicsTable.name }).from(topicsTable).orderBy(asc(topicsTable.name));
+    }),
     bySubject: protectedProcedure.input(z.object({ subjectSlug: z.string(), examSlug: z.string() })).query(async ({ input, ctx }) => {
       const exam = await getExamBySlug(input.examSlug);
       if (!exam) return [];
@@ -1003,6 +1015,45 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const isOwner = detail?.members?.some((m: any) => m.userId === me.id && m.role === "owner");
         if (!isOwner) throw new TRPCError({ code: "FORBIDDEN", message: "Only the group owner can end a session" });
         await endGroupSession(input.groupId);
+        return { success: true };
+      }),
+    sessionHistory: protectedProcedure
+      .input(z.object({ groupId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getGroupSessionHistory(input.groupId);
+      }),
+    weeklySessionCount: protectedProcedure
+      .input(z.object({ groupId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const count = await getWeeklySessionCount(input.groupId);
+        return { count };
+      }),
+    announcementReactions: protectedProcedure
+      .input(z.object({ groupId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getAnnouncementReactions(input.groupId);
+      }),
+    toggleReaction: protectedProcedure
+      .input(z.object({ groupId: z.number(), emoji: z.string().max(8) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const result = await toggleAnnouncementReaction(input.groupId, me.id, input.emoji);
+        return { result };
+      }),
+    setTopicOfWeek: protectedProcedure
+      .input(z.object({ groupId: z.number(), topicId: z.number().nullable() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const ok = await setTopicOfWeek(input.groupId, me.id, input.topicId);
+        if (!ok) throw new TRPCError({ code: "FORBIDDEN", message: "Only the group owner can set the topic of the week" });
         return { success: true };
       }),
   }),

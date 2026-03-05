@@ -288,3 +288,17 @@
 - [x] StudyGroupsPage: owner "Pin message" button in chat (pins any sent message or custom text)
 - [x] StudyGroupsPage: Pomodoro timer in group header (25 min countdown, visible to all, start/stop for owner)
 - [x] StudyGroupsPage: session timer auto-polls every 5s to stay in sync across members
+
+## Group Features v3
+- [x] DB: add topicOfWeekId (nullable FK to topics) to study_groups + migration
+- [x] DB: add group_announcement_reactions table (groupId, userId, emoji) + migration
+- [x] Backend: setTopicOfWeek procedure (owner only, nullable — can clear it)
+- [x] Backend: getGroupSessionHistory procedure (list completed sessions for a group)
+- [x] Backend: getWeeklySessionCount procedure (sessions this week per group)
+- [x] Backend: addReaction / removeReaction procedures for pinned announcement
+- [x] Backend: getAnnouncementReactions procedure
+- [x] StudyGroupsPage: group card in My Groups list shows topic of week badge (optional)
+- [x] StudyGroupsPage: Settings panel — optional topic of week picker (searchable dropdown, clearable)
+- [x] StudyGroupsPage: leaderboard tab shows "Sessions this week: N" stat at top
+- [x] StudyGroupsPage: pinned announcement banner shows emoji reaction row (👍❤️🔥💪) with counts
+- [x] StudyGroupsPage: members can tap a reaction to toggle it on/off

@@ -62,9 +62,18 @@ export const studyGroups = mysqlTable("study_groups", {
   maxMembers: int("maxMembers").default(10).notNull(),
   pinnedMessage: text("pinnedMessage"),
   pinnedAt: timestamp("pinnedAt"),
+  topicOfWeekId: int("topicOfWeekId"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 export type StudyGroup = typeof studyGroups.$inferSelect;
+export const groupAnnouncementReactions = mysqlTable("group_announcement_reactions", {
+  id: int("id").autoincrement().primaryKey(),
+  groupId: int("groupId").notNull(),
+  userId: int("userId").notNull(),
+  emoji: varchar("emoji", { length: 8 }).notNull(), // 👍 ❤️ 🔥 💪
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type GroupAnnouncementReaction = typeof groupAnnouncementReactions.$inferSelect;
 export const groupSessions = mysqlTable("group_sessions", {
   id: int("id").autoincrement().primaryKey(),
   groupId: int("groupId").notNull(),

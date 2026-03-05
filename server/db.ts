@@ -25,6 +25,7 @@ import {
   groupMembers,
   groupMessages,
   groupSessions,
+  groupAnnouncementReactions,
   userActivity,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
@@ -1520,4 +1521,100 @@ export async function getActiveGroupSession(groupId: number) {
     .orderBy(desc(groupSessions.startedAt))
     .limit(1);
   return rows[0] ?? null;
+}
+
+// ─── Group Session History ─────────────────────────────────────────────────────
+export async function getGroupSessionHistory(groupId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const rows = await db
+    .select()
+    .from(groupSessions)
+    .where(eq(groupSessions.groupId, groupId))
+    .orderBy(desc(groupSessions.startedAt))
+    .limit(20);
+  return rows;
+}
+
+export async function getWeeklySessionCount(groupId: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const rows = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(groupSessions)
+    .where(
+      and(
+        eq(groupSessions.groupId, groupId),
+        gte(groupSessions.startedAt, weekAgo)
+      )
+    );
+  return Number(rows[0]?.count ?? 0);
+}
+
+// ─── Announcement Reactions ────────────────────────────────────────────────────
+export async function getAnnouncementReactions(groupId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const rows = await db
+    .select()
+    .from(groupAnnouncementReactions)
+    .where(eq(groupAnnouncementReactions.groupId, groupId));
+  // Aggregate: { emoji: string, count: number, userIds: number[] }
+  const map = new Map<string, { count: number; userIds: number[] }>();
+  for (const row of rows) {
+    const existing = map.get(row.emoji) ?? { count: 0, userIds: [] };
+    existing.count++;
+    existing.userIds.push(row.userId);
+    map.set(row.emoji, existing);
+  }
+  return Array.from(map.entries()).map(([emoji, data]) => ({ emoji, ...data }));
+}
+
+export async function toggleAnnouncementReaction(groupId: number, userId: number, emoji: string): Promise<"added" | "removed"> {
+  const db = await getDb();
+  if (!db) return "removed";
+  const existing = await db
+    .select()
+    .from(groupAnnouncementReactions)
+    .where(
+      and(
+        eq(groupAnnouncementReactions.groupId, groupId),
+        eq(groupAnnouncementReactions.userId, userId),
+        eq(groupAnnouncementReactions.emoji, emoji)
+      )
+    )
+    .limit(1);
+  if (existing.length > 0) {
+    await db
+      .delete(groupAnnouncementReactions)
+      .where(
+        and(
+          eq(groupAnnouncementReactions.groupId, groupId),
+          eq(groupAnnouncementReactions.userId, userId),
+          eq(groupAnnouncementReactions.emoji, emoji)
+        )
+      );
+    return "removed";
+  } else {
+    await db.insert(groupAnnouncementReactions).values({ groupId, userId, emoji });
+    return "added";
+  }
+}
+
+// ─── Topic of the Week ────────────────────────────────────────────────────────
+export async function setTopicOfWeek(groupId: number, ownerId: number, topicId: number | null): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  const group = await db
+    .select()
+    .from(studyGroups)
+    .where(eq(studyGroups.id, groupId))
+    .limit(1);
+  if (!group[0] || group[0].creatorId !== ownerId) return false;
+  await db
+    .update(studyGroups)
+    .set({ topicOfWeekId: topicId })
+    .where(eq(studyGroups.id, groupId));
+  return true;
 }

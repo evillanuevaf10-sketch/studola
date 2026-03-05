@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE `group_announcement_reactions` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`groupId` int NOT NULL,\n\t`userId` int NOT NULL,\n\t`emoji` varchar(8) NOT NULL,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `group_announcement_reactions_id` PRIMARY KEY(`id`)\n);\nALTER TABLE `study_groups` ADD `topicOfWeekId` int;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute CREATE TABLE `group_announcement_reactions` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`groupId` int NOT NULL,\n\t`userId` int NOT NULL,\n\t`emoji` varchar(8) NOT NULL,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `group_announcement_reactions_id` PRIMARY KEY(`id`)\n);\nALTER TABLE `study_groups` ADD `topicOfWeekId` int;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 459
+}
