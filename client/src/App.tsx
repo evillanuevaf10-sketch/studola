@@ -25,6 +25,7 @@ import FeedPage from "./pages/FeedPage";
 import SpinWheelPage from "./pages/SpinWheelPage";
 import CommunityQuestionsPage from "./pages/CommunityQuestionsPage";
 import WrappedPage from "./pages/WrappedPage";
+import SRSReviewPage from "./pages/SRSReviewPage";
 
 function Router() {
   return (
@@ -50,6 +51,7 @@ function Router() {
       <Route path="/spin" component={SpinWheelPage} />
       <Route path="/community-questions" component={CommunityQuestionsPage} />
       <Route path="/wrapped" component={WrappedPage} />
+      <Route path="/review" component={SRSReviewPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

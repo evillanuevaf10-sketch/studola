@@ -30,6 +30,11 @@ export default function ProfilePage() {
   const { data: weakTopics } = trpc.gamification.weakTopics.useQuery();
   const { data: myBattles } = trpc.battles.myBattles.useQuery();
   const { data: passageStats } = trpc.passages.stats.useQuery();
+  const { data: emailPrefs } = trpc.emailPrefs.get.useQuery();
+  const updateEmailOptIn = trpc.emailPrefs.update.useMutation({
+    onSuccess: () => { toast.success("Email preference saved!"); utils.emailPrefs.get.invalidate(); },
+    onError: () => toast.error("Failed to save preference"),
+  });
   const totalPassed = allProgress?.filter((p) => p.status === "passed").length || 0;
 
   // Instagram handle state
@@ -529,6 +534,35 @@ export default function ProfilePage() {
             </div>
           );
         })()}
+
+        {/* Email Notification Preferences */}
+        <div className="bg-white rounded-2xl border border-border shadow-sm p-4 mb-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center flex-shrink-0">
+                <span className="text-lg">📬</span>
+              </div>
+              <div>
+                <p className="font-bold text-sm text-foreground">Weekly Email Digest</p>
+                <p className="text-xs text-muted-foreground">Receive a weekly recap every Monday: XP, quizzes, streaks, and due cards</p>
+              </div>
+            </div>
+            <button
+              onClick={() => updateEmailOptIn.mutate({ optIn: !(emailPrefs?.emailOptIn ?? true) })}
+              disabled={updateEmailOptIn.isPending}
+              className={cn(
+                "relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none flex-shrink-0",
+                (emailPrefs?.emailOptIn ?? true) ? "bg-teal-500" : "bg-slate-200"
+              )}
+              aria-label="Toggle weekly email digest"
+            >
+              <span className={cn(
+                "inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform",
+                (emailPrefs?.emailOptIn ?? true) ? "translate-x-6" : "translate-x-1"
+              )} />
+            </button>
+          </div>
+        </div>
 
         {/* Share Profile Button */}
         {user?.id && (

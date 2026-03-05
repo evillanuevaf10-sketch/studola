@@ -129,10 +129,10 @@ export default function FlashcardsPage() {
     setTimeout(() => setShowXpFloat(false), 1200);
   }, []);
 
-  const handleAnswer = useCallback(async (known: boolean) => {
+  const handleAnswer = useCallback(async (known: boolean, quality?: number) => {
     if (!currentCard || swipeClass || currentIndex === null) return;
     handleTimeBadgeCheck();
-    const quality = known ? 4 : 1;
+    const resolvedQuality = quality !== undefined ? quality : (known ? 4 : 1);
     setSwipeClass(known ? "swipe-right" : "swipe-left");
     if (known) {
       setKnownCount((c) => c + 1);
@@ -143,7 +143,7 @@ export default function FlashcardsPage() {
     }
 
     try {
-      await reviewCard.mutateAsync({ flashcardId: currentCard.id, quality, topicId });
+      await reviewCard.mutateAsync({ flashcardId: currentCard.id, quality: resolvedQuality, topicId });
       // Refresh XP in nav bar immediately
       utils.gamification.stats.invalidate();
       // Combo tracking
@@ -464,22 +464,38 @@ export default function FlashcardsPage() {
             </Button>
           </div>
         ) : (
-          <div className="flex items-center justify-center gap-4">
-            <Button
-              size="lg"
-              variant="outline"
-              className="flex-1 max-w-[180px] border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
-              onClick={() => handleAnswer(false)}
-            >
-              <ThumbsDown className="w-5 h-5 mr-2" /> Still Learning
-            </Button>
-            <Button
-              size="lg"
-              className="flex-1 max-w-[180px] bg-teal-500 hover:bg-teal-600 text-white font-bold active:scale-95 transition-transform"
-              onClick={() => handleAnswer(true)}
-            >
-              <ThumbsUp className="w-5 h-5 mr-2" /> Got It!
-            </Button>
+          <div>
+            <div className="flex items-center justify-center gap-2 mb-1">
+              <button
+                onClick={() => handleAnswer(false, 0)}
+                className="flex flex-col items-center justify-center rounded-xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-3 py-2.5 transition-all active:scale-95 hover:shadow-md min-w-[72px]"
+              >
+                <span className="text-sm font-bold leading-none">Again</span>
+                <span className="text-[10px] mt-0.5 opacity-70 leading-none">Forgot</span>
+              </button>
+              <button
+                onClick={() => handleAnswer(false, 2)}
+                className="flex flex-col items-center justify-center rounded-xl border-2 border-orange-300 text-orange-700 bg-orange-50 hover:bg-orange-100 px-3 py-2.5 transition-all active:scale-95 hover:shadow-md min-w-[72px]"
+              >
+                <span className="text-sm font-bold leading-none">Hard</span>
+                <span className="text-[10px] mt-0.5 opacity-70 leading-none">Struggled</span>
+              </button>
+              <button
+                onClick={() => handleAnswer(true, 4)}
+                className="flex flex-col items-center justify-center rounded-xl border-2 border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-2.5 transition-all active:scale-95 hover:shadow-md min-w-[72px]"
+              >
+                <span className="text-sm font-bold leading-none">Good</span>
+                <span className="text-[10px] mt-0.5 opacity-70 leading-none">Recalled</span>
+              </button>
+              <button
+                onClick={() => handleAnswer(true, 5)}
+                className="flex flex-col items-center justify-center rounded-xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 px-3 py-2.5 transition-all active:scale-95 hover:shadow-md min-w-[72px]"
+              >
+                <span className="text-sm font-bold leading-none">Easy</span>
+                <span className="text-[10px] mt-0.5 opacity-70 leading-none">Perfect</span>
+              </button>
+            </div>
+            <p className="text-center text-[10px] text-muted-foreground mt-1.5">Again = 1d · Hard = short · Good = normal · Easy = long interval</p>
           </div>
         )}
 

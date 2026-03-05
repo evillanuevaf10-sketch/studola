@@ -127,6 +127,13 @@
       "when": 1772728098667,
       "tag": "0017_rapid_saracen",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "5",
+      "when": 1772733537579,
+      "tag": "0018_parallel_sue_storm",
+      "breakpoints": true
     }
   ]
 }

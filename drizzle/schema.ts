@@ -40,6 +40,8 @@ export const users = mysqlTable("users", {
   profileViews: int("profileViews").default(0).notNull(),
   lastActiveAt: timestamp("lastActiveAt"),
   battleWinStreak: int("battleWinStreak").default(0).notNull(),
+  // Email preferences
+  emailOptIn: boolean("emailOptIn").default(true).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),

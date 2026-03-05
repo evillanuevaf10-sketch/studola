@@ -2723,3 +2723,135 @@ export async function getMonthlyWrapped(userId: number, month?: string) {
     .limit(1);
   return row ?? null;
 }
+
+// ─── SRS: Cross-topic due cards ───────────────────────────────────────────────
+/**
+ * Returns all flashcards due for review today for a user, across all topics.
+ * Joins with flashcards table to include front/back text.
+ * Cards are sorted by nextReviewAt ascending (most overdue first).
+ */
+export async function getDueCardsAll(userId: number, limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  const now = new Date();
+  const srCards = await db
+    .select({
+      id: spacedRepetitionCards.id,
+      flashcardId: spacedRepetitionCards.flashcardId,
+      easeFactor: spacedRepetitionCards.easeFactor,
+      interval: spacedRepetitionCards.interval,
+      repetitions: spacedRepetitionCards.repetitions,
+      nextReviewAt: spacedRepetitionCards.nextReviewAt,
+      lastReviewedAt: spacedRepetitionCards.lastReviewedAt,
+      front: flashcards.front,
+      back: flashcards.back,
+      hint: flashcards.hint,
+      topicId: flashcards.topicId,
+    })
+    .from(spacedRepetitionCards)
+    .innerJoin(flashcards, eq(spacedRepetitionCards.flashcardId, flashcards.id))
+    .where(
+      and(
+        eq(spacedRepetitionCards.userId, userId),
+        lte(spacedRepetitionCards.nextReviewAt, now)
+      )
+    )
+    .orderBy(asc(spacedRepetitionCards.nextReviewAt))
+    .limit(limit);
+  return srCards;
+}
+
+/**
+ * Returns the count of flashcards due for review today for a user.
+ */
+export async function getDueCount(userId: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  const now = new Date();
+  const [row] = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(spacedRepetitionCards)
+    .where(
+      and(
+        eq(spacedRepetitionCards.userId, userId),
+        lte(spacedRepetitionCards.nextReviewAt, now)
+      )
+    );
+  return Number(row?.count ?? 0);
+}
+
+// ─── Email Preferences ────────────────────────────────────────────────────────
+export async function updateEmailOptIn(userId: number, optIn: boolean) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set({ emailOptIn: optIn }).where(eq(users.id, userId));
+}
+
+/**
+ * Returns all users who have opted in to email digests.
+ * Used by the weekly digest cron job.
+ */
+export async function getAllOptedInUsers() {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select({ id: users.id, name: users.name, email: users.email, xp: users.xp, streakDays: users.streakDays, weeklyXp: users.weeklyXp })
+    .from(users)
+    .where(eq(users.emailOptIn, true));
+}
+
+/**
+ * Compiles a weekly digest summary for a single user.
+ * Returns stats for the past 7 days.
+ */
+export async function generateWeeklyDigestForUser(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+  // XP earned this week (from user record)
+  const [userRow] = await db.select({ weeklyXp: users.weeklyXp, streakDays: users.streakDays, xp: users.xp, level: users.level, name: users.name }).from(users).where(eq(users.id, userId)).limit(1);
+  if (!userRow) return null;
+
+  // Quiz attempts this week
+  const recentAttempts = await db
+    .select({ score: quizAttempts.score, passed: quizAttempts.passed, topicId: quizAttempts.topicId })
+    .from(quizAttempts)
+    .where(and(eq(quizAttempts.userId, userId), gte(quizAttempts.completedAt, sevenDaysAgo)));
+
+  const totalQuizzes = recentAttempts.length;
+  const avgScore = totalQuizzes > 0 ? Math.round(recentAttempts.reduce((s, a) => s + a.score, 0) / totalQuizzes) : 0;
+
+  // Flashcard reviews this week (SRS cards reviewed)
+  const recentReviews = await db
+    .select({ id: spacedRepetitionCards.id })
+    .from(spacedRepetitionCards)
+    .where(and(eq(spacedRepetitionCards.userId, userId), gte(spacedRepetitionCards.lastReviewedAt, sevenDaysAgo)));
+
+  const totalFlashcards = recentReviews.length;
+
+  // Badges earned this week
+  const recentBadges = await db
+    .select({ badgeId: userBadges.badgeId })
+    .from(userBadges)
+    .where(and(eq(userBadges.userId, userId), gte(userBadges.earnedAt, sevenDaysAgo)));
+
+  // Due cards count
+  const dueCount = await getDueCount(userId);
+
+  // Weak topics (bottom 3 by bestScore)
+  const weakTopics = await getWeakTopics(userId, 3);
+
+  return {
+    name: userRow.name ?? "Student",
+    weeklyXp: userRow.weeklyXp,
+    streakDays: userRow.streakDays,
+    level: userRow.level,
+    totalQuizzes,
+    avgScore,
+    totalFlashcards,
+    badgesEarned: recentBadges.length,
+    dueCount,
+    weakTopics,
+  };
+}

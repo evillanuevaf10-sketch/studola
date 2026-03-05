@@ -177,6 +177,11 @@ import {
   getSubjectTwoTierLeaderboard,
   generateMonthlyWrapped,
   getMonthlyWrapped,
+  getDueCardsAll,
+  getDueCount,
+  updateEmailOptIn,
+  getAllOptedInUsers,
+  generateWeeklyDigestForUser,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -481,6 +486,7 @@ export const appRouter = router({
     }),
     stats: protectedProcedure.query(async ({ ctx }) => {
       const user = await getUserByOpenId(ctx.user.openId);
+      const dueCount = user ? await getDueCount(user.id) : 0;
       return {
         xp: user?.xp || 0,
         level: user?.level || 1,
@@ -489,6 +495,7 @@ export const appRouter = router({
         comboCount: user?.comboCount || 0,
         xpToNextLevel: 200 - ((user?.xp || 0) % 200),
         xpProgress: ((user?.xp || 0) % 200) / 200,
+        dueCount,
       };
     }),
 
@@ -1681,6 +1688,37 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       .query(async ({ input }) => getSubjectTwoTierLeaderboard(input.subjectId)),
   }),
 
+  // ── SRS Review Queue ─────────────────────────────────────────────────────
+  srs: router({
+    dueCards: protectedProcedure
+      .input(z.object({ limit: z.number().min(1).max(100).optional() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getDueCardsAll(me.id, input.limit ?? 50);
+      }),
+    dueCount: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) return 0;
+      return getDueCount(me.id);
+    }),
+  }),
+  // ── Email Preferences ─────────────────────────────────────────────────────
+  emailPrefs: router({
+    update: protectedProcedure
+      .input(z.object({ optIn: z.boolean() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await updateEmailOptIn(me.id, input.optIn);
+        return { success: true };
+      }),
+    get: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return { emailOptIn: me.emailOptIn ?? true };
+    }),
+  }),
   // ── Monthly Wrapped ───────────────────────────────────────────────────────
   wrapped: router({
     generate: protectedProcedure

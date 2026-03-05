@@ -210,6 +210,7 @@ export default function Dashboard() {
   const streakDays = stats?.streakDays ?? 0;
   const weeklyXp = stats?.weeklyXp ?? 0;
   const comboCount = stats?.comboCount ?? 0;
+  const dueCount = stats?.dueCount ?? 0;
 
   // Streak flame intensity
   const flameEmoji = streakDays >= 30 ? "🔥🔥🔥" : streakDays >= 14 ? "🔥🔥" : "🔥";
@@ -319,6 +320,30 @@ export default function Dashboard() {
             </button>
           </div>
         </div>
+
+        {/* Due Today SRS Banner — shown only when there are cards due */}
+        {dueCount > 0 && (
+          <div className="mb-6">
+            <button
+              onClick={() => navigate("/review")}
+              className="w-full bg-gradient-to-r from-indigo-500 to-violet-600 rounded-2xl p-5 text-left group hover:from-indigo-600 hover:to-violet-700 transition-all shadow-md hover:shadow-lg"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+                    <Brain className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-white uppercase tracking-widest mb-1 opacity-90">🧠 Spaced Repetition</p>
+                    <h3 className="text-lg font-display font-700 text-white leading-tight">{dueCount} card{dueCount !== 1 ? "s" : ""} due for review</h3>
+                    <p className="text-sm text-white/80 mt-0.5">Review now to lock in your memory</p>
+                  </div>
+                </div>
+                <ArrowRight className="w-6 h-6 text-white/80 group-hover:text-white group-hover:translate-x-1 transition-all flex-shrink-0" />
+              </div>
+            </button>
+          </div>
+        )}
 
         {/* Daily Challenge + Quick Actions */}
         <div className="grid sm:grid-cols-2 gap-4 mb-6">

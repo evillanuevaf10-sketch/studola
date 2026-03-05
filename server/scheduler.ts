@@ -6,7 +6,8 @@
  * Both jobs run once on server start (to catch up if the server was down at midnight)
  * and then again every day at midnight UTC.
  */
-import { seedDailyChallenge, runMasteryDecay } from "./db";
+import { seedDailyChallenge, runMasteryDecay, getAllOptedInUsers, generateWeeklyDigestForUser } from "./db";
+import { notifyOwner } from "./_core/notification";
 
 async function runDailySeed() {
   try {
@@ -40,6 +41,68 @@ function msUntilMidnightUTC(): number {
   return midnight.getTime() - now.getTime();
 }
 
+/**
+ * Returns ms until next Monday 9:00 AM UTC.
+ * Used to schedule the weekly digest.
+ */
+function msUntilMondayMorningUTC(): number {
+  const now = new Date();
+  const day = now.getUTCDay(); // 0=Sun, 1=Mon, ...
+  const daysUntilMonday = day === 1 ? (now.getUTCHours() < 9 ? 0 : 7) : (8 - day) % 7 || 7;
+  const nextMonday = new Date(Date.UTC(
+    now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysUntilMonday, 9, 0, 0
+  ));
+  return nextMonday.getTime() - now.getTime();
+}
+
+async function runWeeklyDigest() {
+  try {
+    const users = await getAllOptedInUsers();
+    if (users.length === 0) {
+      console.log("[Scheduler] Weekly digest: no opted-in users");
+      return;
+    }
+    let sent = 0;
+    for (const user of users) {
+      try {
+        const digest = await generateWeeklyDigestForUser(user.id);
+        if (!digest) continue;
+        const streakNote = digest.streakDays > 0
+          ? `\n🔥 Current streak: ${digest.streakDays} day${digest.streakDays !== 1 ? "s" : ""}`
+          : "";
+        const dueNote = digest.dueCount > 0
+          ? `\n🧠 ${digest.dueCount} flashcard${digest.dueCount !== 1 ? "s" : ""} due for review — don't let your streak slip!`
+          : "\n✅ No flashcards due — you're all caught up!";
+        const weakNote = digest.weakTopics.length > 0
+          ? `\n📉 Weakest topics this week: ${digest.weakTopics.map((t: { topicName: string }) => t.topicName).join(", ")}`
+          : "";
+        const content = [
+          `Hi ${digest.name}! Here's your MedPass weekly recap:`,
+          ``,
+          `📊 This week:`,
+          `  • XP earned: ${digest.weeklyXp}`,
+          `  • Quizzes taken: ${digest.totalQuizzes}${digest.totalQuizzes > 0 ? ` (avg score: ${digest.avgScore}%)` : ""}`,
+          `  • Flashcards reviewed: ${digest.totalFlashcards}`,
+          `  • Badges earned: ${digest.badgesEarned}`,
+          `  • Level: ${digest.level}`,
+          streakNote,
+          dueNote,
+          weakNote,
+          ``,
+          `Keep up the momentum — every card counts! 💪`,
+        ].filter(Boolean).join("\n");
+        await notifyOwner({ title: `📬 Weekly Recap for ${user.name ?? "Student"}`, content });
+        sent++;
+      } catch (err) {
+        console.error(`[Scheduler] Weekly digest failed for user ${user.id}:`, err);
+      }
+    }
+    console.log(`[Scheduler] Weekly digest sent to ${sent}/${users.length} users`);
+  } catch (err) {
+    console.error("[Scheduler] Weekly digest job failed:", err);
+  }
+}
+
 function scheduleDailyAt(fn: () => Promise<void>) {
   const delay = msUntilMidnightUTC();
   setTimeout(() => {
@@ -58,5 +121,12 @@ export function startScheduler() {
     await runDailySeed();
     await runDecay();
   });
-  console.log("[Scheduler] Started — daily challenge seeder and mastery decay active");
+  // Weekly digest — every Monday 9:00 AM UTC
+  const weeklyDelay = msUntilMondayMorningUTC();
+  setTimeout(() => {
+    runWeeklyDigest();
+    setInterval(runWeeklyDigest, 7 * 24 * 60 * 60 * 1000);
+  }, weeklyDelay);
+  const daysUntil = Math.round(weeklyDelay / (1000 * 60 * 60 * 24));
+  console.log(`[Scheduler] Started — daily challenge seeder, mastery decay, and weekly digest (next in ~${daysUntil}d) active`);
 }

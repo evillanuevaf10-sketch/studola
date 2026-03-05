@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `emailOptIn` boolean DEFAULT true NOT NULL;

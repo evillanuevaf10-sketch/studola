@@ -374,3 +374,20 @@
 ## Bug Fixes (Mar 2026)
 - [x] FlashcardsPage: deck shows 0 cards and Restart button does nothing
 - [x] QuizPage: "No questions available" when navigating from flashcard completion screen
+
+## SM-2 Spaced Repetition (Full Implementation)
+- [x] Add getDueCards procedure to tRPC flashcards router (returns due cards across all topics for user)
+- [x] Add getDueCardsForTopic procedure (due cards within a specific topic)
+- [x] Add dueCount to gamification.stats response
+- [x] Dashboard: show "Due Today" card with count and link to review queue
+- [x] FlashcardsPage: add "Review Due Cards" mode (shows only SRS-due cards, sorted by urgency)
+- [x] FlashcardsPage: show SRS metadata on each card (interval, next review, ease)
+- [x] FlashcardsPage: quality rating buttons (Easy/Good/Hard/Again) instead of binary Know/Don't Know
+- [x] SRS review page at /review (cross-topic due card queue)
+
+## Weekly Email Digest
+- [x] Add emailOptIn column to users table + DB migration
+- [x] Backend: generateWeeklyDigest helper (compiles stats for a user)
+- [x] Backend: weeklyDigestCron — runs every Monday, sends digest to opted-in users via notifyOwner
+- [x] ProfilePage: email digest opt-in toggle card
+- [x] Backend: updateEmailPrefs procedure (toggle opt-in)
