@@ -199,3 +199,8 @@
 - [x] Passage progress bar on TopicPage Passages card (e.g. "2/3 passages completed")
 - [x] Passages stats section on ProfilePage (total completed, avg score, perfect count)
 - [x] Boss Battle unlock requires all 3 passages completed per topic in subject
+
+## New Improvements (Mar 2026)
+- [x] Admin role-gating: only users with role=admin can access /admin (backend procedures + frontend nav)
+- [x] Passage retry: add Retry button on passage score summary to redo the same passage
+- [x] Daily Challenge streak badge: award special badge for completing Daily Challenge 7 days in a row

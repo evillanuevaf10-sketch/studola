@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE daily_challenge_attempts ADD COLUMN topicId INT NOT NULL DEFAULT 0 AFTER challengeDate; ALTER TABLE daily_challenge_attempts ADD COLUMN answers JSON AFTER xpEarned;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute ALTER TABLE daily_challenge_attempts ADD COLUMN topicId INT NOT NULL DEFAULT 0 AFTER challengeDate; ALTER TABLE daily_challenge_attempts ADD COLUMN answers JSON AFTER xpEarned;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 425
+}

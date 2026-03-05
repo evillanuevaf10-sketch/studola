@@ -4,7 +4,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { invokeLLM } from "./_core/llm";
 import { systemRouter } from "./_core/systemRouter";
 import { notifyOwner } from "./_core/notification";
-import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { transcribeAudio } from "./_core/voiceTranscription";
 import {
   addXPWithCombo,
@@ -70,6 +70,7 @@ import {
   getPassageStatsForUser,
   getPassageCompletionCountForSubject,
   recordPassageAttempt,
+  getDailyChallengeStreak,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -323,12 +324,21 @@ export const appRouter = router({
         const result = await addXPWithCombo(user.id, xpEarned, score >= 80);
         await updateStreakWithFreeze(user.id);
         await checkAndAwardBadges(user.id);
+        // Check daily challenge streak and award badge at 7 consecutive days
+        const dcStreak = await getDailyChallengeStreak(user.id);
+        let badgeEarned: string | null = null;
+        if (dcStreak >= 7) {
+          await awardBadge(user.id, "daily-devotion");
+          badgeEarned = "daily-devotion";
+        }
         return {
           alreadyCompleted: false,
           score,
           xpEarned: result?.xpEarned || xpEarned,
           combo: result?.combo || 0,
           multiplier: result?.multiplier || 1,
+          dailyChallengeStreak: dcStreak,
+          badgeEarned,
         };
       }),
   }),
@@ -605,7 +615,7 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
   }),
   admin: router({
     // Get today's daily challenge seed info
-    todaySeed: protectedProcedure.query(async () => {
+    todaySeed: adminProcedure.query(async () => {
       const seed = await getTodaysDailyChallengeSeed();
       if (!seed) return null;
       const { getTopicById, getQuizQuestionsByTopic } = await import("./db");
@@ -616,11 +626,11 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       return { ...seed, topicName: topic?.name ?? "Unknown", questions };
     }),
     // Get recent seeds history
-    seedHistory: protectedProcedure.query(async () => {
+    seedHistory: adminProcedure.query(async () => {
       return getDailyChallengeSeeds(7);
     }),
     // Manually trigger a reseed for today (admin use)
-    reseedToday: protectedProcedure.mutation(async () => {
+    reseedToday: adminProcedure.mutation(async () => {
       const { dailyChallengeSeeds } = await import("../drizzle/schema");
       const { getDb } = await import("./db");
       const db = await getDb();
@@ -634,11 +644,11 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       return result ?? { topicId: 0, questionIds: [], topicName: "No topics available" };
     }),
     // Get mastery decay logs
-    decayLogs: protectedProcedure.query(async () => {
+    decayLogs: adminProcedure.query(async () => {
       return getMasteryDecayLogs(10);
     }),
     // Manually trigger mastery decay (admin use)
-    runDecay: protectedProcedure.mutation(async () => {
+    runDecay: adminProcedure.mutation(async () => {
       return runMasteryDecay();
     }),
   }),

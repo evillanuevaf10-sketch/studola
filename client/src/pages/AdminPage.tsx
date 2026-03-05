@@ -3,20 +3,23 @@ import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, Calendar, TrendingDown, CheckCircle, AlertTriangle, BookOpen, Zap } from "lucide-react";
+import { RefreshCw, Calendar, TrendingDown, CheckCircle, AlertTriangle, BookOpen, Zap, ShieldOff } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useLocation } from "wouter";
 
 export default function AdminPage() {
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const [, navigate] = useLocation();
   const utils = trpc.useUtils();
 
-  // Data queries
-  const { data: todaySeed, isLoading: seedLoading } = trpc.admin.todaySeed.useQuery();
-  const { data: seedHistory } = trpc.admin.seedHistory.useQuery();
-  const { data: decayLogs } = trpc.admin.decayLogs.useQuery();
+  const isAdmin = isAuthenticated && user?.role === "admin";
 
-  // Mutations
+  // All hooks must be called unconditionally
+  const { data: todaySeed, isLoading: seedLoading } = trpc.admin.todaySeed.useQuery(undefined, { enabled: isAdmin });
+  const { data: seedHistory } = trpc.admin.seedHistory.useQuery(undefined, { enabled: isAdmin });
+  const { data: decayLogs } = trpc.admin.decayLogs.useQuery(undefined, { enabled: isAdmin });
+
   const reseed = trpc.admin.reseedToday.useMutation({
     onSuccess: (res) => {
       toast.success(`Reseeded! Topic: ${res.topicName}`);
@@ -39,6 +42,22 @@ export default function AdminPage() {
   });
 
   const today = new Date().toISOString().split("T")[0];
+
+  // Role guard — render access-denied screen for non-admins
+  if (isAuthenticated && user && !isAdmin) {
+    return (
+      <AppLayout>
+        <div className="container py-24 max-w-md mx-auto text-center space-y-4">
+          <div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center mx-auto">
+            <ShieldOff className="w-8 h-8 text-red-400" />
+          </div>
+          <h1 className="text-2xl font-display font-bold text-foreground">Access Denied</h1>
+          <p className="text-muted-foreground">You need admin privileges to view this page.</p>
+          <Button onClick={() => navigate("/dashboard")} variant="outline">Back to Dashboard</Button>
+        </div>
+      </AppLayout>
+    );
+  }
 
   return (
     <AppLayout>

@@ -90,6 +90,15 @@ export default function PassageReaderPage() {
     }
   }
 
+  function handleRetry() {
+    setCurrentQ(0);
+    setSelectedAnswer(null);
+    setSubmitted(false);
+    setAnswers([]);
+    setPhase("reading");
+    setXpEarned(0);
+  }
+
   const diffConfig =
     DIFFICULTY_CONFIG[(passage?.difficulty as keyof typeof DIFFICULTY_CONFIG) ?? "medium"];
 
@@ -304,17 +313,24 @@ export default function PassageReaderPage() {
                 ))}
               </div>
 
-              <div className="flex gap-3">
+              <div className="flex gap-3 flex-wrap">
                 <Button
                   variant="outline"
-                  className="flex-1"
+                  className="flex-1 min-w-[120px]"
                   onClick={() => navigate(`${basePath}/passages`)}
                 >
                   <ArrowLeft className="w-4 h-4 mr-2" /> All Passages
                 </Button>
+                <Button
+                  variant="outline"
+                  className="flex-1 min-w-[120px] border-teal-300 text-teal-700 hover:bg-teal-50"
+                  onClick={handleRetry}
+                >
+                  <RotateCcw className="w-4 h-4 mr-2" /> Retry
+                </Button>
                 {passageIndex + 1 < (passageList?.length ?? 0) && (
                   <Button
-                    className="flex-1 bg-amber-600 hover:bg-amber-700"
+                    className="flex-1 min-w-[120px] bg-amber-600 hover:bg-amber-700"
                     onClick={() => navigate(`${basePath}/passages/${passageIndex + 1}`)}
                   >
                     Next Passage <ArrowRight className="w-4 h-4 ml-2" />

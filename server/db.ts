@@ -609,6 +609,33 @@ export async function saveDailyChallengeAttempt(userId: number, date: string, to
   });
 }
 
+// Count how many consecutive days (ending today) the user has completed the daily challenge
+export async function getDailyChallengeStreak(userId: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  const { dailyChallengeAttempts } = await import("../drizzle/schema");
+  // Get all attempt dates for this user, sorted descending
+  const rows = await db
+    .select({ challengeDate: dailyChallengeAttempts.challengeDate })
+    .from(dailyChallengeAttempts)
+    .where(eq(dailyChallengeAttempts.userId, userId))
+    .orderBy(desc(dailyChallengeAttempts.challengeDate));
+  if (rows.length === 0) return 0;
+  const dateSet = new Set(rows.map((r) => r.challengeDate));
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().split("T")[0];
+    if (dateSet.has(dateStr)) {
+      streak++;
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
 // ─── Gamification: Boss Battle ────────────────────────────────────────────────
 export async function getBossBattleAttempt(userId: number, subjectId: number) {
   const db = await getDb();

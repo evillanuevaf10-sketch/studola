@@ -22,7 +22,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
   const [currentQ, setCurrentQ] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [answers, setAnswers] = useState<{ questionId: number; selected: string; correct: boolean }[]>([]);
-  const [result, setResult] = useState<{ score: number; xpEarned: number; combo: number } | null>(null);
+  const [result, setResult] = useState<{ score: number; xpEarned: number; combo: number; dailyChallengeStreak?: number; badgeEarned?: string | null } | null>(null);
 
   const question = questions?.[currentQ];
   const totalQ = questions?.length || 10;
@@ -42,7 +42,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
       // Submit
       try {
         const res = await submitChallenge.mutateAsync({ answers: newAnswers });
-        setResult({ score: res.score, xpEarned: res.xpEarned || 0, combo: res.combo || 0 });
+        setResult({ score: res.score, xpEarned: res.xpEarned || 0, combo: res.combo || 0, dailyChallengeStreak: res.dailyChallengeStreak, badgeEarned: res.badgeEarned });
         setStep("result");
         utils.gamification.stats.invalidate();
         utils.dailyChallenge.today.invalidate();
@@ -153,10 +153,27 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
               <p className="text-muted-foreground text-sm mb-4">
                 {result.score >= 80 ? "Excellent work!" : result.score >= 60 ? "Good effort!" : "Keep practicing!"}
               </p>
-              <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 mb-6">
+              <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 mb-4">
                 <p className="text-violet-700 font-bold text-lg">+{result.xpEarned} XP earned!</p>
                 {result.combo >= 3 && <p className="text-orange-500 text-sm font-semibold mt-1">🔥 {result.combo}x Combo!</p>}
               </div>
+              {/* Daily challenge streak indicator */}
+              {(result.dailyChallengeStreak ?? 0) > 0 && (
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 flex items-center justify-center gap-2">
+                  <span className="text-lg">🔥</span>
+                  <p className="text-amber-700 font-semibold text-sm">
+                    {result.dailyChallengeStreak}-day Daily Challenge streak!
+                  </p>
+                </div>
+              )}
+              {/* Badge earned notification */}
+              {result.badgeEarned === "daily-devotion" && (
+                <div className="bg-violet-100 border-2 border-violet-400 rounded-xl p-4 mb-4 text-center">
+                  <p className="text-2xl mb-1">🎖️</p>
+                  <p className="text-violet-800 font-bold text-sm">Badge Unlocked: Daily Devotion!</p>
+                  <p className="text-violet-600 text-xs mt-0.5">7-day Daily Challenge streak achieved</p>
+                </div>
+              )}
               <Button onClick={onClose} className="w-full">Done</Button>
             </div>
           )}

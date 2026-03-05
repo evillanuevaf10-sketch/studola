@@ -3,17 +3,16 @@ import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
 import { Brain, BookOpen, LayoutDashboard, Trophy, User, MessageSquare, Flame, Star, LogOut, Menu, X, ChevronRight, Swords, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
 
-const navItems = [
+const baseNavItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/study", icon: BookOpen, label: "Study" },
   { href: "/leaderboard", icon: Trophy, label: "Leaderboard" },
   { href: "/battles", icon: Swords, label: "Battles" },
   { href: "/chat", icon: MessageSquare, label: "AI Tutor" },
   { href: "/profile", icon: User, label: "Profile" },
-  { href: "/admin", icon: ShieldCheck, label: "Admin" },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -21,6 +20,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [location, navigate] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { data: stats } = trpc.gamification.stats.useQuery(undefined, { enabled: isAuthenticated });
+
+  const navItems = useMemo(
+    () =>
+      user?.role === "admin"
+        ? [...baseNavItems, { href: "/admin", icon: ShieldCheck, label: "Admin" }]
+        : baseNavItems,
+    [user?.role]
+  );
 
   if (!isAuthenticated) {
     window.location.href = getLoginUrl();

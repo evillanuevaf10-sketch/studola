@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO badges (slug, name, description, icon, color, `condition`) VALUES ('daily-devotion', 'Daily Devotion', 'Complete the Daily Challenge 7 days in a row', 'calendar-check', 'text-violet-400', 'Complete Daily Challenge 7 consecutive days');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute INSERT INTO badges (slug, name, description, icon, color, `condition`) VALUES ('daily-devotion', 'Daily Devotion', 'Complete the Daily Challenge 7 days in a row', 'calendar-check', 'text-violet-400', 'Complete Daily Challenge 7 consecutive days');",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 139
+}
