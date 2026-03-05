@@ -1,0 +1,46 @@
+{
+  "query": "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'quiz_questions' ORDER BY ORDINAL_POSITION;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'quiz_questions' ORDER BY ORDINAL_POSITION;",
+  "rows": [
+    {
+      "COLUMN_NAME": "id"
+    },
+    {
+      "COLUMN_NAME": "topicId"
+    },
+    {
+      "COLUMN_NAME": "question"
+    },
+    {
+      "COLUMN_NAME": "optionA"
+    },
+    {
+      "COLUMN_NAME": "optionB"
+    },
+    {
+      "COLUMN_NAME": "optionC"
+    },
+    {
+      "COLUMN_NAME": "optionD"
+    },
+    {
+      "COLUMN_NAME": "correctOption"
+    },
+    {
+      "COLUMN_NAME": "explanation"
+    },
+    {
+      "COLUMN_NAME": "difficulty"
+    },
+    {
+      "COLUMN_NAME": "sortOrder"
+    },
+    {
+      "COLUMN_NAME": "createdAt"
+    }
+  ],
+  "messages": [],
+  "stdout": "COLUMN_NAME\nid\ntopicId\nquestion\noptionA\noptionB\noptionC\noptionD\ncorrectOption\nexplanation\ndifficulty\nsortOrder\ncreatedAt\n",
+  "stderr": "",
+  "execution_time_ms": 359
+}

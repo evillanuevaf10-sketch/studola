@@ -87,12 +87,12 @@
 - [x] Redesign Dashboard with vibrant stat cards, glowing XP bar, and bold exam cards
 
 ## Medical Color Redesign + Progress Bar
-- [ ] Redesign CSS: white/light background, medical teal/cyan primary, clean blue accents — modern but clinical
-- [ ] Add overall topic progress bar to Dashboard (X of Y topics mastered across all subjects)
-- [ ] Add per-subject progress bar on ExamPage subject cards
-- [ ] Add per-topic progress bar on SubjectPage topic list
-- [ ] Update all pages to match new medical palette
-- [ ] Remove all Gen Z references from copy — keep language professional and med-student focused
+- [x] Redesign CSS: white/light background, medical teal/cyan primary, clean blue accents — modern but clinical
+- [x] Add overall topic progress bar to Dashboard (X of Y topics mastered across all subjects)
+- [x] Add per-subject progress bar on ExamPage subject cards
+- [x] Add per-topic progress bar on SubjectPage topic list
+- [x] Update all pages to match new medical palette
+- [x] Remove all Gen Z references from copy — keep language professional and med-student focused
 
 ## UI Tweaks
 - [x] Make stat card numbers bold on Dashboard (XP, Level, Streak, Topics Passed)
@@ -102,3 +102,6 @@
 
 ## Content Upload (mcat_weeks3_4_master.md)
 - [x] Parse and load 8 topics × 100 flashcards + 100 quiz questions (800 + 797 total) from mcat_weeks3_4_master.md
+
+## Content Upload (mcat_weeks5_6_master.md)
+- [x] Parse and load all 9 topics × 100 flashcards + ~98 quiz questions (900 + 885 total) from mcat_weeks5_6_master.md

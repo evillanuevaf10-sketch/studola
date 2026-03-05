@@ -1,0 +1,64 @@
+{
+  "query": "\nSELECT t.id, t.name, COUNT(DISTINCT f.id) as flashcards, COUNT(DISTINCT q.id) as quiz_questions\nFROM topics t\nLEFT JOIN flashcards f ON f.topicId = t.id\nLEFT JOIN quiz_questions q ON q.topicId = t.id\nWHERE t.id IN (30005, 30019, 30021, 30023, 30042, 30043, 30044, 30045, 30046)\nGROUP BY t.id, t.name\nORDER BY t.id;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute \nSELECT t.id, t.name, COUNT(DISTINCT f.id) as flashcards, COUNT(DISTINCT q.id) as quiz_questions\nFROM topics t\nLEFT JOIN flashcards f ON f.topicId = t.id\nLEFT JOIN quiz_questions q ON q.topicId = t.id\nWHERE t.id IN (30005, 30019, 30021, 30023, 30042, 30043, 30044, 30045, 30046)\nGROUP BY t.id, t.name\nORDER BY t.id;\n",
+  "rows": [
+    {
+      "id": "30005",
+      "name": "Circulatory & Respiratory",
+      "flashcards": "200",
+      "quiz_questions": "85"
+    },
+    {
+      "id": "30019",
+      "name": "Fluid Dynamics",
+      "flashcards": "200",
+      "quiz_questions": "100"
+    },
+    {
+      "id": "30021",
+      "name": "Electricity & Circuits",
+      "flashcards": "200",
+      "quiz_questions": "100"
+    },
+    {
+      "id": "30023",
+      "name": "Social Structure & Inequality",
+      "flashcards": "200",
+      "quiz_questions": "100"
+    },
+    {
+      "id": "30042",
+      "name": "Organ Systems II - Digestive, Immune & Reproductive",
+      "flashcards": "200",
+      "quiz_questions": "100"
+    },
+    {
+      "id": "30043",
+      "name": "Demographics & Health Disparities",
+      "flashcards": "200",
+      "quiz_questions": "100"
+    },
+    {
+      "id": "30044",
+      "name": "CARS - Mid-Phase Review & Strategy",
+      "flashcards": "200",
+      "quiz_questions": "100"
+    },
+    {
+      "id": "30045",
+      "name": "CARS - Continued Timed Practice",
+      "flashcards": "200",
+      "quiz_questions": "100"
+    },
+    {
+      "id": "30046",
+      "name": "Acid-Base Balance",
+      "flashcards": "200",
+      "quiz_questions": "100"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tflashcards\tquiz_questions\n30005\tCirculatory & Respiratory\t200\t85\n30019\tFluid Dynamics\t200\t100\n30021\tElectricity & Circuits\t200\t100\n30023\tSocial Structure & Inequality\t200\t100\n30042\tOrgan Systems II - Digestive, Immune & Reproductive\t200\t100\n30043\tDemographics & Health Disparities\t200\t100\n30044\tCARS - Mid-Phase Review & Strategy\t200\t100\n30045\tCARS - Continued Timed Practice\t200\t100\n30046\tAcid-Base Balance\t200\t100\n",
+  "stderr": "",
+  "execution_time_ms": 494
+}

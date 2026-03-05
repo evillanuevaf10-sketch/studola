@@ -1,0 +1,52 @@
+{
+  "query": "\nSELECT s.name as subject, COUNT(DISTINCT t.id) as topics, COUNT(DISTINCT f.id) as flashcards, COUNT(DISTINCT q.id) as quiz_questions\nFROM subjects s\nLEFT JOIN topics t ON t.subjectId = s.id\nLEFT JOIN flashcards f ON f.topicId = t.id\nLEFT JOIN quiz_questions q ON q.topicId = t.id\nWHERE s.examId = 1\nGROUP BY s.id, s.name\nORDER BY s.sortOrder;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute \nSELECT s.name as subject, COUNT(DISTINCT t.id) as topics, COUNT(DISTINCT f.id) as flashcards, COUNT(DISTINCT q.id) as quiz_questions\nFROM subjects s\nLEFT JOIN topics t ON t.subjectId = s.id\nLEFT JOIN flashcards f ON f.topicId = t.id\nLEFT JOIN quiz_questions q ON q.topicId = t.id\nWHERE s.examId = 1\nGROUP BY s.id, s.name\nORDER BY s.sortOrder;\n",
+  "rows": [
+    {
+      "subject": "Biology",
+      "topics": "10",
+      "flashcards": "1300",
+      "quiz_questions": "1080"
+    },
+    {
+      "subject": "Biochemistry",
+      "topics": "3",
+      "flashcards": "200",
+      "quiz_questions": "200"
+    },
+    {
+      "subject": "General Chemistry",
+      "topics": "4",
+      "flashcards": "200",
+      "quiz_questions": "100"
+    },
+    {
+      "subject": "Organic Chemistry",
+      "topics": "3",
+      "flashcards": "104",
+      "quiz_questions": "103"
+    },
+    {
+      "subject": "Physics",
+      "topics": "4",
+      "flashcards": "500",
+      "quiz_questions": "300"
+    },
+    {
+      "subject": "Psychology & Sociology",
+      "topics": "5",
+      "flashcards": "500",
+      "quiz_questions": "300"
+    },
+    {
+      "subject": "CARS",
+      "topics": "6",
+      "flashcards": "800",
+      "quiz_questions": "600"
+    }
+  ],
+  "messages": [],
+  "stdout": "subject\ttopics\tflashcards\tquiz_questions\nBiology\t10\t1300\t1080\nBiochemistry\t3\t200\t200\nGeneral Chemistry\t4\t200\t100\nOrganic Chemistry\t3\t104\t103\nPhysics\t4\t500\t300\nPsychology & Sociology\t5\t500\t300\nCARS\t6\t800\t600\n",
+  "stderr": "",
+  "execution_time_ms": 540
+}
