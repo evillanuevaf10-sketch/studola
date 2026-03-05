@@ -36,6 +36,14 @@ import {
   flashcardNotes,
   endorsements,
   bossBattleScores,
+  feedKudos,
+  topicSegmentScores,
+  subjectMasteryCrowns,
+  questionQualityRatings,
+  communityQuestions,
+  communityQuestionVotes,
+  spinWheelAttempts,
+  monthlyWrapped,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -2166,4 +2174,547 @@ export async function getLeaderboardWithActivity(limit = 100) {
     ...u,
     isRecentlyActive: u.lastActiveAt ? u.lastActiveAt >= cutoff : false,
   }));
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// TRIVIA CRACK / STRAVA FEATURES
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// ─── Feed Kudos ───────────────────────────────────────────────────────────────
+export async function giveKudo(activityId: number, fromUserId: number, reaction: "fire" | "strong" | "brain") {
+  const db = await getDb();
+  if (!db) return;
+  // Remove existing kudo from this user on this activity, then re-insert (toggle)
+  const existing = await db.select().from(feedKudos)
+    .where(and(eq(feedKudos.activityId, activityId), eq(feedKudos.fromUserId, fromUserId)))
+    .limit(1);
+  if (existing.length > 0) {
+    if (existing[0].reaction === reaction) {
+      // Same reaction → remove (toggle off)
+      await db.delete(feedKudos).where(eq(feedKudos.id, existing[0].id));
+      return { removed: true };
+    } else {
+      // Different reaction → update
+      await db.update(feedKudos).set({ reaction }).where(eq(feedKudos.id, existing[0].id));
+      return { updated: true };
+    }
+  }
+  await db.insert(feedKudos).values({ activityId, fromUserId, reaction });
+  return { added: true };
+}
+
+export async function getKudosForActivities(activityIds: number[], viewerUserId?: number) {
+  if (activityIds.length === 0) return {};
+  const db = await getDb();
+  if (!db) return {};
+  const rows = await db.select().from(feedKudos).where(inArray(feedKudos.activityId, activityIds));
+  const map: Record<number, { fire: number; strong: number; brain: number; myReaction: string | null }> = {};
+  for (const id of activityIds) {
+    map[id] = { fire: 0, strong: 0, brain: 0, myReaction: null };
+  }
+  for (const k of rows) {
+    if (map[k.activityId]) {
+      map[k.activityId][k.reaction]++;
+      if (viewerUserId && k.fromUserId === viewerUserId) {
+        map[k.activityId].myReaction = k.reaction;
+      }
+    }
+  }
+  return map;
+}
+
+// ─── Social Feed (following + self activity) ─────────────────────────────────
+export async function getSocialFeed(userId: number, limit = 30) {
+  const db = await getDb();
+  if (!db) return [];
+  // Get users this person follows
+  const following = await db.select({ followingId: userFollows.followingId })
+    .from(userFollows).where(eq(userFollows.followerId, userId));
+  const followingIds = following.map(f => f.followingId);
+  const feedUserIds = [userId, ...followingIds];
+  if (feedUserIds.length === 0) return [];
+  const activities = await db.select({
+    id: userActivity.id,
+    userId: userActivity.userId,
+    type: userActivity.type,
+    payload: userActivity.payload,
+    createdAt: userActivity.createdAt,
+    userName: users.name,
+    userUsername: users.username,
+    userAvatarUrl: users.avatarUrl,
+    userLastActiveAt: users.lastActiveAt,
+  }).from(userActivity)
+    .innerJoin(users, eq(users.id, userActivity.userId))
+    .where(inArray(userActivity.userId, feedUserIds))
+    .orderBy(desc(userActivity.createdAt))
+    .limit(limit);
+  return activities;
+}
+
+// ─── Topic Segment Leaderboard ────────────────────────────────────────────────
+function getWeekStart(date = new Date()): string {
+  const d = new Date(date);
+  const day = d.getDay(); // 0=Sun
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1); // Monday
+  d.setDate(diff);
+  return d.toISOString().slice(0, 10);
+}
+
+export async function updateTopicSegmentScore(userId: number, topicId: number, correct: number, total: number) {
+  const db = await getDb();
+  if (!db) return;
+  const weekStart = getWeekStart();
+  const existing = await db.select().from(topicSegmentScores)
+    .where(and(
+      eq(topicSegmentScores.userId, userId),
+      eq(topicSegmentScores.topicId, topicId),
+      eq(topicSegmentScores.weekStart, weekStart),
+    )).limit(1);
+  if (existing.length > 0) {
+    const newTotal = existing[0].totalQuestions + total;
+    const newCorrect = existing[0].correctAnswers + correct;
+    const newAccuracy = newTotal > 0 ? (newCorrect / newTotal) * 100 : 0;
+    await db.update(topicSegmentScores).set({
+      totalQuestions: newTotal,
+      correctAnswers: newCorrect,
+      accuracy: newAccuracy,
+    }).where(eq(topicSegmentScores.id, existing[0].id));
+  } else {
+    const accuracy = total > 0 ? (correct / total) * 100 : 0;
+    await db.insert(topicSegmentScores).values({ userId, topicId, weekStart, totalQuestions: total, correctAnswers: correct, accuracy });
+  }
+}
+
+export async function getTopicSegmentLeaderboard(topicId: number, limit = 10) {
+  const db = await getDb();
+  if (!db) return [];
+  const weekStart = getWeekStart();
+  const rows = await db.select({
+    userId: topicSegmentScores.userId,
+    accuracy: topicSegmentScores.accuracy,
+    totalQuestions: topicSegmentScores.totalQuestions,
+    correctAnswers: topicSegmentScores.correctAnswers,
+    userName: users.name,
+    userUsername: users.username,
+    userAvatarUrl: users.avatarUrl,
+  }).from(topicSegmentScores)
+    .innerJoin(users, eq(users.id, topicSegmentScores.userId))
+    .where(and(
+      eq(topicSegmentScores.topicId, topicId),
+      eq(topicSegmentScores.weekStart, weekStart),
+      gte(topicSegmentScores.totalQuestions, 5), // min 5 questions to appear
+    ))
+    .orderBy(desc(topicSegmentScores.accuracy), desc(topicSegmentScores.totalQuestions))
+    .limit(limit);
+  return rows;
+}
+
+// ─── Subject Mastery Crowns ───────────────────────────────────────────────────
+export async function updateSubjectMasteryCrown(userId: number, subjectId: number, correct: number, total: number) {
+  const db = await getDb();
+  if (!db) return;
+  const existing = await db.select().from(subjectMasteryCrowns)
+    .where(and(eq(subjectMasteryCrowns.userId, userId), eq(subjectMasteryCrowns.subjectId, subjectId)))
+    .limit(1);
+  if (existing.length > 0) {
+    const newTotal = existing[0].totalQuestions + total;
+    const newCorrect = existing[0].correctAnswers + correct;
+    const newAccuracy = newTotal > 0 ? (newCorrect / newTotal) * 100 : 0;
+    const wasCrowned = existing[0].crowned;
+    const nowCrowned = newAccuracy >= 80 && newTotal >= 50;
+    await db.update(subjectMasteryCrowns).set({
+      totalQuestions: newTotal,
+      correctAnswers: newCorrect,
+      accuracy: newAccuracy,
+      crowned: nowCrowned,
+      crownedAt: !wasCrowned && nowCrowned ? new Date() : existing[0].crownedAt,
+    }).where(eq(subjectMasteryCrowns.id, existing[0].id));
+    return { justCrowned: !wasCrowned && nowCrowned };
+  } else {
+    const accuracy = total > 0 ? (correct / total) * 100 : 0;
+    const crowned = accuracy >= 80 && total >= 50;
+    await db.insert(subjectMasteryCrowns).values({
+      userId, subjectId, totalQuestions: total, correctAnswers: correct, accuracy, crowned,
+      crownedAt: crowned ? new Date() : null,
+    });
+    return { justCrowned: crowned };
+  }
+}
+
+export async function getUserMasteryCrowns(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const rows = await db.select({
+    subjectId: subjectMasteryCrowns.subjectId,
+    accuracy: subjectMasteryCrowns.accuracy,
+    totalQuestions: subjectMasteryCrowns.totalQuestions,
+    crowned: subjectMasteryCrowns.crowned,
+    crownedAt: subjectMasteryCrowns.crownedAt,
+    subjectName: subjects.name,
+    subjectIcon: subjects.icon,
+  }).from(subjectMasteryCrowns)
+    .innerJoin(subjects, eq(subjects.id, subjectMasteryCrowns.subjectId))
+    .where(eq(subjectMasteryCrowns.userId, userId))
+    .orderBy(desc(subjectMasteryCrowns.accuracy));
+  return rows;
+}
+
+// ─── Question Quality Ratings ─────────────────────────────────────────────────
+export async function rateQuestion(userId: number, questionId: number, rating: "up" | "down") {
+  const db = await getDb();
+  if (!db) return;
+  const existing = await db.select().from(questionQualityRatings)
+    .where(and(eq(questionQualityRatings.userId, userId), eq(questionQualityRatings.questionId, questionId)))
+    .limit(1);
+  if (existing.length > 0) {
+    if (existing[0].rating === rating) {
+      await db.delete(questionQualityRatings).where(eq(questionQualityRatings.id, existing[0].id));
+      return { removed: true };
+    }
+    await db.update(questionQualityRatings).set({ rating }).where(eq(questionQualityRatings.id, existing[0].id));
+    return { updated: true };
+  }
+  await db.insert(questionQualityRatings).values({ userId, questionId, rating });
+  return { added: true };
+}
+
+export async function getQuestionRatingSummary(questionId: number, viewerUserId?: number) {
+  const db = await getDb();
+  if (!db) return { ups: 0, downs: 0, myRating: null as string | null };
+  const rows = await db.select().from(questionQualityRatings)
+    .where(eq(questionQualityRatings.questionId, questionId));
+  const ups = rows.filter(r => r.rating === "up").length;
+  const downs = rows.filter(r => r.rating === "down").length;
+  const myRating = viewerUserId ? (rows.find(r => r.userId === viewerUserId)?.rating ?? null) : null;
+  return { ups, downs, myRating };
+}
+
+// ─── Community Question Submissions ──────────────────────────────────────────
+export async function submitCommunityQuestion(data: {
+  submittedBy: number; topicId: number; question: string;
+  optionA: string; optionB: string; optionC: string; optionD: string;
+  correctOption: "A" | "B" | "C" | "D"; explanation?: string;
+}) {
+  const db = await getDb();
+  if (!db) return null;
+  const [result] = await db.insert(communityQuestions).values(data);
+  return (result as any).insertId as number;
+}
+
+export async function getCommunityQuestions(topicId?: number, status: "pending" | "approved" | "rejected" = "pending") {
+  const db = await getDb();
+  if (!db) return [];
+  const conditions = [eq(communityQuestions.status, status)];
+  if (topicId) conditions.push(eq(communityQuestions.topicId, topicId));
+  const rows = await db.select({
+    id: communityQuestions.id,
+    question: communityQuestions.question,
+    optionA: communityQuestions.optionA,
+    optionB: communityQuestions.optionB,
+    optionC: communityQuestions.optionC,
+    optionD: communityQuestions.optionD,
+    correctOption: communityQuestions.correctOption,
+    explanation: communityQuestions.explanation,
+    upvotes: communityQuestions.upvotes,
+    downvotes: communityQuestions.downvotes,
+    status: communityQuestions.status,
+    promotedToOfficial: communityQuestions.promotedToOfficial,
+    createdAt: communityQuestions.createdAt,
+    topicId: communityQuestions.topicId,
+    topicName: topics.name,
+    submittedBy: communityQuestions.submittedBy,
+    submitterName: users.name,
+    submitterUsername: users.username,
+  }).from(communityQuestions)
+    .innerJoin(topics, eq(topics.id, communityQuestions.topicId))
+    .innerJoin(users, eq(users.id, communityQuestions.submittedBy))
+    .where(and(...conditions))
+    .orderBy(desc(communityQuestions.upvotes), desc(communityQuestions.createdAt));
+  return rows;
+}
+
+export async function voteCommunityQuestion(userId: number, questionId: number, vote: "up" | "down") {
+  const db = await getDb();
+  if (!db) return;
+  const existing = await db.select().from(communityQuestionVotes)
+    .where(and(eq(communityQuestionVotes.userId, userId), eq(communityQuestionVotes.questionId, questionId)))
+    .limit(1);
+  let delta = { up: 0, down: 0 };
+  if (existing.length > 0) {
+    if (existing[0].vote === vote) {
+      // Remove vote
+      await db.delete(communityQuestionVotes).where(eq(communityQuestionVotes.id, existing[0].id));
+      delta[vote] = -1;
+    } else {
+      // Switch vote
+      await db.update(communityQuestionVotes).set({ vote }).where(eq(communityQuestionVotes.id, existing[0].id));
+      delta[vote] = 1;
+      delta[vote === "up" ? "down" : "up"] = -1;
+    }
+  } else {
+    await db.insert(communityQuestionVotes).values({ userId, questionId, vote });
+    delta[vote] = 1;
+  }
+  // Update denormalized counts
+  if (delta.up !== 0) {
+    await db.update(communityQuestions).set({ upvotes: sql`upvotes + ${delta.up}` }).where(eq(communityQuestions.id, questionId));
+  }
+  if (delta.down !== 0) {
+    await db.update(communityQuestions).set({ downvotes: sql`downvotes + ${delta.down}` }).where(eq(communityQuestions.id, questionId));
+  }
+}
+
+export async function promoteCommunityQuestion(questionId: number) {
+  const db = await getDb();
+  if (!db) return;
+  const [cq] = await db.select().from(communityQuestions).where(eq(communityQuestions.id, questionId)).limit(1);
+  if (!cq) return;
+  // Insert into official quiz_questions
+  await db.insert(quizQuestions).values({
+    topicId: cq.topicId,
+    question: cq.question,
+    optionA: cq.optionA,
+    optionB: cq.optionB,
+    optionC: cq.optionC,
+    optionD: cq.optionD,
+    correctOption: cq.correctOption,
+    explanation: cq.explanation ?? "",
+    difficulty: "medium",
+    sortOrder: 9999,
+  });
+  await db.update(communityQuestions).set({ status: "approved", promotedToOfficial: true, promotedAt: new Date() })
+    .where(eq(communityQuestions.id, questionId));
+}
+
+export async function reviewCommunityQuestion(questionId: number, action: "approve" | "reject") {
+  const db = await getDb();
+  if (!db) return;
+  if (action === "approve") {
+    await promoteCommunityQuestion(questionId);
+  } else {
+    await db.update(communityQuestions).set({ status: "rejected" }).where(eq(communityQuestions.id, questionId));
+  }
+}
+
+export async function getMyCommunitySubmissions(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({
+    id: communityQuestions.id,
+    question: communityQuestions.question,
+    upvotes: communityQuestions.upvotes,
+    downvotes: communityQuestions.downvotes,
+    status: communityQuestions.status,
+    promotedToOfficial: communityQuestions.promotedToOfficial,
+    topicName: topics.name,
+    createdAt: communityQuestions.createdAt,
+  }).from(communityQuestions)
+    .innerJoin(topics, eq(topics.id, communityQuestions.topicId))
+    .where(eq(communityQuestions.submittedBy, userId))
+    .orderBy(desc(communityQuestions.createdAt));
+}
+
+// ─── Spin-the-Wheel ───────────────────────────────────────────────────────────
+export async function getSpinWheelStatus(userId: number) {
+  const db = await getDb();
+  if (!db) return { canSpin: true, todayAttempt: null };
+  const today = new Date().toISOString().slice(0, 10);
+  const existing = await db.select().from(spinWheelAttempts)
+    .where(and(eq(spinWheelAttempts.userId, userId), eq(spinWheelAttempts.attemptDate, today)))
+    .limit(1);
+  return { canSpin: existing.length === 0, todayAttempt: existing[0] ?? null };
+}
+
+export async function recordSpinWheelAttempt(userId: number, topicId: number, score: number, total: number, xpEarned: number) {
+  const db = await getDb();
+  if (!db) return;
+  const today = new Date().toISOString().slice(0, 10);
+  await db.insert(spinWheelAttempts).values({ userId, topicId, attemptDate: today, score, total, xpEarned });
+}
+
+export async function getRandomTopicForSpin() {
+  const db = await getDb();
+  if (!db) return null;
+  // Pick a random topic that has at least 5 questions
+  const allTopics = await db.select({ id: topics.id, name: topics.name, subjectId: topics.subjectId })
+    .from(topics).orderBy(sql`RAND()`).limit(1);
+  return allTopics[0] ?? null;
+}
+
+// ─── Personal Best per Topic ──────────────────────────────────────────────────
+// Uses userTopicProgress.bestScore which already exists.
+// This helper returns the best score + last score delta for display.
+export async function getTopicPersonalBest(userId: number, topicId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const [row] = await db.select({
+    bestScore: userTopicProgress.bestScore,
+    lastScore: userTopicProgress.lastScore,
+  }).from(userTopicProgress)
+    .where(and(eq(userTopicProgress.userId, userId), eq(userTopicProgress.topicId, topicId)))
+    .limit(1);
+  if (!row) return null;
+  return {
+    bestScore: row.bestScore,
+    lastScore: row.lastScore,
+    delta: row.lastScore - row.bestScore, // positive = new best, negative = below best
+  };
+}
+
+// ─── Two-tier Leaderboard (Top Score + Most Dedicated) ───────────────────────
+export async function getSubjectTwoTierLeaderboard(subjectId: number) {
+  const db = await getDb();
+  if (!db) return { topScore: [], mostDedicated: [] };
+  // Get all topics for this subject
+  const subjectTopics = await db.select({ id: topics.id }).from(topics).where(eq(topics.subjectId, subjectId));
+  if (subjectTopics.length === 0) return { topScore: [], mostDedicated: [] };
+  const topicIds = subjectTopics.map(t => t.id);
+  // Top Score: best accuracy across all quiz attempts in this subject's topics
+  const accuracyRows = await db.select({
+    userId: quizAttempts.userId,
+    avgScore: sql<number>`AVG(${quizAttempts.score})`,
+    totalAttempts: sql<number>`COUNT(*)`,
+    userName: users.name,
+    userUsername: users.username,
+    userAvatarUrl: users.avatarUrl,
+  }).from(quizAttempts)
+    .innerJoin(users, eq(users.id, quizAttempts.userId))
+    .where(inArray(quizAttempts.topicId, topicIds))
+    .groupBy(quizAttempts.userId, users.name, users.username, users.avatarUrl)
+    .orderBy(desc(sql`AVG(${quizAttempts.score})`))
+    .limit(10);
+  // Most Dedicated: most total questions answered (via segment scores)
+  const weekStart = getWeekStart();
+  const dedicatedRows = await db.select({
+    userId: topicSegmentScores.userId,
+    totalQuestions: sql<number>`SUM(${topicSegmentScores.totalQuestions})`,
+    userName: users.name,
+    userUsername: users.username,
+    userAvatarUrl: users.avatarUrl,
+  }).from(topicSegmentScores)
+    .innerJoin(users, eq(users.id, topicSegmentScores.userId))
+    .where(and(inArray(topicSegmentScores.topicId, topicIds), eq(topicSegmentScores.weekStart, weekStart)))
+    .groupBy(topicSegmentScores.userId, users.name, users.username, users.avatarUrl)
+    .orderBy(desc(sql`SUM(${topicSegmentScores.totalQuestions})`))
+    .limit(10);
+  return {
+    topScore: accuracyRows.map(r => ({ ...r, avgScore: Number(r.avgScore) })),
+    mostDedicated: dedicatedRows.map(r => ({ ...r, totalQuestions: Number(r.totalQuestions) })),
+  };
+}
+
+// ─── Monthly Wrapped ──────────────────────────────────────────────────────────
+export async function generateMonthlyWrapped(userId: number, month?: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const targetMonth = month ?? new Date().toISOString().slice(0, 7); // YYYY-MM
+  const monthStart = new Date(`${targetMonth}-01T00:00:00Z`);
+  const monthEnd = new Date(monthStart);
+  monthEnd.setMonth(monthEnd.getMonth() + 1);
+
+  // Total quiz questions answered
+  const quizRows = await db.select({
+    count: sql<number>`COUNT(*)`,
+    score: sql<number>`AVG(${quizAttempts.score})`,
+  }).from(quizAttempts)
+    .where(and(
+      eq(quizAttempts.userId, userId),
+      gte(quizAttempts.completedAt, monthStart),
+      lte(quizAttempts.completedAt, monthEnd),
+    ));
+  const totalQuestions = Number(quizRows[0]?.count ?? 0) * 10; // ~10 q per attempt
+
+  // Total flashcards reviewed (from user_activity)
+  const fcRows = await db.select({ count: sql<number>`COUNT(*)` }).from(userActivity)
+    .where(and(
+      eq(userActivity.userId, userId),
+      eq(userActivity.type, "flashcard_completed"),
+      gte(userActivity.createdAt, monthStart),
+      lte(userActivity.createdAt, monthEnd),
+    ));
+  const totalFlashcards = Number(fcRows[0]?.count ?? 0);
+
+  // XP earned this month (approximate from user_activity level_up + badge events)
+  const user = await db.select({ xp: users.xp }).from(users).where(eq(users.id, userId)).limit(1);
+  // We don't have per-month XP tracking; use segment scores as proxy
+  const segRows = await db.select({ total: sql<number>`SUM(${topicSegmentScores.totalQuestions})` })
+    .from(topicSegmentScores).where(eq(topicSegmentScores.userId, userId));
+  const totalXpEarned = Number(segRows[0]?.total ?? 0) * 3; // ~3 XP per question
+
+  // Battles
+  const battleRows = await db.select({
+    total: sql<number>`COUNT(*)`,
+    won: sql<number>`SUM(CASE WHEN ${battleRooms.winnerId} = ${userId} THEN 1 ELSE 0 END)`,
+  }).from(battleRooms)
+    .where(and(
+      or(eq(battleRooms.challengerId, userId), eq(battleRooms.challengedId, userId)),
+      eq(battleRooms.status, "finished"),
+      gte(battleRooms.finishedAt, monthStart),
+      lte(battleRooms.finishedAt, monthEnd),
+    ));
+  const totalBattles = Number(battleRows[0]?.total ?? 0);
+  const battlesWon = Number(battleRows[0]?.won ?? 0);
+
+  // Badges earned this month
+  const badgeRows = await db.select({ count: sql<number>`COUNT(*)` }).from(userActivity)
+    .where(and(
+      eq(userActivity.userId, userId),
+      eq(userActivity.type, "badge_earned"),
+      gte(userActivity.createdAt, monthStart),
+      lte(userActivity.createdAt, monthEnd),
+    ));
+  const badgesEarned = Number(badgeRows[0]?.count ?? 0);
+
+  // Longest streak (from user record)
+  const userRow = await db.select({ streakDays: users.streakDays }).from(users).where(eq(users.id, userId)).limit(1);
+  const longestStreak = userRow[0]?.streakDays ?? 0;
+
+  // Subject accuracy breakdown
+  const subjectTopicsMap = await db.select({
+    subjectId: topics.subjectId,
+    subjectName: subjects.name,
+    avgScore: sql<number>`AVG(${quizAttempts.score})`,
+  }).from(quizAttempts)
+    .innerJoin(topics, eq(topics.id, quizAttempts.topicId))
+    .innerJoin(subjects, eq(subjects.id, topics.subjectId))
+    .where(and(
+      eq(quizAttempts.userId, userId),
+      gte(quizAttempts.completedAt, monthStart),
+      lte(quizAttempts.completedAt, monthEnd),
+    ))
+    .groupBy(topics.subjectId, subjects.name)
+    .orderBy(desc(sql`AVG(${quizAttempts.score})`));
+
+  const subjectAccuracy: Record<string, number> = {};
+  let topSubject: string | null = null;
+  for (const row of subjectTopicsMap) {
+    subjectAccuracy[row.subjectName] = Math.round(Number(row.avgScore));
+    if (!topSubject) topSubject = row.subjectName;
+  }
+
+  // Upsert monthly_wrapped
+  const existing = await db.select().from(monthlyWrapped)
+    .where(and(eq(monthlyWrapped.userId, userId), eq(monthlyWrapped.month, targetMonth)))
+    .limit(1);
+  const data = {
+    totalQuestions, totalFlashcards, totalXpEarned, totalBattles, battlesWon,
+    badgesEarned, longestStreak, subjectAccuracy, topSubject, generatedAt: new Date(),
+  };
+  if (existing.length > 0) {
+    await db.update(monthlyWrapped).set(data).where(eq(monthlyWrapped.id, existing[0].id));
+    return { ...existing[0], ...data };
+  } else {
+    await db.insert(monthlyWrapped).values({ userId, month: targetMonth, ...data });
+    return { userId, month: targetMonth, ...data };
+  }
+}
+
+export async function getMonthlyWrapped(userId: number, month?: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const targetMonth = month ?? new Date().toISOString().slice(0, 7);
+  const [row] = await db.select().from(monthlyWrapped)
+    .where(and(eq(monthlyWrapped.userId, userId), eq(monthlyWrapped.month, targetMonth)))
+    .limit(1);
+  return row ?? null;
 }

@@ -21,6 +21,10 @@ import PassagesListPage from "./pages/PassagesListPage";
 import PassageReaderPage from "./pages/PassageReaderPage";
 import PublicProfilePage from "./pages/PublicProfilePage";
 import StudyGroupsPage from "./pages/StudyGroupsPage";
+import FeedPage from "./pages/FeedPage";
+import SpinWheelPage from "./pages/SpinWheelPage";
+import CommunityQuestionsPage from "./pages/CommunityQuestionsPage";
+import WrappedPage from "./pages/WrappedPage";
 
 function Router() {
   return (
@@ -42,6 +46,10 @@ function Router() {
       <Route path="/admin" component={AdminPage} />
       <Route path="/groups" component={StudyGroupsPage} />
       <Route path="/u/:userId" component={PublicProfilePage} />
+      <Route path="/feed" component={FeedPage} />
+      <Route path="/spin" component={SpinWheelPage} />
+      <Route path="/community-questions" component={CommunityQuestionsPage} />
+      <Route path="/wrapped" component={WrappedPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

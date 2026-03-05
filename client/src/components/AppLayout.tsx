@@ -2,18 +2,22 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { Brain, BookOpen, LayoutDashboard, Trophy, User, MessageSquare, Flame, Star, LogOut, Menu, X, ChevronRight, Swords, ShieldCheck, Users } from "lucide-react";
+import { Brain, BookOpen, LayoutDashboard, Trophy, User, MessageSquare, Flame, Star, LogOut, Menu, X, ChevronRight, Swords, ShieldCheck, Users, Rss, Dices, HelpCircle, Sparkles } from "lucide-react";
 import { useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
 
 const baseNavItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/study", icon: BookOpen, label: "Study" },
+  { href: "/feed", icon: Rss, label: "Feed" },
   { href: "/leaderboard", icon: Trophy, label: "Leaderboard" },
   { href: "/battles", icon: Swords, label: "Battles" },
+  { href: "/spin", icon: Dices, label: "Spin & Study" },
   { href: "/chat", icon: MessageSquare, label: "AI Tutor" },
-  { href: "/profile", icon: User, label: "Profile" },
+  { href: "/community-questions", icon: HelpCircle, label: "Community Q" },
   { href: "/groups", icon: Users, label: "Groups" },
+  { href: "/wrapped", icon: Sparkles, label: "Wrapped" },
+  { href: "/profile", icon: User, label: "Profile" },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {

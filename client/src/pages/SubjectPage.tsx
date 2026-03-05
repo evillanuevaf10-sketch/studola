@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, Lock, CheckCircle, PlayCircle, Star, Swords, Trophy } from "lucide-react";
+import { ArrowLeft, Lock, CheckCircle, PlayCircle, Star, Swords, Trophy, Crown, TrendingUp } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +20,8 @@ export default function SubjectPage() {
     { subjectId: subjectId! },
     { enabled: !!subjectId }
   );
+  const { data: masteryCrowns } = trpc.crowns.mine.useQuery(undefined, { enabled: !!subjectId });
+  const subjectCrowned = masteryCrowns?.find((c) => c.subjectId === subjectId && c.crowned);
   // Boss Battle unlocks when: 50% topics passed AND all passages completed for passed topics
   const topicsWithPassages = passageCompletion?.filter((p) => p.totalCount > 0) ?? [];
   const allPassagesCompleted = topicsWithPassages.length === 0 || topicsWithPassages.every((p) => p.completedCount >= p.totalCount);
@@ -40,7 +42,14 @@ export default function SubjectPage() {
 
         {/* Subject header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-display font-800 text-foreground mb-1">{subject?.name}</h1>
+          <div className="flex items-center gap-3 mb-1">
+            <h1 className="text-3xl font-display font-800 text-foreground">{subject?.name}</h1>
+            {subjectCrowned && (
+              <span className="flex items-center gap-1 text-sm px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">
+                <Crown className="w-4 h-4" /> Mastered
+              </span>
+            )}
+          </div>
           <p className="text-muted-foreground mb-5 text-sm">{subject?.description}</p>
           {totalCount > 0 && (
             <div className="bg-white border border-border rounded-2xl p-4 shadow-sm">
@@ -164,7 +173,7 @@ export default function SubjectPage() {
                       )}
                     </div>
 
-                    <div className="flex-1 min-w-0">
+                      <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                         <h3 className="font-semibold text-foreground">{topic.name}</h3>
                         {isPassed && (
@@ -177,6 +186,7 @@ export default function SubjectPage() {
                             Locked
                           </span>
                         )}
+
                       </div>
                       <p className="text-sm text-muted-foreground line-clamp-1">{topic.description}</p>
                       {!isLocked && (

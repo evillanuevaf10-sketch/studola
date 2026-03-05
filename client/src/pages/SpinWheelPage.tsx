@@ -1,0 +1,254 @@
+import { useState, useEffect, useRef } from "react";
+import { trpc } from "@/lib/trpc";
+import AppLayout from "@/components/AppLayout";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Zap, CheckCircle, XCircle, Trophy, RotateCcw } from "lucide-react";
+import { toast } from "sonner";
+
+type Phase = "idle" | "spinning" | "quiz" | "result";
+
+const WHEEL_COLORS = [
+  "#7c3aed", "#2563eb", "#059669", "#d97706", "#dc2626",
+  "#7c3aed", "#2563eb", "#059669", "#d97706", "#dc2626",
+];
+
+export default function SpinWheelPage() {
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [rotation, setRotation] = useState(0);
+  const [selectedTopic, setSelectedTopic] = useState<{ id: number; name: string } | null>(null);
+  const [questions, setQuestions] = useState<any[]>([]);
+  const [currentQ, setCurrentQ] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [score, setScore] = useState(0);
+  const [answers, setAnswers] = useState<boolean[]>([]);
+  const spinRef = useRef<HTMLDivElement>(null);
+
+  const { data: status, refetch: refetchStatus } = trpc.spinWheel.status.useQuery();
+  const getQs = trpc.spinWheel.getQuestions.useQuery(
+    { topicId: selectedTopic?.id ?? 0 },
+    { enabled: false }
+  );
+  const complete = trpc.spinWheel.complete.useMutation({
+    onSuccess: (data) => {
+      toast.success(`+${data.xpEarned} XP earned!`);
+      refetchStatus();
+    },
+  });
+
+  const handleSpin = () => {
+    if (!status?.canSpin || !status.randomTopic) return;
+    setPhase("spinning");
+    const spins = 5 + Math.random() * 5;
+    const finalAngle = rotation + spins * 360 + Math.random() * 360;
+    setRotation(finalAngle);
+    setSelectedTopic(status.randomTopic);
+    setTimeout(async () => {
+      const result = await getQs.refetch();
+      if (result.data && result.data.length > 0) {
+        setQuestions(result.data);
+        setCurrentQ(0);
+        setScore(0);
+        setAnswers([]);
+        setSelected(null);
+        setPhase("quiz");
+      }
+    }, 2500);
+  };
+
+  const handleAnswer = (option: string) => {
+    if (selected) return;
+    setSelected(option);
+    const q = questions[currentQ];
+    const correct = option === q.correctOption;
+    if (correct) setScore(s => s + 1);
+    setAnswers(a => [...a, correct]);
+    setTimeout(() => {
+      if (currentQ + 1 >= questions.length) {
+        const finalScore = score + (correct ? 1 : 0);
+        complete.mutate({ topicId: selectedTopic!.id, score: finalScore, total: questions.length });
+        setPhase("result");
+      } else {
+        setCurrentQ(c => c + 1);
+        setSelected(null);
+      }
+    }, 900);
+  };
+
+  const handleReset = () => {
+    setPhase("idle");
+    setSelectedTopic(null);
+    setQuestions([]);
+    setCurrentQ(0);
+    setScore(0);
+    setAnswers([]);
+    setSelected(null);
+  };
+
+  const canSpin = status?.canSpin ?? false;
+  const todayAttempt = status?.todayAttempt;
+
+  return (
+    <AppLayout>
+      <div className="max-w-lg mx-auto px-4 py-8">
+        <div className="mb-6 text-center">
+          <h1 className="text-2xl font-bold text-white">Spin the Wheel</h1>
+          <p className="text-white/50 text-sm mt-1">Spin once per day for a random topic challenge</p>
+        </div>
+
+        {phase === "idle" && (
+          <div className="space-y-6">
+            {/* Wheel visual */}
+            <div className="flex justify-center">
+              <div className="relative">
+                {/* Pointer */}
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2 z-10 w-0 h-0"
+                  style={{ borderLeft: "10px solid transparent", borderRight: "10px solid transparent", borderTop: "20px solid #f59e0b" }} />
+                <div
+                  ref={spinRef}
+                  className="w-56 h-56 rounded-full border-4 border-white/20 relative overflow-hidden"
+                  style={{
+                    transition: "none",
+                    transform: `rotate(${rotation}deg)`,
+                    background: `conic-gradient(${WHEEL_COLORS.map((c, i) => `${c} ${i * 36}deg ${(i + 1) * 36}deg`).join(", ")})`,
+                  }}
+                >
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-full bg-gray-900 border-2 border-white/30 flex items-center justify-center">
+                      <Zap className="w-5 h-5 text-yellow-400" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {canSpin ? (
+              <div className="text-center">
+                <Button
+                  size="lg"
+                  onClick={handleSpin}
+                  className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8"
+                >
+                  <Zap className="w-5 h-5 mr-2" />
+                  Spin Now
+                </Button>
+                <p className="text-white/40 text-xs mt-2">Random topic — 5 questions — earn XP</p>
+              </div>
+            ) : (
+              <Card className="bg-white/5 border-white/10">
+                <CardContent className="py-6 text-center">
+                  <CheckCircle className="w-10 h-10 text-green-400 mx-auto mb-3" />
+                  <p className="text-white font-semibold">Already spun today!</p>
+                  {todayAttempt && (
+                    <p className="text-white/50 text-sm mt-1">
+                      Score: {todayAttempt.score}/{todayAttempt.total} · +{todayAttempt.xpEarned} XP
+                    </p>
+                  )}
+                  <p className="text-white/30 text-xs mt-2">Come back tomorrow for another spin</p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        )}
+
+        {phase === "spinning" && (
+          <div className="flex justify-center">
+            <div className="relative">
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2 z-10 w-0 h-0"
+                style={{ borderLeft: "10px solid transparent", borderRight: "10px solid transparent", borderTop: "20px solid #f59e0b" }} />
+              <div
+                className="w-56 h-56 rounded-full border-4 border-white/20 relative overflow-hidden"
+                style={{
+                  transition: "transform 2.5s cubic-bezier(0.17, 0.67, 0.12, 0.99)",
+                  transform: `rotate(${rotation}deg)`,
+                  background: `conic-gradient(${WHEEL_COLORS.map((c, i) => `${c} ${i * 36}deg ${(i + 1) * 36}deg`).join(", ")})`,
+                }}
+              >
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-full bg-gray-900 border-2 border-white/30 flex items-center justify-center">
+                    <Zap className="w-5 h-5 text-yellow-400 animate-spin" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {phase === "quiz" && questions[currentQ] && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between mb-2">
+              <Badge variant="outline" className="border-purple-500/50 text-purple-300">
+                {selectedTopic?.name}
+              </Badge>
+              <span className="text-white/50 text-sm">{currentQ + 1} / {questions.length}</span>
+            </div>
+            {/* Progress dots */}
+            <div className="flex gap-1.5 mb-4">
+              {questions.map((_, i) => (
+                <div key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${
+                  i < answers.length ? (answers[i] ? "bg-green-500" : "bg-red-500") :
+                  i === currentQ ? "bg-purple-500" : "bg-white/20"
+                }`} />
+              ))}
+            </div>
+
+            <Card className="bg-white/5 border-white/10">
+              <CardContent className="p-5">
+                <p className="text-white font-medium leading-relaxed">{questions[currentQ].question}</p>
+              </CardContent>
+            </Card>
+
+            <div className="space-y-2">
+              {(["A", "B", "C", "D"] as const).map((opt) => {
+                const text = questions[currentQ][`option${opt}`];
+                const isCorrect = opt === questions[currentQ].correctOption;
+                const isSelected = selected === opt;
+                let cls = "w-full text-left p-3.5 rounded-xl border text-sm font-medium transition-all ";
+                if (!selected) cls += "bg-white/5 border-white/10 text-white hover:bg-white/10 hover:border-purple-500/50";
+                else if (isCorrect) cls += "bg-green-500/20 border-green-500 text-green-300";
+                else if (isSelected) cls += "bg-red-500/20 border-red-500 text-red-300";
+                else cls += "bg-white/5 border-white/10 text-white/40";
+                return (
+                  <button key={opt} className={cls} onClick={() => handleAnswer(opt)} disabled={!!selected}>
+                    <span className="font-bold mr-2">{opt}.</span>{text}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {phase === "result" && (
+          <div className="space-y-4">
+            <Card className="bg-gradient-to-br from-purple-900/40 to-blue-900/40 border-purple-500/30">
+              <CardContent className="py-8 text-center">
+                <Trophy className="w-14 h-14 text-yellow-400 mx-auto mb-4" />
+                <h2 className="text-2xl font-bold text-white mb-1">
+                  {score}/{questions.length}
+                </h2>
+                <p className="text-white/60 mb-4">
+                  {selectedTopic?.name}
+                </p>
+                <div className="flex justify-center gap-1.5 mb-4">
+                  {answers.map((correct, i) => (
+                    correct
+                      ? <CheckCircle key={i} className="w-5 h-5 text-green-400" />
+                      : <XCircle key={i} className="w-5 h-5 text-red-400" />
+                  ))}
+                </div>
+                <Badge className="bg-yellow-500/20 text-yellow-300 border-yellow-500/30 text-sm px-3 py-1">
+                  +{score * 5 + 25} XP earned
+                </Badge>
+              </CardContent>
+            </Card>
+            <Button variant="outline" className="w-full" onClick={handleReset}>
+              <RotateCcw className="w-4 h-4 mr-2" />
+              Back (spin again tomorrow)
+            </Button>
+          </div>
+        )}
+      </div>
+    </AppLayout>
+  );
+}

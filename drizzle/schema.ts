@@ -366,10 +366,11 @@ export const battleRooms = mysqlTable("battle_rooms", {
   xpTransferred: int("xpTransferred").default(0).notNull(),
   expiresAt: timestamp("expiresAt").notNull(),
   startedAt: timestamp("startedAt"),
-  finishedAt: timestamp("finishedAt"),
+   finishedAt: timestamp("finishedAt"),
+  isAsync: boolean("isAsync").default(false).notNull(), // async mode: opponent has 24h to complete
+  asyncDeadline: timestamp("asyncDeadline"),            // deadline for opponent to finish
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
-
 export type BattleRoom = typeof battleRooms.$inferSelect;
 
 export const battleAnswers = mysqlTable("battle_answers", {
@@ -486,3 +487,112 @@ export const bossBattleScores = mysqlTable("boss_battle_scores", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 export type BossBattleScore = typeof bossBattleScores.$inferSelect;
+// ─── Feed Kudos ───────────────────────────────────────────────────────────────
+// Kudos given on user_activity feed items (like Strava kudos)
+export const feedKudos = mysqlTable("feed_kudos", {
+  id: int("id").autoincrement().primaryKey(),
+  activityId: int("activityId").notNull(), // references user_activity.id
+  fromUserId: int("fromUserId").notNull(),
+  reaction: mysqlEnum("reaction", ["fire", "strong", "brain"]).default("fire").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type FeedKudo = typeof feedKudos.$inferSelect;
+// ─── Topic Segment Leaderboard ────────────────────────────────────────────────
+// Weekly per-topic accuracy leaderboard (auto-updated on quiz completion)
+export const topicSegmentScores = mysqlTable("topic_segment_scores", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  topicId: int("topicId").notNull(),
+  weekStart: varchar("weekStart", { length: 10 }).notNull(), // YYYY-MM-DD (Monday)
+  totalQuestions: int("totalQuestions").default(0).notNull(),
+  correctAnswers: int("correctAnswers").default(0).notNull(),
+  accuracy: float("accuracy").default(0).notNull(), // 0-100
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type TopicSegmentScore = typeof topicSegmentScores.$inferSelect;
+// ─── Subject Mastery Crowns ───────────────────────────────────────────────────
+// Tracks per-subject mastery crown (≥80% accuracy over ≥50 questions)
+export const subjectMasteryCrowns = mysqlTable("subject_mastery_crowns", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  subjectId: int("subjectId").notNull(),
+  totalQuestions: int("totalQuestions").default(0).notNull(),
+  correctAnswers: int("correctAnswers").default(0).notNull(),
+  accuracy: float("accuracy").default(0).notNull(),
+  crowned: boolean("crowned").default(false).notNull(), // true when ≥80% over ≥50 q
+  crownedAt: timestamp("crownedAt"),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type SubjectMasteryCrown = typeof subjectMasteryCrowns.$inferSelect;
+// ─── Question Quality Ratings ─────────────────────────────────────────────────
+export const questionQualityRatings = mysqlTable("question_quality_ratings", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  questionId: int("questionId").notNull(),
+  rating: mysqlEnum("rating", ["up", "down"]).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type QuestionQualityRating = typeof questionQualityRatings.$inferSelect;
+// ─── Community Question Submissions ──────────────────────────────────────────
+export const communityQuestions = mysqlTable("community_questions", {
+  id: int("id").autoincrement().primaryKey(),
+  submittedBy: int("submittedBy").notNull(),
+  topicId: int("topicId").notNull(),
+  question: text("question").notNull(),
+  optionA: text("optionA").notNull(),
+  optionB: text("optionB").notNull(),
+  optionC: text("optionC").notNull(),
+  optionD: text("optionD").notNull(),
+  correctOption: mysqlEnum("correctOption", ["A", "B", "C", "D"]).notNull(),
+  explanation: text("explanation"),
+  upvotes: int("upvotes").default(0).notNull(),
+  downvotes: int("downvotes").default(0).notNull(),
+  status: mysqlEnum("status", ["pending", "approved", "rejected"]).default("pending").notNull(),
+  promotedToOfficial: boolean("promotedToOfficial").default(false).notNull(),
+  promotedAt: timestamp("promotedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type CommunityQuestion = typeof communityQuestions.$inferSelect;
+export const communityQuestionVotes = mysqlTable("community_question_votes", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  questionId: int("questionId").notNull(),
+  vote: mysqlEnum("vote", ["up", "down"]).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type CommunityQuestionVote = typeof communityQuestionVotes.$inferSelect;
+// ─── Personal Best per Topic ──────────────────────────────────────────────────
+// Already tracked in userTopicProgress.bestScore — no new table needed.
+// ─── Spin-the-Wheel Attempts ─────────────────────────────────────────────────
+export const spinWheelAttempts = mysqlTable("spin_wheel_attempts", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  topicId: int("topicId").notNull(),
+  attemptDate: varchar("attemptDate", { length: 10 }).notNull(), // YYYY-MM-DD
+  score: int("score").default(0).notNull(),
+  total: int("total").default(5).notNull(),
+  xpEarned: int("xpEarned").default(0).notNull(),
+  completedAt: timestamp("completedAt").defaultNow().notNull(),
+});
+export type SpinWheelAttempt = typeof spinWheelAttempts.$inferSelect;
+// ─── Async Battle Mode ────────────────────────────────────────────────────────
+// Extends battleRooms with async deadline; existing battleRooms.expiresAt is repurposed.
+// Add asyncDeadline column to battleRooms via migration.
+// ─── Monthly Wrapped ─────────────────────────────────────────────────────────
+// Cached monthly report cards (generated on demand or monthly cron)
+export const monthlyWrapped = mysqlTable("monthly_wrapped", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  month: varchar("month", { length: 7 }).notNull(), // YYYY-MM
+  totalQuestions: int("totalQuestions").default(0).notNull(),
+  totalFlashcards: int("totalFlashcards").default(0).notNull(),
+  totalXpEarned: int("totalXpEarned").default(0).notNull(),
+  totalBattles: int("totalBattles").default(0).notNull(),
+  battlesWon: int("battlesWon").default(0).notNull(),
+  badgesEarned: int("badgesEarned").default(0).notNull(),
+  longestStreak: int("longestStreak").default(0).notNull(),
+  subjectAccuracy: json("subjectAccuracy").$type<Record<string, number>>(),
+  topSubject: varchar("topSubject", { length: 128 }),
+  generatedAt: timestamp("generatedAt").defaultNow().notNull(),
+});
+export type MonthlyWrapped = typeof monthlyWrapped.$inferSelect;

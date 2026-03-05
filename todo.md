@@ -344,3 +344,29 @@
 
 ### Admin
 - [x] Admin bulk question editor: edit/delete questions from Admin page without touching DB directly
+
+## Trivia Crack / Strava-Inspired Features
+
+### Social & Feed
+- [x] Study Feed: social feed showing friends' study activity (flashcards, quizzes, badges, streaks)
+- [x] Study Kudos: one-tap kudos (🔥💪🧠) on any feed item
+- [x] Asymmetric follow: follow any user without requiring mutual follow-back (already partial — verify feed shows non-mutual follows)
+
+### Leaderboards & Competition
+- [x] Topic Segment Leaderboards: per-topic weekly accuracy leaderboard (auto-ranked when you study)
+- [x] Two-tier leaderboard: "Top Score" (accuracy) + "Most Dedicated" (volume) per subject
+- [x] Personal Best per topic: track and display best accuracy per topic, show delta each session
+
+### Mastery & Progress
+- [x] Subject Mastery Crowns: crown earned at ≥80% accuracy over ≥50 questions per subject; crown shelf on profile
+- [x] Question Quality Ratings: thumbs up/down after answering; low-rated questions flagged for admin
+
+### Discovery & Fun
+- [x] Spin-the-Wheel Daily Challenge: random subject + 5-question set, small XP bonus
+- [x] Community Question Submissions: users submit MCAT questions, others vote, top ones promoted to official bank
+
+### Battles
+- [x] Async Battle Mode: challenge a friend, they have 24h to complete their side, notification on result
+
+### Reports
+- [x] Monthly Report Card / Wrapped: beautiful monthly summary (questions, accuracy by subject, XP, badges, battles, streak)

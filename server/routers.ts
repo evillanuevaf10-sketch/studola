@@ -156,6 +156,27 @@ import {
   checkPerfectWeekBadge,
   checkOnFireBadge,
   getLeaderboardWithActivity,
+  giveKudo,
+  getKudosForActivities,
+  getSocialFeed,
+  updateTopicSegmentScore,
+  getTopicSegmentLeaderboard,
+  updateSubjectMasteryCrown,
+  getUserMasteryCrowns,
+  rateQuestion,
+  getQuestionRatingSummary,
+  submitCommunityQuestion,
+  getCommunityQuestions,
+  voteCommunityQuestion,
+  reviewCommunityQuestion,
+  getMyCommunitySubmissions,
+  getSpinWheelStatus,
+  recordSpinWheelAttempt,
+  getRandomTopicForSpin,
+  getTopicPersonalBest,
+  getSubjectTwoTierLeaderboard,
+  generateMonthlyWrapped,
+  getMonthlyWrapped,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -811,6 +832,60 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       if (!user) return [];
       return getUserBattles(user.id);
     }),
+    // Create an async challenge (opponent has 24h to complete)
+    createAsync: protectedProcedure
+      .input(z.object({ topicId: z.number(), xpWager: z.number().min(0).max(500), opponentUsername: z.string().optional() }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
+        if (user.xp < input.xpWager) throw new TRPCError({ code: "BAD_REQUEST", message: "Not enough XP" });
+        const allQ = await getQuizQuestionsByTopic(input.topicId);
+        if (allQ.length < 5) throw new TRPCError({ code: "BAD_REQUEST", message: "Not enough questions for this topic" });
+        const shuffled = [...allQ].sort(() => Math.random() - 0.5).slice(0, 10);
+        const questionIds = shuffled.map((q) => q.id);
+        const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+        const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24h deadline
+        const battle = await createBattleRoom(user.id, input.topicId, input.xpWager, questionIds, code, expiresAt);
+        // Mark as async
+        const db = await (await import("./db")).getDb();
+        if (db) {
+          const { battleRooms } = await import("../drizzle/schema");
+          const { eq } = await import("drizzle-orm");
+          await db.update(battleRooms).set({ isAsync: true, asyncDeadline: expiresAt }).where(eq(battleRooms.id, battle.id));
+        }
+        return { battleId: battle.id, code, expiresAt, shareUrl: `/battles/async/${battle.id}?code=${code}` };
+      }),
+    // Get pending async challenges for the current user
+    pendingAsync: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return [];
+      const db = await (await import("./db")).getDb();
+      if (!db) return [];
+      const { battleRooms, users } = await import("../drizzle/schema");
+      const { eq, and, or, ne, isNull } = await import("drizzle-orm");
+      const rows = await db.select({
+        id: battleRooms.id,
+        code: battleRooms.code,
+        topicId: battleRooms.topicId,
+        xpWager: battleRooms.xpWager,
+        status: battleRooms.status,
+        asyncDeadline: battleRooms.asyncDeadline,
+        challengerName: users.name,
+        challengerId: battleRooms.challengerId,
+        challengedId: battleRooms.challengedId,
+      }).from(battleRooms)
+        .innerJoin(users, eq(users.id, battleRooms.challengerId))
+        .where(and(
+          eq(battleRooms.isAsync, true),
+          or(
+            eq(battleRooms.challengerId, user.id),
+            eq(battleRooms.challengedId, user.id)
+          )
+        ))
+        .orderBy((await import("drizzle-orm")).desc(battleRooms.createdAt))
+        .limit(20);
+      return rows;
+    }),
   }),
   admin: router({
     // Get today's daily challenge seed info
@@ -1443,6 +1518,184 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         if (!me || me.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
         await deleteQuestion(input.id);
         return { success: true };
+      }),
+  }),
+
+  // ── Social Feed ──────────────────────────────────────────────────────────────
+  feed: router({
+    list: protectedProcedure
+      .input(z.object({ limit: z.number().default(30) }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const activities = await getSocialFeed(me.id, input.limit);
+        const activityIds = activities.map(a => a.id);
+        const kudosMap = await getKudosForActivities(activityIds, me.id);
+        return activities.map(a => ({ ...a, kudos: kudosMap[a.id] ?? { fire: 0, strong: 0, brain: 0, myReaction: null } }));
+      }),
+    giveKudo: protectedProcedure
+      .input(z.object({ activityId: z.number(), reaction: z.enum(["fire", "strong", "brain"]) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return giveKudo(input.activityId, me.id, input.reaction);
+      }),
+  }),
+
+  // ── Topic Segment Leaderboard ─────────────────────────────────────────────
+  segments: router({
+    leaderboard: publicProcedure
+      .input(z.object({ topicId: z.number(), limit: z.number().default(10) }))
+      .query(async ({ input }) => getTopicSegmentLeaderboard(input.topicId, input.limit)),
+  }),
+
+  // ── Subject Mastery Crowns ────────────────────────────────────────────────
+  crowns: router({
+    mine: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getUserMasteryCrowns(me.id);
+    }),
+    forUser: publicProcedure
+      .input(z.object({ userId: z.number() }))
+      .query(async ({ input }) => getUserMasteryCrowns(input.userId)),
+  }),
+
+  // ── Question Quality Ratings ──────────────────────────────────────────────
+  questionRatings: router({
+    rate: protectedProcedure
+      .input(z.object({ questionId: z.number(), rating: z.enum(["up", "down"]) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return rateQuestion(me.id, input.questionId, input.rating);
+      }),
+    summary: publicProcedure
+      .input(z.object({ questionId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = ctx.user ? await getUserByOpenId(ctx.user.openId) : null;
+        return getQuestionRatingSummary(input.questionId, me?.id);
+      }),
+  }),
+
+  // ── Community Question Submissions ────────────────────────────────────────
+  communityQuestions: router({
+    submit: protectedProcedure
+      .input(z.object({
+        topicId: z.number(),
+        question: z.string().min(10),
+        optionA: z.string().min(1),
+        optionB: z.string().min(1),
+        optionC: z.string().min(1),
+        optionD: z.string().min(1),
+        correctOption: z.enum(["A", "B", "C", "D"]),
+        explanation: z.string().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const id = await submitCommunityQuestion({ submittedBy: me.id, ...input });
+        return { id };
+      }),
+    list: publicProcedure
+      .input(z.object({
+        topicId: z.number().optional(),
+        status: z.enum(["pending", "approved", "rejected"]).default("pending"),
+      }))
+      .query(async ({ input }) => getCommunityQuestions(input.topicId, input.status)),
+    vote: protectedProcedure
+      .input(z.object({ questionId: z.number(), vote: z.enum(["up", "down"]) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await voteCommunityQuestion(me.id, input.questionId, input.vote);
+        return { success: true };
+      }),
+    review: protectedProcedure
+      .input(z.object({ questionId: z.number(), action: z.enum(["approve", "reject"]) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me || me.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        await reviewCommunityQuestion(input.questionId, input.action);
+        return { success: true };
+      }),
+    mySubmissions: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getMyCommunitySubmissions(me.id);
+    }),
+    adminList: protectedProcedure
+      .input(z.object({ status: z.enum(["pending", "approved", "rejected"]).default("pending") }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me || me.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        return getCommunityQuestions(undefined, input.status);
+      }),
+  }),
+
+  // ── Spin-the-Wheel ────────────────────────────────────────────────────────
+  spinWheel: router({
+    status: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const status = await getSpinWheelStatus(me.id);
+      const randomTopic = await getRandomTopicForSpin();
+      return { ...status, randomTopic };
+    }),
+    getQuestions: protectedProcedure
+      .input(z.object({ topicId: z.number() }))
+      .query(async ({ input }) => {
+        const qs = await getQuizQuestionsByTopic(input.topicId);
+        // Pick 5 random questions
+        const shuffled = [...qs].sort(() => Math.random() - 0.5).slice(0, 5);
+        return shuffled;
+      }),
+    complete: protectedProcedure
+      .input(z.object({ topicId: z.number(), score: z.number(), total: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const xpEarned = input.score * 5 + 25; // 5 XP per correct + 25 bonus
+        await recordSpinWheelAttempt(me.id, input.topicId, input.score, input.total, xpEarned);
+        await addXPWithCombo(me.id, xpEarned, true);
+        await logActivity(me.id, "spin_wheel", { topicId: input.topicId, score: input.score, total: input.total });
+        return { xpEarned };
+      }),
+  }),
+
+  // ── Personal Best per Topic ───────────────────────────────────────────────
+  personalBest: router({
+    forTopic: protectedProcedure
+      .input(z.object({ topicId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getTopicPersonalBest(me.id, input.topicId);
+      }),
+  }),
+
+  // ── Two-tier Subject Leaderboard ──────────────────────────────────────────
+  subjectLeaderboard: router({
+    twoTier: publicProcedure
+      .input(z.object({ subjectId: z.number() }))
+      .query(async ({ input }) => getSubjectTwoTierLeaderboard(input.subjectId)),
+  }),
+
+  // ── Monthly Wrapped ───────────────────────────────────────────────────────
+  wrapped: router({
+    generate: protectedProcedure
+      .input(z.object({ month: z.string().optional() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return generateMonthlyWrapped(me.id, input.month);
+      }),
+    get: protectedProcedure
+      .input(z.object({ month: z.string().optional() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getMonthlyWrapped(me.id, input.month);
       }),
   }),
 });

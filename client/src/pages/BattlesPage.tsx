@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Swords, Trophy, Clock, Zap, Copy, Users, ChevronRight, ArrowLeft, CheckCircle, XCircle } from "lucide-react";
+import { Swords, Trophy, Clock, Zap, Copy, Users, ChevronRight, ArrowLeft, CheckCircle, XCircle, Timer, Share2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type BattleView = "lobby" | "create" | "waiting" | "battle" | "result";
@@ -44,6 +44,10 @@ export default function BattlesPage() {
   const createBattle = trpc.battles.create.useMutation();
   const joinBattle = trpc.battles.join.useMutation();
   const submitAnswer = trpc.battles.answer.useMutation();
+  const createAsync = trpc.battles.createAsync.useMutation();
+  const { data: pendingAsync } = trpc.battles.pendingAsync.useQuery();
+  const [asyncView, setAsyncView] = useState(false);
+  const [asyncResult, setAsyncResult] = useState<{ battleId: number; code: string; expiresAt: Date; shareUrl: string } | null>(null);
 
   // Watch for battle state changes
   useEffect(() => {
@@ -191,8 +195,21 @@ export default function BattlesPage() {
                   <Swords className="w-6 h-6 text-teal-600" />
                 </div>
                 <div>
-                  <p className="font-semibold text-foreground">Create Challenge</p>
-                  <p className="text-xs text-muted-foreground">Pick a topic, set XP wager, share code</p>
+                  <p className="font-semibold text-foreground">Live Battle</p>
+                  <p className="text-xs text-muted-foreground">Both players online at the same time</p>
+                </div>
+                <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
+              </CardContent>
+            </Card>
+
+            <Card className="cursor-pointer hover:shadow-md transition-shadow border-2 hover:border-purple-400" onClick={() => setAsyncView(true)}>
+              <CardContent className="p-5 flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center">
+                  <Timer className="w-6 h-6 text-purple-600" />
+                </div>
+                <div>
+                  <p className="font-semibold text-foreground">Async Challenge</p>
+                  <p className="text-xs text-muted-foreground">Send a challenge — opponent has 24h to respond</p>
                 </div>
                 <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
               </CardContent>
@@ -301,11 +318,112 @@ export default function BattlesPage() {
             </div>
           )}
 
+          {/* Pending async challenges */}
+          {pendingAsync && pendingAsync.length > 0 && (
+            <div>
+              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Async Challenges</h2>
+              <div className="space-y-2">
+                {pendingAsync.map((b) => {
+                  const deadline = b.asyncDeadline ? new Date(b.asyncDeadline) : null;
+                  const hoursLeft = deadline ? Math.max(0, Math.round((deadline.getTime() - Date.now()) / 3600000)) : null;
+                  return (
+                    <Card key={b.id} className="border border-purple-200">
+                      <CardContent className="p-4 flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center">
+                          <Timer className="w-4 h-4 text-purple-600" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-sm text-foreground truncate">
+                            {b.challengerName} sent a challenge
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {hoursLeft !== null ? `${hoursLeft}h remaining` : "Expired"} · {b.xpWager} XP wager
+                          </p>
+                        </div>
+                        <Badge variant="outline" className="text-purple-600 border-purple-300 text-xs">
+                          {b.status === "waiting" ? "Pending" : b.status === "active" ? "In Progress" : "Finished"}
+                        </Badge>
+                        {(b.status === "waiting" || b.status === "active") && (
+                          <Button size="sm" className="bg-purple-600 hover:bg-purple-700 text-white"
+                            onClick={() => { setBattleId(b.id); setView(b.status === "waiting" ? "waiting" : "battle"); }}
+                          >
+                            Play
+                          </Button>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {(!myBattles || myBattles.length === 0) && (!openBattles || openBattles.length === 0) && (
             <div className="text-center py-12 text-muted-foreground">
               <Swords className="w-12 h-12 mx-auto mb-3 opacity-20" />
               <p className="font-medium">No battles yet</p>
-              <p className="text-sm mt-1">Create a challenge and share the code with a classmate!</p>
+              <p className="text-sm mt-1">Create a live challenge or send an async challenge to a classmate!</p>
+            </div>
+          )}
+
+          {/* Async challenge creation panel */}
+          {asyncView && (
+            <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl">
+                {asyncResult ? (
+                  <div className="text-center space-y-4">
+                    <div className="w-16 h-16 rounded-full bg-purple-100 flex items-center justify-center mx-auto">
+                      <Share2 className="w-8 h-8 text-purple-600" />
+                    </div>
+                    <h3 className="text-xl font-bold text-foreground">Challenge Created!</h3>
+                    <p className="text-sm text-muted-foreground">Share this code with your opponent. They have 24 hours to complete it.</p>
+                    <div className="bg-slate-50 rounded-xl p-4 flex items-center justify-between">
+                      <span className="text-2xl font-mono font-bold tracking-widest text-foreground">{asyncResult.code}</span>
+                      <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(asyncResult.code); toast.success("Code copied!"); }}>
+                        <Copy className="w-4 h-4" />
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">Expires: {new Date(asyncResult.expiresAt).toLocaleString()}</p>
+                    <Button className="w-full" onClick={() => { setAsyncView(false); setAsyncResult(null); }}>Done</Button>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-bold text-foreground">Send Async Challenge</h3>
+                      <button onClick={() => setAsyncView(false)} className="text-muted-foreground hover:text-foreground">×</button>
+                    </div>
+                    <p className="text-sm text-muted-foreground">Pick a topic and XP wager. Your opponent has 24h to complete their side.</p>
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-sm font-medium text-foreground mb-1 block">Topic</label>
+                        <TopicPicker selectedTopicId={selectedTopicId} onSelect={setSelectedTopicId} />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-foreground mb-1 block">XP Wager: {xpWager}</label>
+                        <input type="range" min={0} max={200} step={10} value={xpWager}
+                          onChange={(e) => setXpWager(Number(e.target.value))}
+                          className="w-full"
+                        />
+                      </div>
+                    </div>
+                    <Button
+                      className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+                      disabled={!selectedTopicId || createAsync.isPending}
+                      onClick={async () => {
+                        if (!selectedTopicId) return;
+                        try {
+                          const result = await createAsync.mutateAsync({ topicId: selectedTopicId, xpWager });
+                          setAsyncResult(result);
+                        } catch (e: unknown) {
+                          toast.error(e instanceof Error ? e.message : "Failed to create challenge");
+                        }
+                      }}
+                    >
+                      {createAsync.isPending ? "Creating..." : "Create & Get Code"}
+                    </Button>
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>

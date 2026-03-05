@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
 import { useState } from "react";
-import { ArrowLeft, CheckCircle, XCircle, Star, Trophy, RotateCcw, ChevronRight } from "lucide-react";
+import { ArrowLeft, CheckCircle, XCircle, Star, Trophy, RotateCcw, ChevronRight, ThumbsUp, ThumbsDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -20,6 +20,8 @@ export default function QuizPage() {
   const { data: topic } = trpc.topics.byId.useQuery({ topicId });
   const submitQuiz = trpc.quiz.submit.useMutation();
   const utils = trpc.useUtils();
+  const rateQuestion = trpc.questionRatings.rate.useMutation();
+  const [ratedQuestions, setRatedQuestions] = useState<Record<number, "up" | "down">>({});
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -302,6 +304,38 @@ export default function QuizPage() {
           <div className="rounded-xl border border-blue-200 bg-blue-50 p-5 mb-5">
             <p className="text-sm font-semibold text-blue-700 mb-2">Explanation</p>
             <p className="text-sm text-foreground leading-relaxed">{currentQuestion.explanation}</p>
+          </div>
+        )}
+        {/* Question quality rating */}
+        {showExplanation && currentQuestion && (
+          <div className="flex items-center gap-2 mb-4 text-xs text-muted-foreground">
+            <span>Rate this question:</span>
+            <button
+              onClick={() => {
+                rateQuestion.mutate({ questionId: currentQuestion.id, rating: "up" });
+                setRatedQuestions(r => ({ ...r, [currentQuestion.id]: "up" }));
+              }}
+              className={`flex items-center gap-1 px-2 py-1 rounded-lg border transition-colors ${
+                ratedQuestions[currentQuestion.id] === "up"
+                  ? "bg-green-100 border-green-300 text-green-700"
+                  : "bg-white border-border hover:border-green-300 text-muted-foreground"
+              }`}
+            >
+              <ThumbsUp className="w-3.5 h-3.5" /> Good
+            </button>
+            <button
+              onClick={() => {
+                rateQuestion.mutate({ questionId: currentQuestion.id, rating: "down" });
+                setRatedQuestions(r => ({ ...r, [currentQuestion.id]: "down" }));
+              }}
+              className={`flex items-center gap-1 px-2 py-1 rounded-lg border transition-colors ${
+                ratedQuestions[currentQuestion.id] === "down"
+                  ? "bg-red-100 border-red-300 text-red-700"
+                  : "bg-white border-border hover:border-red-300 text-muted-foreground"
+              }`}
+            >
+              <ThumbsDown className="w-3.5 h-3.5" /> Confusing
+            </button>
           </div>
         )}
 
