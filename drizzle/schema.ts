@@ -60,9 +60,20 @@ export const studyGroups = mysqlTable("study_groups", {
   inviteToken: varchar("inviteToken", { length: 64 }),
   isPublic: boolean("isPublic").default(false).notNull(),
   maxMembers: int("maxMembers").default(10).notNull(),
+  pinnedMessage: text("pinnedMessage"),
+  pinnedAt: timestamp("pinnedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 export type StudyGroup = typeof studyGroups.$inferSelect;
+export const groupSessions = mysqlTable("group_sessions", {
+  id: int("id").autoincrement().primaryKey(),
+  groupId: int("groupId").notNull(),
+  startedBy: int("startedBy").notNull(),
+  durationMinutes: int("durationMinutes").default(25).notNull(),
+  startedAt: timestamp("startedAt").defaultNow().notNull(),
+  endedAt: timestamp("endedAt"),
+});
+export type GroupSession = typeof groupSessions.$inferSelect;
 
 export const groupMembers = mysqlTable("group_members", {
   id: int("id").autoincrement().primaryKey(),

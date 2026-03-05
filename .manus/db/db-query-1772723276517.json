@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE `group_sessions` (\n  `id` int AUTO_INCREMENT NOT NULL,\n  `groupId` int NOT NULL,\n  `startedBy` int NOT NULL,\n  `durationMinutes` int NOT NULL DEFAULT 25,\n  `startedAt` timestamp NOT NULL DEFAULT (now()),\n  `endedAt` timestamp,\n  CONSTRAINT `group_sessions_id` PRIMARY KEY(`id`)\n);\nALTER TABLE `study_groups` ADD `pinnedMessage` text;\nALTER TABLE `study_groups` ADD `pinnedAt` timestamp;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute CREATE TABLE `group_sessions` (\n  `id` int AUTO_INCREMENT NOT NULL,\n  `groupId` int NOT NULL,\n  `startedBy` int NOT NULL,\n  `durationMinutes` int NOT NULL DEFAULT 25,\n  `startedAt` timestamp NOT NULL DEFAULT (now()),\n  `endedAt` timestamp,\n  CONSTRAINT `group_sessions_id` PRIMARY KEY(`id`)\n);\nALTER TABLE `study_groups` ADD `pinnedMessage` text;\nALTER TABLE `study_groups` ADD `pinnedAt` timestamp;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 616
+}

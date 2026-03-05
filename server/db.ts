@@ -24,6 +24,7 @@ import {
   studyGroups,
   groupMembers,
   groupMessages,
+  groupSessions,
   userActivity,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
@@ -1471,4 +1472,52 @@ export async function getFollowSuggestions(userId: number, limit = 5) {
     instagramHandle: users.instagramHandle,
   }).from(users).where(inArray(users.id, candidateIds)).orderBy(desc(users.xp));
   return result;
+}
+
+// ─── Group Announcements ───────────────────────────────────────────────────────
+export async function pinGroupAnnouncement(groupId: number, message: string) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(studyGroups)
+    .set({ pinnedMessage: message, pinnedAt: new Date() })
+    .where(eq(studyGroups.id, groupId));
+}
+
+export async function unpinGroupAnnouncement(groupId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(studyGroups)
+    .set({ pinnedMessage: null, pinnedAt: null })
+    .where(eq(studyGroups.id, groupId));
+}
+
+// ─── Group Pomodoro Sessions ───────────────────────────────────────────────────
+export async function startGroupSession(groupId: number, userId: number, durationMinutes: number) {
+  const db = await getDb();
+  if (!db) return null;
+  // End any existing active session first
+  await db.update(groupSessions)
+    .set({ endedAt: new Date() })
+    .where(and(eq(groupSessions.groupId, groupId), sql`${groupSessions.endedAt} IS NULL`));
+  const [result] = await db.insert(groupSessions)
+    .values({ groupId, startedBy: userId, durationMinutes });
+  return (result as any).insertId as number;
+}
+
+export async function endGroupSession(groupId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(groupSessions)
+    .set({ endedAt: new Date() })
+    .where(and(eq(groupSessions.groupId, groupId), sql`${groupSessions.endedAt} IS NULL`));
+}
+
+export async function getActiveGroupSession(groupId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db.select().from(groupSessions)
+    .where(and(eq(groupSessions.groupId, groupId), sql`${groupSessions.endedAt} IS NULL`))
+    .orderBy(desc(groupSessions.startedAt))
+    .limit(1);
+  return rows[0] ?? null;
 }

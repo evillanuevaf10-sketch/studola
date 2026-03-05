@@ -102,6 +102,11 @@ import {
   joinByToken,
   browsePublicGroups,
   updateGroupSettings,
+  pinGroupAnnouncement,
+  unpinGroupAnnouncement,
+  startGroupSession,
+  endGroupSession,
+  getActiveGroupSession,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -947,6 +952,57 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const isMember = await isGroupMember(input.groupId, me.id);
         if (!isMember) throw new Error("Not a member of this group");
         await sendGroupMessage(input.groupId, me.id, input.content);
+        return { success: true };
+      }),
+    pinAnnouncement: protectedProcedure
+      .input(z.object({ groupId: z.number(), message: z.string().min(1).max(500) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const detail = await getGroupDetail(input.groupId);
+        const isOwner = detail?.members?.some((m: any) => m.userId === me.id && m.role === "owner");
+        if (!isOwner) throw new TRPCError({ code: "FORBIDDEN", message: "Only the group owner can pin announcements" });
+        await pinGroupAnnouncement(input.groupId, input.message);
+        return { success: true };
+      }),
+    unpinAnnouncement: protectedProcedure
+      .input(z.object({ groupId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const detail = await getGroupDetail(input.groupId);
+        const isOwner = detail?.members?.some((m: any) => m.userId === me.id && m.role === "owner");
+        if (!isOwner) throw new TRPCError({ code: "FORBIDDEN", message: "Only the group owner can unpin announcements" });
+        await unpinGroupAnnouncement(input.groupId);
+        return { success: true };
+      }),
+    activeSession: protectedProcedure
+      .input(z.object({ groupId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getActiveGroupSession(input.groupId);
+      }),
+    startSession: protectedProcedure
+      .input(z.object({ groupId: z.number(), durationMinutes: z.number().min(5).max(60).default(25) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const detail = await getGroupDetail(input.groupId);
+        const isOwner = detail?.members?.some((m: any) => m.userId === me.id && m.role === "owner");
+        if (!isOwner) throw new TRPCError({ code: "FORBIDDEN", message: "Only the group owner can start a session" });
+        const sessionId = await startGroupSession(input.groupId, me.id, input.durationMinutes);
+        return { sessionId };
+      }),
+    endSession: protectedProcedure
+      .input(z.object({ groupId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const detail = await getGroupDetail(input.groupId);
+        const isOwner = detail?.members?.some((m: any) => m.userId === me.id && m.role === "owner");
+        if (!isOwner) throw new TRPCError({ code: "FORBIDDEN", message: "Only the group owner can end a session" });
+        await endGroupSession(input.groupId);
         return { success: true };
       }),
   }),

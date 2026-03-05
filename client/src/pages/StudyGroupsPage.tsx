@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { useState, useRef, useEffect } from "react";
-import { Users, Plus, MessageCircle, Trophy, ArrowLeft, Send, Crown, LogOut, Flame, Zap, Link2, Globe, Lock, Settings, Copy, Check } from "lucide-react";
+import { Users, Plus, MessageCircle, Trophy, ArrowLeft, Send, Crown, LogOut, Flame, Zap, Link2, Globe, Lock, Settings, Copy, Check, Pin, PinOff, Timer, TimerOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -29,9 +29,19 @@ export default function StudyGroupsPage() {
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [settingsPublic, setSettingsPublic] = useState(false);
   const [settingsMax, setSettingsMax] = useState(10);
+  const [pinInput, setPinInput] = useState("");
+  const [pinEditing, setPinEditing] = useState(false);
+  const [sessionDuration, setSessionDuration] = useState(25);
+  const [now, setNow] = useState(Date.now());
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const utils = trpc.useUtils();
+
+  // Tick every second for Pomodoro countdown
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   const { data: groups, isLoading: loadingGroups } = trpc.studyGroups.list.useQuery(undefined, { enabled: !!user });
   const { data: publicGroups, isLoading: loadingPublic } = trpc.studyGroups.browse.useQuery(undefined, { enabled: view === "browse" });
@@ -43,14 +53,31 @@ export default function StudyGroupsPage() {
     { groupId: selectedGroupId! },
     { enabled: !!selectedGroupId && view === "chat" && !!user, refetchInterval: 3000 }
   );
+  const { data: activeSession, refetch: refetchSession } = trpc.studyGroups.activeSession.useQuery(
+    { groupId: selectedGroupId! },
+    { enabled: !!selectedGroupId && !!user, refetchInterval: 5000 }
+  );
 
   // Sync settings state when detail loads
   useEffect(() => {
     if (detail) {
       setSettingsPublic(detail.isPublic ?? false);
       setSettingsMax(detail.maxMembers ?? 10);
+      if (detail.pinnedMessage) setPinInput(detail.pinnedMessage);
     }
   }, [detail]);
+
+  // Compute Pomodoro countdown
+  const pomodoroSecondsLeft = (() => {
+    if (!activeSession) return null;
+    const elapsed = Math.floor((now - new Date(activeSession.startedAt).getTime()) / 1000);
+    const total = activeSession.durationMinutes * 60;
+    return Math.max(0, total - elapsed);
+  })();
+  const pomodoroFinished = pomodoroSecondsLeft === 0;
+  const pomodoroDisplay = pomodoroSecondsLeft != null
+    ? `${String(Math.floor(pomodoroSecondsLeft / 60)).padStart(2, "0")}:${String(pomodoroSecondsLeft % 60).padStart(2, "0")}`
+    : null;
 
   const createGroup = trpc.studyGroups.create.useMutation({
     onSuccess: () => {
@@ -108,6 +135,40 @@ export default function StudyGroupsPage() {
       setSelectedGroupId(vars.groupId);
       setView("chat");
       toast.success("Joined group!");
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const pinAnnouncement = trpc.studyGroups.pinAnnouncement.useMutation({
+    onSuccess: () => {
+      utils.studyGroups.detail.invalidate({ groupId: selectedGroupId! });
+      setPinEditing(false);
+      setPinInput("");
+      toast.success("Announcement pinned!");
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const unpinAnnouncement = trpc.studyGroups.unpinAnnouncement.useMutation({
+    onSuccess: () => {
+      utils.studyGroups.detail.invalidate({ groupId: selectedGroupId! });
+      toast.success("Announcement unpinned");
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const startSession = trpc.studyGroups.startSession.useMutation({
+    onSuccess: () => {
+      refetchSession();
+      toast.success(`${sessionDuration}-min study session started!`);
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const endSession = trpc.studyGroups.endSession.useMutation({
+    onSuccess: () => {
+      refetchSession();
+      toast.success("Session ended");
     },
     onError: (e) => toast.error(e.message),
   });
@@ -426,6 +487,52 @@ export default function StudyGroupsPage() {
           </div>
         )}
 
+        {/* Pomodoro Timer Banner */}
+        {view === "chat" && pomodoroDisplay && (
+          <div className={cn(
+            "flex items-center gap-3 px-4 py-2.5 rounded-xl mb-3 flex-shrink-0 border",
+            pomodoroFinished
+              ? "bg-green-50 border-green-200 text-green-700"
+              : "bg-violet-50 border-violet-200 text-violet-700"
+          )}>
+            <Timer className="w-4 h-4 flex-shrink-0" />
+            <div className="flex-1">
+              <p className="text-xs font-semibold">
+                {pomodoroFinished ? "⏰ Session complete!" : `Study session · ${activeSession?.durationMinutes}min`}
+              </p>
+              {!pomodoroFinished && (
+                <p className="text-xl font-mono font-bold tracking-widest">{pomodoroDisplay}</p>
+              )}
+            </div>
+            {isOwner && (
+              <button
+                onClick={() => endSession.mutate({ groupId: selectedGroupId! })}
+                className="text-xs font-semibold underline opacity-70 hover:opacity-100"
+                disabled={endSession.isPending}
+              >
+                End
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Pinned Announcement Banner */}
+        {view === "chat" && detail?.pinnedMessage && (
+          <div className="flex items-start gap-2.5 px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl mb-3 flex-shrink-0">
+            <Pin className="w-3.5 h-3.5 text-amber-500 flex-shrink-0 mt-0.5" />
+            <p className="text-xs text-amber-800 flex-1 leading-relaxed">{detail.pinnedMessage}</p>
+            {isOwner && (
+              <button
+                onClick={() => unpinAnnouncement.mutate({ groupId: selectedGroupId! })}
+                className="text-amber-400 hover:text-amber-600 flex-shrink-0"
+                title="Unpin"
+              >
+                <PinOff className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Chat View */}
         {view === "chat" && (
           <>
@@ -543,6 +650,96 @@ export default function StudyGroupsPage() {
                   {copiedInvite ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copiedInvite ? "Copied!" : "Copy Invite Link"}
                 </Button>
+              </div>
+
+              {/* Pinned Announcement */}
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-2">
+                <div className="flex items-center gap-1.5">
+                  <Pin className="w-3.5 h-3.5 text-amber-500" />
+                  <p className="text-xs font-semibold text-amber-700">Pinned Announcement</p>
+                </div>
+                {!pinEditing && detail?.pinnedMessage ? (
+                  <div className="space-y-2">
+                    <p className="text-xs text-amber-800 leading-relaxed">{detail.pinnedMessage}</p>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" className="text-xs rounded-xl bg-white" onClick={() => setPinEditing(true)}>
+                        Edit
+                      </Button>
+                      <Button size="sm" variant="outline" className="text-xs rounded-xl bg-white text-red-500 border-red-200" onClick={() => unpinAnnouncement.mutate({ groupId: selectedGroupId! })} disabled={unpinAnnouncement.isPending}>
+                        Remove
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <textarea
+                      value={pinInput}
+                      onChange={(e) => setPinInput(e.target.value)}
+                      placeholder="Write an announcement for the group…"
+                      maxLength={500}
+                      rows={3}
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-amber-300 bg-white resize-none focus:outline-none focus:ring-2 focus:ring-amber-400"
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        className="bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs gap-1.5"
+                        disabled={!pinInput.trim() || pinAnnouncement.isPending}
+                        onClick={() => pinAnnouncement.mutate({ groupId: selectedGroupId!, message: pinInput.trim() })}
+                      >
+                        <Pin className="w-3 h-3" /> Pin
+                      </Button>
+                      {pinEditing && (
+                        <Button size="sm" variant="outline" className="text-xs rounded-xl bg-white" onClick={() => setPinEditing(false)}>Cancel</Button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Pomodoro Session */}
+              <div className="p-3 bg-violet-50 border border-violet-200 rounded-xl space-y-2">
+                <div className="flex items-center gap-1.5">
+                  <Timer className="w-3.5 h-3.5 text-violet-500" />
+                  <p className="text-xs font-semibold text-violet-700">Study Session Timer</p>
+                </div>
+                {activeSession && pomodoroSecondsLeft !== null && pomodoroSecondsLeft > 0 ? (
+                  <div className="space-y-2">
+                    <p className="text-2xl font-mono font-bold text-violet-700 tracking-widest">{pomodoroDisplay}</p>
+                    <p className="text-xs text-violet-600">{activeSession.durationMinutes}-min session in progress</p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-xs rounded-xl bg-white text-red-500 border-red-200 gap-1.5"
+                      onClick={() => endSession.mutate({ groupId: selectedGroupId! })}
+                      disabled={endSession.isPending}
+                    >
+                      <TimerOff className="w-3 h-3" /> End Session
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Label className="text-xs font-semibold text-violet-700 whitespace-nowrap">Duration (min)</Label>
+                      <Input
+                        type="number"
+                        min={5}
+                        max={60}
+                        value={sessionDuration}
+                        onChange={(e) => setSessionDuration(Math.min(60, Math.max(5, Number(e.target.value))))}
+                        className="rounded-xl w-20 text-xs h-8"
+                      />
+                    </div>
+                    <Button
+                      size="sm"
+                      className="bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs gap-1.5"
+                      onClick={() => startSession.mutate({ groupId: selectedGroupId!, durationMinutes: sessionDuration })}
+                      disabled={startSession.isPending}
+                    >
+                      <Timer className="w-3 h-3" /> Start Session
+                    </Button>
+                  </div>
+                )}
               </div>
 
               {/* Public toggle */}

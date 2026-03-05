@@ -277,3 +277,14 @@
 - [x] StudyGroupsPage: Browse tab showing public groups with join button
 - [x] StudyGroupsPage: /groups/join?token=... route that auto-joins and redirects
 - [x] StudyGroupsPage: group settings (toggle public/private, set max members) for owner
+
+## Group Features v2
+- [x] DB: add pinnedMessage + pinnedAt columns to study_groups + migration
+- [x] DB: add group_sessions table (groupId, startedAt, durationMinutes, startedBy) + migration
+- [x] Backend: pinAnnouncement procedure (owner only — sets pinnedMessage on group)
+- [x] Backend: unpinAnnouncement procedure (owner only)
+- [x] Backend: startSession / endSession / getActiveSession procedures
+- [x] StudyGroupsPage: pinned announcement banner at top of chat (dismissible for non-owners, editable for owner)
+- [x] StudyGroupsPage: owner "Pin message" button in chat (pins any sent message or custom text)
+- [x] StudyGroupsPage: Pomodoro timer in group header (25 min countdown, visible to all, start/stop for owner)
+- [x] StudyGroupsPage: session timer auto-polls every 5s to stay in sync across members
