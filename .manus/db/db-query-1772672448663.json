@@ -1,0 +1,52 @@
+{
+  "query": "SELECT s.id, s.name, s.slug, e.name as exam_name FROM subjects s JOIN exams e ON s.examId = e.id WHERE e.slug = 'mcat' ORDER BY s.id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT s.id, s.name, s.slug, e.name as exam_name FROM subjects s JOIN exams e ON s.examId = e.id WHERE e.slug = 'mcat' ORDER BY s.id;",
+  "rows": [
+    {
+      "id": "1",
+      "name": "Biology",
+      "slug": "biology",
+      "exam_name": "MCAT"
+    },
+    {
+      "id": "2",
+      "name": "Biochemistry",
+      "slug": "biochemistry",
+      "exam_name": "MCAT"
+    },
+    {
+      "id": "3",
+      "name": "General Chemistry",
+      "slug": "gen-chem",
+      "exam_name": "MCAT"
+    },
+    {
+      "id": "4",
+      "name": "Organic Chemistry",
+      "slug": "org-chem",
+      "exam_name": "MCAT"
+    },
+    {
+      "id": "5",
+      "name": "Physics",
+      "slug": "physics",
+      "exam_name": "MCAT"
+    },
+    {
+      "id": "6",
+      "name": "Psychology & Sociology",
+      "slug": "psych-soc",
+      "exam_name": "MCAT"
+    },
+    {
+      "id": "7",
+      "name": "CARS",
+      "slug": "cars",
+      "exam_name": "MCAT"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tslug\texam_name\n1\tBiology\tbiology\tMCAT\n2\tBiochemistry\tbiochemistry\tMCAT\n3\tGeneral Chemistry\tgen-chem\tMCAT\n4\tOrganic Chemistry\torg-chem\tMCAT\n5\tPhysics\tphysics\tMCAT\n6\tPsychology & Sociology\tpsych-soc\tMCAT\n7\tCARS\tcars\tMCAT\n",
+  "stderr": "",
+  "execution_time_ms": 436
+}
