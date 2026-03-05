@@ -18,18 +18,46 @@ import {
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
+import mysql from "mysql2";
+import type { Pool } from "mysql2";
+
 let _db: ReturnType<typeof drizzle> | null = null;
+let _pool: Pool | null = null;
+
+function createPool(): Pool | null {
+  if (!process.env.DATABASE_URL) return null;
+  const pool = mysql.createPool({
+    uri: process.env.DATABASE_URL,
+    waitForConnections: true,
+    connectionLimit: 10,
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 10000,
+  });
+  return pool;
+}
 
 export async function getDb() {
-  if (!_db && process.env.DATABASE_URL) {
+  if (!_db) {
     try {
-      _db = drizzle(process.env.DATABASE_URL);
+      if (!_pool) _pool = createPool();
+      if (!_pool) return null;
+      _db = drizzle(_pool);
     } catch (error) {
       console.warn("[Database] Failed to connect:", error);
       _db = null;
+      _pool = null;
     }
   }
   return _db;
+}
+
+// Called when a query fails with ECONNRESET so the next call re-creates the pool
+export function resetDbConnection() {
+  _db = null;
+  if (_pool) {
+    _pool.end(() => {});
+    _pool = null;
+  }
 }
 
 // ─── Users ────────────────────────────────────────────────────────────────────

@@ -19,15 +19,10 @@ export function registerOAuthRoutes(app: Express) {
       return;
     }
 
-    try {
-      const tokenResponse = await sdk.exchangeCodeForToken(code, state);
+    const doLogin = async () => {
+      const tokenResponse = await sdk.exchangeCodeForToken(code!, state!);
       const userInfo = await sdk.getUserInfo(tokenResponse.accessToken);
-
-      if (!userInfo.openId) {
-        res.status(400).json({ error: "openId missing from user info" });
-        return;
-      }
-
+      if (!userInfo.openId) throw new Error("openId missing from user info");
       await db.upsertUser({
         openId: userInfo.openId,
         name: userInfo.name || null,
@@ -35,15 +30,26 @@ export function registerOAuthRoutes(app: Express) {
         loginMethod: userInfo.loginMethod ?? userInfo.platform ?? null,
         lastSignedIn: new Date(),
       });
+      return sdk.createSessionToken(userInfo.openId, { name: userInfo.name || "", expiresInMs: ONE_YEAR_MS });
+    };
 
-      const sessionToken = await sdk.createSessionToken(userInfo.openId, {
-        name: userInfo.name || "",
-        expiresInMs: ONE_YEAR_MS,
-      });
-
+    try {
+      let sessionToken: string;
+      try {
+        sessionToken = await doLogin();
+      } catch (firstErr: unknown) {
+        // If the DB connection was dropped (idle timeout), reset pool and retry once
+        const msg = String(firstErr) + String((firstErr as { cause?: unknown })?.cause ?? "");
+        if (msg.includes("ECONNRESET") || msg.includes("ECONNREFUSED") || msg.includes("ETIMEDOUT")) {
+          console.warn("[OAuth] DB connection lost, resetting pool and retrying...");
+          db.resetDbConnection();
+          sessionToken = await doLogin();
+        } else {
+          throw firstErr;
+        }
+      }
       const cookieOptions = getSessionCookieOptions(req);
       res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
-
       res.redirect(302, "/");
     } catch (error) {
       console.error("[OAuth] Callback failed", error);
