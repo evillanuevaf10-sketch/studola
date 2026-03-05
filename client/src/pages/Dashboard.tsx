@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   BookOpen, Flame, Star, Trophy, ChevronRight, CheckCircle, Zap, Brain,
   Sparkles, PlayCircle, ArrowRight, Lock, CalendarDays, Swords, X, ChevronLeft, Bookmark,
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, Area, AreaChart } from "recharts";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 
 // ─── Daily Challenge Modal ────────────────────────────────────────────────────
 function DailyChallengeModal({ onClose }: { onClose: () => void }) {
@@ -505,15 +505,26 @@ export default function Dashboard() {
     }
   }, []);
 
-  // Exam countdown
-  const daysUntilExam = (() => {
+  // Live exam countdown (ticks every second)
+  const getCountdown = () => {
     if (!examDateData?.examDate) return null;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const exam = new Date(examDateData.examDate + "T00:00:00");
-    const diff = Math.ceil((exam.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-    return diff;
-  })();
+    const now = new Date();
+    const exam = new Date(examDateData.examDate + "T08:00:00"); // 8am exam day
+    const diff = exam.getTime() - now.getTime();
+    if (diff <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0, total: diff };
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+    return { days, hours, minutes, seconds, total: diff };
+  };
+  const [countdown, setCountdown] = useState(getCountdown);
+  useEffect(() => {
+    if (!examDateData?.examDate) return;
+    const id = setInterval(() => setCountdown(getCountdown()), 1000);
+    return () => clearInterval(id);
+  }, [examDateData?.examDate]);
+  const daysUntilExam = countdown ? countdown.days : null;
 
   const totalPassed = allProgress?.filter((p) => p.status === "passed").length || 0;
   const xp = stats?.xp ?? 0;
@@ -554,6 +565,64 @@ export default function Dashboard() {
       )}
 
       <div className="container py-8">
+        {/* Exam Countdown Ticker — top of page */}
+        {countdown !== null && (
+          <div className={`mb-6 w-full rounded-2xl p-5 shadow-sm border ${
+            countdown.total <= 0
+              ? "bg-gradient-to-r from-red-500 to-orange-500 border-red-400"
+              : countdown.days <= 7
+              ? "bg-gradient-to-r from-red-50 to-orange-50 border-red-200"
+              : countdown.days <= 30
+              ? "bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200"
+              : "bg-gradient-to-br from-teal-600 to-cyan-700 border-teal-500"
+          }`}>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <p className={`text-xs font-bold uppercase tracking-widest mb-1 ${
+                  countdown.total <= 0 ? "text-white/80" : countdown.days <= 30 ? "text-amber-600" : "text-teal-100"
+                }`}>
+                  📅 {countdown.total <= 0 ? "Exam Day!" : "MCAT Countdown"}
+                </p>
+                <p className={`text-sm font-medium ${
+                  countdown.total <= 0 ? "text-white" : countdown.days <= 7 ? "text-red-700" : countdown.days <= 30 ? "text-amber-800" : "text-white/90"
+                }`}>
+                  {countdown.total <= 0
+                    ? "Good luck today! You've got this."
+                    : countdown.days <= 7
+                    ? "Final stretch — stay focused!"
+                    : countdown.days <= 30
+                    ? "Keep your momentum going every day."
+                    : "Consistent daily study is your best prep."}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 sm:gap-3">
+                {[{ value: countdown.days, label: "Days" }, { value: countdown.hours, label: "Hrs" }, { value: countdown.minutes, label: "Min" }, { value: countdown.seconds, label: "Sec" }].map(({ value, label }) => (
+                  <div key={label} className={`flex flex-col items-center justify-center rounded-xl px-3 py-2 min-w-[52px] ${
+                    countdown.total <= 0 ? "bg-white/20" : countdown.days <= 30 ? "bg-white border border-amber-200" : "bg-white/15"
+                  }`}>
+                    <span className={`text-2xl font-display font-bold tabular-nums leading-none ${
+                      countdown.total <= 0 ? "text-white" : countdown.days <= 7 ? "text-red-600" : countdown.days <= 30 ? "text-amber-700" : "text-white"
+                    }`}>
+                      {String(value).padStart(2, "0")}
+                    </span>
+                    <span className={`text-[10px] font-semibold uppercase tracking-wider mt-0.5 ${
+                      countdown.total <= 0 ? "text-white/70" : countdown.days <= 30 ? "text-muted-foreground" : "text-white/60"
+                    }`}>{label}</span>
+                  </div>
+                ))}
+                <button
+                  onClick={() => navigate("/profile")}
+                  className={`text-xs font-semibold ml-1 transition-colors ${
+                    countdown.total <= 0 || countdown.days > 30 ? "text-white/60 hover:text-white" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Edit
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Welcome */}
         <div className="mb-6">
           <h1 className="text-3xl font-display font-800 text-foreground">
@@ -707,53 +776,7 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Exam Countdown Banner */}
-        {daysUntilExam !== null && (
-          <div className="mb-6">
-            <div className={`w-full rounded-2xl p-5 shadow-sm border ${
-              daysUntilExam <= 7
-                ? "bg-gradient-to-r from-red-50 to-orange-50 border-red-200"
-                : daysUntilExam <= 30
-                ? "bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200"
-                : "bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200"
-            }`}>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                    daysUntilExam <= 7 ? "bg-red-100" : daysUntilExam <= 30 ? "bg-amber-100" : "bg-blue-100"
-                  }`}>
-                    <CalendarDays className={`w-6 h-6 ${
-                      daysUntilExam <= 7 ? "text-red-500" : daysUntilExam <= 30 ? "text-amber-500" : "text-blue-500"
-                    }`} />
-                  </div>
-                  <div>
-                    <p className={`text-xs font-bold uppercase tracking-widest mb-0.5 ${
-                      daysUntilExam <= 7 ? "text-red-500" : daysUntilExam <= 30 ? "text-amber-600" : "text-blue-600"
-                    }`}>
-                      {daysUntilExam <= 0 ? "📅 Exam Day!" : "📅 Exam Countdown"}
-                    </p>
-                    <h3 className="text-lg font-display font-bold text-foreground leading-tight">
-                      {daysUntilExam <= 0
-                        ? "Good luck today!"
-                        : daysUntilExam === 1
-                        ? "1 day until your exam"
-                        : `${daysUntilExam} days until your exam`}
-                    </h3>
-                    <p className="text-sm text-muted-foreground mt-0.5">
-                      {daysUntilExam <= 7 ? "Final stretch — stay focused!" : daysUntilExam <= 30 ? "Keep your momentum going" : "Consistent daily study is your best prep"}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => navigate("/profile")}
-                  className="text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
-                >
-                  Edit date
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Exam Countdown Banner removed — now at top */}
 
         {/* Daily Challenge + Quick Actions */}
         <div className="grid sm:grid-cols-2 gap-4 mb-6">

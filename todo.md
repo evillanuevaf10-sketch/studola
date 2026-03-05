@@ -517,3 +517,9 @@
 - [x] Admin question editor: add/edit/delete quiz questions per topic
 - [x] Admin flashcard editor: add/edit/delete flashcards per topic with image URL support
 - [x] Content import via CSV: bulk-upload questions or flashcards from CSV file or paste
+
+## Exam Countdown Redesign
+- [x] Move exam countdown to the very top of the Dashboard (above the welcome banner)
+- [x] Redesign as a live D:H:M:S ticker using setInterval, updating every second
+- [x] Show days, hours, minutes, seconds in individual labeled boxes
+- [x] Teal gradient background (>30 days), amber (≤30 days), red (≤7 days), red-orange (exam day)
