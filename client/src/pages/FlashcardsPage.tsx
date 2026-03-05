@@ -471,37 +471,22 @@ export default function FlashcardsPage() {
           </div>
         ) : (
           <div>
-            <div className="flex items-center justify-center gap-2 mb-1">
+            <div className="flex items-center justify-center gap-4 mb-1">
               <button
-                onClick={() => handleAnswer(false, 0)}
-                className="flex flex-col items-center justify-center rounded-xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-3 py-2.5 transition-all active:scale-95 hover:shadow-md min-w-[72px]"
+                onClick={() => handleAnswer(false, 1)}
+                className="flex flex-col items-center justify-center rounded-2xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md min-w-[130px]"
               >
-                <span className="text-sm font-bold leading-none">Again</span>
-                <span className="text-[10px] mt-0.5 opacity-70 leading-none">Forgot</span>
-              </button>
-              <button
-                onClick={() => handleAnswer(false, 2)}
-                className="flex flex-col items-center justify-center rounded-xl border-2 border-orange-300 text-orange-700 bg-orange-50 hover:bg-orange-100 px-3 py-2.5 transition-all active:scale-95 hover:shadow-md min-w-[72px]"
-              >
-                <span className="text-sm font-bold leading-none">Hard</span>
-                <span className="text-[10px] mt-0.5 opacity-70 leading-none">Struggled</span>
+                <span className="text-base font-bold leading-none">Struggled</span>
+                <span className="text-[11px] mt-1 opacity-70 leading-none">Review soon</span>
               </button>
               <button
                 onClick={() => handleAnswer(true, 4)}
-                className="flex flex-col items-center justify-center rounded-xl border-2 border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-2.5 transition-all active:scale-95 hover:shadow-md min-w-[72px]"
+                className="flex flex-col items-center justify-center rounded-2xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md min-w-[130px]"
               >
-                <span className="text-sm font-bold leading-none">Good</span>
-                <span className="text-[10px] mt-0.5 opacity-70 leading-none">Recalled</span>
-              </button>
-              <button
-                onClick={() => handleAnswer(true, 5)}
-                className="flex flex-col items-center justify-center rounded-xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 px-3 py-2.5 transition-all active:scale-95 hover:shadow-md min-w-[72px]"
-              >
-                <span className="text-sm font-bold leading-none">Easy</span>
-                <span className="text-[10px] mt-0.5 opacity-70 leading-none">Perfect</span>
+                <span className="text-base font-bold leading-none">Got It</span>
+                <span className="text-[11px] mt-1 opacity-70 leading-none">Good interval</span>
               </button>
             </div>
-            <p className="text-center text-[10px] text-muted-foreground mt-1.5">Again = 1d · Hard = short · Good = normal · Easy = long interval</p>
             {lastReviewInterval !== null && (
               <p className="text-center text-xs font-semibold text-teal-600 mt-1.5 animate-fade-in-up">
                 Next review in {lastReviewInterval} day{lastReviewInterval !== 1 ? "s" : ""}

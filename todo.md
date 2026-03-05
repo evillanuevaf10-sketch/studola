@@ -419,3 +419,8 @@
 - [x] Backend: setExamDate procedure (save/clear exam date)
 - [x] Dashboard: exam countdown banner ("X days until your MCAT") when examDate is set
 - [x] ProfilePage: exam date picker card (set/clear exam date)
+
+## UI Fixes (Mar 5)
+- [x] Flashcard rating: collapse 4 buttons (Again/Hard/Good/Easy) to 2 (Struggled / Got It)
+- [x] Sidebar nav: redesign with grouped sections and submenus (Study, Community, Progress, Admin)
+- [x] Spin & Study: fix white-on-white text (replaced all text-white with text-foreground)

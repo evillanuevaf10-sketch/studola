@@ -280,40 +280,22 @@ export default function SRSReviewPage() {
           </div>
         ) : (
           <div>
-            <p className="text-center text-xs text-muted-foreground mb-3 font-medium">How well did you know this?</p>
-            <div className="flex items-center justify-center gap-2">
-              <QualityButton
-                quality={0}
-                label="Again"
-                sublabel="Forgot"
-                color="border-red-300 text-red-700 bg-red-50 hover:bg-red-100"
-                onClick={() => handleQuality(0)}
-              />
-              <QualityButton
-                quality={2}
-                label="Hard"
-                sublabel="Struggled"
-                color="border-orange-300 text-orange-700 bg-orange-50 hover:bg-orange-100"
-                onClick={() => handleQuality(2)}
-              />
-              <QualityButton
-                quality={4}
-                label="Good"
-                sublabel="Recalled"
-                color="border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100"
+            <div className="flex items-center justify-center gap-4">
+              <button
+                onClick={() => handleQuality(1)}
+                className="flex flex-col items-center justify-center rounded-2xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md min-w-[130px]"
+              >
+                <span className="text-base font-bold leading-none">Struggled</span>
+                <span className="text-[11px] mt-1 opacity-70 leading-none">Review soon</span>
+              </button>
+              <button
                 onClick={() => handleQuality(4)}
-              />
-              <QualityButton
-                quality={5}
-                label="Easy"
-                sublabel="Perfect"
-                color="border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100"
-                onClick={() => handleQuality(5)}
-              />
+                className="flex flex-col items-center justify-center rounded-2xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md min-w-[130px]"
+              >
+                <span className="text-base font-bold leading-none">Got It</span>
+                <span className="text-[11px] mt-1 opacity-70 leading-none">Good interval</span>
+              </button>
             </div>
-            <p className="text-center text-[10px] text-muted-foreground mt-3">
-              Again = 1 day · Hard = short · Good = normal · Easy = long interval
-            </p>
             {lastReviewInterval !== null && (
               <p className="text-center text-xs font-semibold text-teal-600 mt-1.5 animate-fade-in-up">
                 Next review in {lastReviewInterval} day{lastReviewInterval !== 1 ? "s" : ""}

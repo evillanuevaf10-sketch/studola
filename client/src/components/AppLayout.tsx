@@ -2,35 +2,221 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { Brain, BookOpen, LayoutDashboard, Trophy, User, MessageSquare, Flame, Star, LogOut, Menu, X, ChevronRight, Swords, ShieldCheck, Users, Rss, Dices, HelpCircle, Sparkles } from "lucide-react";
-import { useState, useMemo } from "react";
+import {
+  Brain, BookOpen, LayoutDashboard, Trophy, User, MessageSquare,
+  Flame, Star, LogOut, Menu, X, ChevronRight, ChevronDown,
+  Swords, ShieldCheck, Users, Rss, Dices, HelpCircle, Sparkles,
+  CalendarDays
+} from "lucide-react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 
-const baseNavItems = [
-  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { href: "/study", icon: BookOpen, label: "Study" },
-  { href: "/feed", icon: Rss, label: "Feed" },
-  { href: "/leaderboard", icon: Trophy, label: "Leaderboard" },
-  { href: "/battles", icon: Swords, label: "Battles" },
-  { href: "/spin", icon: Dices, label: "Spin & Study" },
-  { href: "/chat", icon: MessageSquare, label: "AI Tutor" },
-  { href: "/community-questions", icon: HelpCircle, label: "Community Q" },
-  { href: "/groups", icon: Users, label: "Groups" },
-  { href: "/wrapped", icon: Sparkles, label: "Wrapped" },
-  { href: "/profile", icon: User, label: "Profile" },
-];
+// ─── Nav structure ────────────────────────────────────────────────────────────
+interface NavItem {
+  href: string;
+  icon: React.ElementType;
+  label: string;
+  badge?: boolean; // true = show dueCount badge
+}
 
+interface NavGroup {
+  label: string;
+  icon: React.ElementType;
+  items: NavItem[];
+}
+
+const studyGroup: NavGroup = {
+  label: "Study",
+  icon: BookOpen,
+  items: [
+    { href: "/study", icon: BookOpen, label: "Flashcards & Quizzes", badge: true },
+    { href: "/spin", icon: Dices, label: "Spin & Study" },
+    { href: "/chat", icon: MessageSquare, label: "AI Tutor" },
+    { href: "/daily-challenge", icon: CalendarDays, label: "Daily Challenge" },
+  ],
+};
+
+const communityGroup: NavGroup = {
+  label: "Community",
+  icon: Users,
+  items: [
+    { href: "/feed", icon: Rss, label: "Feed" },
+    { href: "/leaderboard", icon: Trophy, label: "Leaderboard" },
+    { href: "/battles", icon: Swords, label: "Battles" },
+    { href: "/groups", icon: Users, label: "Groups" },
+    { href: "/community-questions", icon: HelpCircle, label: "Community Q&A" },
+  ],
+};
+
+const progressGroup: NavGroup = {
+  label: "Progress",
+  icon: LayoutDashboard,
+  items: [
+    { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+    { href: "/wrapped", icon: Sparkles, label: "Wrapped" },
+    { href: "/profile", icon: User, label: "Profile" },
+  ],
+};
+
+const adminGroup: NavGroup = {
+  label: "Admin",
+  icon: ShieldCheck,
+  items: [
+    { href: "/admin", icon: ShieldCheck, label: "Admin Panel" },
+  ],
+};
+
+// ─── Dropdown Menu ────────────────────────────────────────────────────────────
+function NavDropdown({
+  group,
+  location,
+  navigate,
+  dueCount,
+}: {
+  group: NavGroup;
+  location: string;
+  navigate: (href: string) => void;
+  dueCount: number;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  const isGroupActive = group.items.some(
+    (item) => location === item.href || (item.href !== "/dashboard" && location.startsWith(item.href))
+  );
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className={cn(
+          "flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-200",
+          isGroupActive
+            ? "nav-active"
+            : "text-muted-foreground hover:text-foreground hover:bg-slate-100"
+        )}
+      >
+        <group.icon className="w-4 h-4" />
+        {group.label}
+        <ChevronDown className={cn("w-3.5 h-3.5 transition-transform duration-200", open && "rotate-180")} />
+      </button>
+
+      {open && (
+        <div className="absolute top-full left-0 mt-1.5 w-52 bg-white border border-border rounded-xl shadow-lg z-50 py-1.5 overflow-hidden">
+          {group.items.map((item) => {
+            const active = location === item.href || (item.href !== "/dashboard" && location.startsWith(item.href));
+            const showBadge = item.badge && dueCount > 0;
+            return (
+              <button
+                key={item.href}
+                onClick={() => { navigate(item.href); setOpen(false); }}
+                className={cn(
+                  "w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium transition-colors",
+                  active
+                    ? "bg-teal-50 text-teal-700"
+                    : "text-muted-foreground hover:text-foreground hover:bg-slate-50"
+                )}
+              >
+                <div className="flex items-center gap-2.5">
+                  <item.icon className="w-4 h-4 shrink-0" />
+                  {item.label}
+                </div>
+                {showBadge && (
+                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
+                    {dueCount > 99 ? "99+" : dueCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Mobile Group Section ─────────────────────────────────────────────────────
+function MobileGroup({
+  group,
+  location,
+  navigate,
+  dueCount,
+  onNavigate,
+}: {
+  group: NavGroup;
+  location: string;
+  navigate: (href: string) => void;
+  dueCount: number;
+  onNavigate: () => void;
+}) {
+  const [open, setOpen] = useState(true); // default open on mobile
+
+  return (
+    <div className="mb-1">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="w-full flex items-center justify-between px-3 py-2 text-xs font-bold text-muted-foreground uppercase tracking-wider"
+      >
+        <div className="flex items-center gap-2">
+          <group.icon className="w-3.5 h-3.5" />
+          {group.label}
+        </div>
+        <ChevronDown className={cn("w-3.5 h-3.5 transition-transform duration-200", !open && "-rotate-90")} />
+      </button>
+      {open && (
+        <div className="space-y-0.5 pl-1">
+          {group.items.map((item) => {
+            const active = location === item.href || (item.href !== "/dashboard" && location.startsWith(item.href));
+            const showBadge = item.badge && dueCount > 0;
+            return (
+              <button
+                key={item.href}
+                onClick={() => { navigate(item.href); onNavigate(); }}
+                className={cn(
+                  "w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold transition-all",
+                  active
+                    ? "nav-active"
+                    : "text-muted-foreground hover:text-foreground hover:bg-slate-100"
+                )}
+              >
+                <div className="flex items-center gap-3">
+                  <item.icon className="w-4 h-4" />
+                  {item.label}
+                </div>
+                {showBadge && (
+                  <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
+                    {dueCount > 99 ? "99+" : dueCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Main Layout ──────────────────────────────────────────────────────────────
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, logout } = useAuth();
   const [location, navigate] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { data: stats } = trpc.gamification.stats.useQuery(undefined, { enabled: isAuthenticated });
 
-  const navItems = useMemo(
+  const groups = useMemo(
     () =>
       user?.role === "admin"
-        ? [...baseNavItems, { href: "/admin", icon: ShieldCheck, label: "Admin" }]
-        : baseNavItems,
+        ? [studyGroup, communityGroup, progressGroup, adminGroup]
+        : [studyGroup, communityGroup, progressGroup],
     [user?.role]
   );
 
@@ -52,7 +238,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <header className="fixed top-0 left-0 right-0 z-50 nav-glass">
         <div className="container h-16 flex items-center justify-between">
           {/* Logo */}
-          <button onClick={() => navigate("/dashboard")} className="flex items-center gap-2.5">
+          <button onClick={() => navigate("/dashboard")} className="flex items-center gap-2.5 shrink-0">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center flex-shrink-0">
               <Brain className="w-4 h-4 text-white" />
             </div>
@@ -61,36 +247,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </span>
           </button>
 
-          {/* Desktop Nav */}
+          {/* Desktop Nav — grouped dropdowns */}
           <nav className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => {
-              const active = location === item.href || (item.href !== "/dashboard" && location.startsWith(item.href));
-              const showBadge = item.href === "/study" && dueCount > 0;
-              return (
-                <button
-                  key={item.href}
-                  onClick={() => navigate(item.href)}
-                  className={cn(
-                    "relative flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-200",
-                    active
-                      ? "nav-active"
-                      : "text-muted-foreground hover:text-foreground hover:bg-slate-100"
-                  )}
-                >
-                  <item.icon className="w-4 h-4" />
-                  {item.label}
-                  {showBadge && (
-                    <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center leading-none">
-                      {dueCount > 99 ? "99+" : dueCount}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+            {groups.map((group) => (
+              <NavDropdown
+                key={group.label}
+                group={group}
+                location={location}
+                navigate={navigate}
+                dueCount={dueCount}
+              />
+            ))}
           </nav>
 
           {/* Right side */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             {/* Streak */}
             {streak > 0 && (
               <div className="hidden sm:flex items-center gap-1 streak-badge">
@@ -154,7 +325,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="fixed inset-0 z-40 md:hidden" onClick={() => setMobileOpen(false)}>
           <div className="absolute inset-0 bg-black/40" />
           <div
-            className="absolute top-[67px] left-0 right-0 bg-white border-b border-border p-4 shadow-lg"
+            className="absolute top-[67px] left-0 right-0 bg-white border-b border-border p-4 shadow-lg max-h-[calc(100vh-67px)] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* User info */}
@@ -177,36 +348,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </div>
             </div>
 
-            <div className="space-y-1">
-              {navItems.map((item) => {
-                const active = location === item.href || (item.href !== "/dashboard" && location.startsWith(item.href));
-                const showBadge = item.href === "/study" && dueCount > 0;
-                return (
-                  <button
-                    key={item.href}
-                    onClick={() => { navigate(item.href); setMobileOpen(false); }}
-                    className={cn(
-                      "w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-all",
-                      active
-                        ? "nav-active"
-                        : "text-muted-foreground hover:text-foreground hover:bg-slate-100"
-                    )}
-                  >
-                    <div className="flex items-center gap-3">
-                      <item.icon className="w-4 h-4" />
-                      {item.label}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {showBadge && (
-                        <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
-                          {dueCount > 99 ? "99+" : dueCount}
-                        </span>
-                      )}
-                      <ChevronRight className="w-4 h-4 opacity-40" />
-                    </div>
-                  </button>
-                );
-              })}
+            {/* Grouped nav */}
+            {groups.map((group) => (
+              <MobileGroup
+                key={group.label}
+                group={group}
+                location={location}
+                navigate={navigate}
+                dueCount={dueCount}
+                onNavigate={() => setMobileOpen(false)}
+              />
+            ))}
+
+            <div className="mt-2 pt-2 border-t border-border/40">
               <button
                 onClick={() => logout()}
                 className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-destructive hover:bg-destructive/10 transition-colors"
