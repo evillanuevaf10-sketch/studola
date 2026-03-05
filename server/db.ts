@@ -528,18 +528,17 @@ export async function addXPWithCombo(userId: number, baseXp: number, correct: bo
   return { xp: newXp, level: newLevel, combo: newCombo, multiplier, xpEarned };
 }
 
-// ─── Gamification: Streak with Freeze ────────────────────────────────────────
+// ─── Gamification: Streak ────────────────────────────────────────────────────
 export async function updateStreakWithFreeze(userId: number) {
+  // Kept the same function name so existing call sites don't need updating
   const db = await getDb();
   if (!db) return;
   const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
   if (!user[0]) return;
-
   const lastStudied = user[0].lastStudiedAt;
   const now = new Date();
   const oneDayMs = 24 * 60 * 60 * 1000;
   let newStreak = user[0].streakDays || 0;
-
   if (lastStudied) {
     const diffMs = now.getTime() - lastStudied.getTime();
     if (diffMs < oneDayMs) {
@@ -549,38 +548,15 @@ export async function updateStreakWithFreeze(userId: number) {
       // Consecutive day
       newStreak += 1;
     } else {
-      // Missed day — try to use a freeze
-      if ((user[0].streakFreezes || 0) > 0) {
-        await db.update(users).set({ streakFreezes: sql`streakFreezes - 1` as unknown as number }).where(eq(users.id, userId));
-        // Streak preserved
-      } else {
-        newStreak = 1;
-      }
+      // Missed day — streak resets
+      newStreak = 1;
     }
   } else {
     newStreak = 1;
   }
-
   await db.update(users).set({ streakDays: newStreak }).where(eq(users.id, userId));
   return newStreak;
 }
-
-// ─── Gamification: Buy Streak Freeze ─────────────────────────────────────────
-export async function buyStreakFreeze(userId: number) {
-  const db = await getDb();
-  if (!db) return { success: false, message: "DB unavailable" };
-  const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
-  if (!user[0]) return { success: false, message: "User not found" };
-  const cost = 100;
-  if ((user[0].xp || 0) < cost) return { success: false, message: "Not enough XP (100 XP required)" };
-  if ((user[0].streakFreezes || 0) >= 3) return { success: false, message: "You already have the maximum 3 streak freezes" };
-  await db.update(users).set({
-    xp: sql`xp - ${cost}` as unknown as number,
-    streakFreezes: sql`streakFreezes + 1` as unknown as number,
-  }).where(eq(users.id, userId));
-  return { success: true, message: "Streak freeze purchased!" };
-}
-
 // ─── Gamification: Weekly Leaderboard ────────────────────────────────────────
 export async function getWeeklyLeaderboard(limit = 20) {
   const db = await getDb();

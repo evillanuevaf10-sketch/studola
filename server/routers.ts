@@ -9,7 +9,6 @@ import { transcribeAudio } from "./_core/voiceTranscription";
 import {
   addXPWithCombo,
   awardBadge,
-  buyStreakFreeze,
   checkAndAwardBadges,
   getAllBadges,
   getAllExams,
@@ -258,18 +257,13 @@ export const appRouter = router({
         xp: user?.xp || 0,
         level: user?.level || 1,
         streakDays: user?.streakDays || 0,
-        streakFreezes: user?.streakFreezes || 0,
         weeklyXp: user?.weeklyXp || 0,
         comboCount: user?.comboCount || 0,
         xpToNextLevel: 200 - ((user?.xp || 0) % 200),
         xpProgress: ((user?.xp || 0) % 200) / 200,
       };
     }),
-    buyStreakFreeze: protectedProcedure.mutation(async ({ ctx }) => {
-      const user = await getUserByOpenId(ctx.user.openId);
-      if (!user) return { success: false, message: "User not found" };
-      return buyStreakFreeze(user.id);
-    }),
+
     weakTopics: protectedProcedure.query(async ({ ctx }) => {
       const user = await getUserByOpenId(ctx.user.openId);
       if (!user) return [];

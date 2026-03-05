@@ -26,7 +26,6 @@ export const users = mysqlTable("users", {
   streakDays: int("streakDays").default(0).notNull(),
   lastStudiedAt: timestamp("lastStudiedAt"),
   // New gamification fields
-  streakFreezes: int("streakFreezes").default(0).notNull(),
   weeklyXp: int("weeklyXp").default(0).notNull(),
   weeklyXpResetAt: timestamp("weeklyXpResetAt"),
   comboCount: int("comboCount").default(0).notNull(),

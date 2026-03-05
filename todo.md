@@ -176,3 +176,9 @@
 - [x] Admin page to view today's daily challenge questions and trigger manual reseed
 - [x] Mastery XP decay -- reduces masteryScore by 5 pts/day for topics not reviewed in 7+ days
 - [x] Decay runs on server start + nightly cron, visible on Profile mastery section
+
+## Remove Streak Freeze Feature
+- [x] Remove streakFreezes column from users schema + DB migration
+- [x] Remove buyStreakFreeze and updateStreakWithFreeze helpers from db.ts
+- [x] Remove buyStreakFreeze procedure from routers.ts
+- [x] Remove freeze UI from Dashboard, ProfilePage, AppLayout

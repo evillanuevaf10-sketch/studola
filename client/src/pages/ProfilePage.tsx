@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Flame, Star, Trophy, Zap, CheckCircle, Lock, Shield, AlertTriangle, Target, Swords } from "lucide-react";
+import { Flame, Star, Trophy, Zap, CheckCircle, Lock, AlertTriangle, Target, Swords } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -27,16 +27,9 @@ export default function ProfilePage() {
   const { data: allProgress } = trpc.progress.all.useQuery();
   const { data: weakTopics } = trpc.gamification.weakTopics.useQuery();
   const { data: myBattles } = trpc.battles.myBattles.useQuery();
-  const buyFreeze = trpc.gamification.buyStreakFreeze.useMutation({
-    onSuccess: (res) => {
-      if (res.success) { toast.success(res.message); utils.gamification.stats.invalidate(); }
-      else toast.error(res.message);
-    },
-  });
 
   const totalPassed = allProgress?.filter((p) => p.status === "passed").length || 0;
   const earnedBadgeIds = new Set(myBadges?.map((b) => b.badge.id) || []);
-  const streakFreezes = stats?.streakFreezes ?? 0;
   const weeklyXp = stats?.weeklyXp ?? 0;
   const finishedBattles = myBattles?.filter((b) => b.status === "finished") ?? [];
   const wins = finishedBattles.filter((b) => b.won).length;
@@ -137,44 +130,6 @@ export default function ProfilePage() {
             </div>
           </div>
         )}
-
-        {/* Streak Freeze */}
-        <div className="bg-white border border-border rounded-2xl p-5 mb-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Shield className="w-5 h-5 text-blue-500" />
-              <h2 className="font-bold text-foreground">Streak Freezes</h2>
-            </div>
-            <span className="text-xs text-muted-foreground">{streakFreezes} / 3 available</span>
-          </div>
-          <div className="flex items-center gap-3 mb-4">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div
-                key={i}
-                className={cn(
-                  "flex-1 h-10 rounded-xl border-2 flex items-center justify-center transition-all",
-                  i < streakFreezes ? "bg-blue-100 border-blue-400" : "bg-slate-50 border-slate-200"
-                )}
-              >
-                <Shield className={cn("w-5 h-5", i < streakFreezes ? "text-blue-500" : "text-slate-300")} />
-              </div>
-            ))}
-          </div>
-          <p className="text-xs text-muted-foreground mb-3">
-            A streak freeze protects your streak for one missed day. Costs <strong>100 XP</strong> each.
-          </p>
-          {streakFreezes < 3 ? (
-            <button
-              onClick={() => buyFreeze.mutate()}
-              disabled={buyFreeze.isPending || (stats?.xp ?? 0) < 100}
-              className="w-full py-2.5 rounded-xl bg-blue-500 hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold transition-colors"
-            >
-              {buyFreeze.isPending ? "Purchasing..." : `Buy Streak Freeze — 100 XP (${(stats?.xp ?? 0).toLocaleString()} available)`}
-            </button>
-          ) : (
-            <div className="text-center text-sm text-blue-600 font-semibold py-2">You have the maximum 3 freezes!</div>
-          )}
-        </div>
 
         {/* Weak Topics (AI Tutor Suggestions) */}
         {weakTopics && weakTopics.length > 0 && (

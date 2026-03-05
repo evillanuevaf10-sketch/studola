@@ -5,7 +5,7 @@ import { useLocation } from "wouter";
 import { useState } from "react";
 import {
   BookOpen, Flame, Star, Trophy, ChevronRight, CheckCircle, Zap, Brain,
-  Sparkles, PlayCircle, ArrowRight, Lock, Shield, CalendarDays, Swords, X, ChevronLeft
+  Sparkles, PlayCircle, ArrowRight, Lock, CalendarDays, Swords, X, ChevronLeft
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -178,16 +178,6 @@ export default function Dashboard() {
   const { data: lastStudied } = trpc.progress.lastStudied.useQuery();
   const { data: examSummary } = trpc.progress.examSummary.useQuery();
   const { data: challenge } = trpc.dailyChallenge.today.useQuery();
-  const buyFreeze = trpc.gamification.buyStreakFreeze.useMutation({
-    onSuccess: (res) => {
-      if (res.success) {
-        toast.success(res.message);
-        utils.gamification.stats.invalidate();
-      } else {
-        toast.error(res.message);
-      }
-    },
-  });
 
   const [showChallenge, setShowChallenge] = useState(false);
 
@@ -197,7 +187,6 @@ export default function Dashboard() {
   const xpProgress = stats?.xpProgress ?? 0;
   const xpToNextLevel = stats?.xpToNextLevel ?? 200;
   const streakDays = stats?.streakDays ?? 0;
-  const streakFreezes = stats?.streakFreezes ?? 0;
   const weeklyXp = stats?.weeklyXp ?? 0;
   const comboCount = stats?.comboCount ?? 0;
 
@@ -268,31 +257,13 @@ export default function Dashboard() {
             <div className="text-2xl font-display font-bold text-foreground">Lv. {level}</div>
             <div className="text-xs text-muted-foreground mt-0.5 font-medium">Level</div>
           </div>
-          {/* Streak card with freeze button */}
-          <div className="rounded-2xl p-5 border bg-orange-50 border-orange-200 relative">
+          {/* Streak card */}
+          <div className="rounded-2xl p-5 border bg-orange-50 border-orange-200">
             <Flame className="w-5 h-5 mb-3 text-orange-500" />
             <div className="text-2xl font-display font-bold text-foreground">
               {streakDays} {flameEmoji}
             </div>
             <div className="text-xs text-muted-foreground mt-0.5 font-medium">Day Streak</div>
-            {/* Freeze indicator */}
-            <div className="mt-2 flex items-center gap-1">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className={cn("w-4 h-4 rounded-full flex items-center justify-center", i < streakFreezes ? "bg-blue-400" : "bg-slate-200")}>
-                  <Shield className={cn("w-2.5 h-2.5", i < streakFreezes ? "text-white" : "text-slate-400")} />
-                </div>
-              ))}
-              <span className="text-xs text-muted-foreground ml-1">{streakFreezes} freeze{streakFreezes !== 1 ? "s" : ""}</span>
-            </div>
-            {streakFreezes < 3 && (
-              <button
-                onClick={() => buyFreeze.mutate()}
-                disabled={buyFreeze.isPending || xp < 100}
-                className="mt-2 text-xs text-blue-600 hover:text-blue-700 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {buyFreeze.isPending ? "Buying..." : "+ Buy freeze (100 XP)"}
-              </button>
-            )}
           </div>
           <div className="rounded-2xl p-5 border bg-teal-50 border-teal-200">
             <CheckCircle className="w-5 h-5 mb-3 text-teal-500" />
