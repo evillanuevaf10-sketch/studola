@@ -91,6 +91,7 @@
   body {
     @apply bg-background text-foreground font-sans;
     min-height: 100vh;
+    overflow-x: hidden;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -293,17 +294,16 @@
 /* ─── Flashcard 3D Flip ─────────────────────────────────────────────────────── */
 .flashcard-container { perspective: 1200px; }
 .flashcard-inner {
-  position: relative;
+  display: grid;
   width: 100%;
-  height: 100%;
   transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
   transform-style: preserve-3d;
 }
 .flashcard-inner.flipped { transform: rotateY(180deg); }
 .flashcard-front, .flashcard-back {
-  position: absolute;
+  grid-area: 1 / 1;
   width: 100%;
-  height: 100%;
+  min-height: 220px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   border-radius: 1.25rem;

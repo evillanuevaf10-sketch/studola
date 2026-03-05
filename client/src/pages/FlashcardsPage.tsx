@@ -403,7 +403,7 @@ export default function FlashcardsPage() {
         <div
           ref={containerRef}
           className={cn("flashcard-container mb-6 relative", cardEnterClass)}
-          style={{ height: "340px" }}
+
         >
           <XpFloat amount={xpPerCard} active={showXpFloat} />
 
@@ -414,13 +414,13 @@ export default function FlashcardsPage() {
           )}>
             {/* Front */}
             <div
-              className="flashcard-front glass-card flex flex-col items-center justify-center p-8 cursor-pointer select-none"
+              className="flashcard-front glass-card flex flex-col items-center justify-center p-4 sm:p-8 cursor-pointer select-none"
               onClick={() => { playCardFlip(); setIsFlipped(true); }}
             >
               <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-semibold">
                 Question
               </span>
-              <p className="text-xl font-semibold text-foreground text-center leading-relaxed">
+              <p className="text-sm sm:text-lg font-semibold text-foreground text-center leading-relaxed">
                 {currentCard?.front}
               </p>
               {currentCard?.hint && (
@@ -433,13 +433,13 @@ export default function FlashcardsPage() {
 
             {/* Back */}
             <div
-              className="flashcard-back glass-card flex flex-col items-center justify-center p-8 select-none border-teal-200"
+              className="flashcard-back glass-card flex flex-col items-center justify-center p-4 sm:p-8 select-none border-teal-200 overflow-y-auto"
               style={{ background: "oklch(0.97 0.012 195)" }}
             >
               <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-100 text-teal-700 border border-teal-300 font-semibold">
                 Answer
               </span>
-              <p className="text-lg text-foreground text-center leading-relaxed">
+              <p className="text-sm sm:text-base text-foreground text-center leading-relaxed">
                 {currentCard?.back}
               </p>
             </div>
@@ -474,14 +474,14 @@ export default function FlashcardsPage() {
             <div className="flex items-center justify-center gap-4 mb-1">
               <button
                 onClick={() => handleAnswer(false, 1)}
-                className="flex flex-col items-center justify-center rounded-2xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md min-w-[130px]"
+                className="flex flex-col items-center justify-center rounded-2xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-4 sm:px-8 py-3 sm:py-3.5 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[160px]"
               >
                 <span className="text-base font-bold leading-none">Struggled</span>
                 <span className="text-[11px] mt-1 opacity-70 leading-none">Review soon</span>
               </button>
               <button
                 onClick={() => handleAnswer(true, 4)}
-                className="flex flex-col items-center justify-center rounded-2xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md min-w-[130px]"
+                className="flex flex-col items-center justify-center rounded-2xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 px-4 sm:px-8 py-3 sm:py-3.5 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[160px]"
               >
                 <span className="text-base font-bold leading-none">Got It</span>
                 <span className="text-[11px] mt-1 opacity-70 leading-none">Good interval</span>

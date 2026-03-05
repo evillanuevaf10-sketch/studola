@@ -235,18 +235,18 @@ export default function SRSReviewPage() {
         {/* Flashcard */}
         <div
           className="flashcard-container mb-6"
-          style={{ height: "320px" }}
+
         >
           <div className={cn("flashcard-inner", isFlipped && "flipped")}>
             {/* Front */}
             <div
-              className="flashcard-front glass-card flex flex-col items-center justify-center p-8 cursor-pointer select-none"
+              className="flashcard-front glass-card flex flex-col items-center justify-center p-4 sm:p-8 cursor-pointer select-none"
               onClick={() => { playCardFlip(); setIsFlipped(true); }}
             >
               <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-semibold">
                 Question
               </span>
-              <p className="text-xl font-semibold text-foreground text-center leading-relaxed">
+              <p className="text-sm sm:text-lg font-semibold text-foreground text-center leading-relaxed">
                 {currentCard?.front}
               </p>
               {currentCard?.hint && (
@@ -258,13 +258,13 @@ export default function SRSReviewPage() {
             </div>
             {/* Back */}
             <div
-              className="flashcard-back glass-card flex flex-col items-center justify-center p-8 select-none border-teal-200"
+              className="flashcard-back glass-card flex flex-col items-center justify-center p-4 sm:p-8 select-none border-teal-200"
               style={{ background: "oklch(0.97 0.012 195)" }}
             >
               <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-100 text-teal-700 border border-teal-300 font-semibold">
                 Answer
               </span>
-              <p className="text-lg text-foreground text-center leading-relaxed">
+              <p className="text-sm sm:text-base text-foreground text-center leading-relaxed">
                 {currentCard?.back}
               </p>
             </div>

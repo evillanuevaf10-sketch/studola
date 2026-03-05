@@ -424,3 +424,9 @@
 - [x] Flashcard rating: collapse 4 buttons (Again/Hard/Good/Easy) to 2 (Struggled / Got It)
 - [x] Sidebar nav: redesign with grouped sections and submenus (Study, Community, Progress, Admin)
 - [x] Spin & Study: fix white-on-white text (replaced all text-white with text-foreground)
+
+## Mobile Layout Fixes
+- [x] FlashcardsPage: fix card overflow on mobile (font size, card height, button visibility)
+- [x] SRSReviewPage: same mobile fixes as FlashcardsPage
+- [x] QuizPage: audit for mobile overflow issues (no issues found — already responsive)
+- [x] App-wide: overflow-x-hidden on body, CSS grid layout for flashcard 3D flip (no more fixed heights)
