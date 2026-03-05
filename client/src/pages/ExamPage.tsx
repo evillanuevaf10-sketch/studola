@@ -35,8 +35,17 @@ export default function ExamPage() {
   const [, navigate] = useLocation();
   const { data: exam, isLoading: examLoading } = trpc.exams.bySlug.useQuery({ slug: params.examSlug });
   const { data: subjects, isLoading: subjectsLoading } = trpc.subjects.byExam.useQuery({ examSlug: params.examSlug });
+  const { data: subjectSummary } = trpc.progress.subjectSummary.useQuery({ examSlug: params.examSlug });
 
   const cfg = examConfig[params.examSlug] ?? examConfig["mcat"];
+
+  // Build subject progress lookup
+  const subjectProgressMap: Record<string, { total: number; passed: number }> = {};
+  if (subjectSummary) {
+    for (const s of subjectSummary) {
+      subjectProgressMap[s.subjectSlug] = { total: s.totalTopics, passed: s.passedTopics };
+    }
+  }
 
   return (
     <AppLayout>
@@ -87,7 +96,27 @@ export default function ExamPage() {
                     <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
                   </div>
                   <h3 className="font-bold text-foreground mb-1">{subject.name}</h3>
-                  <p className="text-sm text-muted-foreground line-clamp-2">{subject.description}</p>
+                  <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{subject.description}</p>
+                  {/* Progress bar */}
+                  {(() => {
+                    const prog = subjectProgressMap[subject.slug];
+                    if (!prog || prog.total === 0) return null;
+                    const pct = Math.round((prog.passed / prog.total) * 100);
+                    return (
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-xs text-muted-foreground">{prog.passed}/{prog.total} topics</span>
+                          <span className="text-xs font-bold text-foreground">{pct}%</span>
+                        </div>
+                        <div className="w-full h-2 bg-slate-200/40 rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-teal-400 transition-all"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </button>
               );
             })}

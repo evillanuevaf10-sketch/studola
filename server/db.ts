@@ -372,3 +372,85 @@ export async function getAudioRecordingsForFlashcard(userId: number, flashcardId
   if (!db) return [];
   return db.select().from(audioRecordings).where(and(eq(audioRecordings.userId, userId), eq(audioRecordings.flashcardId, flashcardId))).orderBy(desc(audioRecordings.createdAt)).limit(5);
 }
+
+// ─── Resume / Progress Summaries ─────────────────────────────────────────────
+export async function getLastStudiedTopic(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  // Most recently updated progress row that has at least started (not locked)
+  const rows = await db
+    .select()
+    .from(userTopicProgress)
+    .where(and(eq(userTopicProgress.userId, userId)))
+    .orderBy(desc(userTopicProgress.updatedAt))
+    .limit(1);
+  if (!rows[0]) return null;
+  const progress = rows[0];
+  const topic = await getTopicById(progress.topicId);
+  if (!topic) return null;
+  // Get subject and exam for building the URL
+  const subjectRows = await db.select().from(subjects).where(eq(subjects.id, topic.subjectId)).limit(1);
+  const subject = subjectRows[0];
+  if (!subject) return null;
+  const examRows = await db.select().from(exams).where(eq(exams.id, subject.examId)).limit(1);
+  const exam = examRows[0];
+  if (!exam) return null;
+  return {
+    topicId: topic.id,
+    topicName: topic.name,
+    subjectName: subject.name,
+    examName: exam.name,
+    examSlug: exam.slug,
+    subjectSlug: subject.slug,
+    lastCardIndex: progress.lastCardIndex,
+    status: progress.status,
+  };
+}
+
+export async function getExamProgressSummary(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  // Get all exams with topic counts and passed counts
+  const allExams = await db.select().from(exams).orderBy(asc(exams.sortOrder));
+  const results = await Promise.all(
+    allExams.map(async (exam) => {
+      const examSubjects = await db.select().from(subjects).where(eq(subjects.examId, exam.id));
+      const subjectIds = examSubjects.map((s) => s.id);
+      if (subjectIds.length === 0) return { examId: exam.id, examSlug: exam.slug, totalTopics: 0, passedTopics: 0 };
+      // Get all topics for this exam's subjects
+      const allTopics = await Promise.all(subjectIds.map((sid) => db.select().from(topics).where(eq(topics.subjectId, sid))));
+      const topicIds = allTopics.flat().map((t) => t.id);
+      if (topicIds.length === 0) return { examId: exam.id, examSlug: exam.slug, totalTopics: 0, passedTopics: 0 };
+      const progressRows = await db
+        .select()
+        .from(userTopicProgress)
+        .where(and(eq(userTopicProgress.userId, userId)));
+      const passedTopics = progressRows.filter((p) => topicIds.includes(p.topicId) && p.status === "passed").length;
+      return { examId: exam.id, examSlug: exam.slug, totalTopics: topicIds.length, passedTopics };
+    })
+  );
+  return results;
+}
+
+export async function getSubjectProgressSummary(userId: number, examSlug: string) {
+  const db = await getDb();
+  if (!db) return [];
+  const examRows = await db.select().from(exams).where(eq(exams.slug, examSlug)).limit(1);
+  const exam = examRows[0];
+  if (!exam) return [];
+  const examSubjects = await db.select().from(subjects).where(eq(subjects.examId, exam.id)).orderBy(asc(subjects.sortOrder));
+  const results = await Promise.all(
+    examSubjects.map(async (subject) => {
+      const subjectTopics = await db.select().from(topics).where(eq(topics.subjectId, subject.id));
+      const topicIds = subjectTopics.map((t) => t.id);
+      if (topicIds.length === 0) return { subjectId: subject.id, subjectSlug: subject.slug, totalTopics: 0, passedTopics: 0 };
+      const progressRows = await db
+        .select()
+        .from(userTopicProgress)
+        .where(and(eq(userTopicProgress.userId, userId)));
+      const passedTopics = progressRows.filter((p) => topicIds.includes(p.topicId) && p.status === "passed").length;
+      return { subjectId: subject.id, subjectSlug: subject.slug, totalTopics: topicIds.length, passedTopics };
+    })
+  );
+  return results;
+}

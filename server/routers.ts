@@ -12,6 +12,9 @@ import {
   getAllExams,
   getAllUserProgress,
   getExamBySlug,
+  getLastStudiedTopic,
+  getExamProgressSummary,
+  getSubjectProgressSummary,
   getFlashcardsByTopic,
   getLeaderboard,
   getOrCreateSRCard,
@@ -177,6 +180,15 @@ export const appRouter = router({
     }),
     forTopic: protectedProcedure.input(z.object({ topicId: z.number() })).query(async ({ input, ctx }) => {
       return getUserTopicProgress(ctx.user.id, input.topicId);
+    }),
+    lastStudied: protectedProcedure.query(async ({ ctx }) => {
+      return getLastStudiedTopic(ctx.user.id);
+    }),
+    examSummary: protectedProcedure.query(async ({ ctx }) => {
+      return getExamProgressSummary(ctx.user.id);
+    }),
+    subjectSummary: protectedProcedure.input(z.object({ examSlug: z.string() })).query(async ({ input, ctx }) => {
+      return getSubjectProgressSummary(ctx.user.id, input.examSlug);
     }),
   }),
 

@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { BookOpen, Flame, Star, Trophy, ChevronRight, CheckCircle, Zap, Brain, Sparkles } from "lucide-react";
+import { BookOpen, Flame, Star, Trophy, ChevronRight, CheckCircle, Zap, Brain, Sparkles, PlayCircle, ArrowRight } from "lucide-react";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -11,6 +11,8 @@ export default function Dashboard() {
   const { data: stats } = trpc.gamification.stats.useQuery();
   const { data: myBadges } = trpc.gamification.myBadges.useQuery();
   const { data: allProgress } = trpc.progress.all.useQuery();
+  const { data: lastStudied } = trpc.progress.lastStudied.useQuery();
+  const { data: examSummary } = trpc.progress.examSummary.useQuery();
 
   const totalPassed = allProgress?.filter((p) => p.status === "passed").length || 0;
   const xp = stats?.xp ?? 0;
@@ -25,10 +27,18 @@ export default function Dashboard() {
     { label: "Topics Passed", value: totalPassed, icon: CheckCircle, bg: "bg-teal-50", border: "border-teal-200", iconCls: "text-teal-500" },
   ];
 
-  const examConfig: Record<string, { bg: string; border: string; iconBg: string; iconColor: string; icon: typeof Brain }> = {
-    mcat:  { bg: "bg-blue-50 hover:bg-blue-100",   border: "border-blue-200",  iconBg: "bg-blue-100",  iconColor: "text-blue-600",  icon: Brain },
-    step2: { bg: "bg-teal-50 hover:bg-teal-100",   border: "border-teal-200",  iconBg: "bg-teal-100",  iconColor: "text-teal-600",  icon: BookOpen },
+  const examConfig: Record<string, { bg: string; border: string; iconBg: string; iconColor: string; icon: typeof Brain; progressColor: string }> = {
+    mcat:  { bg: "bg-blue-50 hover:bg-blue-100",   border: "border-blue-200",  iconBg: "bg-blue-100",  iconColor: "text-blue-600",  icon: Brain,    progressColor: "bg-blue-500" },
+    step2: { bg: "bg-teal-50 hover:bg-teal-100",   border: "border-teal-200",  iconBg: "bg-teal-100",  iconColor: "text-teal-600",  icon: BookOpen, progressColor: "bg-teal-500" },
   };
+
+  // Build progress lookup by examSlug
+  const examProgressMap: Record<string, { total: number; passed: number }> = {};
+  if (examSummary) {
+    for (const s of examSummary) {
+      examProgressMap[s.examSlug] = { total: s.totalTopics, passed: s.passedTopics };
+    }
+  }
 
   return (
     <AppLayout>
@@ -42,6 +52,41 @@ export default function Dashboard() {
             Keep the momentum going. Every card counts.
           </p>
         </div>
+
+        {/* Continue where you left off */}
+        {lastStudied && (
+          <div className="mb-8">
+            <button
+              onClick={() => navigate(`/exam/${lastStudied.examSlug}/subject/${lastStudied.subjectSlug}/topic/${lastStudied.topicId}/flashcards`)}
+              className="w-full bg-gradient-to-r from-teal-500 to-cyan-600 rounded-2xl p-5 text-left group hover:from-teal-600 hover:to-cyan-700 transition-all shadow-md hover:shadow-lg"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+                    <PlayCircle className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-white/70 uppercase tracking-wide mb-0.5">
+                      Continue where you left off
+                    </p>
+                    <h3 className="text-lg font-display font-700 text-white leading-tight">
+                      {lastStudied.topicName}
+                    </h3>
+                    <p className="text-sm text-white/80 mt-0.5">
+                      {lastStudied.subjectName} · {lastStudied.examName}
+                      {lastStudied.lastCardIndex > 0 && (
+                        <span className="ml-2 text-white/90 font-semibold">
+                          · Card {lastStudied.lastCardIndex + 1}
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight className="w-6 h-6 text-white/80 group-hover:text-white group-hover:translate-x-1 transition-all flex-shrink-0" />
+              </div>
+            </button>
+          </div>
+        )}
 
         {/* Stat Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -91,7 +136,28 @@ export default function Dashboard() {
                       <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
                     </div>
                     <h3 className="font-display font-700 text-foreground mb-1">{exam.name}</h3>
-                    <p className="text-sm text-muted-foreground line-clamp-2">{exam.description}</p>
+                    <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{exam.description}</p>
+                    {/* Progress bar */}
+                    {(() => {
+                      const prog = examProgressMap[exam.slug];
+                      if (!prog || prog.total === 0) return null;
+                      const pct = Math.round((prog.passed / prog.total) * 100);
+                      return (
+                        <div>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span className="text-xs text-muted-foreground font-medium">Progress</span>
+                            <span className="text-xs font-bold text-foreground">{prog.passed} / {prog.total} topics</span>
+                          </div>
+                          <div className="w-full h-2.5 bg-white/60 rounded-full overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all ${cfg.progressColor}`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-1">{pct}% complete</p>
+                        </div>
+                      );
+                    })()}
                   </button>
                 );
               })}
