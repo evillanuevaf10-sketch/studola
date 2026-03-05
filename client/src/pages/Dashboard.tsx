@@ -211,6 +211,7 @@ export default function Dashboard() {
   const weeklyXp = stats?.weeklyXp ?? 0;
   const comboCount = stats?.comboCount ?? 0;
   const dueCount = stats?.dueCount ?? 0;
+  const streakRecovery = stats?.streakRecovery ?? null;
 
   // Streak flame intensity
   const flameEmoji = streakDays >= 30 ? "🔥🔥🔥" : streakDays >= 14 ? "🔥🔥" : "🔥";
@@ -320,6 +321,46 @@ export default function Dashboard() {
             </button>
           </div>
         </div>
+
+        {/* Streak Recovery Banner — shown when user broke their streak within 24h */}
+        {streakRecovery && (
+          <div className="mb-6">
+            <div className="w-full bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl p-5 shadow-md">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+                    <Flame className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-white uppercase tracking-widest mb-0.5 opacity-90">🔥 Streak Recovery</p>
+                    <h3 className="text-lg font-display font-bold text-white leading-tight">
+                      Recover your {streakRecovery.streakBeforeBreak}-day streak!
+                    </h3>
+                    <p className="text-sm text-white/80 mt-0.5">
+                      Review {streakRecovery.cardsRequired - streakRecovery.cardsReviewed} more cards to restore it • expires in {Math.ceil(streakRecovery.msRemaining / (1000 * 60 * 60))}h
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => navigate("/review")}
+                  className="flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white text-sm font-bold px-4 py-2 rounded-xl transition-all flex-shrink-0"
+                >
+                  Review now <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+              {/* Progress bar */}
+              <div className="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-white rounded-full transition-all duration-500"
+                  style={{ width: `${Math.min(100, (streakRecovery.cardsReviewed / streakRecovery.cardsRequired) * 100)}%` }}
+                />
+              </div>
+              <p className="text-xs text-white/70 mt-1.5 text-right">
+                {streakRecovery.cardsReviewed} / {streakRecovery.cardsRequired} cards reviewed
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Due Today SRS Banner — shown only when there are cards due */}
         {dueCount > 0 && (

@@ -92,6 +92,8 @@ export default function FlashcardsPage() {
   const [xpPerCard] = useState(() => 5 + Math.floor(Math.random() * 6)); // 5–10 XP
   const [bonusXp] = useState(() => 15 + Math.floor(Math.random() * 36)); // 15–50 XP bonus
   const containerRef = useRef<HTMLDivElement>(null);
+  // Last review result (for next-review label)
+  const [lastReviewInterval, setLastReviewInterval] = useState<number | null>(null);
   // Combo state
   const [comboCount, setComboCount] = useState(0);
   const [showComboOverlay, setShowComboOverlay] = useState(false);
@@ -144,6 +146,10 @@ export default function FlashcardsPage() {
 
     try {
       await reviewCard.mutateAsync({ flashcardId: currentCard.id, quality: resolvedQuality, topicId });
+      // Compute and show next-review interval based on SM-2 quality
+      const computedInterval = resolvedQuality === 0 ? 1 : resolvedQuality <= 2 ? 1 : resolvedQuality === 4 ? 6 : 14;
+      setLastReviewInterval(computedInterval);
+      setTimeout(() => setLastReviewInterval(null), 2500);
       // Refresh XP in nav bar immediately
       utils.gamification.stats.invalidate();
       // Combo tracking
@@ -496,6 +502,11 @@ export default function FlashcardsPage() {
               </button>
             </div>
             <p className="text-center text-[10px] text-muted-foreground mt-1.5">Again = 1d · Hard = short · Good = normal · Easy = long interval</p>
+            {lastReviewInterval !== null && (
+              <p className="text-center text-xs font-semibold text-teal-600 mt-1.5 animate-fade-in-up">
+                Next review in {lastReviewInterval} day{lastReviewInterval !== 1 ? "s" : ""}
+              </p>
+            )}
           </div>
         )}
 

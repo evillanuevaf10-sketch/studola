@@ -42,6 +42,12 @@ export const users = mysqlTable("users", {
   battleWinStreak: int("battleWinStreak").default(0).notNull(),
   // Email preferences
   emailOptIn: boolean("emailOptIn").default(true).notNull(),
+  // Streak recovery
+  streakBrokenAt: timestamp("streakBrokenAt"),
+  streakBeforeBreak: int("streakBeforeBreak").default(0).notNull(),
+  recoveryCardsReviewed: int("recoveryCardsReviewed").default(0).notNull(),
+  // Push notifications
+  pushSubscription: text("pushSubscription"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),

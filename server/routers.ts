@@ -182,6 +182,10 @@ import {
   updateEmailOptIn,
   getAllOptedInUsers,
   generateWeeklyDigestForUser,
+  getStreakRecoveryStatus,
+  incrementRecoveryProgress,
+  getReviewHeatmap,
+  savePushSubscription,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -374,6 +378,8 @@ export const appRouter = router({
         const result = await addXPWithCombo(ctx.user.id, baseXp, correct);
         await updateStreakWithFreeze(ctx.user.id);
         await checkAndAwardBadges(ctx.user.id);
+        // Increment recovery progress if user is in recovery window
+        const recovery = await incrementRecoveryProgress(ctx.user.id);
         return {
           success: true,
           xpGain: result?.xpEarned || baseXp,
@@ -381,6 +387,7 @@ export const appRouter = router({
           multiplier: result?.multiplier || 1,
           xp: result?.xp || 0,
           level: result?.level || 1,
+          streakRecovered: recovery.recovered,
         };
       }),
     markComplete: protectedProcedure
@@ -487,6 +494,7 @@ export const appRouter = router({
     stats: protectedProcedure.query(async ({ ctx }) => {
       const user = await getUserByOpenId(ctx.user.openId);
       const dueCount = user ? await getDueCount(user.id) : 0;
+      const streakRecovery = user ? await getStreakRecoveryStatus(user.id) : null;
       return {
         xp: user?.xp || 0,
         level: user?.level || 1,
@@ -496,6 +504,7 @@ export const appRouter = router({
         xpToNextLevel: 200 - ((user?.xp || 0) % 200),
         xpProgress: ((user?.xp || 0) % 200) / 200,
         dueCount,
+        streakRecovery,
       };
     }),
 
@@ -1701,6 +1710,43 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       const me = await getUserByOpenId(ctx.user.openId);
       if (!me) return 0;
       return getDueCount(me.id);
+    }),
+  }),
+  // ── Streak Recovery ──────────────────────────────────────────────────────
+  streakRecovery: router({
+    status: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) return null;
+      return getStreakRecoveryStatus(me.id);
+    }),
+    incrementProgress: protectedProcedure.mutation(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return incrementRecoveryProgress(me.id);
+    }),
+  }),
+  // ── Review Heatmap ────────────────────────────────────────────────────────
+  reviewHeatmap: router({
+    get: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) return [];
+      return getReviewHeatmap(me.id);
+    }),
+  }),
+  // ── Push Notifications ────────────────────────────────────────────────────
+  pushNotifications: router({
+    saveSubscription: protectedProcedure
+      .input(z.object({ subscription: z.string().nullable() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await savePushSubscription(me.id, input.subscription);
+        return { success: true };
+      }),
+    getSubscription: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) return { hasSubscription: false };
+      return { hasSubscription: !!me.pushSubscription };
     }),
   }),
   // ── Email Preferences ─────────────────────────────────────────────────────

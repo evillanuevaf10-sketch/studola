@@ -57,6 +57,7 @@ export default function SRSReviewPage() {
   const [totalReviewed, setTotalReviewed] = useState(0);
   const [showXpFloat, setShowXpFloat] = useState(false);
   const [lastXp, setLastXp] = useState(0);
+  const [lastReviewInterval, setLastReviewInterval] = useState<number | null>(null);
 
   const cards = dueCards ?? [];
   const currentCard = cards[currentIndex];
@@ -84,6 +85,9 @@ export default function SRSReviewPage() {
         setShowXpFloat(true);
         setTimeout(() => setShowXpFloat(false), 1200);
       }
+      const computedInterval = quality === 0 ? 1 : quality <= 2 ? 1 : quality === 4 ? 6 : 14;
+      setLastReviewInterval(computedInterval);
+      setTimeout(() => setLastReviewInterval(null), 2000);
       utils.gamification.stats.invalidate();
     } catch {}
 
@@ -310,6 +314,11 @@ export default function SRSReviewPage() {
             <p className="text-center text-[10px] text-muted-foreground mt-3">
               Again = 1 day · Hard = short · Good = normal · Easy = long interval
             </p>
+            {lastReviewInterval !== null && (
+              <p className="text-center text-xs font-semibold text-teal-600 mt-1.5 animate-fade-in-up">
+                Next review in {lastReviewInterval} day{lastReviewInterval !== 1 ? "s" : ""}
+              </p>
+            )}
           </div>
         )}
 

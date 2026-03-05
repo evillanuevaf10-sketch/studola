@@ -391,3 +391,24 @@
 - [x] Backend: weeklyDigestCron — runs every Monday, sends digest to opted-in users via notifyOwner
 - [x] ProfilePage: email digest opt-in toggle card
 - [x] Backend: updateEmailPrefs procedure (toggle opt-in)
+
+## Streak Recovery Mechanic
+- [x] DB: add streakBrokenAt (nullable timestamp) to users table + migration
+- [x] Backend: updateStreak detects broken streak and sets streakBrokenAt instead of zeroing immediately
+- [x] Backend: recoverStreak procedure — available within 24h of break, requires completing a double session (20+ flashcards or 2 quizzes)
+- [x] Dashboard: show "Recover your streak!" banner when streakBrokenAt is within 24h
+- [x] Dashboard: recovery progress indicator (e.g. "10/20 cards reviewed")
+- [x] On recovery completion: restore streak, clear streakBrokenAt, award bonus XP
+
+## SRS Progress Visualization
+- [x] FlashcardsPage: show "Next review in X days" label after rating a card (computed from SM-2 interval)
+- [x] SRSReviewPage: show "Next review in X days" label after rating each card
+- [x] ProfilePage: review activity heatmap (last 12 weeks, colored by cards reviewed per day)
+- [x] Backend: getReviewHeatmap procedure (daily review counts for last 84 days)
+
+## Daily In-App Due-Card Badge + Push Notifications
+- [x] AppLayout nav: show red badge count on "Study" link when dueCount > 0
+- [x] DB: add pushSubscription (nullable JSON) to users table + migration
+- [x] Backend: savePushSubscription procedure (stores Web Push subscription object)
+- [x] ProfilePage: "Enable due-card reminders" toggle (requests browser Notification permission)
+- [x] DueCardNotifier: fires in-app toast on app load when user has due cards + reminders enabled

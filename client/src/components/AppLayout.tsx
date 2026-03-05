@@ -42,6 +42,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const xp = stats?.xp ?? 0;
   const level = stats?.level ?? 1;
   const streak = stats?.streakDays ?? 0;
+  const dueCount = stats?.dueCount ?? 0;
   const xpForNextLevel = level * 200;
   const xpProgress = Math.min((xp % xpForNextLevel) / xpForNextLevel, 1);
 
@@ -64,12 +65,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <nav className="hidden md:flex items-center gap-1">
             {navItems.map((item) => {
               const active = location === item.href || (item.href !== "/dashboard" && location.startsWith(item.href));
+              const showBadge = item.href === "/study" && dueCount > 0;
               return (
                 <button
                   key={item.href}
                   onClick={() => navigate(item.href)}
                   className={cn(
-                    "flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-200",
+                    "relative flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-200",
                     active
                       ? "nav-active"
                       : "text-muted-foreground hover:text-foreground hover:bg-slate-100"
@@ -77,6 +79,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 >
                   <item.icon className="w-4 h-4" />
                   {item.label}
+                  {showBadge && (
+                    <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center leading-none">
+                      {dueCount > 99 ? "99+" : dueCount}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -173,6 +180,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="space-y-1">
               {navItems.map((item) => {
                 const active = location === item.href || (item.href !== "/dashboard" && location.startsWith(item.href));
+                const showBadge = item.href === "/study" && dueCount > 0;
                 return (
                   <button
                     key={item.href}
@@ -188,7 +196,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       <item.icon className="w-4 h-4" />
                       {item.label}
                     </div>
-                    <ChevronRight className="w-4 h-4 opacity-40" />
+                    <div className="flex items-center gap-2">
+                      {showBadge && (
+                        <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
+                          {dueCount > 99 ? "99+" : dueCount}
+                        </span>
+                      )}
+                      <ChevronRight className="w-4 h-4 opacity-40" />
+                    </div>
                   </button>
                 );
               })}

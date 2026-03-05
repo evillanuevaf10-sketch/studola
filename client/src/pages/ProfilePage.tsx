@@ -31,6 +31,32 @@ export default function ProfilePage() {
   const { data: myBattles } = trpc.battles.myBattles.useQuery();
   const { data: passageStats } = trpc.passages.stats.useQuery();
   const { data: emailPrefs } = trpc.emailPrefs.get.useQuery();
+  const { data: heatmapData } = trpc.reviewHeatmap.get.useQuery();
+  const { data: pushSub, refetch: refetchPushSub } = trpc.pushNotifications.getSubscription.useQuery();
+  const savePushSub = trpc.pushNotifications.saveSubscription.useMutation({
+    onSuccess: () => { refetchPushSub(); },
+  });
+  const [pushPermission, setPushPermission] = useState<NotificationPermission>(
+    typeof Notification !== "undefined" ? Notification.permission : "default"
+  );
+  const handleTogglePush = async () => {
+    if (pushSub?.hasSubscription) {
+      savePushSub.mutate({ subscription: null });
+      return;
+    }
+    if (typeof Notification === "undefined") {
+      toast.error("Your browser does not support notifications");
+      return;
+    }
+    const permission = await Notification.requestPermission();
+    setPushPermission(permission);
+    if (permission === "granted") {
+      savePushSub.mutate({ subscription: "browser" });
+      toast.success("Due-card reminders enabled!");
+    } else {
+      toast.error("Notification permission denied");
+    }
+  };
   const updateEmailOptIn = trpc.emailPrefs.update.useMutation({
     onSuccess: () => { toast.success("Email preference saved!"); utils.emailPrefs.get.invalidate(); },
     onError: () => toast.error("Failed to save preference"),
@@ -535,6 +561,57 @@ export default function ProfilePage() {
           );
         })()}
 
+        {/* Review Activity Heatmap */}
+        {heatmapData && heatmapData.length > 0 && (
+          <div className="bg-white rounded-2xl border border-border shadow-sm p-5 mb-4">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-8 h-8 rounded-xl bg-teal-100 flex items-center justify-center flex-shrink-0">
+                <span className="text-base">📅</span>
+              </div>
+              <div>
+                <p className="font-bold text-sm text-foreground">Review Activity</p>
+                <p className="text-xs text-muted-foreground">Last 12 weeks of flashcard reviews</p>
+              </div>
+            </div>
+            {/* Heatmap grid: 12 weeks × 7 days */}
+            <div className="overflow-x-auto">
+              <div className="flex gap-1 min-w-max">
+                {Array.from({ length: 12 }, (_, weekIdx) => (
+                  <div key={weekIdx} className="flex flex-col gap-1">
+                    {Array.from({ length: 7 }, (_, dayIdx) => {
+                      const dataIdx = weekIdx * 7 + dayIdx;
+                      const cell = heatmapData[dataIdx];
+                      const count = cell?.count ?? 0;
+                      const intensity = count === 0 ? 0 : count < 5 ? 1 : count < 15 ? 2 : count < 30 ? 3 : 4;
+                      const colors = [
+                        "bg-slate-100",
+                        "bg-teal-200",
+                        "bg-teal-400",
+                        "bg-teal-500",
+                        "bg-teal-700",
+                      ];
+                      return (
+                        <div
+                          key={dayIdx}
+                          title={cell ? `${cell.date}: ${count} card${count !== 1 ? "s" : ""}` : ""}
+                          className={cn("w-3 h-3 rounded-sm transition-colors", colors[intensity])}
+                        />
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center gap-2 mt-3 text-[10px] text-muted-foreground">
+              <span>Less</span>
+              {["bg-slate-100", "bg-teal-200", "bg-teal-400", "bg-teal-500", "bg-teal-700"].map((c, i) => (
+                <div key={i} className={cn("w-3 h-3 rounded-sm", c)} />
+              ))}
+              <span>More</span>
+            </div>
+          </div>
+        )}
+
         {/* Email Notification Preferences */}
         <div className="bg-white rounded-2xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
@@ -559,6 +636,42 @@ export default function ProfilePage() {
               <span className={cn(
                 "inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform",
                 (emailPrefs?.emailOptIn ?? true) ? "translate-x-6" : "translate-x-1"
+              )} />
+            </button>
+          </div>
+        </div>
+
+        {/* Push Notification Preferences */}
+        <div className="bg-white rounded-2xl border border-border shadow-sm p-4 mb-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
+                <span className="text-lg">🔔</span>
+              </div>
+              <div>
+                <p className="font-bold text-sm text-foreground">Due-Card Reminders</p>
+                <p className="text-xs text-muted-foreground">
+                  {pushPermission === "denied"
+                    ? "Blocked in browser — enable in site settings"
+                    : pushSub?.hasSubscription
+                    ? "You'll see a reminder when you open the app with cards due"
+                    : "Get notified when you open the app and have cards due for review"}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={handleTogglePush}
+              disabled={savePushSub.isPending || pushPermission === "denied"}
+              className={cn(
+                "relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none flex-shrink-0",
+                pushSub?.hasSubscription ? "bg-teal-500" : "bg-slate-200",
+                pushPermission === "denied" && "opacity-40 cursor-not-allowed"
+              )}
+              aria-label="Toggle due-card reminders"
+            >
+              <span className={cn(
+                "inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform",
+                pushSub?.hasSubscription ? "translate-x-6" : "translate-x-1"
               )} />
             </button>
           </div>

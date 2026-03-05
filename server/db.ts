@@ -590,13 +590,28 @@ export async function updateStreakWithFreeze(userId: number) {
       // Consecutive day
       newStreak += 1;
     } else {
-      // Missed day — streak resets
+      // Missed day — enter recovery window instead of zeroing immediately
+      const prevStreak = user[0].streakDays || 0;
+      if (prevStreak > 0 && !user[0].streakBrokenAt) {
+        // Mark the break; streak stays at prevStreak until recovery window expires
+        await db.update(users).set({
+          streakBrokenAt: now,
+          streakBeforeBreak: prevStreak,
+          recoveryCardsReviewed: 0,
+          lastStudiedAt: now,
+        }).where(eq(users.id, userId));
+        return prevStreak;
+      } else if (user[0].streakBrokenAt) {
+        // Already in recovery — just update lastStudiedAt
+        await db.update(users).set({ lastStudiedAt: now }).where(eq(users.id, userId));
+        return user[0].streakDays;
+      }
       newStreak = 1;
     }
   } else {
     newStreak = 1;
   }
-  await db.update(users).set({ streakDays: newStreak }).where(eq(users.id, userId));
+  await db.update(users).set({ streakDays: newStreak, streakBrokenAt: null, streakBeforeBreak: 0, recoveryCardsReviewed: 0 }).where(eq(users.id, userId));
   // Log streak milestone activity
   if (newStreak > 0 && (newStreak % 7 === 0 || newStreak === 3 || newStreak === 1)) {
     await logActivity(userId, "streak", { days: newStreak });
@@ -2854,4 +2869,101 @@ export async function generateWeeklyDigestForUser(userId: number) {
     dueCount,
     weakTopics,
   };
+}
+
+// ─── Streak Recovery ─────────────────────────────────────────────────────────
+const RECOVERY_REQUIRED_CARDS = 20;
+const RECOVERY_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+export async function getStreakRecoveryStatus(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!user[0] || !user[0].streakBrokenAt) return null;
+  const brokenAt = user[0].streakBrokenAt;
+  const now = new Date();
+  const elapsed = now.getTime() - brokenAt.getTime();
+  if (elapsed > RECOVERY_WINDOW_MS) {
+    // Window expired — zero the streak
+    await db.update(users).set({
+      streakDays: 0,
+      streakBrokenAt: null,
+      streakBeforeBreak: 0,
+      recoveryCardsReviewed: 0,
+    }).where(eq(users.id, userId));
+    return null;
+  }
+  return {
+    brokenAt,
+    expiresAt: new Date(brokenAt.getTime() + RECOVERY_WINDOW_MS),
+    streakBeforeBreak: user[0].streakBeforeBreak,
+    cardsReviewed: user[0].recoveryCardsReviewed,
+    cardsRequired: RECOVERY_REQUIRED_CARDS,
+    msRemaining: RECOVERY_WINDOW_MS - elapsed,
+  };
+}
+
+export async function incrementRecoveryProgress(userId: number): Promise<{ recovered: boolean; cardsReviewed: number; cardsRequired: number }> {
+  const db = await getDb();
+  if (!db) return { recovered: false, cardsReviewed: 0, cardsRequired: RECOVERY_REQUIRED_CARDS };
+  const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!user[0] || !user[0].streakBrokenAt) return { recovered: false, cardsReviewed: 0, cardsRequired: RECOVERY_REQUIRED_CARDS };
+  const newCount = (user[0].recoveryCardsReviewed || 0) + 1;
+  if (newCount >= RECOVERY_REQUIRED_CARDS) {
+    // Recovery complete — restore streak
+    const restoredStreak = user[0].streakBeforeBreak || 1;
+    await db.update(users).set({
+      streakDays: restoredStreak,
+      streakBrokenAt: null,
+      streakBeforeBreak: 0,
+      recoveryCardsReviewed: 0,
+      lastStudiedAt: new Date(),
+    }).where(eq(users.id, userId));
+    await logActivity(userId, "streak", { days: restoredStreak, recovered: true });
+    return { recovered: true, cardsReviewed: newCount, cardsRequired: RECOVERY_REQUIRED_CARDS };
+  }
+  await db.update(users).set({ recoveryCardsReviewed: newCount }).where(eq(users.id, userId));
+  return { recovered: false, cardsReviewed: newCount, cardsRequired: RECOVERY_REQUIRED_CARDS };
+}
+
+// ─── SRS Review Heatmap ───────────────────────────────────────────────────────
+export async function getReviewHeatmap(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const { spacedRepetitionCards } = await import("../drizzle/schema");
+  // Get all reviews in the last 84 days (12 weeks)
+  const since = new Date();
+  since.setDate(since.getDate() - 83);
+  const rows = await db
+    .select({ lastReviewedAt: spacedRepetitionCards.lastReviewedAt })
+    .from(spacedRepetitionCards)
+    .where(
+      and(
+        eq(spacedRepetitionCards.userId, userId),
+        gte(spacedRepetitionCards.lastReviewedAt, since)
+      )
+    );
+  // Count reviews per day (YYYY-MM-DD)
+  const counts: Record<string, number> = {};
+  for (const row of rows) {
+    if (!row.lastReviewedAt) continue;
+    const day = row.lastReviewedAt.toISOString().split("T")[0];
+    counts[day] = (counts[day] || 0) + 1;
+  }
+  // Build array for last 84 days
+  const result: { date: string; count: number }[] = [];
+  for (let i = 83; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const day = d.toISOString().split("T")[0];
+    result.push({ date: day, count: counts[day] || 0 });
+  }
+  return result;
+}
+
+// ─── Push Subscription ───────────────────────────────────────────────────────
+export async function savePushSubscription(userId: number, subscription: string | null) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set({ pushSubscription: subscription }).where(eq(users.id, userId));
 }
