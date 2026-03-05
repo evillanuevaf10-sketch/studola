@@ -3074,3 +3074,227 @@ export async function importSharedDeck(userId: number, token: string): Promise<{
   await db.update(sharedDecks).set({ importCount: deck.importCount + 1 }).where(eq(sharedDecks.id, deck.id));
   return { imported: newCards.length };
 }
+
+// ── Share Deck to Group Chat ──────────────────────────────────────────────────
+export async function shareDeckToGroup(userId: number, groupId: number, topicId: number): Promise<{ messageId: number } | null> {
+  const db = await getDb();
+  if (!db) return null;
+  // Ensure user is a member of the group
+  const [membership] = await db.select({ id: groupMembers.userId }).from(groupMembers)
+    .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId))).limit(1);
+  if (!membership) return null;
+  // Get or create a shared deck for this topic
+  const [existing] = await db.select({ shareToken: sharedDecks.shareToken, title: sharedDecks.title, cardCount: sharedDecks.cardCount })
+    .from(sharedDecks).where(and(eq(sharedDecks.topicId, topicId), eq(sharedDecks.creatorId, userId))).limit(1);
+  let shareToken: string;
+  let deckTitle: string;
+  let cardCount: number;
+  if (existing) {
+    shareToken = existing.shareToken;
+    deckTitle = existing.title;
+    cardCount = existing.cardCount;
+  } else {
+    const result = await createSharedDeck(userId, topicId);
+    if (!result) return null;
+    shareToken = result.shareToken;
+    deckTitle = result.shareToken; // fallback, will be overridden below
+    cardCount = result.cardCount;
+    // Fetch the actual title
+    const [deck] = await db.select({ title: sharedDecks.title }).from(sharedDecks)
+      .where(eq(sharedDecks.shareToken, shareToken)).limit(1);
+    if (deck) deckTitle = deck.title;
+  }
+  // Post a special deck-share message to the group chat
+  // Format: DECK_SHARE::{shareToken}::{title}::{cardCount}
+  const content = `DECK_SHARE::${shareToken}::${deckTitle}::${cardCount}`;
+  const [result] = await db.insert(groupMessages).values({ groupId, userId, content }).$returningId();
+  return { messageId: result.id };
+}
+
+// ── Weak-Area Diagnostic Engine ───────────────────────────────────────────────
+export async function getWeakAreaStats(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  // Aggregate per-topic accuracy from quiz attempts (all time)
+  const rows = await db.select({
+    topicId: quizAttempts.topicId,
+    avgScore: sql<number>`AVG(${quizAttempts.score})`,
+    totalAttempts: sql<number>`COUNT(*)`,
+    totalQuestions: sql<number>`SUM(JSON_LENGTH(${quizAttempts.answers}))`,
+  }).from(quizAttempts)
+    .where(eq(quizAttempts.userId, userId))
+    .groupBy(quizAttempts.topicId)
+    .orderBy(sql`AVG(${quizAttempts.score}) ASC`);
+
+  if (!rows.length) return [];
+
+  // Fetch topic names in one query
+  const topicIds = rows.map((r) => r.topicId);
+  const topicRows = await db.select({ id: topics.id, name: topics.name, subjectId: topics.subjectId })
+    .from(topics).where(inArray(topics.id, topicIds));
+  const topicMap = new Map(topicRows.map((t) => [t.id, t]));
+
+  return rows.map((r) => ({
+    topicId: r.topicId,
+    topicName: topicMap.get(r.topicId)?.name ?? "Unknown",
+    subjectId: topicMap.get(r.topicId)?.subjectId ?? 0,
+    avgScore: Math.round(r.avgScore),
+    totalAttempts: r.totalAttempts,
+    totalQuestions: r.totalQuestions ?? 0,
+  }));
+}
+
+export async function getFocusZone(userId: number) {
+  const stats = await getWeakAreaStats(userId);
+  // Focus zone = bottom 3 topics with at least 1 attempt
+  return stats.filter((s) => s.totalAttempts > 0).slice(0, 3);
+}
+
+export async function getWeakAreaDrillQuestions(userId: number, count = 10) {
+  const db = await getDb();
+  if (!db) return [];
+  const focus = await getFocusZone(userId);
+  if (!focus.length) {
+    // Fallback: random questions
+    const qs = await db.select().from(quizQuestions).orderBy(sql`RAND()`).limit(count);
+    return qs;
+  }
+  const topicIds = focus.map((f) => f.topicId);
+  const perTopic = Math.ceil(count / topicIds.length);
+  const allQuestions: typeof quizQuestions.$inferSelect[] = [];
+  for (const tid of topicIds) {
+    const qs = await db.select().from(quizQuestions)
+      .where(eq(quizQuestions.topicId, tid))
+      .orderBy(sql`RAND()`)
+      .limit(perTopic);
+    allQuestions.push(...qs);
+  }
+  // Shuffle and trim to count
+  for (let i = allQuestions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [allQuestions[i], allQuestions[j]] = [allQuestions[j], allQuestions[i]];
+  }
+  return allQuestions.slice(0, count);
+}
+
+// ── Score Predictor ───────────────────────────────────────────────────────────
+// MCAT section → subject IDs mapping (Biology=1, Biochemistry=2, GenChem=3, OrgChem=4, Physics=5, PsychSoc=6, CARS=7)
+const MCAT_SECTIONS: { name: string; label: string; subjectIds: number[]; weight: number }[] = [
+  { name: "bb",   label: "B/B (Bio & Biochem)",  subjectIds: [1, 2],    weight: 0.30 },
+  { name: "cp",   label: "C/P (Chem & Physics)", subjectIds: [3, 4, 5], weight: 0.30 },
+  { name: "ps",   label: "P/S (Psych & Soc)",    subjectIds: [6],       weight: 0.25 },
+  { name: "cars", label: "CARS",                  subjectIds: [7],       weight: 0.15 },
+];
+
+// Maps 0-100 quiz accuracy to an approximate MCAT section score (118–132)
+function accuracyToSectionScore(accuracy: number): number {
+  // Linear interpolation: 0% → 118, 100% → 132
+  return Math.round(118 + (accuracy / 100) * 14);
+}
+
+export async function getScorePrediction(userId: number, examDate?: string | null) {
+  const db = await getDb();
+  if (!db) return null;
+
+  // 1. Quiz accuracy per subject (last 30 days)
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const quizRows = await db.select({
+    topicId: quizAttempts.topicId,
+    avgScore: sql<number>`AVG(${quizAttempts.score})`,
+    attempts: sql<number>`COUNT(*)`,
+  }).from(quizAttempts)
+    .where(and(eq(quizAttempts.userId, userId), gte(quizAttempts.completedAt, thirtyDaysAgo)))
+    .groupBy(quizAttempts.topicId);
+
+  if (quizRows.length === 0) return null; // Not enough data
+
+  // 2. Fetch topic→subject mapping
+  const topicIds = quizRows.map((r) => r.topicId);
+  const topicRows = await db.select({ id: topics.id, subjectId: topics.subjectId })
+    .from(topics).where(inArray(topics.id, topicIds));
+  const topicSubjectMap = new Map(topicRows.map((t) => [t.id, t.subjectId]));
+
+  // 3. Compute per-section accuracy
+  const sectionAccuracy: Record<string, { total: number; count: number }> = {};
+  for (const row of quizRows) {
+    const subjectId = topicSubjectMap.get(row.topicId);
+    if (!subjectId) continue;
+    for (const section of MCAT_SECTIONS) {
+      if (section.subjectIds.includes(subjectId)) {
+        if (!sectionAccuracy[section.name]) sectionAccuracy[section.name] = { total: 0, count: 0 };
+        sectionAccuracy[section.name].total += row.avgScore * row.attempts;
+        sectionAccuracy[section.name].count += row.attempts;
+      }
+    }
+  }
+
+  // 4. SRS retention modifier (avg easeFactor relative to 2.5 baseline)
+  const srsRows = await db.select({
+    avgEase: sql<number>`AVG(${spacedRepetitionCards.easeFactor})`,
+    totalCards: sql<number>`COUNT(*)`,
+  }).from(spacedRepetitionCards).where(eq(spacedRepetitionCards.userId, userId));
+  const avgEase = srsRows[0]?.avgEase ?? 2.5;
+  const srsModifier = Math.max(-5, Math.min(5, Math.round((avgEase - 2.5) * 10))); // -5 to +5
+
+  // 5. Daily challenge trend (last 14 days)
+  const fourteenDaysAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000);
+  const { dailyChallengeAttempts: dcTable } = await import("../drizzle/schema");
+  const dcRows = await db.select({ avgScore: sql<number>`AVG(${dcTable.score})` })
+    .from(dcTable)
+    .where(and(eq(dcTable.userId, userId), gte(dcTable.completedAt, fourteenDaysAgo)));
+  const dcAvg = dcRows[0]?.avgScore ?? null;
+  const dcModifier = dcAvg != null ? Math.round((dcAvg - 70) / 10) : 0; // -7 to +3
+
+  // 6. Days-to-exam urgency modifier
+  let daysModifier = 0;
+  if (examDate) {
+    const daysLeft = Math.ceil((new Date(examDate + "T00:00:00").getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+    if (daysLeft > 0 && daysLeft < 30) daysModifier = -2; // cramming penalty
+    else if (daysLeft >= 30 && daysLeft <= 90) daysModifier = 1;
+  }
+
+  // 7. Build section scores
+  const sections = MCAT_SECTIONS.map((s) => {
+    const acc = sectionAccuracy[s.name];
+    const accuracy = acc ? acc.total / acc.count : null;
+    const baseScore = accuracy != null ? accuracyToSectionScore(accuracy) : null;
+    return {
+      name: s.name,
+      label: s.label,
+      accuracy: accuracy != null ? Math.round(accuracy) : null,
+      sectionScore: baseScore,
+    };
+  });
+
+  const sectionsWithData = sections.filter((s) => s.sectionScore != null);
+  if (sectionsWithData.length === 0) return null;
+
+  // 8. Weighted composite
+  let weightedSum = 0;
+  let totalWeight = 0;
+  for (const s of sectionsWithData) {
+    const section = MCAT_SECTIONS.find((ms) => ms.name === s.name)!;
+    weightedSum += s.sectionScore! * section.weight;
+    totalWeight += section.weight;
+  }
+  const baseComposite = Math.round(weightedSum / totalWeight * (sectionsWithData.length / MCAT_SECTIONS.length));
+  // Normalize to 472–528 range
+  const normalizedBase = Math.round(472 + ((baseComposite - 118) / 14) * 56);
+  const composite = Math.max(472, Math.min(528, normalizedBase + srsModifier + dcModifier + daysModifier));
+  const bandLow = Math.max(472, composite - 3);
+  const bandHigh = Math.min(528, composite + 3);
+
+  const totalQuestions = quizRows.reduce((sum, r) => sum + r.attempts, 0);
+
+  return {
+    bandLow,
+    bandHigh,
+    composite,
+    sections,
+    totalQuestions,
+    srsModifier,
+    dcModifier,
+    daysModifier,
+    hasEnoughData: totalQuestions >= 20,
+  };
+}

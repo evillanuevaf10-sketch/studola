@@ -5,7 +5,8 @@ import { useLocation } from "wouter";
 import { useState } from "react";
 import {
   BookOpen, Flame, Star, Trophy, ChevronRight, CheckCircle, Zap, Brain,
-  Sparkles, PlayCircle, ArrowRight, Lock, CalendarDays, Swords, X, ChevronLeft, Bookmark
+  Sparkles, PlayCircle, ArrowRight, Lock, CalendarDays, Swords, X, ChevronLeft, Bookmark,
+  AlertTriangle, Target, TrendingUp, BarChart3
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -183,6 +184,138 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
   );
 }
 
+// ─── Weak-Area Drill Modal ──────────────────────────────────────────────────
+function WeakAreaDrillModal({ onClose }: { onClose: () => void }) {
+  const { data: questions, isLoading } = trpc.weakArea.drillQuestions.useQuery();
+  const [current, setCurrent] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const [results, setResults] = useState<{ correct: boolean }[]>([]);
+  const [done, setDone] = useState(false);
+
+  if (isLoading || !questions) {
+    return (
+      <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl p-8 text-center">
+          <div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-sm text-muted-foreground">Loading your weak-area drill…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (questions.length === 0) {
+    return (
+      <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl p-8 max-w-sm w-full text-center">
+          <Target className="w-10 h-10 text-teal-500 mx-auto mb-3" />
+          <p className="font-bold text-foreground mb-2">No weak areas yet!</p>
+          <p className="text-sm text-muted-foreground mb-4">Complete some quizzes first to identify your weak spots.</p>
+          <Button onClick={onClose} className="w-full">Close</Button>
+        </div>
+      </div>
+    );
+  }
+
+  const q = questions[current];
+  const totalCorrect = results.filter((r) => r.correct).length;
+
+  if (done) {
+    const pct = Math.round((totalCorrect / questions.length) * 100);
+    return (
+      <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl p-8 max-w-sm w-full text-center">
+          <div className="w-16 h-16 rounded-full bg-orange-50 border-2 border-orange-200 flex items-center justify-center mx-auto mb-4">
+            <Target className="w-8 h-8 text-orange-500" />
+          </div>
+          <h3 className="text-xl font-bold text-foreground mb-1">Drill Complete!</h3>
+          <p className="text-3xl font-black text-orange-500 mb-1">{pct}%</p>
+          <p className="text-sm text-muted-foreground mb-6">{totalCorrect} / {questions.length} correct</p>
+          <Button onClick={onClose} className="w-full bg-orange-500 hover:bg-orange-600 text-white">Done</Button>
+        </div>
+      </div>
+    );
+  }
+
+  const opts = [
+    { key: "A", text: q.optionA },
+    { key: "B", text: q.optionB },
+    { key: "C", text: q.optionC },
+    { key: "D", text: q.optionD },
+  ];
+
+  const handleSelect = (key: string) => {
+    if (revealed) return;
+    setSelected(key);
+    setRevealed(true);
+    setResults((prev) => [...prev, { correct: key === q.correctOption }]);
+  };
+
+  const handleNext = () => {
+    if (current + 1 >= questions.length) {
+      setDone(true);
+    } else {
+      setCurrent((c) => c + 1);
+      setSelected(null);
+      setRevealed(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-orange-500 to-red-500 px-5 py-4 flex items-center justify-between">
+          <div>
+            <p className="text-xs text-white/80 font-semibold uppercase tracking-wide">Weak-Area Drill</p>
+            <p className="text-white font-bold text-sm">{current + 1} / {questions.length}</p>
+          </div>
+          <button onClick={onClose} className="text-white/70 hover:text-white transition-colors">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        {/* Progress bar */}
+        <div className="h-1 bg-orange-100">
+          <div className="h-full bg-orange-500 transition-all" style={{ width: `${((current) / questions.length) * 100}%` }} />
+        </div>
+        <div className="p-5">
+          <p className="text-sm font-semibold text-foreground mb-4 leading-relaxed">{q.question}</p>
+          <div className="space-y-2 mb-4">
+            {opts.map((opt) => {
+              const isCorrect = opt.key === q.correctOption;
+              const isSelected = opt.key === selected;
+              return (
+                <button
+                  key={opt.key}
+                  onClick={() => handleSelect(opt.key)}
+                  className={cn(
+                    "w-full text-left px-4 py-3 rounded-xl border text-sm transition-all",
+                    !revealed && "hover:border-orange-300 hover:bg-orange-50 border-border bg-white",
+                    revealed && isCorrect && "border-teal-400 bg-teal-50 text-teal-700 font-semibold",
+                    revealed && isSelected && !isCorrect && "border-red-400 bg-red-50 text-red-700",
+                    revealed && !isSelected && !isCorrect && "border-border bg-slate-50 text-muted-foreground opacity-60"
+                  )}
+                >
+                  <span className="font-bold mr-2">{opt.key}.</span>{opt.text}
+                </button>
+              );
+            })}
+          </div>
+          {revealed && q.explanation && (
+            <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-4">
+              <p className="text-xs text-blue-700 leading-relaxed">{q.explanation}</p>
+            </div>
+          )}
+          {revealed && (
+            <Button onClick={handleNext} className="w-full bg-orange-500 hover:bg-orange-600 text-white">
+              {current + 1 >= questions.length ? "See Results" : "Next Question"}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 // ─── Dashboard ────────────────────────────────────────────────────────────────
 export default function Dashboard() {
   const { user } = useAuth();
@@ -200,8 +333,12 @@ export default function Dashboard() {
     onSuccess: () => utils.bookmarks.list.invalidate(),
   });
   const { data: examDateData } = trpc.examDate.get.useQuery();
+  const { data: focusZone } = trpc.weakArea.focusZone.useQuery();
+  const { data: weakAreaStats } = trpc.weakArea.stats.useQuery();
+  const { data: scorePrediction } = trpc.scorePrediction.get.useQuery();
 
   const [showChallenge, setShowChallenge] = useState(false);
+  const [showDrill, setShowDrill] = useState(false);
 
   // Exam countdown
   const daysUntilExam = (() => {
@@ -242,6 +379,7 @@ export default function Dashboard() {
   return (
     <AppLayout>
       {showChallenge && <DailyChallengeModal onClose={() => setShowChallenge(false)} />}
+      {showDrill && <WeakAreaDrillModal onClose={() => setShowDrill(false)} />}
 
       <div className="container py-8">
         {/* Welcome */}
@@ -497,6 +635,52 @@ export default function Dashboard() {
           </button>
         </div>
 
+        {/* Weak-Area Diagnostic Engine */}
+        {weakAreaStats && weakAreaStats.length > 0 && (
+          <div className="mb-6 bg-white border border-border rounded-2xl p-5 shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-xl bg-orange-100 flex items-center justify-center">
+                  <AlertTriangle className="w-4 h-4 text-orange-500" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm text-foreground">Weak-Area Diagnostic</h3>
+                  <p className="text-xs text-muted-foreground">Your lowest-scoring topics</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowDrill(true)}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition-colors"
+              >
+                <Target className="w-3.5 h-3.5" /> Fix My Weak Areas
+              </button>
+            </div>
+            <div className="space-y-3">
+              {(focusZone ?? weakAreaStats).slice(0, 3).map((topic) => (
+                <div key={topic.topicId}>
+                  <div className="flex items-center justify-between mb-1">
+                    <p className="text-xs font-semibold text-foreground truncate max-w-[60%]">{topic.topicName}</p>
+                    <p className={cn("text-xs font-bold", topic.avgScore < 50 ? "text-red-500" : topic.avgScore < 70 ? "text-orange-500" : "text-amber-500")}>
+                      {topic.avgScore}% accuracy
+                    </p>
+                  </div>
+                  <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div
+                      className={cn("h-full rounded-full transition-all", topic.avgScore < 50 ? "bg-red-400" : topic.avgScore < 70 ? "bg-orange-400" : "bg-amber-400")}
+                      style={{ width: `${topic.avgScore}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+            {weakAreaStats.length > 3 && (
+              <p className="text-xs text-muted-foreground mt-3 text-center">
+                +{weakAreaStats.length - 3} more weak topics · drill targets your bottom 3
+              </p>
+            )}
+          </div>
+        )}
+
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Exam Selection */}
           <div className="lg:col-span-2">
@@ -583,6 +767,60 @@ export default function Dashboard() {
             )}
           </div>
         </div>
+
+        {/* Score Predictor */}
+        {scorePrediction && scorePrediction.hasEnoughData && (
+          <div className="mt-8 bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-5 shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center">
+                  <TrendingUp className="w-4 h-4 text-blue-600" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm text-foreground">Score Predictor</h3>
+                  <p className="text-xs text-muted-foreground">Based on last 30 days of performance</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-2xl font-black text-blue-700">{scorePrediction.bandLow}–{scorePrediction.bandHigh}</p>
+                <p className="text-xs text-blue-500 font-semibold">Projected MCAT Range</p>
+              </div>
+            </div>
+            {/* Confidence band bar */}
+            <div className="relative mb-4">
+              <div className="w-full h-3 bg-blue-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-blue-400 to-indigo-500 rounded-full transition-all"
+                  style={{ width: `${((scorePrediction.composite - 472) / 56) * 100}%` }}
+                />
+              </div>
+              <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+                <span>472</span>
+                <span className="font-semibold text-blue-600">You: {scorePrediction.composite}</span>
+                <span>528</span>
+              </div>
+            </div>
+            {/* Section breakdown */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {scorePrediction.sections.map((s) => (
+                <div key={s.name} className="bg-white/70 rounded-xl p-3 text-center border border-blue-100">
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide mb-1">{s.label}</p>
+                  {s.sectionScore != null ? (
+                    <>
+                      <p className="text-lg font-black text-blue-700">{s.sectionScore}</p>
+                      <p className="text-[10px] text-muted-foreground">{s.accuracy}% accuracy</p>
+                    </>
+                  ) : (
+                    <p className="text-xs text-muted-foreground mt-1">No data yet</p>
+                  )}
+                </div>
+              ))}
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-3 text-center">
+              Based on {scorePrediction.totalQuestions} questions answered · Range reflects ±3 point uncertainty band
+            </p>
+          </div>
+        )}
 
         {/* Bookmarks */}
         {bookmarks && (bookmarks.flashcards.length > 0 || bookmarks.questions.length > 0) && (

@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { useState, useRef, useEffect } from "react";
-import { Users, Plus, MessageCircle, Trophy, ArrowLeft, Send, Crown, LogOut, Flame, Zap, Link2, Globe, Lock, Settings, Copy, Check, Pin, PinOff, Timer, TimerOff, Swords, ChevronRight } from "lucide-react";
+import { Users, Plus, MessageCircle, Trophy, ArrowLeft, Send, Crown, LogOut, Flame, Zap, Link2, Globe, Lock, Settings, Copy, Check, Pin, PinOff, Timer, TimerOff, Swords, ChevronRight, Share2, BookOpen, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -235,6 +235,22 @@ export default function StudyGroupsPage() {
     { groupId: selectedGroupId! },
     { enabled: !!selectedGroupId && view === "challenge" && challengeTab === "history" }
   );
+  // Share deck to group
+  const [shareDeckOpen, setShareDeckOpen] = useState(false);
+  const [shareDeckSearch, setShareDeckSearch] = useState("");
+  const [shareDeckShared, setShareDeckShared] = useState(false);
+  const { data: allTopicsForShare } = trpc.topics.listAll.useQuery(undefined, { enabled: shareDeckOpen });
+  const shareDeckToGroup = trpc.sharedDecks.shareToGroup.useMutation({
+    onSuccess: () => {
+      setShareDeckOpen(false);
+      setShareDeckSearch("");
+      setShareDeckShared(true);
+      setTimeout(() => setShareDeckShared(false), 2000);
+      refetchMessages();
+      toast.success("Deck shared to group chat!");
+    },
+    onError: (e) => toast.error(e.message),
+  });
   const rematchChallenge = trpc.groupChallengeHistory.rematch.useMutation({
     onSuccess: () => {
       refetchChallenge();
@@ -663,6 +679,33 @@ export default function StudyGroupsPage() {
               ) : (
                 messages.map((msg) => {
                   const isMe = msg.name === user?.name;
+                  // Detect deck share messages
+                  const isDeckShare = msg.content.startsWith("DECK_SHARE::");
+                  if (isDeckShare) {
+                    const [, token, title, cardCountStr] = msg.content.split("::");
+                    const cardCount = parseInt(cardCountStr ?? "0");
+                    return (
+                      <div key={msg.id} className="flex justify-center">
+                        <div className="bg-teal-50 border border-teal-200 rounded-2xl p-3 max-w-[85%] w-full">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="w-8 h-8 rounded-xl bg-teal-100 flex items-center justify-center flex-shrink-0">
+                              <BookOpen className="w-4 h-4 text-teal-600" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs font-semibold text-teal-700 truncate">{title}</p>
+                              <p className="text-[10px] text-teal-500">{cardCount} cards · shared by {msg.username ? `@${msg.username}` : msg.name}</p>
+                            </div>
+                          </div>
+                          <a
+                            href={`/deck/${token}`}
+                            className="block w-full text-center text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl py-1.5 transition-colors"
+                          >
+                            View &amp; Import Deck
+                          </a>
+                        </div>
+                      </div>
+                    );
+                  }
                   return (
                     <div key={msg.id} className={cn("flex gap-2", isMe && "flex-row-reverse")}>
                       <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0",
@@ -687,7 +730,48 @@ export default function StudyGroupsPage() {
               )}
               <div ref={messagesEndRef} />
             </div>
+            {/* Share Deck topic picker */}
+            {shareDeckOpen && (
+              <div className="mb-2 p-3 bg-teal-50 border border-teal-200 rounded-xl flex-shrink-0">
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-xs font-semibold text-teal-700">Share a Flashcard Deck</p>
+                  <button onClick={() => { setShareDeckOpen(false); setShareDeckSearch(""); }} className="text-teal-400 hover:text-teal-600">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  placeholder="Search topics…"
+                  value={shareDeckSearch}
+                  onChange={(e) => setShareDeckSearch(e.target.value)}
+                  className="w-full px-3 py-1.5 rounded-lg border border-teal-200 bg-white text-xs focus:outline-none focus:ring-1 focus:ring-teal-400 mb-2"
+                />
+                <div className="max-h-36 overflow-y-auto space-y-1">
+                  {(allTopicsForShare ?? []).filter((t) => t.name.toLowerCase().includes(shareDeckSearch.toLowerCase())).slice(0, 8).map((t) => (
+                    <button
+                      key={t.id}
+                      onClick={() => shareDeckToGroup.mutate({ groupId: selectedGroupId!, topicId: t.id })}
+                      disabled={shareDeckToGroup.isPending}
+                      className="w-full text-left px-3 py-1.5 rounded-lg hover:bg-teal-100 text-xs text-foreground transition-colors disabled:opacity-50"
+                    >
+                      {t.name}
+                    </button>
+                  ))}
+                  {(allTopicsForShare ?? []).filter((t) => t.name.toLowerCase().includes(shareDeckSearch.toLowerCase())).length === 0 && (
+                    <p className="text-xs text-muted-foreground text-center py-2">No topics found</p>
+                  )}
+                </div>
+              </div>
+            )}
             <div className="flex gap-2 flex-shrink-0">
+              <button
+                onClick={() => setShareDeckOpen((o) => !o)}
+                className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-colors flex-shrink-0",
+                  shareDeckOpen ? "bg-teal-100 text-teal-600" : "bg-slate-100 hover:bg-teal-50 text-muted-foreground hover:text-teal-600")}
+                title="Share a flashcard deck"
+              >
+                {shareDeckShared ? <Check className="w-4 h-4 text-teal-500" /> : <Share2 className="w-4 h-4" />}
+              </button>
               <input
                 type="text"
                 value={messageInput}

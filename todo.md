@@ -443,3 +443,22 @@
 ## Daily Challenge Mobile Layout Fix
 - [x] DailyChallengePage: audit and fix font sizes, padding, card overflow on mobile (already using p-4 sm:p-6 responsive padding)
 - [x] DailyChallengePage: ensure question card and answer buttons stay on screen at 390px width (verified — no overflow)
+
+## Share Deck to Group Chat
+- [x] Backend: shareDeckToGroup procedure — posts a special "deck_share" message to a group's chat with the share token
+- [x] StudyGroupsPage: "Share Deck" button in group detail header/chat area — opens topic picker modal
+- [x] Group chat: render deck_share messages as a special card (deck title, card count, "Import" button)
+
+## Weak-Area Diagnostic Engine
+- [x] Backend: getWeakAreaStats procedure — accuracy per topic from existing quiz_attempts, sorted ascending
+- [x] Backend: getFocusZone procedure — top 3 weakest topics
+- [x] Backend: getWeakAreaDrillQuestions — returns 10 questions from weakest topics
+- [x] Dashboard: Weak-Area card showing top 3 weak sub-topics with accuracy bars
+- [x] Dashboard: "Fix My Weak Areas" button launching a targeted 10-question drill modal
+- [x] Drill modal: full quiz UI with answer reveal, explanation, and results screen
+
+## Score Predictor
+- [x] Backend: getScorePrediction procedure — computes projected MCAT band from quiz accuracy, SRS retention, daily challenge trends, days to exam
+- [x] Dashboard: Score Predictor widget showing projected band (e.g. "508–513") with confidence bar
+- [x] Widget: section breakdown (B/B, C/P, P/S, CARS) with per-section accuracy
+- [x] Widget: shown only when user has enough data (≥20 questions answered)

@@ -191,6 +191,11 @@ import {
   createSharedDeck,
   getSharedDeckByToken,
   importSharedDeck,
+  shareDeckToGroup,
+  getWeakAreaStats,
+  getFocusZone,
+  getWeakAreaDrillQuestions,
+  getScorePrediction,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -1786,6 +1791,33 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         return { success: true };
       }),
   }),
+  // ── Weak-Area Diagnostic Engine ─────────────────────────────────────────────
+  weakArea: router({
+    stats: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getWeakAreaStats(me.id);
+    }),
+    focusZone: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getFocusZone(me.id);
+    }),
+    drillQuestions: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getWeakAreaDrillQuestions(me.id, 10);
+    }),
+  }),
+  // ── Score Predictor ───────────────────────────────────────────────────────
+  scorePrediction: router({
+    get: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const examDate = await getExamDate(me.id);
+      return getScorePrediction(me.id, examDate);
+    }),
+  }),
   // ── Shared Decks ──────────────────────────────────────────────────────────
   sharedDecks: router({
     create: protectedProcedure
@@ -1811,6 +1843,15 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
         const result = await importSharedDeck(me.id, input.token);
         if (!result) throw new TRPCError({ code: "NOT_FOUND", message: "Deck not found" });
+        return result;
+      }),
+    shareToGroup: protectedProcedure
+      .input(z.object({ groupId: z.number(), topicId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const result = await shareDeckToGroup(me.id, input.groupId, input.topicId);
+        if (!result) throw new TRPCError({ code: "FORBIDDEN", message: "Not a group member or deck creation failed" });
         return result;
       }),
   }),
