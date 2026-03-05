@@ -1,9 +1,9 @@
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Trophy, Flame, Star, Medal, Zap, Swords } from "lucide-react";
+import { Trophy, Flame, Star, Medal, Zap, Swords, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 
 type Tab = "weekly" | "alltime" | "friends";
@@ -20,15 +20,30 @@ export default function LeaderboardPage() {
   const [tab, setTab] = useState<Tab>("weekly");
   const [, navigate] = useLocation();
 
+  const [searchInput, setSearchInput] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    searchTimerRef.current = setTimeout(() => setSearchQuery(searchInput.trim()), 300);
+    return () => { if (searchTimerRef.current) clearTimeout(searchTimerRef.current); };
+  }, [searchInput]);
+
   const { data: allTime, isLoading: loadingAll } = trpc.gamification.leaderboard.useQuery();
   const { data: weekly, isLoading: loadingWeekly } = trpc.gamification.weeklyLeaderboard.useQuery();
   const { data: friends, isLoading: loadingFriends } = trpc.gamification.friendsLeaderboard.useQuery(
     undefined,
     { enabled: !!user }
   );
+  const { data: searchResults, isLoading: loadingSearch } = trpc.gamification.searchUsers.useQuery(
+    { query: searchQuery },
+    { enabled: searchQuery.length >= 1 }
+  );
 
-  const isLoading = tab === "weekly" ? loadingWeekly : tab === "friends" ? loadingFriends : loadingAll;
-  const leaderboard = tab === "weekly" ? weekly : tab === "friends" ? friends : allTime;
+  const isSearching = searchQuery.length >= 1;
+  const isLoading = isSearching ? loadingSearch : (tab === "weekly" ? loadingWeekly : tab === "friends" ? loadingFriends : loadingAll);
+  const leaderboard = isSearching ? searchResults : (tab === "weekly" ? weekly : tab === "friends" ? friends : allTime);
 
   const medalColors = ["text-amber-500", "text-slate-400", "text-amber-700"];
   const medalBgs = [
@@ -49,6 +64,26 @@ export default function LeaderboardPage() {
           <p className="text-muted-foreground mt-1 text-sm">Compete with fellow students. Resets every Monday.</p>
         </div>
 
+        {/* Search Bar */}
+        <div className="relative mb-5">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+          <input
+            type="text"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search by name or @username…"
+            className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent transition-all"
+          />
+          {searchInput && (
+            <button
+              onClick={() => { setSearchInput(""); setSearchQuery(""); }}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
         {/* League Tier Legend */}
         <div className="grid grid-cols-4 gap-2 mb-6">
           {[
@@ -64,7 +99,15 @@ export default function LeaderboardPage() {
           ))}
         </div>
 
-        {/* Tabs */}
+        {/* Search results label */}
+        {isSearching && (
+          <p className="text-xs text-muted-foreground mb-3">
+            {isLoading ? "Searching…" : `${leaderboard?.length ?? 0} result${leaderboard?.length !== 1 ? "s" : ""} for "${searchQuery}"`}
+          </p>
+        )}
+
+        {/* Tabs — hidden while searching */}
+        {!isSearching && (
         <div className="flex bg-slate-100 rounded-xl p-1 mb-6">
           <button
             onClick={() => setTab("weekly")}
@@ -99,7 +142,8 @@ export default function LeaderboardPage() {
             </button>
           )}
         </div>
-        {tab === "friends" && !loadingFriends && (!friends || friends.length <= 1) && (
+        )}
+        {!isSearching && tab === "friends" && !loadingFriends && (!friends || friends.length <= 1) && (
           <div className="text-center py-8 px-6 bg-teal-50 border border-teal-200 rounded-2xl mb-6">
             <p className="text-sm font-semibold text-teal-700 mb-1">No friends yet</p>
             <p className="text-xs text-teal-600">Visit a student's public profile and hit Follow to see them here.</p>
@@ -157,6 +201,11 @@ export default function LeaderboardPage() {
                       <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full border", tier.color, tier.bg, tier.border)}>
                         {tier.name}
                       </span>
+                      {tab === "friends" && !isCurrentUser && (entry as { isMutual?: boolean }).isMutual && (
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-violet-50 border border-violet-200 text-violet-600">
+                          🤝 Mutual
+                        </span>
+                      )}
                       {(entry as { instagramHandle?: string | null }).instagramHandle && (
                         <a
                           href={`https://instagram.com/${(entry as { instagramHandle?: string | null }).instagramHandle}`}

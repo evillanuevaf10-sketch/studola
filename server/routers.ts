@@ -4,6 +4,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { invokeLLM } from "./_core/llm";
 import { systemRouter } from "./_core/systemRouter";
 import { notifyOwner } from "./_core/notification";
+import { ENV } from "./_core/env";
 import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { transcribeAudio } from "./_core/voiceTranscription";
 import {
@@ -82,6 +83,9 @@ import {
   isFollowing,
   getFollowCounts,
   getFriendsLeaderboard,
+  getFriendsLeaderboardWithMutual,
+  getFollowerIds,
+  searchUsers,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -129,14 +133,22 @@ export const appRouter = router({
         }
         if (!profile) throw new Error("Profile not found");
         const badges = await getUserBadges(profile.id);
-        // Check if current user is following this profile
+        // Check if current user is following this profile, and if mutual
         let isFollowingProfile = false;
+        let isMutual = false;
         if (ctx.user) {
           const me = await getUserByOpenId(ctx.user.openId);
-          if (me) isFollowingProfile = await isFollowing(me.id, profile.id);
+          if (me) {
+            const [fwd, back] = await Promise.all([
+              isFollowing(me.id, profile.id),
+              isFollowing(profile.id, me.id),
+            ]);
+            isFollowingProfile = fwd;
+            isMutual = fwd && back;
+          }
         }
         const counts = await getFollowCounts(profile.id);
-        return { ...profile, badges, isFollowing: isFollowingProfile, ...counts };
+        return { ...profile, badges, isFollowing: isFollowingProfile, isMutual, ...counts };
       }),
     setUsername: protectedProcedure
       .input(z.object({ username: z.string().min(3).max(32).regex(/^[a-zA-Z0-9_-]+$/, "Only letters, numbers, hyphens and underscores") }))
@@ -161,6 +173,14 @@ export const appRouter = router({
         if (!me) throw new Error("User not found");
         if (me.id === input.userId) throw new Error("Cannot follow yourself");
         await followUser(me.id, input.userId);
+        // Notify owner if they are the one being followed
+        const targetUser = await getUserById(input.userId);
+        if (targetUser?.openId === ENV.ownerOpenId) {
+          await notifyOwner({
+            title: "New follower on MedPass",
+            content: `${me.name || "A student"} (${me.username ? "@" + me.username : me.openId}) just followed you on MedPass.`,
+          });
+        }
         return { success: true };
       }),
     unfollow: protectedProcedure
@@ -348,8 +368,13 @@ export const appRouter = router({
     friendsLeaderboard: protectedProcedure.query(async ({ ctx }) => {
       const me = await getUserByOpenId(ctx.user.openId);
       if (!me) return [];
-      return getFriendsLeaderboard(me.id);
+      return getFriendsLeaderboardWithMutual(me.id);
     }),
+    searchUsers: publicProcedure
+      .input(z.object({ query: z.string().min(1).max(64) }))
+      .query(async ({ input }) => {
+        return searchUsers(input.query);
+      }),
     myBadges: protectedProcedure.query(async ({ ctx }) => {
       return getUserBadges(ctx.user.id);
     }),

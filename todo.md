@@ -236,3 +236,13 @@
 - [x] PublicProfilePage: Follow/Unfollow button
 - [x] PublicProfilePage: use /u/:username slug (fallback to /u/:id)
 - [x] Share Profile button uses username slug if set
+
+## Social Features v3
+- [x] Backend: getFollowerIds helper to check mutual follows
+- [x] Backend: friendsLeaderboard includes isMutual flag per entry
+- [x] Backend: publicProfile returns isMutual flag
+- [x] Friends leaderboard: show "Mutual" badge on rows where follow is mutual
+- [x] PublicProfilePage: show "Follows you back" badge when mutual
+- [x] Backend: follow procedure notifies owner when the followed user is the owner
+- [x] LeaderboardPage: search bar to filter by name or @username across all tabs
+- [x] Backend: searchUsers procedure (name or username, returns top 10)

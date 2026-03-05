@@ -91,6 +91,7 @@ export default function PublicProfilePage() {
   const memberSince = new Date(profile.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" });
   const isOwnProfile = me?.id === profile.id;
   const isFollowing = profile.isFollowing;
+  const isMutual = profile.isMutual;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50/30">
@@ -104,27 +105,34 @@ export default function PublicProfilePage() {
           <div className="flex items-center gap-2">
             {/* Follow / Unfollow button — only for logged-in users viewing someone else's profile */}
             {me && !isOwnProfile && (
-              <button
-                onClick={() => isFollowing
-                  ? unfollow.mutate({ userId: profile.id })
-                  : follow.mutate({ userId: profile.id })
-                }
-                disabled={follow.isPending || unfollow.isPending}
-                className={cn(
-                  "flex items-center gap-1.5 text-sm font-semibold px-4 py-1.5 rounded-full transition-all border",
-                  isFollowing
-                    ? "bg-slate-100 text-slate-700 border-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200"
-                    : "bg-teal-500 text-white border-teal-500 hover:bg-teal-600"
+              <div className="flex flex-col items-end gap-1">
+                <button
+                  onClick={() => isFollowing
+                    ? unfollow.mutate({ userId: profile.id })
+                    : follow.mutate({ userId: profile.id })
+                  }
+                  disabled={follow.isPending || unfollow.isPending}
+                  className={cn(
+                    "flex items-center gap-1.5 text-sm font-semibold px-4 py-1.5 rounded-full transition-all border",
+                    isFollowing
+                      ? "bg-slate-100 text-slate-700 border-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200"
+                      : "bg-teal-500 text-white border-teal-500 hover:bg-teal-600"
+                  )}
+                >
+                  {follow.isPending || unfollow.isPending ? (
+                    <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  ) : isFollowing ? (
+                    <><UserMinus className="w-3.5 h-3.5" /> Following</>
+                  ) : (
+                    <><UserPlus className="w-3.5 h-3.5" /> Follow</>
+                  )}
+                </button>
+                {isMutual && (
+                  <span className="text-[10px] font-semibold text-violet-500 flex items-center gap-0.5">
+                    🤝 Follows you back
+                  </span>
                 )}
-              >
-                {follow.isPending || unfollow.isPending ? (
-                  <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                ) : isFollowing ? (
-                  <><UserMinus className="w-3.5 h-3.5" /> Following</>
-                ) : (
-                  <><UserPlus className="w-3.5 h-3.5" /> Follow</>
-                )}
-              </button>
+              </div>
             )}
             <button
               onClick={handleShare}

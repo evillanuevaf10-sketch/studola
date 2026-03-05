@@ -1199,3 +1199,54 @@ export async function getFriendsLeaderboard(followerId: number) {
   }).from(users).where(inArray(users.id, ids)).orderBy(desc(users.xp));
   return result;
 }
+
+export async function getFollowerIds(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({ followerId: userFollows.followerId }).from(userFollows).where(eq(userFollows.followingId, userId));
+}
+
+export async function getFriendsLeaderboardWithMutual(currentUserId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const [followingRows, followerRows] = await Promise.all([
+    getFollowingIds(currentUserId),
+    getFollowerIds(currentUserId),
+  ]);
+  const followingSet = new Set(followingRows.map((r) => r.followingId));
+  const followerSet = new Set(followerRows.map((r) => r.followerId));
+  const ids = Array.from(new Set([currentUserId, ...Array.from(followingSet)]));
+  if (ids.length === 0) return [];
+  const result = await db.select({
+    id: users.id,
+    name: users.name,
+    username: users.username,
+    xp: users.xp,
+    weeklyXp: users.weeklyXp,
+    level: users.level,
+    streakDays: users.streakDays,
+    instagramHandle: users.instagramHandle,
+  }).from(users).where(inArray(users.id, ids)).orderBy(desc(users.xp));
+  return result.map((u) => ({
+    ...u,
+    isMutual: u.id !== currentUserId && followingSet.has(u.id) && followerSet.has(u.id),
+  }));
+}
+
+export async function searchUsers(query: string, limit = 10) {
+  const db = await getDb();
+  if (!db) return [];
+  const q = `%${query.replace(/^@/, "")}%`;
+  return db.select({
+    id: users.id,
+    name: users.name,
+    username: users.username,
+    level: users.level,
+    xp: users.xp,
+    streakDays: users.streakDays,
+    instagramHandle: users.instagramHandle,
+  }).from(users)
+    .where(sql`(${users.name} LIKE ${q} OR ${users.username} LIKE ${q})`)
+    .orderBy(desc(users.xp))
+    .limit(limit);
+}
