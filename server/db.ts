@@ -51,6 +51,8 @@ import {
   groupStudyChallenges,
   groupStudyChallengeProgress,
   practiceExamAttempts,
+  studyPlans,
+  studyPlanTasks,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -4020,4 +4022,275 @@ export async function completeExamAttempt(
     .where(and(eq(practiceExamAttempts.userId, userId), eq(practiceExamAttempts.examId, examId)));
 
   return { scoreReport, xpAwarded: xpToAward, completedCount: completedCount + 1 };
+}
+
+// ─── Diagnostic Questions ─────────────────────────────────────────────────────
+export function loadDiagnosticQuestions() {
+  const filePath = path.join(__dirname, "data/diagnostic_questions.json");
+  if (!fs.existsSync(filePath)) return null;
+  const raw = fs.readFileSync(filePath, "utf-8");
+  return JSON.parse(raw);
+}
+
+// ─── Study Plan Helpers ───────────────────────────────────────────────────────
+
+// Map MCAT subjects to diagnostic section codes
+const SUBJECT_TO_SECTION: Record<string, string> = {
+  "Biology": "BB",
+  "Biochemistry": "BB",
+  "General Chemistry": "CP",
+  "Organic Chemistry": "CP",
+  "Physics": "CP",
+  "CARS": "CARS",
+  "Psychology & Sociology": "PS",
+};
+
+// Practice exam anchors: exam number → week number (1-indexed)
+const EXAM_WEEK_ANCHORS: Record<number, number> = {
+  1: 3,  2: 5,  3: 7,  4: 9,  5: 11,
+  6: 13, 7: 15, 8: 17, 9: 19, 10: 21,
+  11: 22, 12: 23, 13: 24, 14: 25, 15: 26,
+};
+
+export async function generateStudyPlan(
+  userId: number,
+  examDate: string,
+  targetScore: number,
+  diagnosticResults: Record<string, number>, // { CP: 0.4, CARS: 0.2, BB: 0.6, PS: 0.5 }
+  userAvailability: { hoursPerDay: number; days: string[] }
+) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+
+  // 1. Get all MCAT topics
+  const allTopics = await db
+    .select({ id: topics.id, name: topics.name, subjectName: subjects.name })
+    .from(topics)
+    .innerJoin(subjects, eq(topics.subjectId, subjects.id))
+    .innerJoin(exams, eq(subjects.examId, exams.id))
+    .where(sql`${exams.name} LIKE '%MCAT%'`);
+
+  // 2. Calculate weeks until exam
+  const today = new Date();
+  const exam = new Date(examDate);
+  const msPerWeek = 7 * 24 * 60 * 60 * 1000;
+  const weeksUntilExam = Math.min(26, Math.max(1, Math.floor((exam.getTime() - today.getTime()) / msPerWeek)));
+  const sessionsPerWeek = userAvailability.days.length;
+
+  // 3. Prioritize topics by diagnostic weakness
+  const prioritized = allTopics.map(t => {
+    const section = SUBJECT_TO_SECTION[t.subjectName] ?? "BB";
+    const diagScore = diagnosticResults[section] ?? 0.5;
+    // Lower diagnostic score → higher priority
+    const priority = 1.5 - diagScore;
+    return { ...t, section, priority };
+  }).sort((a, b) => b.priority - a.priority);
+
+  // 4. Build daily schedule
+  const tasks: Array<{
+    scheduledDate: string;
+    taskType: "topic" | "practice_exam" | "review";
+    contentId: string;
+    contentLabel: string;
+    sortOrder: number;
+  }> = [];
+
+  // Distribute topics across weeks (front-load high-priority topics)
+  const totalSessions = weeksUntilExam * sessionsPerWeek;
+  const topicsToSchedule = prioritized.slice(0, Math.min(prioritized.length, totalSessions - 15)); // reserve 15 slots for exams
+
+  let sessionIndex = 0;
+  const studyDays = userAvailability.days; // e.g. ["Mon", "Wed", "Fri"]
+  const dayNameToNum: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+  // Generate all study dates for the plan
+  const allStudyDates: string[] = [];
+  const cursor = new Date(today);
+  cursor.setHours(0, 0, 0, 0);
+  while (allStudyDates.length < totalSessions * 2 && cursor < exam) {
+    const dayName = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][cursor.getDay()];
+    if (studyDays.includes(dayName)) {
+      allStudyDates.push(cursor.toISOString().split("T")[0]);
+    }
+    cursor.setDate(cursor.getDate() + 1);
+  }
+
+  // Place exam anchors first
+  const examDates = new Set<string>();
+  for (let examNum = 1; examNum <= 15; examNum++) {
+    const targetWeek = EXAM_WEEK_ANCHORS[examNum] ?? (examNum * 1.5);
+    if (targetWeek > weeksUntilExam) continue;
+    const targetSessionIdx = Math.min(Math.floor(targetWeek * sessionsPerWeek), allStudyDates.length - 1);
+    const dateStr = allStudyDates[targetSessionIdx];
+    if (dateStr && !examDates.has(dateStr)) {
+      examDates.add(dateStr);
+      tasks.push({
+        scheduledDate: dateStr,
+        taskType: "practice_exam",
+        contentId: `exam_${examNum}`,
+        contentLabel: `Full-Length Practice Exam ${examNum}`,
+        sortOrder: 100,
+      });
+    }
+  }
+
+  // Fill remaining dates with topics
+  let topicIdx = 0;
+  for (let i = 0; i < allStudyDates.length && topicIdx < topicsToSchedule.length; i++) {
+    const dateStr = allStudyDates[i];
+    if (!examDates.has(dateStr)) {
+      const topic = topicsToSchedule[topicIdx++];
+      tasks.push({
+        scheduledDate: dateStr,
+        taskType: "topic",
+        contentId: String(topic.id),
+        contentLabel: topic.name,
+        sortOrder: topicIdx,
+      });
+    }
+  }
+
+  // 5. Deactivate any existing active plan
+  await db.update(studyPlans).set({ isActive: false }).where(eq(studyPlans.userId, userId));
+
+  // 6. Save new plan
+  const [planResult] = await db.insert(studyPlans).values({
+    userId,
+    examDate,
+    targetScore,
+    diagnosticResults: JSON.stringify(diagnosticResults),
+    userAvailability: JSON.stringify(userAvailability),
+    isActive: true,
+  });
+  const planId = (planResult as any).insertId as number;
+
+  // 7. Save tasks in batches
+  if (tasks.length > 0) {
+    const batchSize = 50;
+    for (let i = 0; i < tasks.length; i += batchSize) {
+      const batch = tasks.slice(i, i + batchSize).map(t => ({ ...t, planId }));
+      await db.insert(studyPlanTasks).values(batch);
+    }
+  }
+
+  // 8. Mark onboarding complete
+  await db.update(users).set({ onboardingCompleted: true }).where(eq(users.id, userId));
+
+  return { planId, totalTasks: tasks.length, weeksUntilExam };
+}
+
+export async function getActivePlan(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const plans = await db.select().from(studyPlans).where(and(eq(studyPlans.userId, userId), eq(studyPlans.isActive, true))).limit(1);
+  if (!plans[0]) return null;
+  const plan = plans[0];
+  const tasks = await db.select().from(studyPlanTasks).where(eq(studyPlanTasks.planId, plan.id)).orderBy(studyPlanTasks.scheduledDate, studyPlanTasks.sortOrder);
+  return { plan, tasks };
+}
+
+export async function getTodayTasks(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const plans = await db.select().from(studyPlans).where(and(eq(studyPlans.userId, userId), eq(studyPlans.isActive, true))).limit(1);
+  if (!plans[0]) return [];
+  const today = new Date().toISOString().split("T")[0];
+  return db.select().from(studyPlanTasks)
+    .where(and(eq(studyPlanTasks.planId, plans[0].id), eq(studyPlanTasks.scheduledDate, today)))
+    .orderBy(studyPlanTasks.sortOrder);
+}
+
+export async function markPlanTaskComplete(taskId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(studyPlanTasks).set({ status: "completed", completedAt: new Date() }).where(eq(studyPlanTasks.id, taskId));
+}
+
+export async function movePlanTask(taskId: number, newDate: string) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(studyPlanTasks).set({ scheduledDate: newDate }).where(eq(studyPlanTasks.id, taskId));
+}
+
+export async function getWeeklyPlanView(userId: number, weekOffset: number = 0) {
+  const db = await getDb();
+  if (!db) return null;
+  const plans = await db.select().from(studyPlans).where(and(eq(studyPlans.userId, userId), eq(studyPlans.isActive, true))).limit(1);
+  if (!plans[0]) return null;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - today.getDay() + 1 + weekOffset * 7);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+
+  const startStr = monday.toISOString().split("T")[0];
+  const endStr = sunday.toISOString().split("T")[0];
+
+  const tasks = await db.select().from(studyPlanTasks)
+    .where(and(
+      eq(studyPlanTasks.planId, plans[0].id),
+      sql`${studyPlanTasks.scheduledDate} >= ${startStr}`,
+      sql`${studyPlanTasks.scheduledDate} <= ${endStr}`
+    ))
+    .orderBy(studyPlanTasks.scheduledDate, studyPlanTasks.sortOrder);
+
+  return { plan: plans[0], tasks, weekStart: startStr, weekEnd: endStr };
+}
+
+export async function recalculatePlan(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const plans = await db.select().from(studyPlans).where(and(eq(studyPlans.userId, userId), eq(studyPlans.isActive, true))).limit(1);
+  if (!plans[0]) return null;
+
+  const today = new Date().toISOString().split("T")[0];
+
+  // Find pending tasks that are past due
+  const overdueTasks = await db.select().from(studyPlanTasks)
+    .where(and(
+      eq(studyPlanTasks.planId, plans[0].id),
+      eq(studyPlanTasks.status, "pending"),
+      sql`${studyPlanTasks.scheduledDate} < ${today}`
+    ))
+    .orderBy(studyPlanTasks.scheduledDate);
+
+  // Find future pending dates to redistribute overdue tasks
+  const futureTasks = await db.select().from(studyPlanTasks)
+    .where(and(
+      eq(studyPlanTasks.planId, plans[0].id),
+      eq(studyPlanTasks.status, "pending"),
+      sql`${studyPlanTasks.scheduledDate} >= ${today}`
+    ))
+    .orderBy(studyPlanTasks.scheduledDate);
+
+  const completedCount = await db.select({ count: sql<number>`COUNT(*)` }).from(studyPlanTasks)
+    .where(and(eq(studyPlanTasks.planId, plans[0].id), eq(studyPlanTasks.status, "completed")));
+
+  const totalCount = await db.select({ count: sql<number>`COUNT(*)` }).from(studyPlanTasks)
+    .where(eq(studyPlanTasks.planId, plans[0].id));
+
+  const completed = Number(completedCount[0]?.count ?? 0);
+  const total = Number(totalCount[0]?.count ?? 0);
+  const overdueCount = overdueTasks.length;
+
+  // Determine schedule status
+  const today2 = new Date();
+  const examDate = new Date(plans[0].examDate);
+  const daysLeft = Math.floor((examDate.getTime() - today2.getTime()) / (24 * 60 * 60 * 1000));
+  const pendingCount = futureTasks.length;
+
+  let scheduleStatus: "on_track" | "behind" | "ahead" = "on_track";
+  if (overdueCount > 2) scheduleStatus = "behind";
+  else if (completed > 0 && pendingCount > 0 && completed / total > 0.6 && daysLeft > 30) scheduleStatus = "ahead";
+
+  return {
+    completed,
+    total,
+    overdueCount,
+    scheduleStatus,
+    daysLeft,
+    atRiskTopics: overdueTasks.slice(0, 3).map(t => t.contentLabel),
+  };
 }

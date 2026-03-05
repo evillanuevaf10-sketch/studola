@@ -215,3 +215,85 @@ describe("practiceExams protected routes", () => {
     ).rejects.toThrow();
   });
 });
+
+// ─── Onboarding ───────────────────────────────────────────────────────────────
+describe("onboarding.getDiagnosticQuestions", () => {
+  it("returns diagnostic exam with 4 sections", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    const data = await caller.onboarding.getDiagnosticQuestions();
+    expect(data).toHaveProperty("diagnostic_exam");
+    expect(data.diagnostic_exam.sections).toHaveLength(4);
+  });
+
+  it("each section has exactly 5 questions", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    const data = await caller.onboarding.getDiagnosticQuestions();
+    for (const section of data.diagnostic_exam.sections) {
+      expect(section.questions).toHaveLength(5);
+    }
+  });
+
+  it("each question has required fields", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    const data = await caller.onboarding.getDiagnosticQuestions();
+    const firstQ = data.diagnostic_exam.sections[0].questions[0];
+    expect(firstQ).toHaveProperty("question_id");
+    expect(firstQ).toHaveProperty("question_text");
+    expect(firstQ).toHaveProperty("choices");
+    expect(firstQ).toHaveProperty("correct_answer");
+    expect(firstQ).toHaveProperty("explanation");
+  });
+});
+
+describe("onboarding.completeOnboarding", () => {
+  it("throws UNAUTHORIZED when not logged in", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(
+      caller.onboarding.completeOnboarding({
+        examDate: "not_scheduled",
+        targetScore: 510,
+        diagnosticResults: { CP: 0.6, CARS: 0.5, BB: 0.7, PS: 0.4 },
+        userAvailability: { hoursPerDay: 3, days: ["Mon", "Tue", "Wed"] },
+      })
+    ).rejects.toThrow();
+  });
+});
+
+// ─── Study Plan ───────────────────────────────────────────────────────────────
+describe("studyPlan protected routes", () => {
+  it("throws UNAUTHORIZED on getActivePlan without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.studyPlan.getActivePlan()).rejects.toThrow();
+  });
+
+  it("throws UNAUTHORIZED on getTodayTasks without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.studyPlan.getTodayTasks()).rejects.toThrow();
+  });
+
+  it("throws UNAUTHORIZED on getWeeklyView without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.studyPlan.getWeeklyView({ weekOffset: 0 })).rejects.toThrow();
+  });
+
+  it("throws UNAUTHORIZED on markTaskComplete without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.studyPlan.markTaskComplete({ taskId: 1 })).rejects.toThrow();
+  });
+
+  it("throws UNAUTHORIZED on moveTask without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(
+      caller.studyPlan.moveTask({ taskId: 1, newDate: "2026-04-01" })
+    ).rejects.toThrow();
+  });
+});

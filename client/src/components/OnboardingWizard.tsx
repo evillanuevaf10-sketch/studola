@@ -1,0 +1,601 @@
+import React, { useState, useEffect } from "react";
+import { trpc } from "@/lib/trpc";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Slider } from "@/components/ui/slider";
+import { Badge } from "@/components/ui/badge";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { format } from "date-fns";
+import {
+  CalendarIcon,
+  ChevronRight,
+  ChevronLeft,
+  CheckCircle2,
+  XCircle,
+  BookOpen,
+  Target,
+  ClipboardList,
+  BarChart3,
+  Sparkles,
+  Clock,
+} from "lucide-react";
+
+interface OnboardingWizardProps {
+  onComplete: () => void;
+}
+
+type Section = "CP" | "CARS" | "BB" | "PS";
+const SECTIONS: { id: Section; label: string; color: string }[] = [
+  { id: "CP", label: "Chem/Phys", color: "bg-blue-500" },
+  { id: "CARS", label: "CARS", color: "bg-purple-500" },
+  { id: "BB", label: "Bio/Biochem", color: "bg-teal-500" },
+  { id: "PS", label: "Psych/Soc", color: "bg-orange-500" },
+];
+
+const DAYS_OF_WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+const SCORE_MILESTONES = [
+  { score: 500, label: "50th %ile", color: "text-yellow-600" },
+  { score: 508, label: "75th %ile", color: "text-orange-600" },
+  { score: 515, label: "90th %ile", color: "text-red-600" },
+  { score: 520, label: "97th %ile", color: "text-purple-600" },
+];
+
+export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
+  const [step, setStep] = useState(1);
+  const totalSteps = 5;
+
+  // Step 1: Exam date
+  const [examDate, setExamDate] = useState<Date | undefined>();
+  const [notScheduled, setNotScheduled] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+
+  // Step 2: Target score
+  const [targetScore, setTargetScore] = useState(510);
+
+  // Step 3: Diagnostic exam
+  const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [showExplanation, setShowExplanation] = useState(false);
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+
+  // Step 4: Availability
+  const [hoursPerDay, setHoursPerDay] = useState(2);
+  const [studyDays, setStudyDays] = useState<string[]>(["Mon", "Tue", "Wed", "Thu", "Fri"]);
+
+  // Step 5: Plan preview
+  const [planPreview, setPlanPreview] = useState<any>(null);
+
+  // Data
+  const { data: diagnosticData } = trpc.onboarding.getDiagnosticQuestions.useQuery();
+  const completeOnboarding = trpc.onboarding.completeOnboarding.useMutation();
+
+  // Flatten all questions from all sections (5 per section = 20 total)
+  const allQuestions = React.useMemo(() => {
+    if (!diagnosticData?.diagnostic_exam?.sections) return [];
+    return diagnosticData.diagnostic_exam.sections.flatMap((s: any) => s.questions ?? []);
+  }, [diagnosticData]);
+
+  // Compute diagnostic results from answers
+  const diagnosticResults = React.useMemo(() => {
+    if (!diagnosticData?.diagnostic_exam?.sections) return { CP: 0.5, CARS: 0.5, BB: 0.5, PS: 0.5 };
+    const results: Record<string, { correct: number; total: number }> = {
+      CP: { correct: 0, total: 0 },
+      CARS: { correct: 0, total: 0 },
+      BB: { correct: 0, total: 0 },
+      PS: { correct: 0, total: 0 },
+    };
+    for (const section of diagnosticData.diagnostic_exam.sections) {
+      const sectionId = section.section_id as string;
+      for (const q of section.questions ?? []) {
+        const userAnswer = answers[q.question_id];
+        if (userAnswer !== undefined) {
+          results[sectionId].total++;
+          if (userAnswer === q.correct_answer) results[sectionId].correct++;
+        }
+      }
+    }
+    return Object.fromEntries(
+      Object.entries(results).map(([k, v]) => [k, v.total > 0 ? v.correct / v.total : 0.5])
+    );
+  }, [answers, diagnosticData]);
+
+  const currentQuestion = allQuestions[currentQuestionIdx];
+  const isLastQuestion = currentQuestionIdx >= allQuestions.length - 1;
+
+  function handleSelectAnswer(choice: string) {
+    if (showExplanation) return;
+    setSelectedAnswer(choice);
+    setShowExplanation(true);
+    if (currentQuestion) {
+      setAnswers(prev => ({ ...prev, [currentQuestion.question_id]: choice }));
+    }
+  }
+
+  function handleNextQuestion() {
+    setShowExplanation(false);
+    setSelectedAnswer(null);
+    if (isLastQuestion) {
+      setStep(4);
+    } else {
+      setCurrentQuestionIdx(i => i + 1);
+    }
+  }
+
+  function toggleStudyDay(day: string) {
+    setStudyDays(prev =>
+      prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day]
+    );
+  }
+
+  async function handleGeneratePlan() {
+    const dateStr = notScheduled
+      ? "not_scheduled"
+      : examDate
+      ? format(examDate, "yyyy-MM-dd")
+      : "not_scheduled";
+
+    try {
+      const result = await completeOnboarding.mutateAsync({
+        examDate: dateStr,
+        targetScore,
+        diagnosticResults,
+        userAvailability: { hoursPerDay, days: studyDays },
+      });
+      setPlanPreview(result);
+      setStep(5);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function getSectionScore(sectionId: string) {
+    return Math.round((diagnosticResults[sectionId] ?? 0.5) * 100);
+  }
+
+  function getSectionScoreLabel(score: number) {
+    if (score >= 80) return { label: "Strong", color: "text-teal-600" };
+    if (score >= 60) return { label: "Good", color: "text-blue-600" };
+    if (score >= 40) return { label: "Needs Work", color: "text-orange-600" };
+    return { label: "Focus Area", color: "text-red-600" };
+  }
+
+  const weeksUntilExam = planPreview?.weeksUntilExam ?? 16;
+  const totalTasks = planPreview?.totalTasks ?? 0;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="px-8 pt-8 pb-4">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-teal-600" />
+              <span className="text-sm font-medium text-gray-500">Setting up your study plan</span>
+            </div>
+            <span className="text-sm text-gray-400">{step} of {totalSteps}</span>
+          </div>
+          <Progress value={(step / totalSteps) * 100} className="h-1.5" />
+        </div>
+
+        {/* Step 1: Exam Date */}
+        {step === 1 && (
+          <div className="px-8 pb-8">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center">
+                <CalendarIcon className="w-5 h-5 text-teal-600" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">When is your MCAT?</h2>
+                <p className="text-sm text-gray-500">We'll build your plan around your test date.</p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+                <PopoverTrigger asChild>
+                  <button
+                    disabled={notScheduled}
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 text-left transition-colors ${
+                      notScheduled
+                        ? "border-gray-200 bg-gray-50 text-gray-400 cursor-not-allowed"
+                        : examDate
+                        ? "border-teal-500 bg-teal-50 text-teal-700"
+                        : "border-gray-200 hover:border-teal-300 text-gray-500"
+                    }`}
+                  >
+                    <CalendarIcon className="w-5 h-5 shrink-0" />
+                    <span className="font-medium">
+                      {examDate ? format(examDate, "MMMM d, yyyy") : "Select your exam date"}
+                    </span>
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={examDate}
+                    onSelect={(d) => { setExamDate(d); setCalendarOpen(false); }}
+                    disabled={(d) => d < new Date()}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+
+              <button
+                onClick={() => { setNotScheduled(!notScheduled); setExamDate(undefined); }}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 text-left transition-colors ${
+                  notScheduled
+                    ? "border-teal-500 bg-teal-50 text-teal-700"
+                    : "border-gray-200 hover:border-gray-300 text-gray-600"
+                }`}
+              >
+                <div className={`w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 ${notScheduled ? "border-teal-500 bg-teal-500" : "border-gray-300"}`}>
+                  {notScheduled && <CheckCircle2 className="w-3 h-3 text-white" />}
+                </div>
+                <span className="font-medium">I haven't scheduled my exam yet</span>
+              </button>
+
+              {notScheduled && (
+                <p className="text-sm text-gray-500 bg-gray-50 rounded-lg px-4 py-3">
+                  No problem! We'll create a 16-week plan. You can update your exam date anytime.
+                </p>
+              )}
+            </div>
+
+            <div className="mt-8 flex justify-end">
+              <Button
+                onClick={() => setStep(2)}
+                disabled={!examDate && !notScheduled}
+                className="bg-teal-600 hover:bg-teal-700 text-white px-8"
+              >
+                Continue <ChevronRight className="w-4 h-4 ml-1" />
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Step 2: Target Score */}
+        {step === 2 && (
+          <div className="px-8 pb-8">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                <Target className="w-5 h-5 text-blue-600" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">What's your target score?</h2>
+                <p className="text-sm text-gray-500">We'll tailor the difficulty and pacing to your goal.</p>
+              </div>
+            </div>
+
+            <div className="text-center mb-8">
+              <div className="text-6xl font-bold text-gray-900 mb-1">{targetScore}</div>
+              <div className="text-sm text-gray-500">out of 528</div>
+            </div>
+
+            <div className="px-4 mb-8">
+              <Slider
+                min={472}
+                max={528}
+                step={1}
+                value={[targetScore]}
+                onValueChange={([v]) => setTargetScore(v)}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-gray-400 mt-2">
+                <span>472</span>
+                <span>528</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              {SCORE_MILESTONES.map(m => (
+                <button
+                  key={m.score}
+                  onClick={() => setTargetScore(m.score)}
+                  className={`px-4 py-3 rounded-xl border-2 text-left transition-colors ${
+                    targetScore === m.score
+                      ? "border-teal-500 bg-teal-50"
+                      : "border-gray-200 hover:border-gray-300"
+                  }`}
+                >
+                  <div className="font-bold text-gray-900">{m.score}</div>
+                  <div className={`text-xs font-medium ${m.color}`}>{m.label}</div>
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-8 flex justify-between">
+              <Button variant="ghost" onClick={() => setStep(1)}>
+                <ChevronLeft className="w-4 h-4 mr-1" /> Back
+              </Button>
+              <Button onClick={() => setStep(3)} className="bg-teal-600 hover:bg-teal-700 text-white px-8">
+                Continue <ChevronRight className="w-4 h-4 ml-1" />
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Step 3: Diagnostic Exam */}
+        {step === 3 && (
+          <div className="px-8 pb-8">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+                <ClipboardList className="w-5 h-5 text-purple-600" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">Diagnostic Assessment</h2>
+                <p className="text-sm text-gray-500">20 questions · No time limit · Identifies your weak areas</p>
+              </div>
+            </div>
+
+            {/* Progress bar */}
+            <div className="flex items-center gap-2 mb-6">
+              <Progress value={((currentQuestionIdx + 1) / Math.max(allQuestions.length, 1)) * 100} className="flex-1 h-2" />
+              <span className="text-xs text-gray-500 shrink-0">{currentQuestionIdx + 1}/{allQuestions.length}</span>
+            </div>
+
+            {/* Section badges */}
+            <div className="flex gap-2 mb-4 flex-wrap">
+              {SECTIONS.map(s => {
+                const sectionQs = allQuestions.filter((q: any) => q.topic?.includes(s.id === "CP" ? "Chem" : s.id === "BB" ? "Bio" : s.id === "PS" ? "Psych" : "Critical"));
+                const answered = sectionQs.filter((q: any) => answers[q.question_id]).length;
+                return (
+                  <div key={s.id} className="flex items-center gap-1 text-xs bg-gray-100 rounded-full px-2 py-1">
+                    <div className={`w-2 h-2 rounded-full ${s.color}`} />
+                    <span className="text-gray-600">{s.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {currentQuestion ? (
+              <div className="space-y-4">
+                {/* Passage (if present) */}
+                {currentQuestion.passage_text && (
+                  <div className="bg-gray-50 rounded-xl p-4 max-h-48 overflow-y-auto">
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Passage</p>
+                    <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+                      {currentQuestion.passage_text.slice(0, 600)}
+                      {currentQuestion.passage_text.length > 600 && "..."}
+                    </p>
+                  </div>
+                )}
+
+                {/* Question */}
+                <div className="bg-white border border-gray-200 rounded-xl p-4">
+                  <p className="text-sm font-semibold text-gray-500 mb-2">
+                    Q{currentQuestionIdx + 1} · {currentQuestion.topic ?? "General"}
+                  </p>
+                  <p className="text-base font-medium text-gray-900 leading-relaxed">
+                    {currentQuestion.question_text}
+                  </p>
+                </div>
+
+                {/* Choices */}
+                <div className="space-y-2">
+                  {Object.entries(currentQuestion.choices ?? {}).map(([key, text]) => {
+                    const isCorrect = key === currentQuestion.correct_answer;
+                    const isSelected = key === selectedAnswer;
+                    let cls = "w-full text-left px-4 py-3 rounded-xl border-2 text-sm transition-all ";
+                    if (!showExplanation) {
+                      cls += "border-gray-200 hover:border-teal-300 hover:bg-teal-50 text-gray-700";
+                    } else if (isCorrect) {
+                      cls += "border-teal-500 bg-teal-50 text-teal-800 font-medium";
+                    } else if (isSelected) {
+                      cls += "border-red-400 bg-red-50 text-red-800";
+                    } else {
+                      cls += "border-gray-200 text-gray-400";
+                    }
+                    return (
+                      <button key={key} className={cls} onClick={() => handleSelectAnswer(key)}>
+                        <span className="font-bold mr-2">{key}.</span>
+                        {text as string}
+                        {showExplanation && isCorrect && <CheckCircle2 className="inline w-4 h-4 ml-2 text-teal-600" />}
+                        {showExplanation && isSelected && !isCorrect && <XCircle className="inline w-4 h-4 ml-2 text-red-500" />}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Explanation */}
+                {showExplanation && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                    <p className="text-xs font-semibold text-blue-600 mb-1">Explanation</p>
+                    <p className="text-sm text-blue-900">{currentQuestion.explanation}</p>
+                  </div>
+                )}
+
+                {showExplanation && (
+                  <Button onClick={handleNextQuestion} className="w-full bg-teal-600 hover:bg-teal-700 text-white">
+                    {isLastQuestion ? "See My Results →" : "Next Question →"}
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <div className="text-center py-8 text-gray-500">Loading questions...</div>
+            )}
+
+            <div className="mt-4 flex justify-between">
+              <Button variant="ghost" onClick={() => setStep(2)}>
+                <ChevronLeft className="w-4 h-4 mr-1" /> Back
+              </Button>
+              <Button variant="outline" onClick={() => setStep(4)} className="text-gray-500">
+                Skip diagnostic
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Step 4: Results + Availability */}
+        {step === 4 && (
+          <div className="px-8 pb-8">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
+                <BarChart3 className="w-5 h-5 text-orange-600" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">Your Diagnostic Results</h2>
+                <p className="text-sm text-gray-500">We'll prioritize your weakest sections.</p>
+              </div>
+            </div>
+
+            {/* Section scores */}
+            <div className="grid grid-cols-2 gap-3 mb-8">
+              {SECTIONS.map(s => {
+                const score = getSectionScore(s.id);
+                const { label, color } = getSectionScoreLabel(score);
+                return (
+                  <div key={s.id} className="bg-gray-50 rounded-xl p-4">
+                    <div className="flex justify-between items-start mb-2">
+                      <span className="text-sm font-medium text-gray-700">{s.label}</span>
+                      <span className={`text-xs font-bold ${color}`}>{label}</span>
+                    </div>
+                    <div className="flex items-end gap-2">
+                      <span className="text-2xl font-bold text-gray-900">{score}%</span>
+                    </div>
+                    <div className="mt-2 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${s.color}`}
+                        style={{ width: `${score}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Study availability */}
+            <div className="border-t pt-6">
+              <div className="flex items-center gap-2 mb-4">
+                <Clock className="w-4 h-4 text-gray-500" />
+                <h3 className="font-semibold text-gray-900">Study Availability</h3>
+              </div>
+
+              <div className="mb-4">
+                <div className="flex justify-between items-center mb-2">
+                  <label className="text-sm text-gray-600">Hours per study day</label>
+                  <span className="font-bold text-teal-600">{hoursPerDay}h</span>
+                </div>
+                <Slider
+                  min={0.5}
+                  max={8}
+                  step={0.5}
+                  value={[hoursPerDay]}
+                  onValueChange={([v]) => setHoursPerDay(v)}
+                />
+                <div className="flex justify-between text-xs text-gray-400 mt-1">
+                  <span>30 min</span>
+                  <span>8 hours</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-sm text-gray-600 block mb-2">Study days</label>
+                <div className="flex gap-2 flex-wrap">
+                  {DAYS_OF_WEEK.map(day => (
+                    <button
+                      key={day}
+                      onClick={() => toggleStudyDay(day)}
+                      className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                        studyDays.includes(day)
+                          ? "bg-teal-600 text-white"
+                          : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                      }`}
+                    >
+                      {day}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 flex justify-between">
+              <Button variant="ghost" onClick={() => setStep(3)}>
+                <ChevronLeft className="w-4 h-4 mr-1" /> Back
+              </Button>
+              <Button
+                onClick={handleGeneratePlan}
+                disabled={studyDays.length === 0 || completeOnboarding.isPending}
+                className="bg-teal-600 hover:bg-teal-700 text-white px-8"
+              >
+                {completeOnboarding.isPending ? "Generating..." : "Generate My Plan →"}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Step 5: Plan Preview */}
+        {step === 5 && (
+          <div className="px-8 pb-8">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-teal-600" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">Your Study Plan is Ready!</h2>
+                <p className="text-sm text-gray-500">Personalized to your strengths and schedule.</p>
+              </div>
+            </div>
+
+            {/* Plan stats */}
+            <div className="grid grid-cols-3 gap-4 mb-6">
+              <div className="bg-teal-50 rounded-xl p-4 text-center">
+                <div className="text-2xl font-bold text-teal-700">{weeksUntilExam}</div>
+                <div className="text-xs text-teal-600 mt-1">Weeks to Exam</div>
+              </div>
+              <div className="bg-blue-50 rounded-xl p-4 text-center">
+                <div className="text-2xl font-bold text-blue-700">{totalTasks}</div>
+                <div className="text-xs text-blue-600 mt-1">Study Sessions</div>
+              </div>
+              <div className="bg-purple-50 rounded-xl p-4 text-center">
+                <div className="text-2xl font-bold text-purple-700">{targetScore}</div>
+                <div className="text-xs text-purple-600 mt-1">Target Score</div>
+              </div>
+            </div>
+
+            {/* Priority sections */}
+            <div className="bg-gray-50 rounded-xl p-4 mb-6">
+              <h3 className="text-sm font-semibold text-gray-700 mb-3">Priority Focus Areas</h3>
+              <div className="space-y-2">
+                {SECTIONS
+                  .map(s => ({ ...s, score: getSectionScore(s.id) }))
+                  .sort((a, b) => a.score - b.score)
+                  .slice(0, 2)
+                  .map(s => (
+                    <div key={s.id} className="flex items-center gap-3">
+                      <div className={`w-2 h-2 rounded-full ${s.color}`} />
+                      <span className="text-sm text-gray-700 flex-1">{s.label}</span>
+                      <Badge variant="secondary" className="text-xs">{s.score}% diagnostic</Badge>
+                    </div>
+                  ))}
+              </div>
+            </div>
+
+            {/* What's included */}
+            <div className="space-y-2 mb-8">
+              {[
+                "48 MCAT topics organized by priority",
+                "15 full-length practice exams anchored to milestones",
+                "Daily study sessions tailored to your schedule",
+                "Automatic rescheduling if you fall behind",
+              ].map((item, i) => (
+                <div key={i} className="flex items-center gap-2 text-sm text-gray-700">
+                  <CheckCircle2 className="w-4 h-4 text-teal-500 shrink-0" />
+                  {item}
+                </div>
+              ))}
+            </div>
+
+            <Button
+              onClick={onComplete}
+              className="w-full bg-teal-600 hover:bg-teal-700 text-white py-4 text-base font-semibold"
+            >
+              Start Studying! 🚀
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

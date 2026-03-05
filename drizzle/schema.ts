@@ -49,6 +49,7 @@ export const users = mysqlTable("users", {
   // Push notifications
   pushSubscription: text("pushSubscription"),
   examDate: varchar("examDate", { length: 10 }),
+  onboardingCompleted: boolean("onboardingCompleted").default(false).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -701,3 +702,32 @@ export const practiceExamAttempts = mysqlTable("practice_exam_attempts", {
   xpAwarded: int("xpAwarded").default(0).notNull(),
 });
 export type PracticeExamAttempt = typeof practiceExamAttempts.$inferSelect;
+
+// ─── Study Plans ──────────────────────────────────────────────────────────────
+export const studyPlans = mysqlTable("study_plans", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  examDate: varchar("examDate", { length: 10 }).notNull(), // YYYY-MM-DD
+  targetScore: int("targetScore").notNull(),
+  diagnosticResults: text("diagnosticResults").default("{}").notNull(), // JSON: { CP: 0.4, CARS: 0.2, BB: 0.6, PS: 0.5 }
+  userAvailability: text("userAvailability").default("{}").notNull(), // JSON: { hoursPerDay: 2, days: ["Mon","Wed","Fri"] }
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type StudyPlan = typeof studyPlans.$inferSelect;
+
+// ─── Study Plan Tasks ─────────────────────────────────────────────────────────
+export const studyPlanTasks = mysqlTable("study_plan_tasks", {
+  id: int("id").autoincrement().primaryKey(),
+  planId: int("planId").notNull(),
+  scheduledDate: varchar("scheduledDate", { length: 10 }).notNull(), // YYYY-MM-DD
+  taskType: mysqlEnum("taskType", ["topic", "practice_exam", "review"]).notNull(),
+  contentId: varchar("contentId", { length: 64 }).notNull(), // topicId (number as string) or examId (e.g. "exam_1")
+  contentLabel: varchar("contentLabel", { length: 128 }), // human-readable label
+  status: mysqlEnum("status", ["pending", "in_progress", "completed"]).default("pending").notNull(),
+  sortOrder: int("sortOrder").default(0).notNull(),
+  completedAt: timestamp("completedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type StudyPlanTask = typeof studyPlanTasks.$inferSelect;

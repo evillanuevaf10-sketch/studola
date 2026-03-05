@@ -226,6 +226,14 @@ import {
   startExamAttempt,
   saveExamProgress,
   completeExamAttempt,
+  loadDiagnosticQuestions,
+  generateStudyPlan,
+  getActivePlan,
+  getTodayTasks,
+  markPlanTaskComplete,
+  movePlanTask,
+  getWeeklyPlanView,
+  recalculatePlan,
 } from "./db";
 import { storagePut } from "./storage";
 export const appRouter = router({
@@ -2232,6 +2240,86 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         }
         return { scoreReport: result.scoreReport, xpAwarded: result.xpAwarded, newBadge };
       }),
+  }),
+
+  // ─── Onboarding ───────────────────────────────────────────────────────────
+  onboarding: router({
+    getDiagnosticQuestions: publicProcedure.query(() => {
+      return loadDiagnosticQuestions();
+    }),
+    completeOnboarding: protectedProcedure
+      .input(
+        z.object({
+          examDate: z.string(), // YYYY-MM-DD or "not_scheduled"
+          targetScore: z.number().min(472).max(528),
+          diagnosticResults: z.record(z.string(), z.number()), // { CP, CARS, BB, PS }
+          userAvailability: z.object({
+            hoursPerDay: z.number().min(0.5).max(12),
+            days: z.array(z.string()),
+          }),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const me = ctx.user;
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        // If no exam date, use 16 weeks from now
+        const examDate =
+          input.examDate === "not_scheduled"
+            ? new Date(Date.now() + 16 * 7 * 24 * 60 * 60 * 1000)
+                .toISOString()
+                .split("T")[0]
+            : input.examDate;
+        const result = await generateStudyPlan(
+          me.id,
+          examDate,
+          input.targetScore,
+          input.diagnosticResults,
+          input.userAvailability
+        );
+        return result;
+      }),
+  }),
+
+  // ─── Study Plan ───────────────────────────────────────────────────────────
+  studyPlan: router({
+    getActivePlan: protectedProcedure.query(async ({ ctx }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getActivePlan(me.id);
+    }),
+    getTodayTasks: protectedProcedure.query(async ({ ctx }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getTodayTasks(me.id);
+    }),
+    getWeeklyView: protectedProcedure
+      .input(z.object({ weekOffset: z.number().default(0) }))
+      .query(async ({ ctx, input }) => {
+        const me = ctx.user;
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getWeeklyPlanView(me.id, input.weekOffset);
+      }),
+    markTaskComplete: protectedProcedure
+      .input(z.object({ taskId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const me = ctx.user;
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await markPlanTaskComplete(input.taskId);
+        return { success: true };
+      }),
+    moveTask: protectedProcedure
+      .input(z.object({ taskId: z.number(), newDate: z.string() }))
+      .mutation(async ({ ctx, input }) => {
+        const me = ctx.user;
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await movePlanTask(input.taskId, input.newDate);
+        return { success: true };
+      }),
+    recalculate: protectedProcedure.mutation(async ({ ctx }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return recalculatePlan(me.id);
+    }),
   }),
 });
 export type AppRouter = typeof appRouter;

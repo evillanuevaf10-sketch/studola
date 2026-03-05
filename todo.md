@@ -539,3 +539,69 @@
 - [x] Dashboard: dark Practice Exams CTA card between Daily Challenge/AI Tutor and Weak-Area Diagnostic
 - [x] XP: 500 XP for first exam, 250 XP for subsequent
 - [x] Badges: "Test Day Ready" (1st exam), "Exam Warrior" (5 exams), "Exam Master" (15 exams)
+
+## Onboarding Wizard & Adaptive Study Plan
+
+### DB Schema
+- [ ] study_plans table (id, userId, examDate, targetScore, diagnosticResults JSON, userAvailability JSON, isActive, createdAt)
+- [ ] study_plan_tasks table (id, planId, scheduledDate, taskType, contentId, status, completedAt, sortOrder)
+- [ ] Add onboardingCompleted boolean column to users table
+- [ ] Add diagnosticResults JSON column to users table
+
+### Backend
+- [ ] loadDiagnosticQuestions helper — reads diagnostic_questions.json
+- [ ] generateStudyPlan helper — prioritizes topics by diagnostic weakness, distributes across weeks, anchors practice exams
+- [ ] savePlan / getActivePlan / recalculatePlan / markTaskComplete helpers
+- [ ] tRPC: onboarding.getDiagnosticQuestions, onboarding.completeOnboarding
+- [ ] tRPC: studyPlan.getActivePlan, studyPlan.recalculate, studyPlan.moveTask, studyPlan.getWeeklyView
+
+### Onboarding UI (5-screen modal wizard)
+- [ ] Screen 1: Exam date picker + "Haven't scheduled yet" checkbox
+- [ ] Screen 2: Target score slider (472–528) with milestone markers
+- [ ] Screen 3: 20-question diagnostic exam (no timer, passage-based CARS)
+- [ ] Screen 4: Diagnostic results (4 section progress bars) + study availability (hours/day + days/week toggles)
+- [ ] Screen 5: Study plan preview (4-week timeline + key stats + "Start Studying" CTA)
+- [ ] Gate: show onboarding modal on first login (onboardingCompleted = false)
+
+### Study Plan Page (/study-plan)
+- [ ] Calendar/timeline view showing tasks by week
+- [ ] Drag-and-drop rescheduling
+- [ ] Behind/ahead schedule status banner
+- [ ] At-risk topics highlighted in amber
+- [ ] Nav link: Study → Study Plan
+
+### Dashboard Integration
+- [ ] "Today's Tasks" widget on Dashboard showing today's scheduled tasks
+- [ ] Mark task as done button on each task card
+
+## Onboarding Wizard & Adaptive Study Plan
+
+### DB Schema
+- [ ] study_plans table (id, userId, examDate, targetScore, diagnosticResults JSON, userAvailability JSON, isActive, createdAt)
+- [ ] study_plan_tasks table (id, planId, scheduledDate, taskType, contentId, status, completedAt, sortOrder)
+- [ ] Add onboardingCompleted boolean column to users table
+
+### Backend
+- [ ] loadDiagnosticQuestions helper
+- [ ] generateStudyPlan helper (prioritize by diagnostic weakness, distribute topics, anchor exams)
+- [ ] savePlan / getActivePlan / recalculatePlan / markTaskComplete helpers
+- [ ] tRPC: onboarding.getDiagnosticQuestions, onboarding.completeOnboarding
+- [ ] tRPC: studyPlan.getActivePlan, studyPlan.recalculate, studyPlan.moveTask, studyPlan.getWeeklyView
+
+### Onboarding UI (5-screen modal wizard)
+- [ ] Screen 1: Exam date picker + checkbox
+- [ ] Screen 2: Target score slider (472-528) with milestones
+- [ ] Screen 3: 20-question diagnostic exam (no timer, passage-based CARS)
+- [ ] Screen 4: Diagnostic results + study availability (hours/day + days/week)
+- [ ] Screen 5: Study plan preview (4-week timeline + Start Studying CTA)
+- [ ] Gate: show onboarding modal on first login (onboardingCompleted = false)
+
+### Study Plan Page (/study-plan)
+- [ ] Calendar/timeline view showing tasks by week
+- [ ] Drag-and-drop rescheduling
+- [ ] Behind/ahead schedule status banner
+- [ ] Nav link: Study -> Study Plan
+
+### Dashboard Integration
+- [ ] Today Tasks widget showing today scheduled tasks from plan
+- [ ] Mark task as done button on each task card

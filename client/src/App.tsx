@@ -1,4 +1,5 @@
 import { Toaster } from "@/components/ui/sonner";
+import React from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
@@ -32,7 +33,38 @@ import FlashcardSearchPage from "./pages/FlashcardSearchPage";
 import PracticeExamsPage from "./pages/PracticeExamsPage";
 import PracticeExamTakePage from "./pages/PracticeExamTakePage";
 import PracticeExamResultsPage from "./pages/PracticeExamResultsPage";
+import StudyPlanPage from "./pages/StudyPlanPage";
 import DueCardNotifier from "./components/DueCardNotifier";
+import OnboardingWizard from "./components/OnboardingWizard";
+import { useAuth } from "./_core/hooks/useAuth";
+import { trpc } from "./lib/trpc";
+
+function OnboardingGate({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  const utils = trpc.useUtils();
+  const [showOnboarding, setShowOnboarding] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!loading && user && !(user as any).onboardingCompleted) {
+      setShowOnboarding(true);
+    }
+  }, [user, loading]);
+
+  function handleOnboardingComplete() {
+    setShowOnboarding(false);
+    utils.auth.me.invalidate();
+    utils.studyPlan.getTodayTasks.invalidate();
+    utils.studyPlan.getActivePlan.invalidate();
+  }
+
+  return (
+    <>
+      {showOnboarding && <OnboardingWizard onComplete={handleOnboardingComplete} />}
+      {children}
+    </>
+  );
+}
+
 function Router() {
   return (
     <Switch>
@@ -64,6 +96,7 @@ function Router() {
       <Route path="/practice-exams" component={PracticeExamsPage} />
       <Route path="/practice-exams/:examId/take" component={PracticeExamTakePage} />
       <Route path="/practice-exams/:examId/results" component={PracticeExamResultsPage} />
+      <Route path="/study-plan" component={StudyPlanPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
@@ -77,7 +110,9 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <DueCardNotifier />
-          <Router />
+          <OnboardingGate>
+            <Router />
+          </OnboardingGate>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

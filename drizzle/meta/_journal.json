@@ -183,6 +183,13 @@
       "when": 1772748993206,
       "tag": "0025_sour_warpath",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "5",
+      "when": 1772750525000,
+      "tag": "0026_fair_ben_urich",
+      "breakpoints": true
     }
   ]
 }

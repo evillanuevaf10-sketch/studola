@@ -469,6 +469,88 @@ function SectionDrillModal({ section, accuracy, onClose }: { section: string; ac
   );
 }
 
+// ─── Today's Study Plan Tasks Widget ────────────────────────────────────────
+function TodayTasksWidget() {
+  const { data: todayTasks, isLoading } = trpc.studyPlan.getTodayTasks.useQuery(undefined, {
+    refetchOnWindowFocus: false,
+  });
+  const markComplete = trpc.studyPlan.markTaskComplete.useMutation({
+    onSuccess: () => utils.studyPlan.getTodayTasks.invalidate(),
+  });
+  const utils = trpc.useUtils();
+  const [, navigate] = useLocation();
+
+  if (isLoading || !todayTasks || todayTasks.length === 0) return null;
+
+  const pending = todayTasks.filter((t: any) => t.status !== "completed");
+  const done = todayTasks.filter((t: any) => t.status === "completed");
+
+  return (
+    <div className="mb-6 bg-white border border-teal-200 rounded-2xl p-5 shadow-sm">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-teal-100 flex items-center justify-center">
+            <CalendarDays className="w-4 h-4 text-teal-600" />
+          </div>
+          <div>
+            <p className="font-bold text-sm text-foreground">Today's Study Plan</p>
+            <p className="text-xs text-muted-foreground">{done.length}/{todayTasks.length} sessions complete</p>
+          </div>
+        </div>
+        <button
+          onClick={() => navigate("/study-plan")}
+          className="text-xs text-teal-600 hover:text-teal-700 font-semibold flex items-center gap-1"
+        >
+          View full plan <ChevronRight className="w-3 h-3" />
+        </button>
+      </div>
+
+      <div className="space-y-2">
+        {todayTasks.map((task: any) => (
+          <div
+            key={task.id}
+            className={`flex items-center gap-3 px-3 py-2 rounded-xl border transition-all ${
+              task.status === "completed"
+                ? "bg-gray-50 border-gray-200 opacity-60"
+                : task.taskType === "practice_exam"
+                ? "bg-purple-50 border-purple-200"
+                : "bg-blue-50 border-blue-200"
+            }`}
+          >
+            <button
+              onClick={() => task.status !== "completed" && markComplete.mutate({ taskId: task.id })}
+              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                task.status === "completed"
+                  ? "border-teal-500 bg-teal-500"
+                  : "border-gray-300 hover:border-teal-400"
+              }`}
+            >
+              {task.status === "completed" && <CheckCircle className="w-3 h-3 text-white" />}
+            </button>
+            <span className={`text-sm flex-1 ${
+              task.status === "completed" ? "line-through text-gray-400" : "text-gray-800 font-medium"
+            }`}>
+              {task.contentLabel}
+            </span>
+            {task.status !== "completed" && task.taskType === "practice_exam" && (
+              <button
+                onClick={() => navigate(`/practice-exams/${task.contentId}/take`)}
+                className="text-xs text-purple-600 font-semibold hover:text-purple-700 shrink-0"
+              >
+                Start →
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {pending.length === 0 && (
+        <p className="text-center text-xs text-teal-600 font-semibold mt-2">🎉 All done for today!</p>
+      )}
+    </div>
+  );
+}
+
 // ─── Dashboard ────────────────────────────────────────────────────────────────
 export default function Dashboard() {
   const { user } = useAuth();
@@ -771,6 +853,9 @@ export default function Dashboard() {
         )}
 
         {/* Exam Countdown Banner removed — now at top */}
+
+        {/* Today's Study Plan Tasks */}
+        <TodayTasksWidget />
 
         {/* Daily Challenge + Quick Actions */}
         <div className="grid sm:grid-cols-2 gap-4 mb-6">
