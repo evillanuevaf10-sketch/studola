@@ -124,3 +124,8 @@
 - [x] Subtle pulse/glow animation on the 'Continue where you left off' banner
 - [x] 'Keep going' auto-suggest next topic after completing a deck
 - [x] Variable bonus XP reward reveal after topic completion (surprise element)
+
+## XP & Sound Fixes (Mar 2026)
+- [x] Fix XP counter in nav bar not updating live after flashcard reviews (invalidate gamification.stats)
+- [x] Award XP for correct quiz answers (3 XP per correct answer + completion bonus)
+- [x] Add sound effects: Got It chime, still learning buzz, card flip pop, quiz correct ding, quiz wrong thud, deck complete fanfare

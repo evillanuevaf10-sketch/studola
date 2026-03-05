@@ -6,6 +6,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, RotateCcw, 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { playGotIt, playStillLearning, playDeckComplete, playCardFlip } from "@/lib/sounds";
 
 // ─── Confetti Burst ──────────────────────────────────────────────────────────
 const CONFETTI_COLORS = [
@@ -68,6 +69,7 @@ export default function FlashcardsPage() {
   const reviewCard = trpc.flashcards.reviewCard.useMutation();
   const markComplete = trpc.flashcards.markComplete.useMutation();
   const savePosition = trpc.flashcards.savePosition.useMutation();
+  const utils = trpc.useUtils();
 
   const [currentIndex, setCurrentIndex] = useState<number | null>(null);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -110,10 +112,15 @@ export default function FlashcardsPage() {
     if (known) {
       setKnownCount((c) => c + 1);
       triggerGotIt();
+      playGotIt();
+    } else {
+      playStillLearning();
     }
 
     try {
       await reviewCard.mutateAsync({ flashcardId: currentCard.id, quality });
+      // Refresh XP in nav bar immediately
+      utils.gamification.stats.invalidate();
     } catch {}
 
     setTimeout(() => {
@@ -122,8 +129,11 @@ export default function FlashcardsPage() {
       if (currentIndex + 1 >= totalCards) {
         setCompleted(true);
         setShowConfetti(true);
+        playDeckComplete();
         markComplete.mutate({ topicId, count: totalCards });
         savePosition.mutate({ topicId, cardIndex: 0 });
+        utils.gamification.stats.invalidate();
+        utils.progress.all.invalidate();
         setTimeout(() => setShowConfetti(false), 1600);
       } else {
         const nextIndex = currentIndex + 1;
@@ -257,8 +267,7 @@ export default function FlashcardsPage() {
         >
           <XpFloat amount={xpPerCard} active={showXpFloat} />
 
-          <div className={cn(
-            "flashcard-inner",
+          <div className={cn("flashcard-inner",
             isFlipped && "flipped",
             swipeClass,
             gotItGlow && "animate-got-it"
@@ -266,7 +275,7 @@ export default function FlashcardsPage() {
             {/* Front */}
             <div
               className="flashcard-front glass-card flex flex-col items-center justify-center p-8 cursor-pointer select-none"
-              onClick={() => setIsFlipped(true)}
+              onClick={() => { playCardFlip(); setIsFlipped(true); }}
             >
               <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-semibold">
                 Question

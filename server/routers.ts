@@ -159,11 +159,14 @@ export const appRouter = router({
         const passed = score >= 80;
         await saveQuizAttempt(ctx.user.id, input.topicId, score, passed, input.answers);
         const topic = await getTopicById(input.topicId);
-        const xpGain = passed ? (topic?.xpReward || 50) : Math.round((topic?.xpReward || 50) * 0.2);
+        // Base completion XP + per-correct-answer bonus (3 XP each)
+        const perAnswerXp = correct * 3;
+        const completionXp = passed ? (topic?.xpReward || 50) : Math.round((topic?.xpReward || 50) * 0.2);
+        const xpGain = completionXp + perAnswerXp;
         await updateUserXP(ctx.user.id, xpGain);
         await updateUserStreak(ctx.user.id);
         const newBadges = await checkAndAwardBadges(ctx.user.id);
-        return { score, passed, xpGain, newBadges };
+        return { score, passed, xpGain, correctCount: correct, perAnswerXp, completionXp, newBadges };
       }),
     history: protectedProcedure.input(z.object({ topicId: z.number() })).query(async ({ input, ctx }) => {
       return getQuizHistory(ctx.user.id, input.topicId);

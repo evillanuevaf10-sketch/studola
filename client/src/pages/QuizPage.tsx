@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { playQuizCorrect, playQuizWrong, playDeckComplete } from "@/lib/sounds";
 
 type Answer = { questionId: number; selected: string; correct: boolean };
 
@@ -46,6 +47,7 @@ export default function QuizPage() {
     setShowExplanation(true);
     const correct = option === currentQuestion?.correctOption;
     setAnswerAnim(correct ? "correct" : "wrong");
+    if (correct) playQuizCorrect(); else playQuizWrong();
     setTimeout(() => setAnswerAnim(null), 600);
   };
 
@@ -60,6 +62,7 @@ export default function QuizPage() {
         const res = await submitQuiz.mutateAsync({ topicId, answers: newAnswers });
         setResult(res);
         setQuizDone(true);
+        playDeckComplete();
         utils.topics.byId.invalidate({ topicId });
         utils.gamification.stats.invalidate();
         utils.progress.all.invalidate();
