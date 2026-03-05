@@ -129,3 +129,6 @@
 - [x] Fix XP counter in nav bar not updating live after flashcard reviews (invalidate gamification.stats)
 - [x] Award XP for correct quiz answers (3 XP per correct answer + completion bonus)
 - [x] Add sound effects: Got It chime, still learning buzz, card flip pop, quiz correct ding, quiz wrong thud, deck complete fanfare
+
+## Content Upload (mcat_weeks9_11_master.md)
+- [x] Parse and load 6 new topics from mcat_weeks9_11_master.md (2 already existed) — DB now at 55 topics, 4,903 FC, 3,944 Q
