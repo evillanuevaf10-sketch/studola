@@ -5,7 +5,7 @@ import { useLocation } from "wouter";
 import { useState } from "react";
 import {
   BookOpen, Flame, Star, Trophy, ChevronRight, CheckCircle, Zap, Brain,
-  Sparkles, PlayCircle, ArrowRight, Lock, CalendarDays, Swords, X, ChevronLeft
+  Sparkles, PlayCircle, ArrowRight, Lock, CalendarDays, Swords, X, ChevronLeft, Bookmark
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -195,6 +195,10 @@ export default function Dashboard() {
   const { data: lastStudied } = trpc.progress.lastStudied.useQuery();
   const { data: examSummary } = trpc.progress.examSummary.useQuery();
   const { data: challenge } = trpc.dailyChallenge.today.useQuery();
+  const { data: bookmarks } = trpc.bookmarks.list.useQuery();
+  const toggleBookmark = trpc.bookmarks.toggle.useMutation({
+    onSuccess: () => utils.bookmarks.list.invalidate(),
+  });
 
   const [showChallenge, setShowChallenge] = useState(false);
 
@@ -448,6 +452,50 @@ export default function Dashboard() {
             )}
           </div>
         </div>
+
+        {/* Bookmarks */}
+        {bookmarks && (bookmarks.flashcards.length > 0 || bookmarks.questions.length > 0) && (
+          <div className="mt-8">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-display font-700 text-foreground flex items-center gap-2">
+                <Bookmark className="w-5 h-5 text-teal-500" /> Bookmarked Items
+              </h2>
+              <span className="text-xs text-muted-foreground">{bookmarks.flashcards.length + bookmarks.questions.length} saved</span>
+            </div>
+            <div className="space-y-2">
+              {bookmarks.flashcards.slice(0, 4).map((fc) => (
+                <div key={`fc-${fc.id}`} className="bg-white border border-border rounded-2xl p-4 shadow-sm flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-teal-50 flex items-center justify-center flex-shrink-0">
+                    <BookOpen className="w-4 h-4 text-teal-500" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-0.5">Flashcard</p>
+                    <p className="text-sm text-foreground line-clamp-2">{fc.front}</p>
+                  </div>
+                  <button onClick={() => toggleBookmark.mutate({ type: "flashcard", itemId: fc.id })}
+                    className="flex-shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-colors" title="Remove bookmark">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+              {bookmarks.questions.slice(0, 4).map((q) => (
+                <div key={`q-${q.id}`} className="bg-white border border-border rounded-2xl p-4 shadow-sm flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-violet-50 flex items-center justify-center flex-shrink-0">
+                    <CheckCircle className="w-4 h-4 text-violet-500" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-0.5">Question</p>
+                    <p className="text-sm text-foreground line-clamp-2">{q.question}</p>
+                  </div>
+                  <button onClick={() => toggleBookmark.mutate({ type: "question", itemId: q.id })}
+                    className="flex-shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-colors" title="Remove bookmark">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </AppLayout>
   );

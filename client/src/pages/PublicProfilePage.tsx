@@ -1,7 +1,7 @@
 import { useParams, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { Flame, Star, Zap, Trophy, ExternalLink, ArrowLeft, Share2, Check, UserPlus, UserMinus } from "lucide-react";
+import { Flame, Star, Zap, Trophy, ExternalLink, ArrowLeft, Share2, Check, UserPlus, UserMinus, Eye, Heart } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -43,6 +43,27 @@ export default function PublicProfilePage() {
     { enabled: !!profile?.id }
   );
 
+  const recordView = trpc.profile.recordView.useMutation();
+  const { data: endorsementCount } = trpc.endorsements.count.useQuery(
+    { userId: profile?.id ?? 0 },
+    { enabled: !!profile?.id }
+  );
+  const { data: hasGivenEndorsement } = trpc.endorsements.hasEndorsed.useQuery(
+    { toUserId: profile?.id ?? 0 },
+    { enabled: !!profile?.id && !!me }
+  );
+  const giveEndorsement = trpc.endorsements.toggle.useMutation({
+    onSuccess: () => {
+      utils.endorsements.count.invalidate({ userId: profile?.id ?? 0 });
+      utils.endorsements.hasEndorsed.invalidate({ toUserId: profile?.id ?? 0 });
+      toast.success("Endorsement given! 👍");
+    },
+    onError: (e: { message: string }) => toast.error(e.message),
+  });
+
+  // Record profile view once on load
+  const viewRecorded = useState(false);
+
   const follow = trpc.auth.follow.useMutation({
     onSuccess: () => {
       toast.success("Following!");
@@ -70,6 +91,12 @@ export default function PublicProfilePage() {
       toast.error("Could not copy link");
     }
   };
+
+  // Record profile view once when profile loads
+  if (profile && !viewRecorded[0] && me && me.id !== profile.id) {
+    viewRecorded[1](true);
+    recordView.mutate({ userId: profile.id });
+  }
 
   if (isLoading) {
     return (
@@ -162,11 +189,24 @@ export default function PublicProfilePage() {
           <div className="w-24 h-24 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center mx-auto mb-4 shadow-md">
             <span className="text-4xl font-bold text-white">{initials}</span>
           </div>
-          <h1 className="text-2xl font-bold text-foreground mb-0.5">{profile.name || "Student"}</h1>
+          <div className="flex items-center justify-center gap-2 mb-1">
+            <h1 className="text-2xl font-bold text-foreground">{profile.name || "Student"}</h1>
+            {profile.lastActiveAt && (Date.now() - new Date(profile.lastActiveAt).getTime() < 86400000) && (
+              <span className="w-2.5 h-2.5 rounded-full bg-green-400 border-2 border-white flex-shrink-0" title="Active in last 24h" />
+            )}
+          </div>
           {profile.username && (
             <p className="text-sm font-semibold text-teal-500 mb-1">@{profile.username}</p>
           )}
-          <p className="text-xs text-muted-foreground mb-2">Member since {memberSince}</p>
+          {profile.bio && (
+            <p className="text-sm text-muted-foreground italic mb-1">&ldquo;{profile.bio}&rdquo;</p>
+          )}
+          <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground mb-2">
+            <span>Member since {memberSince}</span>
+            {(profile.profileViews ?? 0) > 0 && (
+              <span className="flex items-center gap-1"><Eye className="w-3 h-3" /> {profile.profileViews} view{profile.profileViews !== 1 ? "s" : ""}</span>
+            )}
+          </div>
 
           {/* Follower counts */}
           {(profile.following !== undefined || profile.followers !== undefined) && (
@@ -225,6 +265,41 @@ export default function PublicProfilePage() {
             </div>
           )}
         </div>
+
+        {/* Endorsements */}
+        {me && !isOwnProfile && (
+          <div className="bg-white rounded-3xl border border-border shadow-sm p-5 mb-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-bold text-foreground flex items-center gap-2">
+                  <Heart className="w-4 h-4 text-rose-500" /> Endorsements
+                </h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {endorsementCount ?? 0} &ldquo;Great study partner&rdquo; endorsement{(endorsementCount ?? 0) !== 1 ? "s" : ""}
+                </p>
+              </div>
+              <button
+                onClick={() => giveEndorsement.mutate({ toUserId: profile.id })}
+                disabled={giveEndorsement.isPending || !!hasGivenEndorsement}
+                className={cn(
+                  "flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold border transition-all",
+                  hasGivenEndorsement
+                    ? "bg-rose-50 text-rose-500 border-rose-200 cursor-not-allowed"
+                    : "bg-white text-rose-600 border-rose-200 hover:bg-rose-50"
+                )}
+              >
+                <Heart className="w-3.5 h-3.5" />
+                {hasGivenEndorsement ? "Endorsed" : "Endorse"}
+              </button>
+            </div>
+          </div>
+        )}
+        {isOwnProfile && (endorsementCount ?? 0) > 0 && (
+          <div className="bg-rose-50 border border-rose-200 rounded-3xl p-5 mb-6 text-center">
+            <Heart className="w-6 h-6 text-rose-500 mx-auto mb-1" />
+            <p className="font-bold text-rose-700">{endorsementCount} &ldquo;Great study partner&rdquo; endorsement{(endorsementCount ?? 0) !== 1 ? "s" : ""}</p>
+          </div>
+        )}
 
         {/* Badges */}
         {profile.badges && profile.badges.length > 0 && (

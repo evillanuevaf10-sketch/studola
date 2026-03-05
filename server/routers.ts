@@ -13,6 +13,9 @@ import {
   awardBadge,
   checkAndAwardBadges,
   getAllBadges,
+  getQuestionsForAdmin,
+  updateQuestion,
+  deleteQuestion,
   getAllExams,
   getAllUserProgress,
   getBossBattleAttempt,
@@ -125,6 +128,34 @@ import {
   getGroupMilestone,
   GROUP_XP_MILESTONES,
   postWeeklyRecapToAllGroups,
+  upsertPassageRating,
+  getPassageRatingCounts,
+  getUserPassageRating,
+  toggleBookmark,
+  isBookmarked,
+  getUserBookmarks,
+  upsertFlashcardNote,
+  getFlashcardNote,
+  deleteFlashcardNote,
+  getUserFlashcardNotes,
+  toggleEndorsement,
+  getEndorsementCount,
+  hasEndorsed,
+  incrementProfileViews,
+  touchLastActive,
+  isRecentlyActive,
+  updateUserBio,
+  updateBattleWinStreak,
+  recordBossBattleScore,
+  getBossBattleLeaderboard,
+  getGlobalBossBattleLeaderboard,
+  getGroupChallengeHistory,
+  getGroupsLeaderboard,
+  getWeakTopicsForDigest,
+  checkTimeBasedBadges,
+  checkPerfectWeekBadge,
+  checkOnFireBadge,
+  getLeaderboardWithActivity,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -1179,6 +1210,240 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       if (!me) return [];
       return getFollowSuggestions(me.id);
     }),
+  }),
+  // ── Passage Ratings ────────────────────────────────────────────────────────
+  passageRatings: router({
+    rate: protectedProcedure
+      .input(z.object({ passageId: z.number(), rating: z.enum(["easy", "medium", "hard"]) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await upsertPassageRating(me.id, input.passageId, input.rating);
+        return { success: true };
+      }),
+    counts: publicProcedure
+      .input(z.object({ passageId: z.number() }))
+      .query(async ({ input }) => getPassageRatingCounts(input.passageId)),
+    myRating: protectedProcedure
+      .input(z.object({ passageId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) return null;
+        return getUserPassageRating(me.id, input.passageId);
+      }),
+    batchCounts: publicProcedure
+      .input(z.object({ passageIds: z.array(z.number()) }))
+      .query(async ({ input }) => {
+        const results: Record<number, { easy: number; medium: number; hard: number }> = {};
+        for (const id of input.passageIds) {
+          results[id] = await getPassageRatingCounts(id);
+        }
+        return results;
+      }),
+  }),
+  // ── Bookmarks ───────────────────────────────────────────────────────────────
+  bookmarks: router({
+    toggle: protectedProcedure
+      .input(z.object({ type: z.enum(["flashcard", "question"]), itemId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return toggleBookmark(me.id, input.type, input.itemId);
+      }),
+    check: protectedProcedure
+      .input(z.object({ type: z.enum(["flashcard", "question"]), itemId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) return false;
+        return isBookmarked(me.id, input.type, input.itemId);
+      }),
+    list: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getUserBookmarks(me.id);
+    }),
+  }),
+  // ── Flashcard Notes ─────────────────────────────────────────────────────────
+  flashcardNotes: router({
+    upsert: protectedProcedure
+      .input(z.object({ flashcardId: z.number(), note: z.string().max(2000) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await upsertFlashcardNote(me.id, input.flashcardId, input.note);
+        return { success: true };
+      }),
+    get: protectedProcedure
+      .input(z.object({ flashcardId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) return null;
+        return getFlashcardNote(me.id, input.flashcardId);
+      }),
+    delete: protectedProcedure
+      .input(z.object({ flashcardId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await deleteFlashcardNote(me.id, input.flashcardId);
+        return { success: true };
+      }),
+    listAll: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getUserFlashcardNotes(me.id);
+    }),
+  }),
+  // ── Endorsements ────────────────────────────────────────────────────────────
+  endorsements: router({
+    toggle: protectedProcedure
+      .input(z.object({ toUserId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        if (me.id === input.toUserId) throw new TRPCError({ code: "BAD_REQUEST", message: "Cannot endorse yourself" });
+        return toggleEndorsement(me.id, input.toUserId);
+      }),
+    count: publicProcedure
+      .input(z.object({ userId: z.number() }))
+      .query(async ({ input }) => getEndorsementCount(input.userId)),
+    hasEndorsed: protectedProcedure
+      .input(z.object({ toUserId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) return false;
+        return hasEndorsed(me.id, input.toUserId);
+      }),
+  }),
+  // ── Profile Views ────────────────────────────────────────────────────────────
+  profile: router({
+    recordView: publicProcedure
+      .input(z.object({ userId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        // Don't count self-views
+        if (ctx.user) {
+          const me = await getUserByOpenId(ctx.user.openId);
+          if (me?.id === input.userId) return { success: true };
+        }
+        await incrementProfileViews(input.userId);
+        return { success: true };
+      }),
+    updateBio: protectedProcedure
+      .input(z.object({ bio: z.string().max(300).nullable() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await updateUserBio(me.id, input.bio);
+        return { success: true };
+      }),
+    touchActive: protectedProcedure.mutation(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) return;
+      await touchLastActive(me.id);
+      return { success: true };
+    }),
+  }),
+  // ── Boss Battle Global Leaderboard ──────────────────────────────────────────
+  bossBattleLeaderboard: router({
+    bySubject: publicProcedure
+      .input(z.object({ subjectId: z.number() }))
+      .query(async ({ input }) => getBossBattleLeaderboard(input.subjectId)),
+    global: publicProcedure.query(async () => getGlobalBossBattleLeaderboard()),
+    record: protectedProcedure
+      .input(z.object({ subjectId: z.number(), score: z.number(), total: z.number(), timeTakenSeconds: z.number().optional() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await recordBossBattleScore(me.id, input.subjectId, input.score, input.total, input.timeTakenSeconds);
+        return { success: true };
+      }),
+  }),
+  // ── Group Challenge History & Rematch ───────────────────────────────────────
+  groupChallengeHistory: router({
+    list: protectedProcedure
+      .input(z.object({ groupId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getGroupChallengeHistory(input.groupId);
+      }),
+    rematch: protectedProcedure
+      .input(z.object({ challengeId: z.number(), deadlineHours: z.number().default(24) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const original = await getGroupChallengeById(input.challengeId);
+        if (!original) throw new TRPCError({ code: "NOT_FOUND" });
+        const newChallenge = await createGroupChallenge(
+          original.groupId, original.topicId, me.id,
+          original.questionIds as number[], input.deadlineHours
+        );
+        // Notify group members
+        await sendGroupMessage(original.groupId, 0, `🔁 **Rematch challenge!** ${me.name} re-launched the "${original.topicId}" challenge. Deadline: ${input.deadlineHours}h from now. Go! 🏆`);
+        return newChallenge;
+      }),
+  }),
+  // ── Groups Leaderboard ───────────────────────────────────────────────────────
+  groupsLeaderboard: router({
+    list: publicProcedure.query(async () => getGroupsLeaderboard()),
+  }),
+  // ── Weak Topic Digest ────────────────────────────────────────────────────────
+  weakTopicDigest: router({
+    get: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getWeakTopicsForDigest(me.id, 3);
+    }),
+  }),
+  // ── Time-based Badges ────────────────────────────────────────────────────────
+  timeBadges: router({
+    check: protectedProcedure.mutation(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) return;
+      await checkTimeBasedBadges(me.id);
+      await touchLastActive(me.id);
+      return { success: true };
+    }),
+  }),
+  // ── Leaderboard with activity ────────────────────────────────────────────────
+  leaderboardActivity: router({
+    list: publicProcedure.query(async () => getLeaderboardWithActivity()),
+  }),
+  // ── Admin Bulk Question Editor ───────────────────────────────────────────────
+  adminQuestions: router({
+    list: protectedProcedure
+      .input(z.object({ topicId: z.number().optional(), search: z.string().optional(), limit: z.number().default(50), offset: z.number().default(0) }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me || me.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        return getQuestionsForAdmin(input.topicId, input.search, input.limit, input.offset);
+      }),
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        question: z.string().min(1).optional(),
+        optionA: z.string().optional(),
+        optionB: z.string().optional(),
+        optionC: z.string().optional(),
+        optionD: z.string().optional(),
+        correctOption: z.enum(["A", "B", "C", "D"]).optional(),
+        explanation: z.string().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me || me.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        const { id, ...data } = input;
+        await updateQuestion(id, data);
+        return { success: true };
+      }),
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me || me.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        await deleteQuestion(input.id);
+        return { success: true };
+      }),
   }),
 });
 export type AppRouter = typeof appRouter;

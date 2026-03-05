@@ -314,3 +314,33 @@
 - [x] StudyGroupsPage: Group XP bar in group detail header (progress toward next milestone)
 - [x] StudyGroupsPage: Milestone badge unlock notification in chat when group hits XP milestone
 - [x] StudyGroupsPage: Weekly recap messages appear in chat as a special styled system message
+
+## Big Feature Batch (17 Features)
+
+### Group / Challenge
+- [x] Challenge notifications: notify group members when owner creates a new challenge
+- [x] Past challenges history tab in Challenge view (list of past challenges + results)
+- [x] Challenge rematch: owner can clone a past challenge with a new deadline
+- [x] Group milestone leaderboard: Groups tab on Leaderboard page ranking groups by total XP
+
+### Gamification Badges
+- [x] "On Fire" badge: win 3 study battles in a row
+- [x] "Perfect Week" badge: complete Daily Challenge every day for 7 days straight
+- [x] "Night Owl" badge: study (flashcard/quiz) after midnight
+- [x] "Early Bird" badge: study before 7am
+- [x] Boss Battle global leaderboard: top scores per subject on SubjectPage
+
+### Profile / Social
+- [x] Profile views counter: track + display how many times public profile was viewed
+- [x] "Recently active" green dot: users active in last 24h shown on leaderboard + public profiles
+- [x] Endorsements: friends can give a one-tap "Great study partner" endorsement on public profile
+- [x] Profile bio / tagline: short free-text field (e.g. "MS3 at NYU, aiming for Cardiology")
+
+### Study UX
+- [x] Bookmarks: bookmark any flashcard or question; Bookmarks page accessible from Dashboard
+- [x] Notes on flashcards: add personal text note to any card (visible only to you)
+- [x] Weak topic digest: weekly notification listing user's 3 weakest topics
+- [x] Passage difficulty rating: rate passage Easy/Medium/Hard after completing; show community badge
+
+### Admin
+- [x] Admin bulk question editor: edit/delete questions from Admin page without touching DB directly

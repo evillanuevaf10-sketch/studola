@@ -16,6 +16,10 @@ export default function SubjectPage() {
     { subjectId: subjectId! },
     { enabled: !!subjectId }
   );
+  const { data: bossBattleLb } = trpc.bossBattleLeaderboard.bySubject.useQuery(
+    { subjectId: subjectId! },
+    { enabled: !!subjectId }
+  );
   // Boss Battle unlocks when: 50% topics passed AND all passages completed for passed topics
   const topicsWithPassages = passageCompletion?.filter((p) => p.totalCount > 0) ?? [];
   const allPassagesCompleted = topicsWithPassages.length === 0 || topicsWithPassages.every((p) => p.completedCount >= p.totalCount);
@@ -83,6 +87,30 @@ export default function SubjectPage() {
             </button>
           )}
         </div>
+
+        {/* Boss Battle Global Leaderboard */}
+        {bossBattleLb && bossBattleLb.length > 0 && (
+          <div className="mb-8">
+            <h2 className="text-lg font-display font-700 text-foreground mb-3 flex items-center gap-2">
+              <Swords className="w-5 h-5 text-red-500" /> Boss Battle Top Scores
+            </h2>
+            <div className="space-y-2">
+              {bossBattleLb.slice(0, 5).map((entry, idx) => (
+                <div key={entry.userId} className={cn(
+                  "flex items-center gap-3 p-3 rounded-2xl border",
+                  idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-white border-border"
+                )}>
+                  <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
+                    idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"
+                  )}>{idx + 1}</div>
+                  <p className="flex-1 text-sm font-semibold text-foreground truncate">{entry.name}</p>
+                  <p className="text-sm font-bold text-red-600">{entry.score} pts</p>
+                  <p className="text-xs text-muted-foreground">Lv {entry.level}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         <h2 className="text-lg font-display font-700 text-foreground mb-4">Topics</h2>
         {isLoading ? (

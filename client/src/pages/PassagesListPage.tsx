@@ -21,6 +21,13 @@ export default function PassagesListPage() {
   const { data: topicData, isLoading: topicLoading } = trpc.topics.byId.useQuery({ topicId });
   const { data: passages, isLoading: passagesLoading } = trpc.passages.list.useQuery({ topicId });
 
+  // Collect all passage IDs to fetch community ratings
+  const passageIds = passages?.map((p) => p.id) ?? [];
+  const { data: allRatings } = trpc.passageRatings.batchCounts.useQuery(
+    { passageIds },
+    { enabled: passageIds.length > 0 }
+  );
+
   const basePath = `/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}`;
   const isLoading = topicLoading || passagesLoading;
 
@@ -85,6 +92,12 @@ export default function PassagesListPage() {
                 {passages.map((passage, index) => {
                   const config = DIFFICULTY_CONFIG[passage.difficulty as keyof typeof DIFFICULTY_CONFIG] ?? DIFFICULTY_CONFIG.medium;
                   const isCompleted = passage.completion !== null;
+                  const ratingCounts = allRatings?.[passage.id];
+                  const totalRatings = ratingCounts ? ratingCounts.easy + ratingCounts.medium + ratingCounts.hard : 0;
+                  const communityLabel = totalRatings > 0
+                    ? (ratingCounts!.hard > ratingCounts!.easy && ratingCounts!.hard > ratingCounts!.medium ? "Hard" :
+                       ratingCounts!.easy > ratingCounts!.medium ? "Easy" : "Medium")
+                    : null;
                   const pct = isCompleted
                     ? Math.round((passage.completion!.score / passage.completion!.total) * 100)
                     : null;
@@ -117,6 +130,11 @@ export default function PassagesListPage() {
                               <Badge variant="outline" className={cn("text-xs", config.color)}>
                                 {config.label}
                               </Badge>
+                              {communityLabel && (
+                                <Badge variant="outline" className="text-xs bg-slate-100 text-slate-500 border-slate-200">
+                                  👥 {communityLabel}
+                                </Badge>
+                              )}
                               {isCompleted && (
                                 <Badge variant="outline" className="text-xs bg-emerald-500/10 text-emerald-400 border-emerald-500/30">
                                   {pct}% · {passage.completion!.score}/{passage.completion!.total} correct

@@ -40,6 +40,18 @@ export default function PassageReaderPage() {
 
   const completeMutation = trpc.passages.complete.useMutation();
   const utils = trpc.useUtils();
+  const ratePassage = trpc.passageRatings.rate.useMutation({
+    onSuccess: () => toast.success("Thanks for rating!"),
+  });
+  const { data: communityRating } = trpc.passageRatings.counts.useQuery(
+    { passageId: passageId! },
+    { enabled: !!passageId }
+  );
+  const { data: myExistingRating } = trpc.passageRatings.myRating.useQuery(
+    { passageId: passageId! },
+    { enabled: !!passageId }
+  );
+  const [userRating, setUserRating] = useState<"easy" | "medium" | "hard" | null>(null);
 
   // Quiz state
   const [currentQ, setCurrentQ] = useState(0);
@@ -311,6 +323,36 @@ export default function PassageReaderPage() {
                     </span>
                   </div>
                 ))}
+              </div>
+
+              {/* Difficulty Rating */}
+              <div className="mb-6 p-4 rounded-xl border border-border bg-slate-50">
+                <p className="text-sm font-semibold text-foreground mb-3 text-center">How difficult was this passage?</p>
+                <div className="flex gap-2 justify-center mb-2">
+                  {(["easy", "medium", "hard"] as const).map((r) => (
+                    <button key={r}
+                      onClick={() => {
+                        setUserRating(r);
+                        ratePassage.mutate({ passageId: passageId!, rating: r });
+                        utils.passageRatings.counts.invalidate({ passageId: passageId! });
+                      }}
+                      disabled={!!myExistingRating || !!userRating}
+                      className={cn(
+                        "px-4 py-2 rounded-full text-sm font-semibold border transition-all",
+                        (userRating === r || myExistingRating === r)
+                          ? r === "easy" ? "bg-emerald-500 text-white border-emerald-500" : r === "medium" ? "bg-amber-500 text-white border-amber-500" : "bg-red-500 text-white border-red-500"
+                          : "bg-white text-foreground border-border hover:border-slate-400"
+                      )}
+                    >
+                      {r.charAt(0).toUpperCase() + r.slice(1)}
+                    </button>
+                  ))}
+                </div>
+                {communityRating && (communityRating.easy + communityRating.medium + communityRating.hard) > 0 && (
+                  <p className="text-xs text-center text-muted-foreground">
+                    Community: {communityRating.easy}E · {communityRating.medium}M · {communityRating.hard}H
+                  </p>
+                )}
               </div>
 
               <div className="flex gap-3 flex-wrap">

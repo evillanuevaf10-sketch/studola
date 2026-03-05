@@ -189,6 +189,7 @@ export default function StudyGroupsPage() {
   const [challengeAnswers, setChallengeAnswers] = useState<number[]>([]);
   const [challengeSubmitted, setChallengeSubmitted] = useState(false);
   const [challengeResult, setChallengeResult] = useState<{ score: number; total: number; xpEarned: number; newGroupTotal: number | null | undefined } | null>(null);
+  const [challengeTab, setChallengeTab] = useState<"active" | "history">("active");
 
   const toggleReaction = trpc.studyGroups.toggleReaction.useMutation({
     onSuccess: () => refetchReactions(),
@@ -230,6 +231,18 @@ export default function StudyGroupsPage() {
     { enabled: !!selectedGroupId && view === "leaderboard" && !!user }
   );
   const { data: challengeTopics } = trpc.topics.listAll.useQuery(undefined, { enabled: challengeOpen });
+  const { data: challengeHistory } = trpc.groupChallengeHistory.list.useQuery(
+    { groupId: selectedGroupId! },
+    { enabled: !!selectedGroupId && view === "challenge" && challengeTab === "history" }
+  );
+  const rematchChallenge = trpc.groupChallengeHistory.rematch.useMutation({
+    onSuccess: () => {
+      refetchChallenge();
+      setChallengeTab("active");
+      toast.success("Rematch launched! 🔁");
+    },
+    onError: (e) => toast.error(e.message),
+  });
 
   const createChallenge = trpc.studyGroups.createChallenge.useMutation({
     onSuccess: () => {
@@ -775,6 +788,52 @@ export default function StudyGroupsPage() {
 
         {/* Challenge View */}
         {view === "challenge" && (
+          <>
+          {/* Challenge sub-tabs */}
+          <div className="flex gap-1 bg-slate-100 rounded-xl p-1 mb-3">
+            <button onClick={() => setChallengeTab("active")} className={cn("flex-1 text-xs font-semibold py-1.5 rounded-lg transition-all", challengeTab === "active" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}>Active</button>
+            <button onClick={() => setChallengeTab("history")} className={cn("flex-1 text-xs font-semibold py-1.5 rounded-lg transition-all", challengeTab === "history" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}>History</button>
+          </div>
+
+          {/* History tab */}
+          {challengeTab === "history" && (
+            <div className="flex-1 overflow-y-auto space-y-3 pb-4">
+              {(!challengeHistory || challengeHistory.length === 0) ? (
+                <div className="flex flex-col items-center justify-center py-12 gap-2">
+                  <Swords className="w-8 h-8 text-muted-foreground" />
+                  <p className="text-sm text-muted-foreground">No past challenges yet</p>
+                </div>
+              ) : challengeHistory.map((ch) => (
+                <div key={ch.id} className="bg-white border border-border rounded-2xl p-4 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-bold text-foreground">{ch.topicName}</p>
+                      <p className="text-xs text-muted-foreground">{new Date(ch.createdAt).toLocaleDateString()} · {ch.participantCount} participant{ch.participantCount !== 1 ? "s" : ""}</p>
+                    </div>
+                    {ch.topScorer && (
+                      <div className="text-right">
+                        <p className="text-xs text-amber-600 font-semibold">🏆 {ch.topScorer.name}</p>
+                        <p className="text-xs text-muted-foreground">{ch.topScorer.score} pts</p>
+                      </div>
+                    )}
+                  </div>
+                  {isOwner && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="w-full rounded-xl text-xs gap-1.5 border-rose-200 text-rose-600 hover:bg-rose-50"
+                      disabled={rematchChallenge.isPending}
+                      onClick={() => rematchChallenge.mutate({ challengeId: ch.id, deadlineHours: 24 })}
+                    >
+                      <Swords className="w-3.5 h-3.5" /> Rematch
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {challengeTab === "active" && (
           <div className="flex-1 overflow-y-auto space-y-4 pb-4">
             {/* No active challenge */}
             {!activeChallenge && (
@@ -914,7 +973,9 @@ export default function StudyGroupsPage() {
               </div>
             )}
           </div>
-        )}
+          )}
+          </>)
+        }
 
         {/* Settings View (owner only) */}
         {view === "settings" && isOwner && (

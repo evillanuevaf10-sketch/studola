@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 
-type Tab = "weekly" | "alltime" | "friends";
+type Tab = "weekly" | "alltime" | "friends" | "groups";
 
 function getTier(xp: number): { name: string; color: string; bg: string; border: string } {
   if (xp >= 5000) return { name: "Diamond", color: "text-cyan-500", bg: "bg-cyan-50", border: "border-cyan-300" };
@@ -31,6 +31,10 @@ export default function LeaderboardPage() {
   }, [searchInput]);
 
   const { data: allTime, isLoading: loadingAll } = trpc.gamification.leaderboard.useQuery();
+  const { data: groupsLb, isLoading: loadingGroups } = trpc.groupsLeaderboard.list.useQuery(
+    undefined,
+    { enabled: tab === "groups" }
+  );
   const { data: weekly, isLoading: loadingWeekly } = trpc.gamification.weeklyLeaderboard.useQuery();
   const { data: friends, isLoading: loadingFriends } = trpc.gamification.friendsLeaderboard.useQuery(
     undefined,
@@ -146,6 +150,16 @@ export default function LeaderboardPage() {
               Friends
             </button>
           )}
+          <button
+            onClick={() => setTab("groups")}
+            className={cn(
+              "flex-1 py-2 rounded-lg text-sm font-semibold transition-all",
+              tab === "groups" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <span className="inline mr-1 text-base leading-none">🏆</span>
+            Groups
+          </button>
         </div>
         )}
         {!isSearching && tab === "friends" && !loadingFriends && (!friends || friends.length <= 1) && (
@@ -288,12 +302,44 @@ export default function LeaderboardPage() {
               );
             })}
 
-            {(!leaderboard || leaderboard.length === 0) && tab !== "friends" && (
+            {(!leaderboard || leaderboard.length === 0) && tab !== "friends" && tab !== "groups" && (
               <div className="text-center py-16 text-muted-foreground bg-white border border-dashed border-border rounded-2xl">
                 <Trophy className="w-12 h-12 mx-auto mb-3 text-slate-300" />
                 <p>No rankings yet. Be the first to earn XP!</p>
               </div>
             )}
+          </div>
+        )}
+
+        {/* Groups Leaderboard Tab */}
+        {!isSearching && tab === "groups" && (
+          <div className="space-y-3">
+            <p className="text-xs text-muted-foreground text-center mb-4">Groups ranked by total XP earned by all members</p>
+            {loadingGroups ? (
+              <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-teal-400 border-t-transparent rounded-full animate-spin" /></div>
+            ) : (!groupsLb || groupsLb.length === 0) ? (
+              <div className="text-center py-16 text-muted-foreground bg-white border border-dashed border-border rounded-2xl">
+                <Trophy className="w-12 h-12 mx-auto mb-3 text-slate-300" />
+                <p>No groups have earned XP yet.</p>
+              </div>
+            ) : groupsLb.map((g, idx) => (
+              <div key={g.groupId} className={cn(
+                "flex items-center gap-3 p-4 rounded-2xl border transition-all",
+                idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-white border-border"
+              )}>
+                <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black",
+                  idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"
+                )}>{idx + 1}</div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold text-sm text-foreground truncate">{g.name}</p>
+                  <p className="text-xs text-muted-foreground">{Number(g.memberCount)} member{Number(g.memberCount) !== 1 ? "s" : ""}</p>
+                </div>
+                <div className="text-right">
+                  <p className="font-black text-sm text-teal-600">{Number(g.totalXp).toLocaleString()} XP</p>
+                  {idx < 3 && <Medal className={cn("w-4 h-4 inline", idx === 0 ? "text-amber-500" : idx === 1 ? "text-slate-400" : "text-orange-500")} />}
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>

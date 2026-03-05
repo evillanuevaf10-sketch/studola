@@ -35,6 +35,11 @@ export const users = mysqlTable("users", {
   instagramHandle: varchar("instagramHandle", { length: 64 }),
   twitterHandle: varchar("twitterHandle", { length: 64 }),
   linkedinHandle: varchar("linkedinHandle", { length: 128 }),
+  // Profile extras
+  bio: text("bio"),
+  profileViews: int("profileViews").default(0).notNull(),
+  lastActiveAt: timestamp("lastActiveAt"),
+  battleWinStreak: int("battleWinStreak").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -434,3 +439,50 @@ export const passageAttempts = mysqlTable("passage_attempts", {
   completedAt: timestamp("completedAt").defaultNow().notNull(),
 });
 export type PassageAttempt = typeof passageAttempts.$inferSelect;
+// ─── Passage Ratings ─────────────────────────────────────────────────────────
+export const passageRatings = mysqlTable("passage_ratings", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  passageId: int("passageId").notNull(),
+  rating: mysqlEnum("rating", ["easy", "medium", "hard"]).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type PassageRating = typeof passageRatings.$inferSelect;
+// ─── Bookmarks ────────────────────────────────────────────────────────────────
+export const bookmarks = mysqlTable("bookmarks", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  type: mysqlEnum("type", ["flashcard", "question"]).notNull(),
+  itemId: int("itemId").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type Bookmark = typeof bookmarks.$inferSelect;
+// ─── Flashcard Notes ─────────────────────────────────────────────────────────
+export const flashcardNotes = mysqlTable("flashcard_notes", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  flashcardId: int("flashcardId").notNull(),
+  note: text("note").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type FlashcardNote = typeof flashcardNotes.$inferSelect;
+// ─── Endorsements ────────────────────────────────────────────────────────────
+export const endorsements = mysqlTable("endorsements", {
+  id: int("id").autoincrement().primaryKey(),
+  fromUserId: int("fromUserId").notNull(),
+  toUserId: int("toUserId").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type Endorsement = typeof endorsements.$inferSelect;
+// ─── Boss Battle Scores ───────────────────────────────────────────────────────
+export const bossBattleScores = mysqlTable("boss_battle_scores", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  subjectId: int("subjectId").notNull(),
+  score: int("score").notNull(),
+  total: int("total").notNull(),
+  timeTakenSeconds: int("timeTakenSeconds"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type BossBattleScore = typeof bossBattleScores.$inferSelect;

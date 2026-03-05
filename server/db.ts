@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, ne, or, isNull, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
   InsertUser,
@@ -31,6 +31,11 @@ import {
   groupChallengeAnswers,
   groupXp,
   groupXpLog,
+  passageRatings,
+  bookmarks,
+  flashcardNotes,
+  endorsements,
+  bossBattleScores,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -1126,6 +1131,9 @@ export async function getPublicProfile(userId: number) {
     twitterHandle: users.twitterHandle,
     linkedinHandle: users.linkedinHandle,
     createdAt: users.createdAt,
+    bio: users.bio,
+    profileViews: users.profileViews,
+    lastActiveAt: users.lastActiveAt,
   }).from(users).where(eq(users.id, userId)).limit(1);
   return result[0];
 }
@@ -1159,6 +1167,9 @@ export async function getUserByUsername(username: string) {
     twitterHandle: users.twitterHandle,
     linkedinHandle: users.linkedinHandle,
     createdAt: users.createdAt,
+    bio: users.bio,
+    profileViews: users.profileViews,
+    lastActiveAt: users.lastActiveAt,
   }).from(users).where(eq(users.username, username)).limit(1);
   return result[0];
 }
@@ -1752,4 +1763,407 @@ export async function postWeeklyRecapToAllGroups() {
     // Post as system message (userId = 0 means system)
     await db.insert(groupMessages).values({ groupId: group.id, userId: 0, content: lines.join("\n") });
   }
+}
+
+// ─── Passage Ratings ──────────────────────────────────────────────────────────
+export async function upsertPassageRating(userId: number, passageId: number, rating: "easy" | "medium" | "hard") {
+  const db = await getDb();
+  if (!db) return;
+  // Delete existing then insert (MySQL upsert workaround)
+  await db.delete(passageRatings).where(and(eq(passageRatings.userId, userId), eq(passageRatings.passageId, passageId)));
+  await db.insert(passageRatings).values({ userId, passageId, rating });
+}
+
+export async function getPassageRatingCounts(passageId: number) {
+  const db = await getDb();
+  if (!db) return { easy: 0, medium: 0, hard: 0 };
+  const rows = await db.select({
+    rating: passageRatings.rating,
+    count: sql<number>`COUNT(*)`,
+  }).from(passageRatings).where(eq(passageRatings.passageId, passageId)).groupBy(passageRatings.rating);
+  const result = { easy: 0, medium: 0, hard: 0 };
+  for (const row of rows) {
+    result[row.rating] = Number(row.count);
+  }
+  return result;
+}
+
+export async function getUserPassageRating(userId: number, passageId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const [row] = await db.select({ rating: passageRatings.rating }).from(passageRatings)
+    .where(and(eq(passageRatings.userId, userId), eq(passageRatings.passageId, passageId))).limit(1);
+  return row?.rating ?? null;
+}
+
+// ─── Bookmarks ────────────────────────────────────────────────────────────────
+export async function toggleBookmark(userId: number, type: "flashcard" | "question", itemId: number) {
+  const db = await getDb();
+  if (!db) return { bookmarked: false };
+  const existing = await db.select({ id: bookmarks.id }).from(bookmarks)
+    .where(and(eq(bookmarks.userId, userId), eq(bookmarks.type, type), eq(bookmarks.itemId, itemId))).limit(1);
+  if (existing.length > 0) {
+    await db.delete(bookmarks).where(eq(bookmarks.id, existing[0].id));
+    return { bookmarked: false };
+  } else {
+    await db.insert(bookmarks).values({ userId, type, itemId });
+    return { bookmarked: true };
+  }
+}
+
+export async function isBookmarked(userId: number, type: "flashcard" | "question", itemId: number) {
+  const db = await getDb();
+  if (!db) return false;
+  const [row] = await db.select({ id: bookmarks.id }).from(bookmarks)
+    .where(and(eq(bookmarks.userId, userId), eq(bookmarks.type, type), eq(bookmarks.itemId, itemId))).limit(1);
+  return !!row;
+}
+
+export async function getUserBookmarks(userId: number) {
+  const db = await getDb();
+  if (!db) return { flashcards: [], questions: [] };
+  const bms = await db.select().from(bookmarks).where(eq(bookmarks.userId, userId)).orderBy(desc(bookmarks.createdAt));
+  const fcIds = bms.filter(b => b.type === "flashcard").map(b => b.itemId);
+  const qIds = bms.filter(b => b.type === "question").map(b => b.itemId);
+  const fcRows = fcIds.length > 0 ? await db.select({
+    id: flashcards.id,
+    front: flashcards.front,
+    back: flashcards.back,
+    topicId: flashcards.topicId,
+  }).from(flashcards).where(inArray(flashcards.id, fcIds)) : [];
+  const qRows = qIds.length > 0 ? await db.select({
+    id: quizQuestions.id,
+    question: quizQuestions.question,
+    optionA: quizQuestions.optionA,
+    optionB: quizQuestions.optionB,
+    optionC: quizQuestions.optionC,
+    optionD: quizQuestions.optionD,
+    correctOption: quizQuestions.correctOption,
+    explanation: quizQuestions.explanation,
+    topicId: quizQuestions.topicId,
+  }).from(quizQuestions).where(inArray(quizQuestions.id, qIds)) : [];
+  return { flashcards: fcRows, questions: qRows };
+}
+
+// ─── Admin Question Editor ────────────────────────────────────────────────────
+export async function updateQuestion(id: number, data: {
+  question?: string;
+  optionA?: string;
+  optionB?: string;
+  optionC?: string;
+  optionD?: string;
+  correctOption?: "A" | "B" | "C" | "D";
+  explanation?: string;
+}) {
+  const db = await getDb();
+  if (!db) return;
+  const update: Record<string, unknown> = {};
+  if (data.question !== undefined) update.question = data.question;
+  if (data.optionA !== undefined) update.optionA = data.optionA;
+  if (data.optionB !== undefined) update.optionB = data.optionB;
+  if (data.optionC !== undefined) update.optionC = data.optionC;
+  if (data.optionD !== undefined) update.optionD = data.optionD;
+  if (data.correctOption !== undefined) update.correctOption = data.correctOption;
+  if (data.explanation !== undefined) update.explanation = data.explanation;
+  if (Object.keys(update).length === 0) return;
+  await db.update(quizQuestions).set(update).where(eq(quizQuestions.id, id));
+}
+
+export async function deleteQuestion(id: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.delete(quizQuestions).where(eq(quizQuestions.id, id));
+}
+
+export async function getQuestionsForAdmin(topicId?: number, search?: string, limit = 50, offset = 0) {
+  const db = await getDb();
+  if (!db) return [];
+  let query = db.select({
+    id: quizQuestions.id,
+    topicId: quizQuestions.topicId,
+    question: quizQuestions.question,
+    optionA: quizQuestions.optionA,
+    optionB: quizQuestions.optionB,
+    optionC: quizQuestions.optionC,
+    optionD: quizQuestions.optionD,
+    correctOption: quizQuestions.correctOption,
+    explanation: quizQuestions.explanation,
+    difficulty: quizQuestions.difficulty,
+    topicName: topics.name,
+  }).from(quizQuestions)
+    .innerJoin(topics, eq(quizQuestions.topicId, topics.id));
+  const conditions = [];
+  if (topicId) conditions.push(eq(quizQuestions.topicId, topicId));
+  if (search) conditions.push(sql`${quizQuestions.question} LIKE ${`%${search}%`}`);
+  if (conditions.length > 0) {
+    return (query as any).where(and(...conditions)).limit(limit).offset(offset);
+  }
+  return query.limit(limit).offset(offset);
+}
+
+// ─── Flashcard Notes ─────────────────────────────────────────────────────────
+export async function upsertFlashcardNote(userId: number, flashcardId: number, note: string) {
+  const db = await getDb();
+  if (!db) return;
+  const existing = await db.select({ id: flashcardNotes.id }).from(flashcardNotes)
+    .where(and(eq(flashcardNotes.userId, userId), eq(flashcardNotes.flashcardId, flashcardId))).limit(1);
+  if (existing.length > 0) {
+    await db.update(flashcardNotes).set({ note }).where(eq(flashcardNotes.id, existing[0].id));
+  } else {
+    await db.insert(flashcardNotes).values({ userId, flashcardId, note });
+  }
+}
+
+export async function getFlashcardNote(userId: number, flashcardId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const [row] = await db.select({ note: flashcardNotes.note }).from(flashcardNotes)
+    .where(and(eq(flashcardNotes.userId, userId), eq(flashcardNotes.flashcardId, flashcardId))).limit(1);
+  return row?.note ?? null;
+}
+
+export async function deleteFlashcardNote(userId: number, flashcardId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.delete(flashcardNotes).where(and(eq(flashcardNotes.userId, userId), eq(flashcardNotes.flashcardId, flashcardId)));
+}
+
+export async function getUserFlashcardNotes(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(flashcardNotes).where(eq(flashcardNotes.userId, userId)).orderBy(desc(flashcardNotes.updatedAt));
+}
+
+// ─── Endorsements ────────────────────────────────────────────────────────────
+export async function toggleEndorsement(fromUserId: number, toUserId: number) {
+  const db = await getDb();
+  if (!db) return { endorsed: false };
+  const existing = await db.select({ id: endorsements.id }).from(endorsements)
+    .where(and(eq(endorsements.fromUserId, fromUserId), eq(endorsements.toUserId, toUserId))).limit(1);
+  if (existing.length > 0) {
+    await db.delete(endorsements).where(eq(endorsements.id, existing[0].id));
+    return { endorsed: false };
+  } else {
+    await db.insert(endorsements).values({ fromUserId, toUserId });
+    return { endorsed: true };
+  }
+}
+
+export async function getEndorsementCount(toUserId: number) {
+  const db = await getDb();
+  if (!db) return 0;
+  const [row] = await db.select({ count: sql<number>`COUNT(*)` }).from(endorsements).where(eq(endorsements.toUserId, toUserId));
+  return Number(row?.count ?? 0);
+}
+
+export async function hasEndorsed(fromUserId: number, toUserId: number) {
+  const db = await getDb();
+  if (!db) return false;
+  const [row] = await db.select({ id: endorsements.id }).from(endorsements)
+    .where(and(eq(endorsements.fromUserId, fromUserId), eq(endorsements.toUserId, toUserId))).limit(1);
+  return !!row;
+}
+
+// ─── Profile Views ────────────────────────────────────────────────────────────
+export async function incrementProfileViews(userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set({ profileViews: sql`${users.profileViews} + 1` }).where(eq(users.id, userId));
+}
+
+// ─── Last Active ──────────────────────────────────────────────────────────────
+export async function touchLastActive(userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set({ lastActiveAt: new Date() }).where(eq(users.id, userId));
+}
+
+export async function isRecentlyActive(userId: number) {
+  const db = await getDb();
+  if (!db) return false;
+  const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const [row] = await db.select({ lastActiveAt: users.lastActiveAt }).from(users).where(eq(users.id, userId)).limit(1);
+  if (!row?.lastActiveAt) return false;
+  return row.lastActiveAt >= cutoff;
+}
+
+// ─── Bio / Tagline ────────────────────────────────────────────────────────────
+export async function updateUserBio(userId: number, bio: string | null) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set({ bio }).where(eq(users.id, userId));
+}
+
+// ─── Battle Win Streak ────────────────────────────────────────────────────────
+export async function updateBattleWinStreak(userId: number, won: boolean) {
+  const db = await getDb();
+  if (!db) return 0;
+  const [row] = await db.select({ battleWinStreak: users.battleWinStreak }).from(users).where(eq(users.id, userId)).limit(1);
+  const current = row?.battleWinStreak ?? 0;
+  const newStreak = won ? current + 1 : 0;
+  await db.update(users).set({ battleWinStreak: newStreak }).where(eq(users.id, userId));
+  return newStreak;
+}
+
+// ─── Boss Battle Scores ───────────────────────────────────────────────────────
+export async function recordBossBattleScore(userId: number, subjectId: number, score: number, total: number, timeTakenSeconds?: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(bossBattleScores).values({ userId, subjectId, score, total, timeTakenSeconds });
+}
+
+export async function getBossBattleLeaderboard(subjectId: number, limit = 20) {
+  const db = await getDb();
+  if (!db) return [];
+  // Best score per user for this subject
+  const rows = await db.select({
+    userId: bossBattleScores.userId,
+    score: sql<number>`MAX(${bossBattleScores.score})`,
+    total: bossBattleScores.total,
+    timeTakenSeconds: sql<number>`MIN(${bossBattleScores.timeTakenSeconds})`,
+    name: users.name,
+    username: users.username,
+    level: users.level,
+  }).from(bossBattleScores)
+    .innerJoin(users, eq(bossBattleScores.userId, users.id))
+    .where(eq(bossBattleScores.subjectId, subjectId))
+    .groupBy(bossBattleScores.userId, users.name, users.username, users.level, bossBattleScores.total)
+    .orderBy(desc(sql`MAX(${bossBattleScores.score})`), asc(sql`MIN(${bossBattleScores.timeTakenSeconds})`))
+    .limit(limit);
+  return rows;
+}
+
+export async function getGlobalBossBattleLeaderboard(limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  const rows = await db.select({
+    userId: bossBattleScores.userId,
+    subjectId: bossBattleScores.subjectId,
+    subjectName: subjects.name,
+    score: sql<number>`MAX(${bossBattleScores.score})`,
+    total: bossBattleScores.total,
+    name: users.name,
+    username: users.username,
+    level: users.level,
+  }).from(bossBattleScores)
+    .innerJoin(users, eq(bossBattleScores.userId, users.id))
+    .innerJoin(subjects, eq(bossBattleScores.subjectId, subjects.id))
+    .groupBy(bossBattleScores.userId, bossBattleScores.subjectId, subjects.name, users.name, users.username, users.level, bossBattleScores.total)
+    .orderBy(desc(sql`MAX(${bossBattleScores.score})`))
+    .limit(limit);
+  return rows;
+}
+
+// ─── Group Challenge History ──────────────────────────────────────────────────
+export async function getGroupChallengeHistory(groupId: number, limit = 20) {
+  const db = await getDb();
+  if (!db) return [];
+  const challenges = await db.select({
+    id: groupChallenges.id,
+    topicId: groupChallenges.topicId,
+    createdBy: groupChallenges.createdBy,
+    deadline: groupChallenges.deadline,
+    createdAt: groupChallenges.createdAt,
+    topicName: topics.name,
+  }).from(groupChallenges)
+    .innerJoin(topics, eq(groupChallenges.topicId, topics.id))
+    .where(eq(groupChallenges.groupId, groupId))
+    .orderBy(desc(groupChallenges.createdAt))
+    .limit(limit);
+  // For each challenge, get participant count and top scorer
+  const result = [];
+  for (const ch of challenges) {
+    const [countRow] = await db.select({ count: sql<number>`COUNT(*)` }).from(groupChallengeAnswers).where(eq(groupChallengeAnswers.challengeId, ch.id));
+    const [topRow] = await db.select({
+      score: groupChallengeAnswers.score,
+      name: users.name,
+    }).from(groupChallengeAnswers)
+      .innerJoin(users, eq(groupChallengeAnswers.userId, users.id))
+      .where(eq(groupChallengeAnswers.challengeId, ch.id))
+      .orderBy(desc(groupChallengeAnswers.score))
+      .limit(1);
+    result.push({
+      ...ch,
+      participantCount: Number(countRow?.count ?? 0),
+      topScorer: topRow ?? null,
+    });
+  }
+  return result;
+}
+
+// ─── Group Leaderboard (by total XP) ─────────────────────────────────────────
+export async function getGroupsLeaderboard(limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  const rows = await db.select({
+    groupId: groupXp.groupId,
+    totalXp: groupXp.totalXp,
+    name: studyGroups.name,
+    memberCount: sql<number>`(SELECT COUNT(*) FROM group_members WHERE group_members.groupId = ${groupXp.groupId})`,
+  }).from(groupXp)
+    .innerJoin(studyGroups, eq(groupXp.groupId, studyGroups.id))
+    .orderBy(desc(groupXp.totalXp))
+    .limit(limit);
+  return rows;
+}
+
+// ─── Weak Topic Digest ────────────────────────────────────────────────────────
+export async function getWeakTopicsForDigest(userId: number, limit = 3) {
+  return getWeakTopics(userId, limit);
+}
+
+// ─── Night Owl / Early Bird badge check ──────────────────────────────────────
+export async function checkTimeBasedBadges(userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  const now = new Date();
+  const hour = now.getHours();
+  // Night Owl: after midnight (0-4am)
+  if (hour >= 0 && hour < 4) {
+    await awardBadge(userId, "night-owl");
+  }
+  // Early Bird: before 7am
+  if (hour >= 5 && hour < 7) {
+    await awardBadge(userId, "early-bird");
+  }
+}
+
+// ─── Perfect Week badge check ─────────────────────────────────────────────────
+export async function checkPerfectWeekBadge(userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  const streak = await getDailyChallengeStreak(userId);
+  if (streak >= 7) {
+    await awardBadge(userId, "perfect-week");
+  }
+}
+
+// ─── On Fire badge check (battle win streak) ──────────────────────────────────
+export async function checkOnFireBadge(userId: number, battleWinStreak: number) {
+  if (battleWinStreak >= 3) {
+    await awardBadge(userId, "on-fire");
+  }
+}
+
+// ─── Leaderboard with recently active + profile views ────────────────────────
+export async function getLeaderboardWithActivity(limit = 100) {
+  const db = await getDb();
+  if (!db) return [];
+  const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const rows = await db.select({
+    id: users.id,
+    name: users.name,
+    username: users.username,
+    xp: users.xp,
+    level: users.level,
+    streakDays: users.streakDays,
+    lastActiveAt: users.lastActiveAt,
+    profileViews: users.profileViews,
+  }).from(users)
+    .orderBy(desc(users.xp))
+    .limit(limit);
+  return rows.map(u => ({
+    ...u,
+    isRecentlyActive: u.lastActiveAt ? u.lastActiveAt >= cutoff : false,
+  }));
 }

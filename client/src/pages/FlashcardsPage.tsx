@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
 import { useState, useCallback, useEffect, useRef } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, RotateCcw, CheckCircle, Zap, ArrowRight } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, RotateCcw, CheckCircle, Zap, ArrowRight, Bookmark, BookmarkCheck, StickyNote, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -70,6 +70,13 @@ export default function FlashcardsPage() {
   const markComplete = trpc.flashcards.markComplete.useMutation();
   const savePosition = trpc.flashcards.savePosition.useMutation();
   const utils = trpc.useUtils();
+  const checkTimeBadges = trpc.timeBadges.check.useMutation();
+  const toggleBookmark = trpc.bookmarks.toggle.useMutation();
+  const [bookmarkedCards, setBookmarkedCards] = useState<Set<number>>(new Set());
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [noteText, setNoteText] = useState("");
+  const [noteSaved, setNoteSaved] = useState(false);
+  const upsertNote = trpc.flashcardNotes.upsert.useMutation({ onSuccess: () => { setNoteSaved(true); setTimeout(() => setNoteSaved(false), 1500); } });
 
   const [currentIndex, setCurrentIndex] = useState<number | null>(null);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -98,8 +105,21 @@ export default function FlashcardsPage() {
     }
   }, [topic, currentIndex]);
 
+  // Check time-based badges on first card interaction
+  const timeBadgeChecked = useRef(false);
+  const handleTimeBadgeCheck = useCallback(() => {
+    if (!timeBadgeChecked.current) {
+      timeBadgeChecked.current = true;
+      checkTimeBadges.mutate();
+    }
+  }, [checkTimeBadges]);
+
   const currentCard = flashcards?.[currentIndex ?? 0];
   const totalCards = flashcards?.length || 0;
+  const { data: currentNote } = trpc.flashcardNotes.get.useQuery(
+    { flashcardId: currentCard?.id ?? 0 },
+    { enabled: !!currentCard?.id && noteOpen }
+  );
   const progressPct = totalCards > 0 ? ((currentIndex ?? 0) / totalCards) * 100 : 0;
 
   const triggerGotIt = useCallback(() => {
@@ -111,6 +131,7 @@ export default function FlashcardsPage() {
 
   const handleAnswer = useCallback(async (known: boolean) => {
     if (!currentCard || swipeClass || currentIndex === null) return;
+    handleTimeBadgeCheck();
     const quality = known ? 4 : 1;
     setSwipeClass(known ? "swipe-right" : "swipe-left");
     if (known) {
@@ -286,10 +307,61 @@ export default function FlashcardsPage() {
               </span>
             )}
           </div>
-          <Badge variant="secondary" className="text-xs bg-teal-50 text-teal-700 border-teal-200">
-            ✓ {knownCount} known
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant="secondary" className="text-xs bg-teal-50 text-teal-700 border-teal-200">
+              ✓ {knownCount} known
+            </Badge>
+            {currentCard && (
+              <>
+                <button
+                  onClick={() => {
+                    if (!currentCard) return;
+                    const newSet = new Set(bookmarkedCards);
+                    if (newSet.has(currentCard.id)) { newSet.delete(currentCard.id); } else { newSet.add(currentCard.id); }
+                    setBookmarkedCards(newSet);
+                    toggleBookmark.mutate({ type: "flashcard", itemId: currentCard.id });
+                  }}
+                  className="p-1.5 rounded-lg hover:bg-amber-50 transition-colors"
+                  title="Bookmark this card"
+                >
+                  {bookmarkedCards.has(currentCard.id)
+                    ? <BookmarkCheck className="w-4 h-4 text-amber-500" />
+                    : <Bookmark className="w-4 h-4 text-muted-foreground" />}
+                </button>
+                <button
+                  onClick={() => { setNoteOpen(true); setNoteText(currentNote ?? ""); }}
+                  className="p-1.5 rounded-lg hover:bg-blue-50 transition-colors"
+                  title="Add note"
+                >
+                  <StickyNote className="w-4 h-4 text-muted-foreground" />
+                </button>
+              </>
+            )}
+          </div>
         </div>
+
+        {/* Note panel */}
+        {noteOpen && currentCard && (
+          <div className="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-xl space-y-2">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold text-blue-700">My Note</p>
+              <button onClick={() => setNoteOpen(false)} className="text-muted-foreground hover:text-foreground"><X className="w-3.5 h-3.5" /></button>
+            </div>
+            <textarea
+              className="w-full text-xs p-2 rounded-lg border border-blue-200 bg-white resize-none focus:outline-none focus:ring-1 focus:ring-blue-300"
+              rows={3}
+              placeholder="Write a personal note for this card..."
+              value={noteText}
+              onChange={(e) => setNoteText(e.target.value)}
+            />
+            <button
+              onClick={() => upsertNote.mutate({ flashcardId: currentCard.id, note: noteText })}
+              className="text-xs font-semibold text-blue-700 hover:text-blue-900"
+            >
+              {noteSaved ? "✓ Saved!" : "Save Note"}
+            </button>
+          </div>
+        )}
         {/* Combo Overlay */}
         {showComboOverlay && (
           <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center">
