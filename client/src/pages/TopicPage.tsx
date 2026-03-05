@@ -87,7 +87,9 @@ export default function TopicPage() {
                 </p>
                 <Button className="w-full" onClick={() => navigate(`${basePath}/flashcards`)}>
                   <BookOpen className="w-4 h-4 mr-2" />
-                  {progress?.flashcardsCompleted ? "Review Cards" : "Start Flashcards"}
+                  {progress?.lastCardIndex && progress.lastCardIndex > 0
+                    ? `Resume from card ${progress.lastCardIndex + 1}`
+                    : progress?.flashcardsCompleted ? "Review Cards" : "Start Flashcards"}
                 </Button>
               </div>
 

@@ -1,0 +1,1 @@
+ALTER TABLE `user_topic_progress` ADD `lastCardIndex` int DEFAULT 0 NOT NULL;

@@ -89,7 +89,7 @@ export const appRouter = router({
         if (!progress && i === 0) {
           // Auto-unlock first topic
           upsertTopicProgress(ctx.user.id, topic.id, { status: "unlocked" });
-          progress = { status: "unlocked", userId: ctx.user.id, topicId: topic.id, id: 0, flashcardsCompleted: 0, quizAttempts: 0, bestScore: 0, lastScore: 0, passedAt: null, createdAt: new Date(), updatedAt: new Date() };
+          progress = { status: "unlocked", userId: ctx.user.id, topicId: topic.id, id: 0, flashcardsCompleted: 0, quizAttempts: 0, bestScore: 0, lastScore: 0, lastCardIndex: 0, passedAt: null, createdAt: new Date(), updatedAt: new Date() };
         }
         return {
           ...topic,
@@ -128,6 +128,12 @@ export const appRouter = router({
       .input(z.object({ topicId: z.number(), count: z.number() }))
       .mutation(async ({ input, ctx }) => {
         await upsertTopicProgress(ctx.user.id, input.topicId, { flashcardsCompleted: input.count, status: "in_progress" });
+        return { success: true };
+      }),
+    savePosition: protectedProcedure
+      .input(z.object({ topicId: z.number(), cardIndex: z.number().min(0) }))
+      .mutation(async ({ input, ctx }) => {
+        await upsertTopicProgress(ctx.user.id, input.topicId, { lastCardIndex: input.cardIndex });
         return { success: true };
       }),
   }),

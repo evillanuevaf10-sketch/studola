@@ -103,5 +103,9 @@
 ## Content Upload (mcat_weeks3_4_master.md)
 - [x] Parse and load 8 topics × 100 flashcards + 100 quiz questions (800 + 797 total) from mcat_weeks3_4_master.md
 
+## Design Fixes (Mar 2026)
+- [x] Remove audio recording button from FlashcardsPage
+- [x] Persist flashcard position per topic so users resume where they left off after logout/re-login
+
 ## Content Upload (mcat_weeks5_6_master.md)
 - [x] Parse and load all 9 topics × 100 flashcards + ~98 quiz questions (900 + 885 total) from mcat_weeks5_6_master.md

@@ -116,11 +116,11 @@ export const userTopicProgress = mysqlTable("user_topic_progress", {
   quizAttempts: int("quizAttempts").default(0).notNull(),
   bestScore: float("bestScore").default(0).notNull(),
   lastScore: float("lastScore").default(0).notNull(),
+  lastCardIndex: int("lastCardIndex").default(0).notNull(),
   passedAt: timestamp("passedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
-
 export type UserTopicProgress = typeof userTopicProgress.$inferSelect;
 
 // ─── Spaced Repetition Cards ──────────────────────────────────────────────────

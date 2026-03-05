@@ -144,4 +144,10 @@ describe("protected routes", () => {
     const caller = appRouter.createCaller(ctx);
     await expect(caller.chat.history()).rejects.toThrow();
   });
+
+  it("throws UNAUTHORIZED when saving flashcard position without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.flashcards.savePosition({ topicId: 1, cardIndex: 5 })).rejects.toThrow();
+  });
 });

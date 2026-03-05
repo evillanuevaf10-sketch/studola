@@ -1,11 +1,10 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { useState, useRef, useCallback } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, Mic, MicOff, RotateCcw, CheckCircle } from "lucide-react";
+import { useState, useCallback, useEffect } from "react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, RotateCcw, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 export default function FlashcardsPage() {
@@ -17,24 +16,28 @@ export default function FlashcardsPage() {
   const { data: topic } = trpc.topics.byId.useQuery({ topicId });
   const reviewCard = trpc.flashcards.reviewCard.useMutation();
   const markComplete = trpc.flashcards.markComplete.useMutation();
-  const uploadAudio = trpc.audio.upload.useMutation();
+  const savePosition = trpc.flashcards.savePosition.useMutation();
 
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState<number | null>(null);
   const [isFlipped, setIsFlipped] = useState(false);
   const [swipeClass, setSwipeClass] = useState("");
   const [completed, setCompleted] = useState(false);
   const [knownCount, setKnownCount] = useState(0);
-  const [isRecording, setIsRecording] = useState(false);
-  const [transcription, setTranscription] = useState<string | null>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioChunksRef = useRef<Blob[]>([]);
 
-  const currentCard = flashcards?.[currentIndex];
+  // Restore saved position once topic data is loaded
+  useEffect(() => {
+    if (topic?.progress !== undefined && currentIndex === null) {
+      const saved = topic.progress?.lastCardIndex ?? 0;
+      setCurrentIndex(saved);
+    }
+  }, [topic, currentIndex]);
+
+  const currentCard = flashcards?.[currentIndex ?? 0];
   const totalCards = flashcards?.length || 0;
-  const progressPct = totalCards > 0 ? (currentIndex / totalCards) * 100 : 0;
+  const progressPct = totalCards > 0 ? ((currentIndex ?? 0) / totalCards) * 100 : 0;
 
   const handleAnswer = useCallback(async (known: boolean) => {
-    if (!currentCard || swipeClass) return;
+    if (!currentCard || swipeClass || currentIndex === null) return;
     const quality = known ? 4 : 1;
     setSwipeClass(known ? "swipe-right" : "swipe-left");
     if (known) setKnownCount((c) => c + 1);
@@ -46,49 +49,27 @@ export default function FlashcardsPage() {
     setTimeout(() => {
       setSwipeClass("");
       setIsFlipped(false);
-      setTranscription(null);
       if (currentIndex + 1 >= totalCards) {
         setCompleted(true);
         markComplete.mutate({ topicId, count: totalCards });
+        // Reset position to 0 on completion
+        savePosition.mutate({ topicId, cardIndex: 0 });
       } else {
-        setCurrentIndex((i) => i + 1);
+        const nextIndex = currentIndex + 1;
+        setCurrentIndex(nextIndex);
+        // Persist position every card
+        savePosition.mutate({ topicId, cardIndex: nextIndex });
       }
     }, 400);
-  }, [currentCard, currentIndex, totalCards, swipeClass, reviewCard, markComplete, topicId]);
+  }, [currentCard, currentIndex, totalCards, swipeClass, reviewCard, markComplete, savePosition, topicId]);
 
-  const handleStartRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
-      mediaRecorderRef.current = mediaRecorder;
-      audioChunksRef.current = [];
-      mediaRecorder.ondataavailable = (e) => audioChunksRef.current.push(e.data);
-      mediaRecorder.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(audioChunksRef.current, { type: "audio/webm" });
-        if (blob.size > 16 * 1024 * 1024) { toast.error("Recording too large (max 16MB)"); return; }
-        const reader = new FileReader();
-        reader.onloadend = async () => {
-          const base64 = (reader.result as string).split(",")[1];
-          try {
-            const result = await uploadAudio.mutateAsync({ flashcardId: currentCard!.id, audioBase64: base64, mimeType: "audio/webm" });
-            if (result.transcription) setTranscription(result.transcription);
-            toast.success("Audio recorded and transcribed!");
-          } catch { toast.error("Failed to upload recording"); }
-        };
-        reader.readAsDataURL(blob);
-      };
-      mediaRecorder.start();
-      setIsRecording(true);
-    } catch { toast.error("Microphone access denied"); }
-  };
+  const goToIndex = useCallback((idx: number) => {
+    setCurrentIndex(idx);
+    setIsFlipped(false);
+    savePosition.mutate({ topicId, cardIndex: idx });
+  }, [savePosition, topicId]);
 
-  const handleStopRecording = () => {
-    mediaRecorderRef.current?.stop();
-    setIsRecording(false);
-  };
-
-  if (isLoading) {
+  if (isLoading || currentIndex === null) {
     return (
       <AppLayout>
         <div className="container py-8 flex items-center justify-center min-h-[60vh]">
@@ -119,7 +100,7 @@ export default function FlashcardsPage() {
           </div>
 
           <div className="flex gap-3">
-            <Button variant="outline" onClick={() => { setCurrentIndex(0); setIsFlipped(false); setCompleted(false); setKnownCount(0); }}>
+            <Button variant="outline" onClick={() => { goToIndex(0); setCompleted(false); setKnownCount(0); }}>
               <RotateCcw className="w-4 h-4 mr-2" /> Restart
             </Button>
             <Button
@@ -199,12 +180,6 @@ export default function FlashcardsPage() {
               <p className="text-lg text-foreground text-center leading-relaxed">
                 {currentCard?.back}
               </p>
-              {transcription && (
-                <div className="mt-4 p-3 rounded-lg bg-blue-50 border border-blue-200 w-full">
-                  <p className="text-xs text-blue-600 font-medium mb-1">Your recorded answer:</p>
-                  <p className="text-sm text-foreground">{transcription}</p>
-                </div>
-              )}
             </div>
           </div>
         </div>
@@ -215,22 +190,10 @@ export default function FlashcardsPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => { if (currentIndex > 0) { setCurrentIndex((i) => i - 1); setIsFlipped(false); } }}
+              onClick={() => { if (currentIndex > 0) goToIndex(currentIndex - 1); }}
               disabled={currentIndex === 0}
             >
               <ChevronLeft className="w-4 h-4" />
-            </Button>
-            <Button
-              variant={isRecording ? "destructive" : "outline"}
-              size="sm"
-              onClick={isRecording ? handleStopRecording : handleStartRecording}
-              className="gap-2"
-            >
-              {isRecording ? (
-                <><MicOff className="w-4 h-4" /> Stop</>
-              ) : (
-                <><Mic className="w-4 h-4" /> Record</>
-              )}
             </Button>
             <Button className="btn-gradient px-6" onClick={() => setIsFlipped(true)}>
               Reveal Answer
@@ -238,7 +201,7 @@ export default function FlashcardsPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => { setIsFlipped(false); setTranscription(null); setCurrentIndex((i) => Math.min(i + 1, totalCards - 1)); }}
+              onClick={() => goToIndex(Math.min(currentIndex + 1, totalCards - 1))}
               disabled={currentIndex === totalCards - 1}
             >
               <ChevronRight className="w-4 h-4" />
