@@ -109,6 +109,8 @@
 - [x] Add 'Continue where you left off' section to Dashboard homepage (last-studied topic with direct resume link)
 - [x] Add progress bar to exam cards on Dashboard (% topics passed per exam)
 - [x] Add progress bar to subject cards on ExamPage (% topics passed per subject)
+- [x] Make 'CONTINUE WHERE YOU LEFT OFF' label bold and clearly visible on the Dashboard banner
+- [x] Add a large overall exam progress bar to the ExamPage header (total topics passed across all subjects)
 
 ## Content Upload (mcat_weeks5_6_master.md)
 - [x] Parse and load all 9 topics × 100 flashcards + ~98 quiz questions (900 + 885 total) from mcat_weeks5_6_master.md

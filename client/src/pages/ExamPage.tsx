@@ -41,11 +41,16 @@ export default function ExamPage() {
 
   // Build subject progress lookup
   const subjectProgressMap: Record<string, { total: number; passed: number }> = {};
+  let totalTopics = 0;
+  let totalPassed = 0;
   if (subjectSummary) {
     for (const s of subjectSummary) {
       subjectProgressMap[s.subjectSlug] = { total: s.totalTopics, passed: s.passedTopics };
+      totalTopics += s.totalTopics;
+      totalPassed += s.passedTopics;
     }
   }
+  const examPct = totalTopics > 0 ? Math.round((totalPassed / totalTopics) * 100) : 0;
 
   return (
     <AppLayout>
@@ -67,7 +72,31 @@ export default function ExamPage() {
             <h1 className="text-3xl font-black text-foreground mb-2">
               <span className={cfg.gradient}>{exam?.name}</span>
             </h1>
-            <p className="text-muted-foreground max-w-2xl text-sm">{exam?.description}</p>
+            <p className="text-muted-foreground max-w-2xl text-sm mb-6">{exam?.description}</p>
+            {/* Overall exam progress bar */}
+            {totalTopics > 0 && (
+              <div className="bg-white border border-border rounded-2xl p-5 shadow-sm">
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <span className="text-base font-bold text-foreground">Overall Progress</span>
+                    <span className="ml-2 text-sm text-muted-foreground">{exam?.name}</span>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-2xl font-black text-teal-600">{examPct}%</span>
+                    <p className="text-xs text-muted-foreground">{totalPassed} / {totalTopics} topics passed</p>
+                  </div>
+                </div>
+                <div className="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-teal-500 to-cyan-500 transition-all duration-500"
+                    style={{ width: `${examPct}%` }}
+                  />
+                </div>
+                {examPct === 100 && (
+                  <p className="text-sm font-bold text-teal-600 mt-2 text-center">Exam complete! 🎉</p>
+                )}
+              </div>
+            )}
           </div>
         )}
 

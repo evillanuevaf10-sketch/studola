@@ -66,8 +66,8 @@ export default function Dashboard() {
                     <PlayCircle className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-white/70 uppercase tracking-wide mb-0.5">
-                      Continue where you left off
+                    <p className="text-xs font-bold text-white uppercase tracking-widest mb-1 opacity-90">
+                      ▶ Continue where you left off
                     </p>
                     <h3 className="text-lg font-display font-700 text-white leading-tight">
                       {lastStudied.topicName}
