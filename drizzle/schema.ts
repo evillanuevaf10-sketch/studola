@@ -102,6 +102,43 @@ export const groupMessages = mysqlTable("group_messages", {
 });
 export type GroupMessage = typeof groupMessages.$inferSelect;
 
+// ─── Group Challenges ────────────────────────────────────────────────────────
+export const groupChallenges = mysqlTable("group_challenges", {
+  id: int("id").autoincrement().primaryKey(),
+  groupId: int("groupId").notNull(),
+  topicId: int("topicId").notNull(),
+  createdBy: int("createdBy").notNull(),
+  questionIds: json("questionIds").notNull(), // number[]
+  deadline: timestamp("deadline").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type GroupChallenge = typeof groupChallenges.$inferSelect;
+export const groupChallengeAnswers = mysqlTable("group_challenge_answers", {
+  id: int("id").autoincrement().primaryKey(),
+  challengeId: int("challengeId").notNull(),
+  userId: int("userId").notNull(),
+  answers: json("answers").notNull(), // number[]
+  score: int("score").default(0).notNull(),
+  completedAt: timestamp("completedAt").defaultNow().notNull(),
+});
+export type GroupChallengeAnswer = typeof groupChallengeAnswers.$inferSelect;
+// ─── Group XP Pool ────────────────────────────────────────────────────────────
+export const groupXp = mysqlTable("group_xp", {
+  id: int("id").autoincrement().primaryKey(),
+  groupId: int("groupId").notNull().unique(),
+  totalXp: int("totalXp").default(0).notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
+});
+export type GroupXp = typeof groupXp.$inferSelect;
+export const groupXpLog = mysqlTable("group_xp_log", {
+  id: int("id").autoincrement().primaryKey(),
+  groupId: int("groupId").notNull(),
+  userId: int("userId").notNull(),
+  amount: int("amount").notNull(),
+  reason: varchar("reason", { length: 128 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type GroupXpLog = typeof groupXpLog.$inferSelect;
 // ─── User Activity ─────────────────────────────────────────────────────────────
 export const userActivity = mysqlTable("user_activity", {
   id: int("id").autoincrement().primaryKey(),

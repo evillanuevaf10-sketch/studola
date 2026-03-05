@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { useState, useRef, useEffect } from "react";
-import { Users, Plus, MessageCircle, Trophy, ArrowLeft, Send, Crown, LogOut, Flame, Zap, Link2, Globe, Lock, Settings, Copy, Check, Pin, PinOff, Timer, TimerOff } from "lucide-react";
+import { Users, Plus, MessageCircle, Trophy, ArrowLeft, Send, Crown, LogOut, Flame, Zap, Link2, Globe, Lock, Settings, Copy, Check, Pin, PinOff, Timer, TimerOff, Swords, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
 
-type GroupView = "list" | "browse" | "chat" | "leaderboard" | "settings";
+type GroupView = "list" | "browse" | "chat" | "leaderboard" | "settings" | "challenge";
 
 export default function StudyGroupsPage() {
   const { user } = useAuth();
@@ -183,6 +183,12 @@ export default function StudyGroupsPage() {
   );
   const { data: allTopics } = trpc.topics.listAll.useQuery(undefined, { enabled: view === "settings" });
   const [topicSearch, setTopicSearch] = useState("");
+  const [challengeTopicId, setChallengeTopicId] = useState<number | null>(null);
+  const [challengeHours, setChallengeHours] = useState(24);
+  const [challengeOpen, setChallengeOpen] = useState(false);
+  const [challengeAnswers, setChallengeAnswers] = useState<number[]>([]);
+  const [challengeSubmitted, setChallengeSubmitted] = useState(false);
+  const [challengeResult, setChallengeResult] = useState<{ score: number; total: number; xpEarned: number; newGroupTotal: number | null | undefined } | null>(null);
 
   const toggleReaction = trpc.studyGroups.toggleReaction.useMutation({
     onSuccess: () => refetchReactions(),
@@ -202,6 +208,43 @@ export default function StudyGroupsPage() {
       utils.studyGroups.detail.invalidate({ groupId: selectedGroupId! });
       utils.studyGroups.list.invalidate();
       toast.success("Settings saved");
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  // Challenge queries & mutations
+  const { data: activeChallenge, refetch: refetchChallenge } = trpc.studyGroups.activeChallenge.useQuery(
+    { groupId: selectedGroupId! },
+    { enabled: !!selectedGroupId && !!user }
+  );
+  const { data: challengeQuestions } = trpc.studyGroups.challengeQuestions.useQuery(
+    { challengeId: activeChallenge?.id! },
+    { enabled: !!activeChallenge?.id && view === "challenge" && !activeChallenge?.submitted }
+  );
+  const { data: challengeResults } = trpc.studyGroups.challengeResults.useQuery(
+    { challengeId: activeChallenge?.id! },
+    { enabled: !!activeChallenge?.id && (view === "challenge" || challengeSubmitted) }
+  );
+  const { data: groupXP } = trpc.studyGroups.groupXP.useQuery(
+    { groupId: selectedGroupId! },
+    { enabled: !!selectedGroupId && view === "leaderboard" && !!user }
+  );
+  const { data: challengeTopics } = trpc.topics.listAll.useQuery(undefined, { enabled: challengeOpen });
+
+  const createChallenge = trpc.studyGroups.createChallenge.useMutation({
+    onSuccess: () => {
+      setChallengeOpen(false);
+      refetchChallenge();
+      toast.success("Challenge launched! 🏆");
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const submitChallenge = trpc.studyGroups.submitChallenge.useMutation({
+    onSuccess: (data) => {
+      setChallengeSubmitted(true);
+      setChallengeResult(data);
+      refetchChallenge();
+      toast.success(`Challenge complete! ${data.score}/${data.total} correct 🎉`);
     },
     onError: (e) => toast.error(e.message),
   });
@@ -514,6 +557,16 @@ export default function StudyGroupsPage() {
             >
               <Trophy className="w-3.5 h-3.5" /> Leaderboard
             </button>
+            <button
+              onClick={() => { setView("challenge"); setChallengeSubmitted(false); setChallengeResult(null); setChallengeAnswers([]); }}
+              className={cn("flex-1 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5",
+                view === "challenge" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
+            >
+              <Swords className="w-3.5 h-3.5" /> Challenge
+              {activeChallenge && !activeChallenge.submitted && (
+                <span className="w-1.5 h-1.5 rounded-full bg-red-500 flex-shrink-0" />
+              )}
+            </button>
           </div>
         )}
 
@@ -645,6 +698,34 @@ export default function StudyGroupsPage() {
         {/* Leaderboard View */}
         {view === "leaderboard" && (
           <div className="flex-1 overflow-y-auto space-y-2">
+            {/* Group XP Pool */}
+            {groupXP && (
+              <div className="px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl mb-1">
+                <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex items-center gap-1.5">
+                    <Zap className="w-3.5 h-3.5 text-amber-500" />
+                    <p className="text-xs font-semibold text-amber-700">Group XP Pool</p>
+                  </div>
+                  <p className="text-xs font-bold text-amber-700">{groupXP.totalXp.toLocaleString()} XP</p>
+                </div>
+                <div className="w-full h-2 bg-amber-200 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all"
+                    style={{ width: `${Math.min(100, groupXP.current)}%` }}
+                  />
+                </div>
+                <p className="text-[10px] text-amber-600 mt-1">
+                  {groupXP.next ? `${groupXP.totalXp.toLocaleString()} / ${groupXP.next.toLocaleString()} XP to next milestone` : "All milestones reached! 🏆"}
+                </p>
+                {groupXP.reached.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mt-1.5">
+                    {groupXP.reached.map((m) => (
+                      <span key={m} className="text-[10px] bg-amber-200 text-amber-800 px-2 py-0.5 rounded-full font-semibold">🏅 {m.toLocaleString()} XP</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
             {/* Weekly session stat */}
             {weeklyCount !== undefined && (
               <div className="flex items-center gap-2 px-4 py-2.5 bg-violet-50 border border-violet-200 rounded-xl mb-1">
@@ -688,6 +769,149 @@ export default function StudyGroupsPage() {
                   </div>
                 </div>
               ))
+            )}
+          </div>
+        )}
+
+        {/* Challenge View */}
+        {view === "challenge" && (
+          <div className="flex-1 overflow-y-auto space-y-4 pb-4">
+            {/* No active challenge */}
+            {!activeChallenge && (
+              <div className="flex flex-col items-center justify-center py-12 gap-4">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-400 to-orange-500 flex items-center justify-center">
+                  <Swords className="w-8 h-8 text-white" />
+                </div>
+                <div className="text-center">
+                  <p className="font-semibold text-foreground">No active challenge</p>
+                  <p className="text-xs text-muted-foreground mt-1">Challenges are 10-question quizzes all members race to complete.</p>
+                </div>
+                {isOwner && (
+                  <Dialog open={challengeOpen} onOpenChange={setChallengeOpen}>
+                    <DialogTrigger asChild>
+                      <Button className="bg-gradient-to-r from-rose-500 to-orange-500 text-white rounded-xl gap-2">
+                        <Swords className="w-4 h-4" /> Launch Challenge
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="rounded-2xl max-w-sm">
+                      <DialogHeader><DialogTitle>Launch Group Challenge</DialogTitle></DialogHeader>
+                      <div className="space-y-4 pt-2">
+                        <div className="space-y-1.5">
+                          <Label className="text-sm font-semibold">Topic</Label>
+                          <select
+                            className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"
+                            value={challengeTopicId ?? ""}
+                            onChange={(e) => setChallengeTopicId(Number(e.target.value) || null)}
+                          >
+                            <option value="">Pick a topic…</option>
+                            {(challengeTopics ?? []).map((t) => (
+                              <option key={t.id} value={t.id}>{t.name}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-sm font-semibold">Deadline (hours from now)</Label>
+                          <Input
+                            type="number" min={1} max={168}
+                            value={challengeHours}
+                            onChange={(e) => setChallengeHours(Math.min(168, Math.max(1, Number(e.target.value))))}
+                            className="rounded-xl"
+                          />
+                        </div>
+                        <Button
+                          className="w-full bg-gradient-to-r from-rose-500 to-orange-500 text-white rounded-xl"
+                          disabled={!challengeTopicId || createChallenge.isPending}
+                          onClick={() => createChallenge.mutate({ groupId: selectedGroupId!, topicId: challengeTopicId!, deadlineHours: challengeHours })}
+                        >
+                          {createChallenge.isPending ? "Launching…" : "Launch!"}
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                )}
+              </div>
+            )}
+
+            {/* Active challenge — quiz */}
+            {activeChallenge && !challengeSubmitted && !activeChallenge.submitted && challengeQuestions && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-semibold text-rose-600 uppercase tracking-wide">Active Challenge</p>
+                    <p className="text-sm font-bold text-foreground">Topic #{activeChallenge.topicId}</p>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Deadline: {new Date(activeChallenge.deadline).toLocaleDateString()}</p>
+                </div>
+                {challengeQuestions.map((q, qi) => {
+                  const opts = [q.optionA, q.optionB, q.optionC, q.optionD];
+                  return (
+                    <div key={q.id} className="bg-white border border-border rounded-2xl p-4 space-y-3">
+                      <p className="text-sm font-semibold text-foreground">{qi + 1}. {q.question}</p>
+                      <div className="space-y-2">
+                        {opts.map((opt, oi) => (
+                          <button
+                            key={oi}
+                            onClick={() => {
+                              const updated = [...challengeAnswers];
+                              updated[qi] = oi;
+                              setChallengeAnswers(updated);
+                            }}
+                            className={cn(
+                              "w-full text-left px-4 py-2.5 rounded-xl border text-sm transition-all",
+                              challengeAnswers[qi] === oi
+                                ? "bg-rose-50 border-rose-400 text-rose-700 font-semibold"
+                                : "bg-white border-border hover:bg-slate-50"
+                            )}
+                          >
+                            {opt}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+                <Button
+                  className="w-full bg-gradient-to-r from-rose-500 to-orange-500 text-white rounded-xl"
+                  disabled={challengeAnswers.length < challengeQuestions.length || challengeAnswers.some((a) => a === undefined) || submitChallenge.isPending}
+                  onClick={() => submitChallenge.mutate({ challengeId: activeChallenge.id, answers: challengeAnswers })}
+                >
+                  {submitChallenge.isPending ? "Submitting…" : "Submit Answers"}
+                </Button>
+              </div>
+            )}
+
+            {/* Challenge results */}
+            {(challengeSubmitted || activeChallenge?.submitted) && (
+              <div className="space-y-4">
+                {challengeResult && (
+                  <div className="bg-gradient-to-br from-rose-50 to-orange-50 border border-rose-200 rounded-2xl p-5 text-center">
+                    <p className="text-3xl font-black text-rose-600">{challengeResult.score}/{challengeResult.total}</p>
+                    <p className="text-sm text-rose-700 mt-1">+{challengeResult.xpEarned} XP earned</p>
+                    {challengeResult.newGroupTotal != null && (
+                      <p className="text-xs text-orange-600 mt-1">Group XP pool: {challengeResult.newGroupTotal.toLocaleString()} XP</p>
+                    )}
+                  </div>
+                )}
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Leaderboard</p>
+                {(challengeResults ?? []).map((r, idx) => (
+                  <div key={r.userId} className={cn(
+                    "flex items-center gap-3 p-3 rounded-2xl border",
+                    idx === 0 ? "bg-amber-50 border-amber-200" : "bg-white border-border"
+                  )}>
+                    <div className={cn("w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold",
+                      idx === 0 ? "bg-amber-400 text-white" : "bg-slate-100 text-muted-foreground")}>{idx + 1}</div>
+                    <p className="flex-1 text-sm font-semibold text-foreground truncate">{r.name}</p>
+                    <p className="text-sm font-bold text-rose-600">{r.score} pts</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Active but not yet answered */}
+            {activeChallenge && !challengeSubmitted && !activeChallenge.submitted && !challengeQuestions && (
+              <div className="flex items-center justify-center py-12">
+                <p className="text-sm text-muted-foreground">Loading challenge…</p>
+              </div>
             )}
           </div>
         )}

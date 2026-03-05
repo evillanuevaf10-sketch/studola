@@ -302,3 +302,15 @@
 - [x] StudyGroupsPage: leaderboard tab shows "Sessions this week: N" stat at top
 - [x] StudyGroupsPage: pinned announcement banner shows emoji reaction row (👍❤️🔥💪) with counts
 - [x] StudyGroupsPage: members can tap a reaction to toggle it on/off
+
+## Group Features v4
+- [x] DB: group_challenges table (id, groupId, topicId, createdBy, questionIds JSON, deadline, createdAt)
+- [x] DB: group_challenge_answers table (id, challengeId, userId, answers JSON, score, completedAt)
+- [x] DB: group_xp table (id, groupId, totalXp, updatedAt) + group_xp_log (groupId, userId, amount, reason, createdAt)
+- [x] Backend: createGroupChallenge, getActiveGroupChallenge, submitGroupChallengeAnswer, getGroupChallengeResults procedures
+- [x] Backend: addGroupXP helper (called when members earn XP), getGroupXP, getGroupXPMilestones procedures
+- [x] Backend: weeklyRecapCron — runs every Monday, posts recap message to each group's chat
+- [x] StudyGroupsPage: Challenge tab — shows active challenge quiz or launch panel (owner), results leaderboard after deadline
+- [x] StudyGroupsPage: Group XP bar in group detail header (progress toward next milestone)
+- [x] StudyGroupsPage: Milestone badge unlock notification in chat when group hits XP milestone
+- [x] StudyGroupsPage: Weekly recap messages appear in chat as a special styled system message

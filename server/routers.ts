@@ -112,6 +112,19 @@ import {
   getAnnouncementReactions,
   toggleAnnouncementReaction,
   setTopicOfWeek,
+  createGroupChallenge,
+  getActiveGroupChallenge,
+  getGroupChallengeById,
+  hasUserSubmittedChallenge,
+  submitGroupChallengeAnswer,
+  getGroupChallengeResults,
+  getQuestionsByTopic,
+  getQuestionsByIds,
+  addGroupXP,
+  getGroupXP,
+  getGroupMilestone,
+  GROUP_XP_MILESTONES,
+  postWeeklyRecapToAllGroups,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -1054,6 +1067,104 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
         const ok = await setTopicOfWeek(input.groupId, me.id, input.topicId);
         if (!ok) throw new TRPCError({ code: "FORBIDDEN", message: "Only the group owner can set the topic of the week" });
+        return { success: true };
+      }),
+    // ── Group Challenges ──────────────────────────────────────────────────────
+    createChallenge: protectedProcedure
+      .input(z.object({ groupId: z.number(), topicId: z.number(), deadlineHours: z.number().min(1).max(168).default(24) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const detail = await getGroupDetail(input.groupId);
+        const isOwner = detail?.members?.some((m: any) => m.userId === me.id && m.role === "owner");
+        if (!isOwner) throw new TRPCError({ code: "FORBIDDEN", message: "Only the group owner can create a challenge" });
+        // Pick 10 random questions from the topic
+        const qs = await getQuestionsByTopic(input.topicId);
+        if (qs.length < 5) throw new TRPCError({ code: "BAD_REQUEST", message: "Not enough questions in this topic" });
+        const shuffled = qs.sort(() => Math.random() - 0.5).slice(0, Math.min(10, qs.length));
+        const questionIds = shuffled.map((q: any) => q.id);
+        const challengeId = await createGroupChallenge(input.groupId, input.topicId, me.id, questionIds, input.deadlineHours);
+        // Post system message to group chat
+        const topic = qs[0] as any;
+        await sendGroupMessage(input.groupId, 0, `🏆 **Group Challenge launched!** Topic: ${input.topicId} · ${questionIds.length} questions · ${input.deadlineHours}h deadline. Good luck everyone!`);
+        await addGroupXP(input.groupId, me.id, 5, "challenge_created");
+        return { challengeId };
+      }),
+    activeChallenge: protectedProcedure
+      .input(z.object({ groupId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const challenge = await getActiveGroupChallenge(input.groupId);
+        if (!challenge) return null;
+        const submitted = await hasUserSubmittedChallenge(challenge.id, me.id);
+        return { ...challenge, submitted };
+      }),
+    challengeQuestions: protectedProcedure
+      .input(z.object({ challengeId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const challenge = await getGroupChallengeById(input.challengeId);
+        if (!challenge) throw new TRPCError({ code: "NOT_FOUND" });
+        const questionIds = challenge.questionIds as number[];
+        const questions = await getQuestionsByIds(questionIds);
+        return questions;
+      }),
+    submitChallenge: protectedProcedure
+      .input(z.object({ challengeId: z.number(), answers: z.array(z.number()) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const challenge = await getGroupChallengeById(input.challengeId);
+        if (!challenge) throw new TRPCError({ code: "NOT_FOUND" });
+        if (new Date() > challenge.deadline) throw new TRPCError({ code: "BAD_REQUEST", message: "Challenge deadline has passed" });
+        const alreadySubmitted = await hasUserSubmittedChallenge(input.challengeId, me.id);
+        if (alreadySubmitted) throw new TRPCError({ code: "BAD_REQUEST", message: "Already submitted" });
+        const questionIds = challenge.questionIds as number[];
+        const questions = await getQuestionsByIds(questionIds);
+        let score = 0;
+        for (let i = 0; i < questions.length; i++) {
+          if (input.answers[i] === (questions[i] as any).correctAnswer) score++;
+        }
+        await submitGroupChallengeAnswer(input.challengeId, me.id, input.answers, score);
+        // Award group XP based on score
+        const xpEarned = score * 10;
+        const newTotal = await addGroupXP(challenge.groupId, me.id, xpEarned, "challenge_completed");
+        // Check milestone
+        const milestone = getGroupMilestone(newTotal ?? 0);
+        const justHit = milestone.reached.find((m) => (newTotal ?? 0) >= m && (newTotal ?? 0) - xpEarned < m);
+        if (justHit) {
+          await sendGroupMessage(challenge.groupId, 0, `🎉 **Milestone unlocked!** The group has reached ${justHit} XP! Everyone earns a bonus badge. Keep it up! 🏅`);
+        }
+        // Post result to chat
+        await sendGroupMessage(challenge.groupId, 0, `✅ ${me.name} completed the challenge: ${score}/${questions.length} correct (+${xpEarned} group XP)`);
+        return { score, total: questions.length, xpEarned, newGroupTotal: newTotal };
+      }),
+    challengeResults: protectedProcedure
+      .input(z.object({ challengeId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getGroupChallengeResults(input.challengeId);
+      }),
+    // ── Group XP Pool ─────────────────────────────────────────────────────────
+    groupXP: protectedProcedure
+      .input(z.object({ groupId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const totalXp = await getGroupXP(input.groupId);
+        const milestone = getGroupMilestone(totalXp);
+        return { totalXp, ...milestone, milestones: GROUP_XP_MILESTONES };
+      }),
+    // ── Weekly Recap ──────────────────────────────────────────────────────────
+    triggerWeeklyRecap: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        // Admin only
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me || me.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        await postWeeklyRecapToAllGroups();
         return { success: true };
       }),
   }),

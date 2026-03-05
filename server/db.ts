@@ -27,6 +27,10 @@ import {
   groupSessions,
   groupAnnouncementReactions,
   userActivity,
+  groupChallenges,
+  groupChallengeAnswers,
+  groupXp,
+  groupXpLog,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -1617,4 +1621,135 @@ export async function setTopicOfWeek(groupId: number, ownerId: number, topicId: 
     .set({ topicOfWeekId: topicId })
     .where(eq(studyGroups.id, groupId));
   return true;
+}
+
+// ─── Question helpers for group challenges ───────────────────────────────────
+export async function getQuestionsByTopic(topicId: number) {
+  return getQuizQuestionsByTopic(topicId);
+}
+export async function getQuestionsByIds(ids: number[]) {
+  const db = await getDb();
+  if (!db || ids.length === 0) return [];
+  return db.select().from(quizQuestions).where(inArray(quizQuestions.id, ids));
+}
+// ─── Group Challenges ─────────────────────────────────────────────────────────
+export async function createGroupChallenge(groupId: number, topicId: number, createdBy: number, questionIds: number[], deadlineHours = 24) {
+  const db = await getDb();
+  if (!db) return null;
+  const deadline = new Date(Date.now() + deadlineHours * 60 * 60 * 1000);
+  const [result] = await db.insert(groupChallenges).values({ groupId, topicId, createdBy, questionIds, deadline });
+  return (result as any).insertId as number;
+}
+
+export async function getActiveGroupChallenge(groupId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const now = new Date();
+  const [challenge] = await db.select().from(groupChallenges)
+    .where(and(eq(groupChallenges.groupId, groupId), gte(groupChallenges.deadline, now)))
+    .orderBy(desc(groupChallenges.createdAt))
+    .limit(1);
+  return challenge ?? null;
+}
+
+export async function getGroupChallengeById(challengeId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const [challenge] = await db.select().from(groupChallenges).where(eq(groupChallenges.id, challengeId)).limit(1);
+  return challenge ?? null;
+}
+
+export async function hasUserSubmittedChallenge(challengeId: number, userId: number) {
+  const db = await getDb();
+  if (!db) return false;
+  const [row] = await db.select({ id: groupChallengeAnswers.id }).from(groupChallengeAnswers)
+    .where(and(eq(groupChallengeAnswers.challengeId, challengeId), eq(groupChallengeAnswers.userId, userId)))
+    .limit(1);
+  return !!row;
+}
+
+export async function submitGroupChallengeAnswer(challengeId: number, userId: number, answers: number[], score: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(groupChallengeAnswers).values({ challengeId, userId, answers, score });
+}
+
+export async function getGroupChallengeResults(challengeId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({
+    userId: groupChallengeAnswers.userId,
+    score: groupChallengeAnswers.score,
+    completedAt: groupChallengeAnswers.completedAt,
+    name: users.name,
+    username: users.username,
+  }).from(groupChallengeAnswers)
+    .innerJoin(users, eq(groupChallengeAnswers.userId, users.id))
+    .where(eq(groupChallengeAnswers.challengeId, challengeId))
+    .orderBy(desc(groupChallengeAnswers.score));
+}
+
+// ─── Group XP Pool ────────────────────────────────────────────────────────────
+export const GROUP_XP_MILESTONES = [100, 250, 500, 1000, 2500, 5000, 10000];
+
+export async function addGroupXP(groupId: number, userId: number, amount: number, reason: string) {
+  const db = await getDb();
+  if (!db) return null;
+  // Upsert group_xp row
+  await db.insert(groupXp).values({ groupId, totalXp: amount }).onDuplicateKeyUpdate({ set: { totalXp: sql`${groupXp.totalXp} + ${amount}`, updatedAt: new Date() } });
+  await db.insert(groupXpLog).values({ groupId, userId, amount, reason });
+  const [row] = await db.select({ totalXp: groupXp.totalXp }).from(groupXp).where(eq(groupXp.groupId, groupId)).limit(1);
+  return row?.totalXp ?? 0;
+}
+
+export async function getGroupXP(groupId: number) {
+  const db = await getDb();
+  if (!db) return 0;
+  const [row] = await db.select({ totalXp: groupXp.totalXp }).from(groupXp).where(eq(groupXp.groupId, groupId)).limit(1);
+  return row?.totalXp ?? 0;
+}
+
+export function getGroupMilestone(totalXp: number) {
+  const reached = GROUP_XP_MILESTONES.filter((m) => totalXp >= m);
+  const next = GROUP_XP_MILESTONES.find((m) => totalXp < m) ?? null;
+  return { reached, next, current: reached[reached.length - 1] ?? 0 };
+}
+
+// ─── Weekly Recap ─────────────────────────────────────────────────────────────
+export async function postWeeklyRecapToAllGroups() {
+  const db = await getDb();
+  if (!db) return;
+  const allGroups = await db.select({ id: studyGroups.id, name: studyGroups.name }).from(studyGroups);
+  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  for (const group of allGroups) {
+    // Top scorer this week (by XP earned in group_xp_log)
+    const topScorers = await db.select({
+      userId: groupXpLog.userId,
+      total: sql<number>`SUM(${groupXpLog.amount})`,
+      name: users.name,
+    }).from(groupXpLog)
+      .innerJoin(users, eq(groupXpLog.userId, users.id))
+      .where(and(eq(groupXpLog.groupId, group.id), gte(groupXpLog.createdAt, weekAgo)))
+      .groupBy(groupXpLog.userId, users.name)
+      .orderBy(desc(sql`SUM(${groupXpLog.amount})`))
+      .limit(1);
+    // Sessions this week
+    const [sessionsRow] = await db.select({ count: sql<number>`COUNT(*)` }).from(groupSessions)
+      .where(and(eq(groupSessions.groupId, group.id), gte(groupSessions.startedAt, weekAgo)));
+    const sessionCount = Number(sessionsRow?.count ?? 0);
+    // Member count
+    const [memberRow] = await db.select({ count: sql<number>`COUNT(*)` }).from(groupMembers).where(eq(groupMembers.groupId, group.id));
+    const memberCount = Number(memberRow?.count ?? 0);
+    if (memberCount === 0) continue;
+    const topScorer = topScorers[0];
+    const lines = [
+      `📊 **Weekly Recap — ${group.name}**`,
+      `🏆 Top scorer: ${topScorer ? `${topScorer.name} (+${topScorer.total} group XP)` : "No activity this week"}`,
+      `⏱️ Study sessions: ${sessionCount}`,
+      `👥 Members: ${memberCount}`,
+      `Keep it up! New week, new goals. 💪`,
+    ];
+    // Post as system message (userId = 0 means system)
+    await db.insert(groupMessages).values({ groupId: group.id, userId: 0, content: lines.join("\n") });
+  }
 }
