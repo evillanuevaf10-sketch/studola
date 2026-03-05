@@ -86,6 +86,17 @@ import {
   getFriendsLeaderboardWithMutual,
   getFollowerIds,
   searchUsers,
+  createStudyGroup,
+  getMyGroups,
+  getGroupDetail,
+  isGroupMember,
+  addGroupMember,
+  removeGroupMember,
+  getGroupMessages,
+  sendGroupMessage,
+  logActivity,
+  getUserActivityFeed,
+  getFollowSuggestions,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -829,6 +840,77 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         await addXPWithCombo(ctx.user.id, xpEarned, true);
         return { xpEarned, perfect: bonusXP > 0 };
       }),
+  }),
+  studyGroups: router({
+    list: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) return [];
+      return getMyGroups(me.id);
+    }),
+    create: protectedProcedure
+      .input(z.object({ name: z.string().min(2).max(64), description: z.string().max(256).optional() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new Error("User not found");
+        const groupId = await createStudyGroup(me.id, input.name, input.description);
+        return { groupId };
+      }),
+    detail: protectedProcedure
+      .input(z.object({ groupId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new Error("User not found");
+        const isMember = await isGroupMember(input.groupId, me.id);
+        if (!isMember) throw new Error("Not a member of this group");
+        return getGroupDetail(input.groupId);
+      }),
+    join: protectedProcedure
+      .input(z.object({ groupId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new Error("User not found");
+        await addGroupMember(input.groupId, me.id);
+        return { success: true };
+      }),
+    leave: protectedProcedure
+      .input(z.object({ groupId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new Error("User not found");
+        await removeGroupMember(input.groupId, me.id);
+        return { success: true };
+      }),
+    messages: protectedProcedure
+      .input(z.object({ groupId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new Error("User not found");
+        const isMember = await isGroupMember(input.groupId, me.id);
+        if (!isMember) throw new Error("Not a member of this group");
+        return getGroupMessages(input.groupId);
+      }),
+    sendMessage: protectedProcedure
+      .input(z.object({ groupId: z.number(), content: z.string().min(1).max(1000) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new Error("User not found");
+        const isMember = await isGroupMember(input.groupId, me.id);
+        if (!isMember) throw new Error("Not a member of this group");
+        await sendGroupMessage(input.groupId, me.id, input.content);
+        return { success: true };
+      }),
+  }),
+  social: router({
+    activityFeed: publicProcedure
+      .input(z.object({ userId: z.number() }))
+      .query(async ({ input }) => {
+        return getUserActivityFeed(input.userId);
+      }),
+    followSuggestions: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) return [];
+      return getFollowSuggestions(me.id);
+    }),
   }),
 });
 export type AppRouter = typeof appRouter;

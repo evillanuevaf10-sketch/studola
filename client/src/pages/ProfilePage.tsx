@@ -101,6 +101,12 @@ export default function ProfilePage() {
     { enabled: unEditing && unInput.length >= 3 && /^[a-zA-Z0-9_-]+$/.test(unInput) }
   );
   const { data: followCounts } = trpc.auth.followCounts.useQuery();
+  // Activity feed — fetch own user id from stats or user object
+  const meId = (user as { id?: number } | null)?.id;
+  const { data: activityFeed } = trpc.social.activityFeed.useQuery(
+    { userId: meId! },
+    { enabled: !!meId }
+  );
 
   const earnedBadgeIds = new Set(myBadges?.map((b) => b.badge.id) || []);
   const weeklyXp = stats?.weeklyXp ?? 0;
@@ -683,6 +689,37 @@ export default function ProfilePage() {
             <div className="text-center py-12 text-muted-foreground bg-white border border-dashed border-border rounded-2xl">
               <Trophy className="w-12 h-12 mx-auto mb-3 text-slate-300" />
               <p>No badges defined yet. Complete quizzes to unlock achievements!</p>
+            </div>
+          )}
+
+          {/* Activity Feed */}
+          {activityFeed && activityFeed.length > 0 && (
+            <div className="mt-8">
+              <h3 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
+                <Zap className="w-4 h-4 text-teal-500" /> Recent Activity
+              </h3>
+              <div className="space-y-2">
+                {activityFeed.map((entry) => {
+                  const payload = entry.payload as Record<string, unknown> | null;
+                  let icon = "🏅"; let label = entry.type;
+                  if (entry.type === "badge_earned") { icon = "🏆"; label = `Earned badge: ${payload?.name ?? ""}`; }
+                  else if (entry.type === "level_up") { icon = "⬆️"; label = `Leveled up to Level ${payload?.level ?? ""}`; }
+                  else if (entry.type === "streak") { icon = "🔥"; label = `${payload?.days ?? ""}-day streak!`; }
+                  else if (entry.type === "topic_passed") { icon = "✅"; label = `Passed: ${payload?.topic ?? ""}`; }
+                  else if (entry.type === "daily_challenge") { icon = "📅"; label = `Completed Daily Challenge (${payload?.score ?? ""}/${payload?.total ?? ""})`; }
+                  return (
+                    <div key={entry.id} className="flex items-center gap-3 bg-white border border-border rounded-xl px-4 py-2.5">
+                      <span className="text-base">{icon}</span>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm text-foreground">{label}</p>
+                      </div>
+                      <p className="text-xs text-muted-foreground flex-shrink-0">
+                        {new Date(entry.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>

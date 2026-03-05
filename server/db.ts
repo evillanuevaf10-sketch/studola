@@ -21,6 +21,10 @@ import {
   passageQuestions,
   passageAttempts,
   userFollows,
+  studyGroups,
+  groupMembers,
+  groupMessages,
+  userActivity,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -1249,4 +1253,159 @@ export async function searchUsers(query: string, limit = 10) {
     .where(sql`(${users.name} LIKE ${q} OR ${users.username} LIKE ${q})`)
     .orderBy(desc(users.xp))
     .limit(limit);
+}
+
+// ─── Study Groups ─────────────────────────────────────────────────────────────
+export async function createStudyGroup(creatorId: number, name: string, description?: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const [result] = await db.insert(studyGroups).values({ name, description, creatorId });
+  const groupId = (result as { insertId: number }).insertId;
+  await db.insert(groupMembers).values({ groupId, userId: creatorId, role: "owner" });
+  return groupId;
+}
+
+export async function getMyGroups(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const memberRows = await db.select({ groupId: groupMembers.groupId })
+    .from(groupMembers).where(eq(groupMembers.userId, userId));
+  if (memberRows.length === 0) return [];
+  const ids = memberRows.map((r) => r.groupId);
+  const groups = await db.select().from(studyGroups).where(inArray(studyGroups.id, ids)).orderBy(desc(studyGroups.createdAt));
+  // Get member counts
+  const counts = await db.select({ groupId: groupMembers.groupId, count: sql<number>`COUNT(*)` })
+    .from(groupMembers).where(inArray(groupMembers.groupId, ids)).groupBy(groupMembers.groupId);
+  const countMap = Object.fromEntries(counts.map((c) => [c.groupId, c.count]));
+  return groups.map((g) => ({ ...g, memberCount: countMap[g.id] ?? 1 }));
+}
+
+export async function getGroupDetail(groupId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const [group] = await db.select().from(studyGroups).where(eq(studyGroups.id, groupId)).limit(1);
+  if (!group) return null;
+  const members = await db.select({
+    id: groupMembers.id,
+    userId: groupMembers.userId,
+    role: groupMembers.role,
+    joinedAt: groupMembers.joinedAt,
+    name: users.name,
+    username: users.username,
+    xp: users.xp,
+    level: users.level,
+    streakDays: users.streakDays,
+  }).from(groupMembers)
+    .innerJoin(users, eq(groupMembers.userId, users.id))
+    .where(eq(groupMembers.groupId, groupId))
+    .orderBy(desc(users.xp));
+  return { ...group, members };
+}
+
+export async function isGroupMember(groupId: number, userId: number) {
+  const db = await getDb();
+  if (!db) return false;
+  const [row] = await db.select({ id: groupMembers.id }).from(groupMembers)
+    .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId))).limit(1);
+  return !!row;
+}
+
+export async function addGroupMember(groupId: number, userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  const already = await isGroupMember(groupId, userId);
+  if (already) return;
+  await db.insert(groupMembers).values({ groupId, userId, role: "member" });
+}
+
+export async function removeGroupMember(groupId: number, userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.delete(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)));
+}
+
+export async function getGroupMessages(groupId: number, limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  const rows = await db.select({
+    id: groupMessages.id,
+    content: groupMessages.content,
+    createdAt: groupMessages.createdAt,
+    userId: groupMessages.userId,
+    name: users.name,
+    username: users.username,
+  }).from(groupMessages)
+    .innerJoin(users, eq(groupMessages.userId, users.id))
+    .where(eq(groupMessages.groupId, groupId))
+    .orderBy(asc(groupMessages.createdAt))
+    .limit(limit);
+  return rows;
+}
+
+export async function sendGroupMessage(groupId: number, userId: number, content: string) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(groupMessages).values({ groupId, userId, content });
+}
+
+// ─── User Activity ─────────────────────────────────────────────────────────────
+export async function logActivity(userId: number, type: string, payload?: Record<string, unknown>) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(userActivity).values({ userId, type, payload: payload ?? null });
+}
+
+export async function getUserActivityFeed(userId: number, limit = 20) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(userActivity)
+    .where(eq(userActivity.userId, userId))
+    .orderBy(desc(userActivity.createdAt))
+    .limit(limit);
+}
+
+// ─── Follow Suggestions ───────────────────────────────────────────────────────
+export async function getFollowSuggestions(userId: number, limit = 5) {
+  const db = await getDb();
+  if (!db) return [];
+  // Get topics the current user has studied
+  const myTopics = await db.select({ topicId: userTopicProgress.topicId })
+    .from(userTopicProgress).where(eq(userTopicProgress.userId, userId));
+  if (myTopics.length === 0) {
+    // Fallback: return top XP users not already followed and not self
+    const following = await getFollowingIds(userId);
+    const followingIds = following.map((r) => r.followingId);
+    const excluded = [userId, ...followingIds];
+    return db.select({
+      id: users.id, name: users.name, username: users.username,
+      level: users.level, xp: users.xp, streakDays: users.streakDays,
+      instagramHandle: users.instagramHandle,
+    }).from(users)
+      .where(sql`${users.id} NOT IN (${excluded.join(",")})`)
+      .orderBy(desc(users.xp)).limit(limit);
+  }
+  const topicIds = myTopics.map((r) => r.topicId);
+  // Find users who have studied the same topics, excluding self and already-followed
+  const following = await getFollowingIds(userId);
+  const followingIds = following.map((r) => r.followingId);
+  const excluded = [userId, ...followingIds];
+  const candidates = await db.select({
+    userId: userTopicProgress.userId,
+    sharedCount: sql<number>`COUNT(*)`,
+  }).from(userTopicProgress)
+    .where(and(
+      inArray(userTopicProgress.topicId, topicIds),
+      sql`${userTopicProgress.userId} NOT IN (${excluded.join(",")})`,
+    ))
+    .groupBy(userTopicProgress.userId)
+    .orderBy(sql`COUNT(*) DESC`)
+    .limit(limit);
+  if (candidates.length === 0) return [];
+  const candidateIds = candidates.map((c) => c.userId);
+  const result = await db.select({
+    id: users.id, name: users.name, username: users.username,
+    level: users.level, xp: users.xp, streakDays: users.streakDays,
+    instagramHandle: users.instagramHandle,
+  }).from(users).where(inArray(users.id, candidateIds)).orderBy(desc(users.xp));
+  return result;
 }

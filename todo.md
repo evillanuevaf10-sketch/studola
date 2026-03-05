@@ -246,3 +246,20 @@
 - [x] Backend: follow procedure notifies owner when the followed user is the owner
 - [x] LeaderboardPage: search bar to filter by name or @username across all tabs
 - [x] Backend: searchUsers procedure (name or username, returns top 10)
+
+## Social Features v4
+- [x] DB: study_groups table (id, name, description, creatorId, createdAt)
+- [x] DB: group_members table (groupId, userId, joinedAt, role: owner/member)
+- [x] DB: group_messages table (id, groupId, userId, content, createdAt)
+- [x] DB: user_activity table (id, userId, type, payload JSON, createdAt)
+- [x] Backend: createGroup, listMyGroups, getGroupDetail, inviteMember, leaveGroup procedures
+- [x] Backend: sendGroupMessage, getGroupMessages procedures
+- [x] Backend: getGroupLeaderboard procedure
+- [x] Backend: logActivity helper (called on badge earn, level up, streak, topic pass)
+- [x] Backend: getUserActivity procedure (public feed)
+- [x] Backend: getFollowSuggestions procedure (users with shared topic progress)
+- [x] StudyGroupsPage: group list, create group modal, group detail with chat + leaderboard tabs
+- [x] ProfilePage: activity feed section (own profile)
+- [x] PublicProfilePage: activity feed section
+- [x] LeaderboardPage Friends tab: follow suggestions when friend list is sparse
+- [x] App.tsx: /groups route + nav link

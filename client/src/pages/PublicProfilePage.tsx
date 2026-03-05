@@ -38,6 +38,11 @@ export default function PublicProfilePage() {
     enabled: !!slug,
   });
 
+  const { data: activityFeed } = trpc.social.activityFeed.useQuery(
+    { userId: profile?.id ?? 0 },
+    { enabled: !!profile?.id }
+  );
+
   const follow = trpc.auth.follow.useMutation({
     onSuccess: () => {
       toast.success("Following!");
@@ -239,6 +244,37 @@ export default function PublicProfilePage() {
                   </p>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {/* Activity Feed */}
+        {activityFeed && activityFeed.length > 0 && (
+          <div className="bg-white rounded-3xl p-6 shadow-sm border border-border">
+            <h3 className="font-bold text-base text-foreground mb-4 flex items-center gap-2">
+              <Zap className="w-4 h-4 text-teal-500" /> Recent Activity
+            </h3>
+            <div className="space-y-2">
+              {activityFeed.map((entry) => {
+                const payload = entry.payload as Record<string, unknown> | null;
+                let icon = "🏅"; let label = entry.type;
+                if (entry.type === "badge_earned") { icon = "🏆"; label = `Earned badge: ${payload?.name ?? ""}`; }
+                else if (entry.type === "level_up") { icon = "⬆️"; label = `Leveled up to Level ${payload?.level ?? ""}`; }
+                else if (entry.type === "streak") { icon = "🔥"; label = `${payload?.days ?? ""}-day streak!`; }
+                else if (entry.type === "topic_passed") { icon = "✅"; label = `Passed: ${payload?.topic ?? ""}`; }
+                else if (entry.type === "daily_challenge") { icon = "📅"; label = `Completed Daily Challenge`; }
+                return (
+                  <div key={entry.id} className="flex items-center gap-3 bg-slate-50 rounded-xl px-4 py-2.5">
+                    <span className="text-base">{icon}</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm text-foreground">{label}</p>
+                    </div>
+                    <p className="text-xs text-muted-foreground flex-shrink-0">
+                      {new Date(entry.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}

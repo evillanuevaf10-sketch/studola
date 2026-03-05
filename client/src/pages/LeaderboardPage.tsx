@@ -41,6 +41,11 @@ export default function LeaderboardPage() {
     { enabled: searchQuery.length >= 1 }
   );
 
+  const { data: suggestions } = trpc.social.followSuggestions.useQuery(
+    undefined,
+    { enabled: !!user && tab === "friends" }
+  );
+
   const isSearching = searchQuery.length >= 1;
   const isLoading = isSearching ? loadingSearch : (tab === "weekly" ? loadingWeekly : tab === "friends" ? loadingFriends : loadingAll);
   const leaderboard = isSearching ? searchResults : (tab === "weekly" ? weekly : tab === "friends" ? friends : allTime);
@@ -144,9 +149,37 @@ export default function LeaderboardPage() {
         </div>
         )}
         {!isSearching && tab === "friends" && !loadingFriends && (!friends || friends.length <= 1) && (
-          <div className="text-center py-8 px-6 bg-teal-50 border border-teal-200 rounded-2xl mb-6">
-            <p className="text-sm font-semibold text-teal-700 mb-1">No friends yet</p>
-            <p className="text-xs text-teal-600">Visit a student's public profile and hit Follow to see them here.</p>
+          <div className="mb-6">
+            <div className="text-center py-6 px-6 bg-teal-50 border border-teal-200 rounded-2xl mb-4">
+              <p className="text-sm font-semibold text-teal-700 mb-1">No friends yet</p>
+              <p className="text-xs text-teal-600">Follow classmates to compete on a private leaderboard.</p>
+            </div>
+            {suggestions && suggestions.length > 0 && (
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wide">People you might know</p>
+                <div className="space-y-2">
+                  {suggestions.map((s) => (
+                    <button
+                      key={s.id}
+                      onClick={() => navigate(`/u/${s.username ?? s.id}`)}
+                      className="w-full flex items-center gap-3 bg-white border border-border rounded-2xl p-3 hover:border-teal-300 hover:shadow-sm transition-all text-left"
+                    >
+                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                        {(s.name ?? "?").charAt(0).toUpperCase()}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-foreground truncate">{s.name}</p>
+                        {s.username && <p className="text-xs text-muted-foreground">@{s.username}</p>}
+                      </div>
+                      <div className="flex flex-col items-end gap-0.5">
+                        <span className="text-xs font-semibold text-amber-600">{(s.xp ?? 0).toLocaleString()} XP</span>
+                        <span className="text-[10px] text-teal-600 bg-teal-50 border border-teal-200 rounded-full px-2 py-0.5">Follow</span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 

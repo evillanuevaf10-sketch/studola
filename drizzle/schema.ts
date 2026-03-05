@@ -50,6 +50,45 @@ export const userFollows = mysqlTable("user_follows", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 export type UserFollow = typeof userFollows.$inferSelect;
+
+// ─── Study Groups ─────────────────────────────────────────────────────────────
+export const studyGroups = mysqlTable("study_groups", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 64 }).notNull(),
+  description: text("description"),
+  creatorId: int("creatorId").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type StudyGroup = typeof studyGroups.$inferSelect;
+
+export const groupMembers = mysqlTable("group_members", {
+  id: int("id").autoincrement().primaryKey(),
+  groupId: int("groupId").notNull(),
+  userId: int("userId").notNull(),
+  role: mysqlEnum("role", ["owner", "member"]).default("member").notNull(),
+  joinedAt: timestamp("joinedAt").defaultNow().notNull(),
+});
+export type GroupMember = typeof groupMembers.$inferSelect;
+
+export const groupMessages = mysqlTable("group_messages", {
+  id: int("id").autoincrement().primaryKey(),
+  groupId: int("groupId").notNull(),
+  userId: int("userId").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type GroupMessage = typeof groupMessages.$inferSelect;
+
+// ─── User Activity ─────────────────────────────────────────────────────────────
+export const userActivity = mysqlTable("user_activity", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  type: varchar("type", { length: 64 }).notNull(), // badge_earned, level_up, streak, topic_passed
+  payload: json("payload"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type UserActivityEntry = typeof userActivity.$inferSelect;
+
 // ─── Exams ─────────────────────────────────────────────────────────────────────
 export const exams = mysqlTable("exams", {
   id: int("id").autoincrement().primaryKey(),
