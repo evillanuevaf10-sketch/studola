@@ -1,0 +1,31 @@
+{
+  "query": "SELECT COUNT(*) as total_flashcards FROM flashcards;\nSELECT COUNT(*) as total_quiz_questions FROM quiz_questions;\nSELECT COUNT(DISTINCT topicId) as topics_with_flashcards FROM flashcards;\nSELECT COUNT(DISTINCT topicId) as topics_with_quiz FROM quiz_questions;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT COUNT(*) as total_flashcards FROM flashcards;\nSELECT COUNT(*) as total_quiz_questions FROM quiz_questions;\nSELECT COUNT(DISTINCT topicId) as topics_with_flashcards FROM flashcards;\nSELECT COUNT(DISTINCT topicId) as topics_with_quiz FROM quiz_questions;",
+  "rows": [
+    {
+      "total_flashcards": "6875"
+    },
+    {
+      "total_flashcards": "total_quiz_questions"
+    },
+    {
+      "total_flashcards": "6503"
+    },
+    {
+      "total_flashcards": "topics_with_flashcards"
+    },
+    {
+      "total_flashcards": "45"
+    },
+    {
+      "total_flashcards": "topics_with_quiz"
+    },
+    {
+      "total_flashcards": "46"
+    }
+  ],
+  "messages": [],
+  "stdout": "total_flashcards\n6875\ntotal_quiz_questions\n6503\ntopics_with_flashcards\n45\ntopics_with_quiz\n46\n",
+  "stderr": "",
+  "execution_time_ms": 101
+}

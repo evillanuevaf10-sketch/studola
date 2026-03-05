@@ -1,0 +1,12 @@
+{
+  "query": "SELECT 'exams' as tbl, COUNT(*) as rows FROM exams\nUNION ALL SELECT 'subjects', COUNT(*) FROM subjects\nUNION ALL SELECT 'topics', COUNT(*) FROM topics\nUNION ALL SELECT 'flashcards', COUNT(*) FROM flashcards\nUNION ALL SELECT 'quiz_questions', COUNT(*) FROM quiz_questions;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT 'exams' as tbl, COUNT(*) as rows FROM exams\nUNION ALL SELECT 'subjects', COUNT(*) FROM subjects\nUNION ALL SELECT 'topics', COUNT(*) FROM topics\nUNION ALL SELECT 'flashcards', COUNT(*) FROM flashcards\nUNION ALL SELECT 'quiz_questions', COUNT(*) FROM quiz_questions;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1064 (42000) at line 1: You have an error in your SQL syntax; check the manual that corresponds to your TiDB version for the right syntax to use line 1 column 39 near \"rows FROM exams",
+    "UNION ALL SELECT 'subjects', COUNT(*) FROM subjects",
+    "UNION ALL SELECT 'topics', COUNT(*) FROM topics",
+    "UNION ALL SELECT 'flashcards', COUNT(*) FROM flashcards",
+    "UNION ALL SELECT 'quiz_questions', COUNT(*) FROM quiz_questions\""
+  ]
+}
