@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, BookOpen, Brain, CheckCircle, Star, BarChart2, FileText, Lock } from "lucide-react";
+import { ArrowLeft, BookOpen, Brain, CheckCircle, Star, BarChart2, FileText, Lock, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,6 +17,7 @@ export default function TopicPage() {
   const { data: classAvg } = trpc.quiz.classAverage.useQuery({ topicId });
   const { data: history } = trpc.quiz.history.useQuery({ topicId });
   const { data: passageList } = trpc.passages.list.useQuery({ topicId });
+  const { data: segmentLb } = trpc.segments.leaderboard.useQuery({ topicId }, { enabled: !!topicId });
 
   const topic = topicData;
   const progress = topicData?.progress;
@@ -195,6 +196,30 @@ export default function TopicPage() {
                 </Button>
               </div>
             </div>
+
+            {/* Topic Segment Leaderboard */}
+            {segmentLb && segmentLb.length > 0 && (
+              <div className="mb-8">
+                <h2 className="text-xl font-display font-semibold text-foreground mb-4 flex items-center gap-2">
+                  <Trophy className="w-5 h-5 text-amber-500" /> Topic Leaderboard
+                </h2>
+                <div className="space-y-2">
+                  {segmentLb.slice(0, 5).map((entry, idx) => (
+                    <div key={entry.userId} className={cn(
+                      "flex items-center gap-3 p-3 rounded-xl border",
+                      idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-card border-border"
+                    )}>
+                      <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
+                        idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"
+                      )}>{idx + 1}</div>
+                      <p className="flex-1 text-sm font-semibold text-foreground truncate">{entry.userName ?? "Unknown"}</p>
+                      <p className="text-sm font-bold text-teal-600">{Math.round(entry.accuracy)}%</p>
+                      <p className="text-xs text-muted-foreground">{entry.totalQuestions} Qs</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Quiz History */}
             {history && history.length > 0 && (

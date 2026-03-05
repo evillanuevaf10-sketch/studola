@@ -1,9 +1,10 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, Lock, CheckCircle, PlayCircle, Star, Swords, Trophy, Crown, TrendingUp } from "lucide-react";
+import { ArrowLeft, Lock, CheckCircle, PlayCircle, Star, Swords, Trophy, Crown, TrendingUp, Flame } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
 
 export default function SubjectPage() {
   const params = useParams<{ examSlug: string; subjectSlug: string }>();
@@ -21,6 +22,11 @@ export default function SubjectPage() {
     { enabled: !!subjectId }
   );
   const { data: masteryCrowns } = trpc.crowns.mine.useQuery(undefined, { enabled: !!subjectId });
+  const [lbTab, setLbTab] = useState<"topScore" | "mostDedicated">("topScore");
+  const { data: twoTierLb } = trpc.subjectLeaderboard.twoTier.useQuery(
+    { subjectId: subjectId! },
+    { enabled: !!subjectId }
+  );
   const subjectCrowned = masteryCrowns?.find((c) => c.subjectId === subjectId && c.crowned);
   // Boss Battle unlocks when: 50% topics passed AND all passages completed for passed topics
   const topicsWithPassages = passageCompletion?.filter((p) => p.totalCount > 0) ?? [];
@@ -112,9 +118,52 @@ export default function SubjectPage() {
                   <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
                     idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"
                   )}>{idx + 1}</div>
-                  <p className="flex-1 text-sm font-semibold text-foreground truncate">{entry.name}</p>
+                  <p className="flex-1 text-sm font-semibold text-foreground truncate">{entry.name ?? "Unknown"}</p>
                   <p className="text-sm font-bold text-red-600">{entry.score} pts</p>
                   <p className="text-xs text-muted-foreground">Lv {entry.level}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Two-tier Subject Leaderboard */}
+        {twoTierLb && (twoTierLb.topScore.length > 0 || twoTierLb.mostDedicated.length > 0) && (
+          <div className="mb-8">
+            <h2 className="text-lg font-display font-700 text-foreground mb-3 flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-blue-500" /> Subject Leaderboard
+            </h2>
+            <div className="flex gap-2 mb-3">
+              <button
+                onClick={() => setLbTab("topScore")}
+                className={cn("px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors",
+                  lbTab === "topScore" ? "bg-blue-600 text-white border-blue-600" : "bg-white text-muted-foreground border-border hover:border-blue-300")}
+              >
+                🏆 Top Score
+              </button>
+              <button
+                onClick={() => setLbTab("mostDedicated")}
+                className={cn("px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors",
+                  lbTab === "mostDedicated" ? "bg-orange-500 text-white border-orange-500" : "bg-white text-muted-foreground border-border hover:border-orange-300")}
+              >
+                <Flame className="w-3 h-3 inline mr-1" />Most Dedicated
+              </button>
+            </div>
+            <div className="space-y-2">
+              {(lbTab === "topScore" ? twoTierLb.topScore : twoTierLb.mostDedicated).slice(0, 5).map((entry, idx) => (
+                <div key={entry.userId} className={cn(
+                  "flex items-center gap-3 p-3 rounded-2xl border",
+                  idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-white border-border"
+                )}>
+                  <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
+                    idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"
+                  )}>{idx + 1}</div>
+                  <p className="flex-1 text-sm font-semibold text-foreground truncate">{(entry as { userName?: string | null }).userName ?? "Unknown"}</p>
+                  {lbTab === "topScore" ? (
+                    <p className="text-sm font-bold text-blue-600">{Math.round((entry as { bestScore?: number }).bestScore ?? 0)}%</p>
+                  ) : (
+                    <p className="text-sm font-bold text-orange-600">{(entry as { totalAnswered?: number }).totalAnswered ?? 0} Qs</p>
+                  )}
                 </div>
               ))}
             </div>
