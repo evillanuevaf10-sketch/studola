@@ -37,17 +37,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <header className="fixed top-0 left-0 right-0 z-50 nav-glass">
         <div className="container h-16 flex items-center justify-between">
           {/* Logo */}
-          <button onClick={() => navigate("/dashboard")} className="flex items-center gap-2.5 group">
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-105"
-              style={{
-                background: "linear-gradient(145deg, oklch(0.54 0.20 196), oklch(0.44 0.22 215))",
-                boxShadow: "0 2px 8px oklch(0.50 0.19 196 / 0.35), 0 1px 0 oklch(1 0 0 / 0.15) inset",
-              }}
-            >
-              <Brain className="w-4.5 h-4.5 text-white" />
+          <button onClick={() => navigate("/dashboard")} className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center flex-shrink-0">
+              <Brain className="w-4 h-4 text-white" />
             </div>
-            <span className="font-display font-extrabold text-lg tracking-tight text-foreground hidden sm:block">
+            <span className="font-display font-bold text-lg tracking-tight text-foreground hidden sm:block">
               MedPass
             </span>
           </button>
@@ -85,34 +79,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             )}
 
             {/* XP pill */}
-            <div
-              className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border"
-              style={{
-                background: "oklch(0.50 0.19 196 / 0.07)",
-                borderColor: "oklch(0.50 0.19 196 / 0.22)",
-                boxShadow: "0 1px 0 oklch(1 0 0 / 0.60) inset",
-              }}
-            >
+            <div className="hidden sm:flex items-center gap-1.5 bg-teal-50 border border-teal-200 px-3 py-1.5 rounded-full">
               <Star className="w-3.5 h-3.5 text-yellow-400" />
-              <span className="text-xs font-extrabold" style={{ color: "oklch(0.36 0.19 196)" }}>{xp} XP</span>
-              <span className="text-xs font-semibold" style={{ color: "oklch(0.46 0.15 196)" }}>Lv.{level}</span>
+              <span className="text-xs font-bold text-teal-700">{xp} XP</span>
+              <span className="text-xs text-teal-600">Lv.{level}</span>
             </div>
 
             {/* Avatar dropdown */}
             <div className="relative group hidden md:block">
-              <div
-                className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer text-white font-extrabold text-sm transition-transform hover:scale-105"
-                style={{
-                  background: "linear-gradient(145deg, oklch(0.54 0.20 196), oklch(0.44 0.22 215))",
-                  boxShadow: "0 2px 6px oklch(0.50 0.19 196 / 0.30), 0 1px 0 oklch(1 0 0 / 0.15) inset",
-                }}
-              >
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center cursor-pointer text-white font-bold text-sm">
                 {user?.name?.[0]?.toUpperCase() ?? "U"}
               </div>
-              <div
-                className="absolute right-0 top-full mt-2 w-48 bg-card border border-border/60 rounded-xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50"
-                style={{ boxShadow: "0 0 0 1px oklch(0 0 0 / 0.04), 0 4px 16px oklch(0 0 0 / 0.12), 0 16px 48px oklch(0 0 0 / 0.08)" }}
-              >
+              <div className="absolute right-0 top-full mt-2 w-48 bg-white border border-border rounded-xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 shadow-lg z-50">
                 <div className="px-3 py-2 border-b border-border/40 mb-1">
                   <p className="text-sm font-bold text-foreground truncate">{user?.name}</p>
                   <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
