@@ -211,3 +211,13 @@
 - [x] Backend: auth.me returns instagramHandle
 - [x] ProfilePage: sleek Gen Z Instagram connect card (gradient border, IG icon, handle display + edit)
 - [x] Show IG handle as clickable link to instagram.com/handle on profile
+
+## Social Features Expansion
+- [x] Add twitterHandle and linkedinHandle columns to users table + DB migration
+- [x] Backend: updateSocialLinks procedure (twitter + linkedin)
+- [x] Backend: public profile query (getPublicProfile by username/openId)
+- [x] Backend: leaderboard returns instagramHandle per user
+- [x] ProfilePage: Twitter/X and LinkedIn social cards (same gradient-border style)
+- [x] LeaderboardPage: show IG icon + handle next to each student row
+- [x] Public profile page at /u/:username (stats, badges, social links, share button)
+- [x] Add Share Profile button on ProfilePage linking to /u/:username

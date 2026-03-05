@@ -19,6 +19,7 @@ import BattlesPage from "./pages/BattlesPage";
 import AdminPage from "./pages/AdminPage";
 import PassagesListPage from "./pages/PassagesListPage";
 import PassageReaderPage from "./pages/PassageReaderPage";
+import PublicProfilePage from "./pages/PublicProfilePage";
 
 function Router() {
   return (
@@ -38,6 +39,7 @@ function Router() {
       <Route path="/exam/:examSlug/subject/:subjectSlug/boss-battle" component={BossBattlePage} />
       <Route path="/battles" component={BattlesPage} />
       <Route path="/admin" component={AdminPage} />
+      <Route path="/u/:userId" component={PublicProfilePage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

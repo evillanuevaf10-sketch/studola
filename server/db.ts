@@ -152,7 +152,7 @@ export async function updateUserStreak(userId: number) {
 export async function getLeaderboard(limit = 20) {
   const db = await getDb();
   if (!db) return [];
-  return db.select({ id: users.id, name: users.name, xp: users.xp, level: users.level, streakDays: users.streakDays }).from(users).orderBy(desc(users.xp)).limit(limit);
+  return db.select({ id: users.id, name: users.name, xp: users.xp, level: users.level, streakDays: users.streakDays, instagramHandle: users.instagramHandle }).from(users).orderBy(desc(users.xp)).limit(limit);
 }
 
 // ─── Exams ────────────────────────────────────────────────────────────────────
@@ -570,6 +570,7 @@ export async function getWeeklyLeaderboard(limit = 20) {
     weeklyXp: users.weeklyXp,
     level: users.level,
     streakDays: users.streakDays,
+    instagramHandle: users.instagramHandle,
   }).from(users).orderBy(desc(users.weeklyXp)).limit(limit);
 }
 
@@ -1071,4 +1072,34 @@ export async function updateInstagramHandle(userId: number, handle: string | nul
   // Strip leading @ if user typed it
   const cleaned = handle ? handle.replace(/^@/, "").trim() : null;
   await db.update(users).set({ instagramHandle: cleaned }).where(eq(users.id, userId));
+}
+
+// ─── Social Links ─────────────────────────────────────────────────────────────
+export async function updateSocialLinks(userId: number, links: { twitterHandle?: string | null; linkedinHandle?: string | null }) {
+  const db = await getDb();
+  if (!db) return;
+  const update: Record<string, string | null> = {};
+  if ("twitterHandle" in links) update.twitterHandle = links.twitterHandle ? links.twitterHandle.replace(/^@/, "").trim() : null;
+  if ("linkedinHandle" in links) update.linkedinHandle = links.linkedinHandle ? links.linkedinHandle.trim() : null;
+  if (Object.keys(update).length > 0) {
+    await db.update(users).set(update).where(eq(users.id, userId));
+  }
+}
+
+// ─── Public Profile ───────────────────────────────────────────────────────────
+export async function getPublicProfile(userId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select({
+    id: users.id,
+    name: users.name,
+    level: users.level,
+    xp: users.xp,
+    streakDays: users.streakDays,
+    instagramHandle: users.instagramHandle,
+    twitterHandle: users.twitterHandle,
+    linkedinHandle: users.linkedinHandle,
+    createdAt: users.createdAt,
+  }).from(users).where(eq(users.id, userId)).limit(1);
+  return result[0];
 }

@@ -72,6 +72,8 @@ import {
   recordPassageAttempt,
   getDailyChallengeStreak,
   updateInstagramHandle,
+  updateSocialLinks,
+  getPublicProfile,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -92,6 +94,25 @@ export const appRouter = router({
         if (!user) throw new Error("User not found");
         await updateInstagramHandle(user.id, input.handle);
         return { success: true };
+      }),
+    updateSocialLinks: protectedProcedure
+      .input(z.object({
+        twitterHandle: z.string().max(64).nullable().optional(),
+        linkedinHandle: z.string().max(128).nullable().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) throw new Error("User not found");
+        await updateSocialLinks(user.id, input);
+        return { success: true };
+      }),
+    publicProfile: publicProcedure
+      .input(z.object({ userId: z.number() }))
+      .query(async ({ input }) => {
+        const profile = await getPublicProfile(input.userId);
+        if (!profile) throw new Error("Profile not found");
+        const badges = await getUserBadges(profile.id);
+        return { ...profile, badges };
       }),
   }),
 

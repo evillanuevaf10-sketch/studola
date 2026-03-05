@@ -64,6 +64,13 @@
       "when": 1772718778547,
       "tag": "0008_peaceful_tigra",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1772719215167,
+      "tag": "0009_abnormal_mauler",
+      "breakpoints": true
     }
   ]
 }

@@ -31,6 +31,8 @@ export const users = mysqlTable("users", {
   comboCount: int("comboCount").default(0).notNull(),
   // Social links
   instagramHandle: varchar("instagramHandle", { length: 64 }),
+  twitterHandle: varchar("twitterHandle", { length: 64 }),
+  linkedinHandle: varchar("linkedinHandle", { length: 128 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),

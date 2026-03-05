@@ -55,6 +55,33 @@ export default function ProfilePage() {
     setIgInput(user?.instagramHandle || "");
     setIgEditing(true);
   };
+
+  // Twitter/X state
+  const [twEditing, setTwEditing] = useState(false);
+  const [twInput, setTwInput] = useState("");
+  const updateSocialLinks = trpc.auth.updateSocialLinks.useMutation({
+    onSuccess: () => {
+      toast.success("Profile updated!");
+      utils.auth.me.invalidate();
+      setTwEditing(false);
+      setLiEditing(false);
+    },
+    onError: (err) => toast.error(`Failed: ${err.message}`),
+  });
+  const handleTwSave = () => {
+    const cleaned = twInput.replace(/^@/, "").trim();
+    if (cleaned && !/^[a-zA-Z0-9_]{1,50}$/.test(cleaned)) { toast.error("Invalid X/Twitter handle"); return; }
+    updateSocialLinks.mutate({ twitterHandle: cleaned || null });
+  };
+
+  // LinkedIn state
+  const [liEditing, setLiEditing] = useState(false);
+  const [liInput, setLiInput] = useState("");
+  const handleLiSave = () => {
+    const cleaned = liInput.trim().replace(/^https?:\/\/(www\.)?linkedin\.com\/in\//, "").replace(/\/$/, "");
+    if (cleaned && !/^[a-zA-Z0-9-]{3,100}$/.test(cleaned)) { toast.error("Invalid LinkedIn username"); return; }
+    updateSocialLinks.mutate({ linkedinHandle: cleaned || null });
+  };
   const earnedBadgeIds = new Set(myBadges?.map((b) => b.badge.id) || []);
   const weeklyXp = stats?.weeklyXp ?? 0;
   const finishedBattles = myBattles?.filter((b) => b.status === "finished") ?? [];
@@ -212,6 +239,133 @@ export default function ProfilePage() {
             )}
           </div>
         </div>
+
+        {/* ── Social Links Row (Twitter/X + LinkedIn) ── */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          {/* Twitter/X Card */}
+          <div className="relative rounded-2xl overflow-hidden shadow-sm">
+            <div className="absolute inset-0 rounded-2xl p-[2px] bg-black" />
+            <div className="relative bg-white rounded-[14px] p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center flex-shrink-0">
+                    <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.259 5.63zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="font-bold text-sm text-foreground">X (Twitter)</p>
+                    {user?.twitterHandle ? (
+                      <a href={`https://x.com/${user.twitterHandle}`} target="_blank" rel="noopener noreferrer"
+                        className="text-sm font-semibold text-foreground flex items-center gap-1 hover:opacity-70 transition-opacity">
+                        @{user.twitterHandle}<ExternalLink className="w-3 h-3 text-slate-400" />
+                      </a>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">Connect your X</p>
+                    )}
+                  </div>
+                </div>
+                {!twEditing && (
+                  <button onClick={() => { setTwInput(user?.twitterHandle || ""); setTwEditing(true); }}
+                    className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
+                    <Pencil className="w-3 h-3" />{user?.twitterHandle ? "Edit" : "Connect"}
+                  </button>
+                )}
+              </div>
+              {twEditing && (
+                <div className="mt-3 flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-semibold">@</span>
+                    <input type="text" value={twInput} onChange={(e) => setTwInput(e.target.value.replace(/^@/, ""))}
+                      onKeyDown={(e) => { if (e.key === "Enter") handleTwSave(); if (e.key === "Escape") setTwEditing(false); }}
+                      placeholder="yourhandle" maxLength={50} autoFocus
+                      className="w-full pl-7 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300 bg-slate-50/40" />
+                  </div>
+                  <button onClick={handleTwSave} disabled={updateSocialLinks.isPending}
+                    className="w-9 h-9 rounded-xl flex items-center justify-center bg-black text-white hover:opacity-80 transition-opacity disabled:opacity-50 flex-shrink-0">
+                    {updateSocialLinks.isPending ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Check className="w-4 h-4" />}
+                  </button>
+                  <button onClick={() => setTwEditing(false)}
+                    className="w-9 h-9 rounded-xl flex items-center justify-center border border-border text-muted-foreground hover:bg-slate-100 transition-colors flex-shrink-0">
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+              {user?.twitterHandle && !twEditing && (
+                <button onClick={() => updateSocialLinks.mutate({ twitterHandle: null })}
+                  className="mt-2 text-xs text-muted-foreground hover:text-red-500 transition-colors underline underline-offset-2">Disconnect</button>
+              )}
+            </div>
+          </div>
+
+          {/* LinkedIn Card */}
+          <div className="relative rounded-2xl overflow-hidden shadow-sm">
+            <div className="absolute inset-0 rounded-2xl p-[2px] bg-[#0A66C2]" />
+            <div className="relative bg-white rounded-[14px] p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-[#0A66C2] flex items-center justify-center flex-shrink-0">
+                    <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="font-bold text-sm text-foreground">LinkedIn</p>
+                    {user?.linkedinHandle ? (
+                      <a href={`https://linkedin.com/in/${user.linkedinHandle}`} target="_blank" rel="noopener noreferrer"
+                        className="text-sm font-semibold text-[#0A66C2] flex items-center gap-1 hover:opacity-70 transition-opacity">
+                        {user.linkedinHandle}<ExternalLink className="w-3 h-3" />
+                      </a>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">Connect LinkedIn</p>
+                    )}
+                  </div>
+                </div>
+                {!liEditing && (
+                  <button onClick={() => { setLiInput(user?.linkedinHandle || ""); setLiEditing(true); }}
+                    className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border border-blue-200 text-blue-600 hover:bg-blue-50 transition-colors">
+                    <Pencil className="w-3 h-3" />{user?.linkedinHandle ? "Edit" : "Connect"}
+                  </button>
+                )}
+              </div>
+              {liEditing && (
+                <div className="mt-3 flex items-center gap-2">
+                  <input type="text" value={liInput} onChange={(e) => setLiInput(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") handleLiSave(); if (e.key === "Escape") setLiEditing(false); }}
+                    placeholder="linkedin.com/in/yourname or just yourname" maxLength={128} autoFocus
+                    className="flex-1 px-3 py-2 rounded-xl border border-blue-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 bg-blue-50/40" />
+                  <button onClick={handleLiSave} disabled={updateSocialLinks.isPending}
+                    className="w-9 h-9 rounded-xl flex items-center justify-center bg-[#0A66C2] text-white hover:opacity-80 transition-opacity disabled:opacity-50 flex-shrink-0">
+                    {updateSocialLinks.isPending ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Check className="w-4 h-4" />}
+                  </button>
+                  <button onClick={() => setLiEditing(false)}
+                    className="w-9 h-9 rounded-xl flex items-center justify-center border border-border text-muted-foreground hover:bg-slate-100 transition-colors flex-shrink-0">
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+              {user?.linkedinHandle && !liEditing && (
+                <button onClick={() => updateSocialLinks.mutate({ linkedinHandle: null })}
+                  className="mt-2 text-xs text-muted-foreground hover:text-red-500 transition-colors underline underline-offset-2">Disconnect</button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Share Profile Button */}
+        {user?.id && (
+          <div className="mb-6 flex justify-end">
+            <a
+              href={`/u/${user.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border border-teal-200 text-teal-700 bg-teal-50 hover:bg-teal-100 transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Share my profile
+            </a>
+          </div>
+        )}
 
         {/* Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
