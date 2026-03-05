@@ -446,15 +446,20 @@ export async function getAudioRecordingsForFlashcard(userId: number, flashcardId
 export async function getLastStudiedTopic(userId: number) {
   const db = await getDb();
   if (!db) return null;
-  // Most recently updated progress row that has at least started (not locked)
+  // Most recently updated progress rows, pick the first one that has flashcard content
   const rows = await db
     .select()
     .from(userTopicProgress)
     .where(and(eq(userTopicProgress.userId, userId)))
     .orderBy(desc(userTopicProgress.updatedAt))
-    .limit(1);
-  if (!rows[0]) return null;
-  const progress = rows[0];
+    .limit(20);
+  if (!rows.length) return null;
+  // Find the first topic that actually has flashcards
+  let progress = rows[0];
+  for (const row of rows) {
+    const fcCount = await db.select({ id: flashcards.id }).from(flashcards).where(eq(flashcards.topicId, row.topicId)).limit(1);
+    if (fcCount.length > 0) { progress = row; break; }
+  }
   const topic = await getTopicById(progress.topicId);
   if (!topic) return null;
   // Get subject and exam for building the URL

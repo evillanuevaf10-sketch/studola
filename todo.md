@@ -370,3 +370,7 @@
 
 ### Reports
 - [x] Monthly Report Card / Wrapped: beautiful monthly summary (questions, accuracy by subject, XP, badges, battles, streak)
+
+## Bug Fixes (Mar 2026)
+- [x] FlashcardsPage: deck shows 0 cards and Restart button does nothing
+- [x] QuizPage: "No questions available" when navigating from flashcard completion screen

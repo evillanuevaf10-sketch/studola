@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
 import { useState, useCallback, useEffect, useRef } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, RotateCcw, CheckCircle, Zap, ArrowRight, Bookmark, BookmarkCheck, StickyNote, X } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, RotateCcw, CheckCircle, Zap, ArrowRight, Bookmark, BookmarkCheck, StickyNote, X, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -204,8 +204,26 @@ export default function FlashcardsPage() {
     );
   }
 
+  // ─── No Content Screen ───────────────────────────────────────────────────
+  if (!isLoading && flashcards && flashcards.length === 0) {
+    return (
+      <AppLayout>
+        <div className="container py-8 flex flex-col items-center justify-center min-h-[60vh] text-center max-w-md mx-auto">
+          <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mb-6">
+            <BookOpen className="w-10 h-10 text-slate-400" />
+          </div>
+          <h2 className="text-xl font-semibold text-foreground mb-2">No flashcards yet</h2>
+          <p className="text-muted-foreground mb-6">This topic doesn't have any flashcards loaded yet. Check back soon or try another topic.</p>
+          <Button onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}`)}>
+            Browse other topics
+          </Button>
+        </div>
+      </AppLayout>
+    );
+  }
+
   // ─── Completion Screen ───────────────────────────────────────────────────
-  if (completed || !flashcards || flashcards.length === 0) {
+  if (completed) {
     const pct = totalCards > 0 ? Math.round((knownCount / totalCards) * 100) : 0;
     return (
       <AppLayout>
@@ -467,7 +485,7 @@ export default function FlashcardsPage() {
 
         {/* Progress dots */}
         <div className="flex items-center justify-center gap-1.5 mt-6">
-          {flashcards.slice(Math.max(0, currentIndex - 4), Math.min(totalCards, currentIndex + 5)).map((_, i) => {
+          {(flashcards ?? []).slice(Math.max(0, currentIndex - 4), Math.min(totalCards, currentIndex + 5)).map((_, i) => {
             const idx = Math.max(0, currentIndex - 4) + i;
             return (
               <div

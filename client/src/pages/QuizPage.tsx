@@ -105,11 +105,20 @@ export default function QuizPage() {
   if (!questions || questions.length === 0) {
     return (
       <AppLayout>
-        <div className="container py-8 text-center">
-          <p className="text-muted-foreground">No questions available for this topic yet.</p>
-          <Button className="mt-4" onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}`)}>
-            Go Back
-          </Button>
+        <div className="container py-8 flex flex-col items-center justify-center min-h-[60vh] text-center max-w-md mx-auto">
+          <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mb-6">
+            <svg className="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" /></svg>
+          </div>
+          <h2 className="text-xl font-semibold text-foreground mb-2">No questions yet</h2>
+          <p className="text-muted-foreground mb-6">This topic doesn't have quiz questions loaded yet. Try reviewing the flashcards first, or explore another topic.</p>
+          <div className="flex gap-3">
+            <Button variant="outline" onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}`)}>
+              Back to Topic
+            </Button>
+            <Button onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}`)}>
+              Browse Topics
+            </Button>
+          </div>
         </div>
       </AppLayout>
     );
