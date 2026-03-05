@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { invokeLLM } from "./_core/llm";
 import { systemRouter } from "./_core/systemRouter";
+import { notifyOwner } from "./_core/notification";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { transcribeAudio } from "./_core/voiceTranscription";
 import {
@@ -57,6 +58,7 @@ import {
   finalizeBattle,
   getOpenBattles,
   getUserBattles,
+  getUserById,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -488,6 +490,16 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         if (battle.expiresAt < new Date()) throw new Error("Battle invite has expired");
         if (user.xp < battle.xpWager) throw new Error("Not enough XP to join this battle");
         await joinBattleRoom(battle.id, user.id);
+        // Notify the challenger that someone joined their battle
+        try {
+          const topic = await getTopicById(battle.topicId);
+          await notifyOwner({
+            title: "⚔️ Battle Challenge Accepted!",
+            content: `${user.name ?? "A student"} accepted your battle challenge on "${topic?.name ?? "Unknown Topic"}" — ${battle.xpWager} XP is on the line! Head to Battles to play now.`,
+          });
+        } catch {
+          // Non-critical — don't fail the join if notification fails
+        }
         return { battleId: battle.id, topicId: battle.topicId, xpWager: battle.xpWager };
       }),
 

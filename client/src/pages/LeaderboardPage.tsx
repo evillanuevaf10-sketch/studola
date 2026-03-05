@@ -1,9 +1,10 @@
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Trophy, Flame, Star, Medal, Zap } from "lucide-react";
+import { Trophy, Flame, Star, Medal, Zap, Swords } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { useLocation } from "wouter";
 
 type Tab = "weekly" | "alltime";
 
@@ -17,6 +18,7 @@ function getTier(xp: number): { name: string; color: string; bg: string; border:
 export default function LeaderboardPage() {
   const { user } = useAuth();
   const [tab, setTab] = useState<Tab>("weekly");
+  const [, navigate] = useLocation();
 
   const { data: allTime, isLoading: loadingAll } = trpc.gamification.leaderboard.useQuery();
   const { data: weekly, isLoading: loadingWeekly } = trpc.gamification.weeklyLeaderboard.useQuery();
@@ -144,14 +146,25 @@ export default function LeaderboardPage() {
                     </div>
                   </div>
 
-                  {/* XP */}
-                  <div className="flex items-center gap-1.5 text-amber-500 flex-shrink-0">
-                    <Star className="w-4 h-4" />
-                    <span className="font-bold text-sm">
-                      {tab === "weekly"
-                        ? ((entry as { weeklyXp?: number }).weeklyXp ?? 0).toLocaleString()
-                        : ((entry as { xp?: number }).xp ?? 0).toLocaleString()}
-                    </span>
+                  {/* XP + Challenge */}
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <div className="flex items-center gap-1.5 text-amber-500">
+                      <Star className="w-4 h-4" />
+                      <span className="font-bold text-sm">
+                        {tab === "weekly"
+                          ? ((entry as { weeklyXp?: number }).weeklyXp ?? 0).toLocaleString()
+                          : ((entry as { xp?: number }).xp ?? 0).toLocaleString()}
+                      </span>
+                    </div>
+                    {!isCurrentUser && (
+                      <button
+                        onClick={() => navigate(`/battles?challenge=${encodeURIComponent(entry.name || "")}`)}
+                        title={`Challenge ${entry.name}`}
+                        className="p-1.5 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 hover:border-red-400 transition-all"
+                      >
+                        <Swords className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               );

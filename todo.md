@@ -160,3 +160,8 @@
 - [x] Live battle UI: both users answer same 10 questions, see opponent progress in real-time (polling)
 - [x] Result screen: winner/loser declared, XP transferred, rematch button
 - [x] Add Battles nav link in AppLayout
+
+## Battle Enhancements
+- [x] Challenge button on Leaderboard row -> pre-fills BattlesPage create flow with opponent context
+- [x] Owner notification when opponent joins a battle (notifyOwner call in join mutation)
+- [x] Per-question countdown timer (30s) in live battle UI -- auto-submits on timeout

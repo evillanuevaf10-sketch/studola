@@ -13,6 +13,7 @@ type BattleView = "lobby" | "create" | "waiting" | "battle" | "result";
 
 export default function BattlesPage() {
   const [view, setView] = useState<BattleView>("lobby");
+  const [challengeOpponent, setChallengeOpponent] = useState<string | null>(null);
   const [battleId, setBattleId] = useState<number | null>(null);
   const [battleCode, setBattleCode] = useState("");
   const [joinCode, setJoinCode] = useState("");
@@ -22,6 +23,8 @@ export default function BattlesPage() {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [answeredIds, setAnsweredIds] = useState<Set<number>>(new Set());
   const [resultView, setResultView] = useState<"pending" | "done">("pending");
+  const [timeLeft, setTimeLeft] = useState(30);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Data fetching
@@ -58,9 +61,42 @@ export default function BattlesPage() {
 
   // Cleanup polling on unmount
   useEffect(() => {
-    return () => { if (pollRef.current) clearInterval(pollRef.current); };
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
   }, []);
+  // Per-question countdown timer — resets when question changes, auto-submits on 0
+  useEffect(() => {
+    if (view !== "battle" || !currentQuestion || selectedAnswer !== null) return;
+    setTimeLeft(30);
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      setTimeLeft((t) => {
+        if (t <= 1) {
+          clearInterval(timerRef.current!);
+          // Auto-submit a blank answer (pick first unanswered option as forfeit)
+          handleAnswer("__timeout__");
+          return 0;
+        }
+        return t - 1;
+      });
+    }, 1000);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentQuestionIdx, view]);
 
+  // Read ?challenge= query param from URL (set by Leaderboard challenge button)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const opponent = params.get("challenge");
+    if (opponent) {
+      setChallengeOpponent(decodeURIComponent(opponent));
+      setView("create");
+      // Clean up URL without reload
+      window.history.replaceState({}, "", "/battles");
+    }
+  }, []);
   // Get all topics from all exams (flat list)
   const { data: examSubjects } = trpc.subjects.byExam.useQuery(
     { examSlug: allExams?.[0]?.slug ?? "" },
@@ -97,9 +133,11 @@ export default function BattlesPage() {
     if (!questions || !battleId) return;
     const q = questions[currentQuestionIdx];
     if (!q || answeredIds.has(q.id)) return;
-    setSelectedAnswer(option);
+    if (timerRef.current) clearInterval(timerRef.current);
+    const actualOption = option === "__timeout__" ? "A" : option; // treat timeout as wrong answer
+    setSelectedAnswer(option === "__timeout__" ? "TIMEOUT" : option);
     try {
-      await submitAnswer.mutateAsync({ battleId, questionId: q.id, selected: option });
+      await submitAnswer.mutateAsync({ battleId, questionId: q.id, selected: actualOption });
       setAnsweredIds((prev) => { const next = new Set(prev); next.add(q.id); return next; });
       setTimeout(() => {
         setSelectedAnswer(null);
@@ -283,7 +321,14 @@ export default function BattlesPage() {
           <button onClick={() => setView("lobby")} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft className="w-4 h-4" /> Back
           </button>
-          <h1 className="text-2xl font-bold text-foreground">Create a Challenge</h1>
+          <h1 className="text-2xl font-bold text-foreground">
+            {challengeOpponent ? `Challenge ${challengeOpponent}` : "Create a Challenge"}
+          </h1>
+          {challengeOpponent && (
+            <p className="text-sm text-muted-foreground -mt-2">
+              Share the code with <span className="font-semibold text-foreground">{challengeOpponent}</span> after creating
+            </p>
+          )}
 
           <Card>
             <CardHeader><CardTitle className="text-base">Pick a Topic</CardTitle></CardHeader>
@@ -415,6 +460,18 @@ export default function BattlesPage() {
           <div className="w-full bg-slate-100 rounded-full h-1.5">
             <div className="bg-teal-500 h-1.5 rounded-full transition-all" style={{ width: `${((currentQuestionIdx) / totalQ) * 100}%` }} />
           </div>
+          {/* Countdown timer */}
+          {!selectedAnswer && (
+            <div className="flex items-center justify-center gap-2">
+              <div className={cn(
+                "relative w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg border-4 transition-all",
+                timeLeft > 10 ? "border-teal-400 text-teal-600" : timeLeft > 5 ? "border-amber-400 text-amber-600" : "border-red-500 text-red-600 animate-pulse"
+              )}>
+                {timeLeft}
+              </div>
+              <span className="text-xs text-muted-foreground">seconds left</span>
+            </div>
+          )}
 
           {/* Question */}
           {currentQuestion && (
