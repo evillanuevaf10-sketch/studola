@@ -1,0 +1,603 @@
+import { useState, useEffect, useRef } from "react";
+import AppLayout from "@/components/AppLayout";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
+import { Swords, Trophy, Clock, Zap, Copy, Users, ChevronRight, ArrowLeft, CheckCircle, XCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+type BattleView = "lobby" | "create" | "waiting" | "battle" | "result";
+
+export default function BattlesPage() {
+  const [view, setView] = useState<BattleView>("lobby");
+  const [battleId, setBattleId] = useState<number | null>(null);
+  const [battleCode, setBattleCode] = useState("");
+  const [joinCode, setJoinCode] = useState("");
+  const [selectedTopicId, setSelectedTopicId] = useState<number | null>(null);
+  const [xpWager, setXpWager] = useState(50);
+  const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [answeredIds, setAnsweredIds] = useState<Set<number>>(new Set());
+  const [resultView, setResultView] = useState<"pending" | "done">("pending");
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Data fetching
+  const { data: allExams } = trpc.exams.list.useQuery();
+  const { data: myBattles, refetch: refetchMyBattles } = trpc.battles.myBattles.useQuery();
+  const { data: openBattles, refetch: refetchOpen } = trpc.battles.openBattles.useQuery();
+  const { data: battleState, refetch: refetchBattle } = trpc.battles.get.useQuery(
+    { battleId: battleId ?? 0 },
+    { enabled: !!battleId, refetchInterval: view === "waiting" || view === "battle" ? 3000 : false }
+  );
+  const { data: questions } = trpc.battles.questions.useQuery(
+    { battleId: battleId ?? 0 },
+    { enabled: !!battleId && view === "battle" }
+  );
+
+  // Mutations
+  const createBattle = trpc.battles.create.useMutation();
+  const joinBattle = trpc.battles.join.useMutation();
+  const submitAnswer = trpc.battles.answer.useMutation();
+
+  // Watch for battle state changes
+  useEffect(() => {
+    if (!battleState) return;
+    if (view === "waiting" && battleState.status === "active") {
+      setView("battle");
+      setCurrentQuestionIdx(0);
+      setAnsweredIds(new Set());
+    }
+    if (view === "battle" && battleState.status === "finished") {
+      setView("result");
+      setResultView("done");
+    }
+  }, [battleState, view]);
+
+  // Cleanup polling on unmount
+  useEffect(() => {
+    return () => { if (pollRef.current) clearInterval(pollRef.current); };
+  }, []);
+
+  // Get all topics from all exams (flat list)
+  const { data: examSubjects } = trpc.subjects.byExam.useQuery(
+    { examSlug: allExams?.[0]?.slug ?? "" },
+    { enabled: !!allExams?.[0] }
+  );
+
+  async function handleCreate() {
+    if (!selectedTopicId) { toast.error("Pick a topic first"); return; }
+    try {
+      const result = await createBattle.mutateAsync({ topicId: selectedTopicId, xpWager });
+      setBattleId(result.battleId);
+      setBattleCode(result.code);
+      setView("waiting");
+      refetchMyBattles();
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed to create battle");
+    }
+  }
+
+  async function handleJoin(code: string) {
+    try {
+      const result = await joinBattle.mutateAsync({ code });
+      setBattleId(result.battleId);
+      setView("battle");
+      setCurrentQuestionIdx(0);
+      setAnsweredIds(new Set());
+      refetchMyBattles();
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed to join battle");
+    }
+  }
+
+  async function handleAnswer(option: string) {
+    if (!questions || !battleId) return;
+    const q = questions[currentQuestionIdx];
+    if (!q || answeredIds.has(q.id)) return;
+    setSelectedAnswer(option);
+    try {
+      await submitAnswer.mutateAsync({ battleId, questionId: q.id, selected: option });
+      setAnsweredIds((prev) => { const next = new Set(prev); next.add(q.id); return next; });
+      setTimeout(() => {
+        setSelectedAnswer(null);
+        if (currentQuestionIdx < (questions.length - 1)) {
+          setCurrentQuestionIdx((i) => i + 1);
+        } else {
+          // All answered — wait for opponent
+          refetchBattle();
+        }
+      }, 800);
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed to submit answer");
+    }
+  }
+
+  function copyCode() {
+    navigator.clipboard.writeText(battleCode);
+    toast.success("Code copied!");
+  }
+
+  const currentQuestion = questions?.[currentQuestionIdx];
+  const options = currentQuestion
+    ? [
+        { key: "A", text: currentQuestion.optionA },
+        { key: "B", text: currentQuestion.optionB },
+        { key: "C", text: currentQuestion.optionC },
+        { key: "D", text: currentQuestion.optionD },
+      ]
+    : [];
+
+  // ─── LOBBY ────────────────────────────────────────────────────────────────────
+  if (view === "lobby") {
+    return (
+      <AppLayout>
+        <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center">
+              <Swords className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">Study Battles</h1>
+              <p className="text-sm text-muted-foreground">Challenge other students head-to-head. Winner takes XP.</p>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Card className="cursor-pointer hover:shadow-md transition-shadow border-2 hover:border-teal-400" onClick={() => setView("create")}>
+              <CardContent className="p-5 flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center">
+                  <Swords className="w-6 h-6 text-teal-600" />
+                </div>
+                <div>
+                  <p className="font-semibold text-foreground">Create Challenge</p>
+                  <p className="text-xs text-muted-foreground">Pick a topic, set XP wager, share code</p>
+                </div>
+                <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
+              </CardContent>
+            </Card>
+
+            <Card className="border-2">
+              <CardContent className="p-5">
+                <p className="font-semibold text-foreground mb-2">Join by Code</p>
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Enter code (e.g. AB12CD)"
+                    value={joinCode}
+                    onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                    className="font-mono uppercase"
+                    maxLength={8}
+                  />
+                  <Button
+                    onClick={() => handleJoin(joinCode)}
+                    disabled={joinCode.length < 4 || joinBattle.isPending}
+                    className="bg-teal-600 hover:bg-teal-700 text-white"
+                  >
+                    Join
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Open battles from other users */}
+          {openBattles && openBattles.length > 0 && (
+            <div>
+              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Open Challenges</h2>
+              <div className="space-y-2">
+                {openBattles.map((b) => (
+                  <Card key={b.id} className="border hover:shadow-sm transition-shadow">
+                    <CardContent className="p-4 flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-bold text-sm">
+                        {(b.challengerName ?? "?")[0]}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-sm text-foreground truncate">{b.challengerName} challenges you</p>
+                        <p className="text-xs text-muted-foreground">{b.topicName} · {b.xpWager} XP wager</p>
+                      </div>
+                      <Button
+                        size="sm"
+                        className="bg-red-500 hover:bg-red-600 text-white"
+                        onClick={() => handleJoin(b.code)}
+                        disabled={joinBattle.isPending}
+                      >
+                        Accept
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* My battle history */}
+          {myBattles && myBattles.length > 0 && (
+            <div>
+              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">My Battles</h2>
+              <div className="space-y-2">
+                {myBattles.map((b) => (
+                  <Card key={b.id} className="border">
+                    <CardContent className="p-4 flex items-center gap-3">
+                      <div className={cn(
+                        "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold",
+                        b.status === "finished"
+                          ? b.tied ? "bg-gray-100 text-gray-600" : b.won ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"
+                          : "bg-yellow-100 text-yellow-600"
+                      )}>
+                        {b.status === "finished" ? (b.tied ? "=" : b.won ? "W" : "L") : "⏳"}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-sm text-foreground truncate">vs {b.opponentName}</p>
+                        <p className="text-xs text-muted-foreground">{b.topicName}</p>
+                      </div>
+                      <div className="text-right">
+                        {b.status === "finished" ? (
+                          <>
+                            <p className="text-sm font-bold text-foreground">{b.myScore ?? 0}% vs {b.oppScore ?? 0}%</p>
+                            <p className={cn("text-xs font-medium", b.won ? "text-green-600" : b.tied ? "text-gray-500" : "text-red-500")}>
+                              {b.won ? `+${b.xpTransferred} XP` : b.tied ? "Tie" : `-${b.xpTransferred} XP`}
+                            </p>
+                          </>
+                        ) : (
+                          <Badge variant="secondary" className="text-xs">
+                            {b.status === "waiting" ? "Waiting" : "In Progress"}
+                          </Badge>
+                        )}
+                      </div>
+                      {(b.status === "waiting" || b.status === "active") && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => { setBattleId(b.id); setView(b.status === "waiting" ? "waiting" : "battle"); }}
+                        >
+                          {b.status === "waiting" ? "View" : "Resume"}
+                        </Button>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {(!myBattles || myBattles.length === 0) && (!openBattles || openBattles.length === 0) && (
+            <div className="text-center py-12 text-muted-foreground">
+              <Swords className="w-12 h-12 mx-auto mb-3 opacity-20" />
+              <p className="font-medium">No battles yet</p>
+              <p className="text-sm mt-1">Create a challenge and share the code with a classmate!</p>
+            </div>
+          )}
+        </div>
+      </AppLayout>
+    );
+  }
+
+  // ─── CREATE ───────────────────────────────────────────────────────────────────
+  if (view === "create") {
+    return (
+      <AppLayout>
+        <div className="max-w-xl mx-auto px-4 py-8 space-y-6">
+          <button onClick={() => setView("lobby")} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="w-4 h-4" /> Back
+          </button>
+          <h1 className="text-2xl font-bold text-foreground">Create a Challenge</h1>
+
+          <Card>
+            <CardHeader><CardTitle className="text-base">Pick a Topic</CardTitle></CardHeader>
+            <CardContent>
+              <TopicPicker selectedTopicId={selectedTopicId} onSelect={setSelectedTopicId} />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle className="text-base">Set XP Wager</CardTitle></CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-sm text-muted-foreground">Winner takes this XP from the loser. Both players must have enough XP to join.</p>
+              <div className="flex gap-2 flex-wrap">
+                {[25, 50, 100, 200].map((v) => (
+                  <button
+                    key={v}
+                    onClick={() => setXpWager(v)}
+                    className={cn(
+                      "px-4 py-2 rounded-lg border text-sm font-semibold transition-all",
+                      xpWager === v ? "bg-teal-600 text-white border-teal-600" : "border-border text-foreground hover:border-teal-400"
+                    )}
+                  >
+                    {v} XP
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <Input
+                  type="number"
+                  min={10}
+                  max={500}
+                  value={xpWager}
+                  onChange={(e) => setXpWager(Number(e.target.value))}
+                  className="w-28"
+                />
+                <span className="text-sm text-muted-foreground">XP (10–500)</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Button
+            className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold h-12"
+            onClick={handleCreate}
+            disabled={!selectedTopicId || createBattle.isPending}
+          >
+            {createBattle.isPending ? "Creating..." : "Create Challenge →"}
+          </Button>
+        </div>
+      </AppLayout>
+    );
+  }
+
+  // ─── WAITING ROOM ─────────────────────────────────────────────────────────────
+  if (view === "waiting") {
+    return (
+      <AppLayout>
+        <div className="max-w-md mx-auto px-4 py-16 text-center space-y-6">
+          <div className="w-20 h-20 rounded-full bg-teal-50 border-4 border-teal-200 flex items-center justify-center mx-auto animate-pulse">
+            <Users className="w-10 h-10 text-teal-600" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">Waiting for opponent…</h1>
+            <p className="text-muted-foreground mt-1 text-sm">Share this code with your opponent to start the battle</p>
+          </div>
+          <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-6">
+            <p className="text-4xl font-mono font-bold tracking-widest text-foreground">{battleCode}</p>
+            <Button variant="outline" size="sm" className="mt-3 gap-2" onClick={copyCode}>
+              <Copy className="w-3.5 h-3.5" /> Copy Code
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">
+            <Clock className="w-3.5 h-3.5" /> Code expires in 30 minutes
+          </p>
+          <Button variant="ghost" size="sm" onClick={() => setView("lobby")}>Cancel</Button>
+        </div>
+      </AppLayout>
+    );
+  }
+
+  // ─── BATTLE ───────────────────────────────────────────────────────────────────
+  if (view === "battle") {
+    const totalQ = questions?.length ?? 10;
+    const myDone = battleState?.myAnswerCount ?? 0;
+    const oppDone = battleState?.opponentAnswerCount ?? 0;
+
+    if (!questions || questions.length === 0) {
+      return (
+        <AppLayout>
+          <div className="max-w-md mx-auto px-4 py-16 text-center">
+            <div className="animate-spin w-8 h-8 border-2 border-teal-500 border-t-transparent rounded-full mx-auto mb-4" />
+            <p className="text-muted-foreground">Loading battle questions…</p>
+          </div>
+        </AppLayout>
+      );
+    }
+
+    // All answered — waiting for opponent
+    if (myDone >= totalQ && battleState?.status !== "finished") {
+      return (
+        <AppLayout>
+          <div className="max-w-md mx-auto px-4 py-16 text-center space-y-4">
+            <CheckCircle className="w-16 h-16 text-green-500 mx-auto" />
+            <h2 className="text-xl font-bold text-foreground">You finished!</h2>
+            <p className="text-muted-foreground">Waiting for your opponent to finish… ({oppDone}/{totalQ} answered)</p>
+            <div className="w-full bg-slate-100 rounded-full h-2 mt-2">
+              <div className="bg-teal-500 h-2 rounded-full transition-all" style={{ width: `${(oppDone / totalQ) * 100}%` }} />
+            </div>
+          </div>
+        </AppLayout>
+      );
+    }
+
+    return (
+      <AppLayout>
+        <div className="max-w-xl mx-auto px-4 py-6 space-y-4">
+          {/* Header */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Swords className="w-5 h-5 text-red-500" />
+              <span className="font-bold text-foreground">{battleState?.topicName ?? "Battle"}</span>
+            </div>
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-teal-500" /> You: {myDone}/{totalQ}</span>
+              <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5 text-orange-400" /> Opp: {oppDone}/{totalQ}</span>
+            </div>
+          </div>
+
+          {/* Progress bar */}
+          <div className="w-full bg-slate-100 rounded-full h-1.5">
+            <div className="bg-teal-500 h-1.5 rounded-full transition-all" style={{ width: `${((currentQuestionIdx) / totalQ) * 100}%` }} />
+          </div>
+
+          {/* Question */}
+          {currentQuestion && (
+            <Card className="border-2">
+              <CardContent className="p-5 space-y-4">
+                <div className="flex items-start gap-2">
+                  <span className="text-xs font-bold text-muted-foreground bg-slate-100 px-2 py-0.5 rounded mt-0.5">Q{currentQuestionIdx + 1}</span>
+                  <p className="text-base font-medium text-foreground leading-relaxed">{currentQuestion.question}</p>
+                </div>
+                <div className="grid grid-cols-1 gap-2">
+                  {options.map(({ key, text }) => {
+                    const isSelected = selectedAnswer === key;
+                    const isCorrect = selectedAnswer !== null && key === currentQuestion.correctOption;
+                    const isWrong = isSelected && key !== currentQuestion.correctOption;
+                    return (
+                      <button
+                        key={key}
+                        onClick={() => !selectedAnswer && handleAnswer(key)}
+                        disabled={!!selectedAnswer || submitAnswer.isPending}
+                        className={cn(
+                          "w-full text-left px-4 py-3 rounded-xl border-2 text-sm font-medium transition-all",
+                          selectedAnswer === null
+                            ? "border-border hover:border-teal-400 hover:bg-teal-50 text-foreground"
+                            : isCorrect
+                              ? "border-green-500 bg-green-50 text-green-800"
+                              : isWrong
+                                ? "border-red-400 bg-red-50 text-red-800"
+                                : "border-border text-muted-foreground opacity-60"
+                        )}
+                      >
+                        <span className="font-bold mr-2">{key}.</span>{text}
+                        {isCorrect && <CheckCircle className="w-4 h-4 inline ml-2 text-green-500" />}
+                        {isWrong && <XCircle className="w-4 h-4 inline ml-2 text-red-500" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </AppLayout>
+    );
+  }
+
+  // ─── RESULT ───────────────────────────────────────────────────────────────────
+  if (view === "result") {
+    const myScore = battleState?.myScore ?? 0;
+    const oppScore = battleState?.challengedScore !== null
+      ? (battleState?.isChallenger ? battleState?.challengedScore : battleState?.challengerScore)
+      : 0;
+    const won = battleState?.winnerId !== null && battleState?.isChallenger
+      ? battleState?.winnerId === battleState?.challengerId
+      : battleState?.winnerId === battleState?.challengedId;
+    const tied = battleState?.status === "finished" && battleState?.winnerId === null;
+
+    return (
+      <AppLayout>
+        <div className="max-w-md mx-auto px-4 py-12 text-center space-y-6">
+          <div className={cn(
+            "w-24 h-24 rounded-full flex items-center justify-center mx-auto text-5xl",
+            tied ? "bg-gray-100" : won ? "bg-yellow-100" : "bg-red-50"
+          )}>
+            {tied ? "🤝" : won ? "🏆" : "😤"}
+          </div>
+          <div>
+            <h1 className={cn("text-3xl font-bold", tied ? "text-gray-700" : won ? "text-yellow-600" : "text-red-600")}>
+              {tied ? "It's a Tie!" : won ? "You Won!" : "You Lost!"}
+            </h1>
+            <p className="text-muted-foreground mt-1">
+              {tied
+                ? "No XP transferred — great match!"
+                : won
+                  ? `+${battleState?.xpTransferred ?? 0} XP earned`
+                  : `-${battleState?.xpTransferred ?? 0} XP lost`}
+            </p>
+          </div>
+
+          <Card className="border-2">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-around">
+                <div className="text-center">
+                  <p className="text-3xl font-bold text-foreground">{myScore}%</p>
+                  <p className="text-xs text-muted-foreground mt-1">Your Score</p>
+                </div>
+                <div className="text-2xl font-bold text-muted-foreground">vs</div>
+                <div className="text-center">
+                  <p className="text-3xl font-bold text-foreground">{oppScore ?? 0}%</p>
+                  <p className="text-xs text-muted-foreground mt-1">Opponent</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="flex gap-3">
+            <Button variant="outline" className="flex-1" onClick={() => { setView("lobby"); setBattleId(null); refetchMyBattles(); refetchOpen(); }}>
+              Back to Lobby
+            </Button>
+            <Button className="flex-1 bg-teal-600 hover:bg-teal-700 text-white" onClick={() => { setView("create"); setBattleId(null); }}>
+              <Swords className="w-4 h-4 mr-2" /> Rematch
+            </Button>
+          </div>
+        </div>
+      </AppLayout>
+    );
+  }
+
+  return null;
+}
+
+// ─── Topic Picker Sub-component ───────────────────────────────────────────────
+function TopicPicker({ selectedTopicId, onSelect }: { selectedTopicId: number | null; onSelect: (id: number) => void }) {
+  const { data: exams } = trpc.exams.list.useQuery();
+  const [selectedExamSlug, setSelectedExamSlug] = useState<string>("");
+
+  useEffect(() => {
+    if (exams && exams.length > 0 && !selectedExamSlug) {
+      setSelectedExamSlug(exams[0].slug);
+    }
+  }, [exams, selectedExamSlug]);
+
+  const { data: subjects } = trpc.subjects.byExam.useQuery(
+    { examSlug: selectedExamSlug },
+    { enabled: !!selectedExamSlug }
+  );
+  const [selectedSubjectSlug, setSelectedSubjectSlug] = useState<string>("");
+
+  const { data: topics } = trpc.topics.bySubject.useQuery(
+    { subjectSlug: selectedSubjectSlug, examSlug: selectedExamSlug },
+    { enabled: !!selectedSubjectSlug && !!selectedExamSlug }
+  );
+
+  return (
+    <div className="space-y-3">
+      {exams && (
+        <div className="flex gap-2 flex-wrap">
+          {exams.map((e) => (
+            <button
+              key={e.slug}
+              onClick={() => { setSelectedExamSlug(e.slug); setSelectedSubjectSlug(""); }}
+              className={cn(
+                "px-3 py-1.5 rounded-lg border text-xs font-medium transition-all",
+                selectedExamSlug === e.slug ? "bg-teal-600 text-white border-teal-600" : "border-border text-foreground hover:border-teal-400"
+              )}
+            >
+              {e.name}
+            </button>
+          ))}
+        </div>
+      )}
+      {subjects && subjects.length > 0 && (
+        <div className="flex gap-2 flex-wrap">
+          {subjects.map((s) => (
+            <button
+              key={s.slug}
+              onClick={() => setSelectedSubjectSlug(s.slug)}
+              className={cn(
+                "px-3 py-1.5 rounded-lg border text-xs font-medium transition-all",
+                selectedSubjectSlug === s.slug ? "bg-blue-600 text-white border-blue-600" : "border-border text-foreground hover:border-blue-400"
+              )}
+            >
+              {s.name}
+            </button>
+          ))}
+        </div>
+      )}
+      {topics && topics.length > 0 && (
+        <div className="space-y-1 max-h-48 overflow-y-auto">
+          {topics.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => onSelect(t.id)}
+              className={cn(
+                "w-full text-left px-3 py-2 rounded-lg border text-sm transition-all",
+                selectedTopicId === t.id ? "bg-teal-50 border-teal-400 text-teal-800 font-medium" : "border-border text-foreground hover:border-teal-300"
+              )}
+            >
+              {t.name}
+            </button>
+          ))}
+        </div>
+      )}
+      {!selectedSubjectSlug && <p className="text-xs text-muted-foreground">Select an exam and subject to see topics</p>}
+    </div>
+  );
+}

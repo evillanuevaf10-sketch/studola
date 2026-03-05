@@ -48,6 +48,15 @@ import {
   getWeakTopics,
   getWeeklyLeaderboard,
   getTopicMastery,
+  createBattleRoom,
+  getBattleRoom,
+  getBattleRoomByCode,
+  joinBattleRoom,
+  saveBattleAnswer,
+  getBattleAnswers,
+  finalizeBattle,
+  getOpenBattles,
+  getUserBattles,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -445,6 +454,136 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       return getAudioRecordingsForFlashcard(ctx.user.id, input.flashcardId);
     }),
   }),
-});
+  // ─── Study Battles ────────────────────────────────────────────────────────────
+  battles: router({
+    // Create a new battle room (challenger picks topic + wager)
+    create: protectedProcedure
+      .input(z.object({ topicId: z.number(), xpWager: z.number().min(10).max(500) }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) throw new Error("User not found");
+        if (user.xp < input.xpWager) throw new Error("Not enough XP to wager");
+        // Pick 10 random questions from the topic
+        const questions = await getQuizQuestionsByTopic(input.topicId);
+        if (questions.length < 5) throw new Error("Topic needs at least 5 questions for a battle");
+        const shuffled = [...questions].sort(() => Math.random() - 0.5).slice(0, Math.min(10, questions.length));
+        const questionIds = shuffled.map((q) => q.id);
+        // Generate a short invite code
+        const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+        const expiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 min
+        const battle = await createBattleRoom(user.id, input.topicId, input.xpWager, questionIds, code, expiresAt);
+        return { battleId: battle.id, code, expiresAt };
+      }),
 
+    // Join a battle by code
+    join: protectedProcedure
+      .input(z.object({ code: z.string() }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) throw new Error("User not found");
+        const battle = await getBattleRoomByCode(input.code.toUpperCase());
+        if (!battle) throw new Error("Battle not found");
+        if (battle.status !== "waiting") throw new Error("Battle is no longer open");
+        if (battle.challengerId === user.id) throw new Error("You cannot join your own battle");
+        if (battle.expiresAt < new Date()) throw new Error("Battle invite has expired");
+        if (user.xp < battle.xpWager) throw new Error("Not enough XP to join this battle");
+        await joinBattleRoom(battle.id, user.id);
+        return { battleId: battle.id, topicId: battle.topicId, xpWager: battle.xpWager };
+      }),
+
+    // Get battle state (used for polling)
+    get: protectedProcedure
+      .input(z.object({ battleId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) return null;
+        const battle = await getBattleRoom(input.battleId);
+        if (!battle) return null;
+        if (battle.challengerId !== user.id && battle.challengedId !== user.id) return null;
+        // Get answers for both players
+        const answers = await getBattleAnswers(input.battleId);
+        const myAnswers = answers.filter((a) => a.userId === user.id);
+        const opponentAnswers = answers.filter((a) => a.userId !== user.id);
+        const topic = await getTopicById(battle.topicId);
+        return {
+          ...battle,
+          topicName: topic?.name ?? "Unknown",
+          myAnswerCount: myAnswers.length,
+          opponentAnswerCount: opponentAnswers.length,
+          myScore: myAnswers.length > 0 ? Math.round((myAnswers.filter((a) => a.correct).length / myAnswers.length) * 100) : null,
+          isChallenger: battle.challengerId === user.id,
+        };
+      }),
+
+    // Get questions for a battle
+    questions: protectedProcedure
+      .input(z.object({ battleId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) return [];
+        const battle = await getBattleRoom(input.battleId);
+        if (!battle) return [];
+        if (battle.challengerId !== user.id && battle.challengedId !== user.id) return [];
+        if (!battle.questionIds || battle.questionIds.length === 0) return [];
+        // Return questions in the fixed order for this battle
+        const allQ = await getQuizQuestionsByTopic(battle.topicId);
+        const qMap = new Map(allQ.map((q) => [q.id, q]));
+        return battle.questionIds.map((id) => qMap.get(id)).filter(Boolean) as typeof allQ;
+      }),
+
+    // Submit a single answer
+    answer: protectedProcedure
+      .input(z.object({ battleId: z.number(), questionId: z.number(), selected: z.string() }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) throw new Error("User not found");
+        const battle = await getBattleRoom(input.battleId);
+        if (!battle || battle.status !== "active") throw new Error("Battle not active");
+        if (battle.challengerId !== user.id && battle.challengedId !== user.id) throw new Error("Not a participant");
+        // Check if already answered this question
+        const existing = await getBattleAnswers(input.battleId);
+        const alreadyAnswered = existing.some((a) => a.userId === user.id && a.questionId === input.questionId);
+        if (alreadyAnswered) return { ok: true };
+        // Verify correctness
+        const allQ = await getQuizQuestionsByTopic(battle.topicId);
+        const question = allQ.find((q) => q.id === input.questionId);
+        const correct = question ? question.correctOption === input.selected : false;
+        await saveBattleAnswer(input.battleId, user.id, input.questionId, input.selected, correct);
+        // Check if both players have finished
+        const updatedAnswers = await getBattleAnswers(input.battleId);
+        const totalQ = battle.questionIds?.length ?? 10;
+        const challengerAnswers = updatedAnswers.filter((a) => a.userId === battle.challengerId);
+        const challengedAnswers = updatedAnswers.filter((a) => a.userId === (battle.challengedId ?? -1));
+        if (challengerAnswers.length >= totalQ && challengedAnswers.length >= totalQ) {
+          // Both done — finalize
+          const cScore = Math.round((challengerAnswers.filter((a) => a.correct).length / totalQ) * 100);
+          const dScore = Math.round((challengedAnswers.filter((a) => a.correct).length / totalQ) * 100);
+          const winnerId = cScore > dScore ? battle.challengerId : cScore < dScore ? battle.challengedId! : null;
+          const xpTransfer = battle.xpWager;
+          await finalizeBattle(battle.id, cScore, dScore, winnerId, xpTransfer);
+          // Transfer XP
+          if (winnerId) {
+            const loserId = winnerId === battle.challengerId ? battle.challengedId! : battle.challengerId;
+            await updateUserXP(winnerId, xpTransfer);
+            await updateUserXP(loserId, -Math.min(xpTransfer, 0)); // don't go negative — handled in db
+          }
+        }
+        return { ok: true, correct };
+      }),
+
+    // Open battles (waiting for opponent)
+    openBattles: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return [];
+      return getOpenBattles(user.id);
+    }),
+
+    // My battle history
+    myBattles: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return [];
+      return getUserBattles(user.id);
+    }),
+  }),
+});
 export type AppRouter = typeof appRouter;

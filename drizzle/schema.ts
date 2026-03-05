@@ -210,7 +210,7 @@ export type AudioRecording = typeof audioRecordings.$inferSelect;
 export const dailyChallengeAttempts = mysqlTable("daily_challenge_attempts", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull(),
-  challengeDate: date("challengeDate").notNull(),
+  challengeDate: varchar("challengeDate", { length: 10 }).notNull(),
   topicId: int("topicId").notNull(),
   score: float("score").notNull(),
   xpEarned: int("xpEarned").default(0).notNull(),
@@ -233,3 +233,37 @@ export const bossBattleAttempts = mysqlTable("boss_battle_attempts", {
 });
 
 export type BossBattleAttempt = typeof bossBattleAttempts.$inferSelect;
+
+// ─── Study Battles ────────────────────────────────────────────────────────────
+export const battleRooms = mysqlTable("battle_rooms", {
+  id: int("id").autoincrement().primaryKey(),
+  code: varchar("code", { length: 8 }).notNull().unique(), // short invite code
+  challengerId: int("challengerId").notNull(),   // user who created
+  challengedId: int("challengedId"),              // user who joined (null = open)
+  topicId: int("topicId").notNull(),
+  xpWager: int("xpWager").default(50).notNull(),
+  status: mysqlEnum("status", ["waiting", "active", "finished", "expired"]).default("waiting").notNull(),
+  questionIds: json("questionIds").$type<number[]>(),  // 10 shared question IDs
+  winnerId: int("winnerId"),
+  challengerScore: float("challengerScore"),
+  challengedScore: float("challengedScore"),
+  xpTransferred: int("xpTransferred").default(0).notNull(),
+  expiresAt: timestamp("expiresAt").notNull(),
+  startedAt: timestamp("startedAt"),
+  finishedAt: timestamp("finishedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type BattleRoom = typeof battleRooms.$inferSelect;
+
+export const battleAnswers = mysqlTable("battle_answers", {
+  id: int("id").autoincrement().primaryKey(),
+  battleId: int("battleId").notNull(),
+  userId: int("userId").notNull(),
+  questionId: int("questionId").notNull(),
+  selected: varchar("selected", { length: 1 }).notNull(),
+  correct: boolean("correct").notNull(),
+  answeredAt: timestamp("answeredAt").defaultNow().notNull(),
+});
+
+export type BattleAnswer = typeof battleAnswers.$inferSelect;

@@ -4,6 +4,8 @@ import {
   InsertUser,
   audioRecordings,
   badges,
+  battleAnswers,
+  battleRooms,
   chatMessages,
   exams,
   flashcards,
@@ -603,7 +605,7 @@ export async function getDailyChallengeAttempt(userId: number, date: string) {
   if (!db) return null;
   const { dailyChallengeAttempts } = await import("../drizzle/schema");
   const result = await db.select().from(dailyChallengeAttempts).where(
-    and(eq(dailyChallengeAttempts.userId, userId), eq(dailyChallengeAttempts.challengeDate, date as unknown as Date))
+    and(eq(dailyChallengeAttempts.userId, userId), eq(dailyChallengeAttempts.challengeDate, date))
   ).limit(1);
   return result[0] || null;
 }
@@ -614,7 +616,7 @@ export async function saveDailyChallengeAttempt(userId: number, date: string, to
   const { dailyChallengeAttempts } = await import("../drizzle/schema");
   await db.insert(dailyChallengeAttempts).values({
     userId,
-    challengeDate: date as unknown as Date,
+    challengeDate: date,
     topicId,
     score,
     xpEarned,
@@ -676,4 +678,148 @@ export async function getWeakTopics(userId: number, limit = 5) {
     return { topicId: a.topicId, topicName: topic?.name || "Unknown", avgScore: a.avgScore, attempts: a.attempts };
   }));
   return result;
+}
+
+// ─── Study Battles ────────────────────────────────────────────────────────────
+export async function createBattleRoom(
+  challengerId: number,
+  topicId: number,
+  xpWager: number,
+  questionIds: number[],
+  code: string,
+  expiresAt: Date
+) {
+  const db = await getDb();
+  if (!db) throw new Error("No DB");
+  await db.insert(battleRooms).values({
+    challengerId,
+    topicId,
+    xpWager,
+    questionIds,
+    code,
+    expiresAt,
+    status: "waiting",
+  });
+  const [room] = await db.select().from(battleRooms).where(eq(battleRooms.code, code)).limit(1);
+  return room;
+}
+
+export async function getBattleRoom(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const [room] = await db.select().from(battleRooms).where(eq(battleRooms.id, id)).limit(1);
+  return room ?? null;
+}
+
+export async function getBattleRoomByCode(code: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const [room] = await db.select().from(battleRooms).where(eq(battleRooms.code, code)).limit(1);
+  return room ?? null;
+}
+
+export async function joinBattleRoom(battleId: number, challengedId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(battleRooms)
+    .set({ challengedId, status: "active", startedAt: new Date() })
+    .where(eq(battleRooms.id, battleId));
+}
+
+export async function saveBattleAnswer(
+  battleId: number,
+  userId: number,
+  questionId: number,
+  selected: string,
+  correct: boolean
+) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(battleAnswers).values({ battleId, userId, questionId, selected, correct });
+}
+
+export async function getBattleAnswers(battleId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(battleAnswers).where(eq(battleAnswers.battleId, battleId));
+}
+
+export async function finalizeBattle(
+  battleId: number,
+  challengerScore: number,
+  challengedScore: number,
+  winnerId: number | null,
+  xpTransferred: number
+) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(battleRooms)
+    .set({ status: "finished", challengerScore, challengedScore, winnerId, xpTransferred, finishedAt: new Date() })
+    .where(eq(battleRooms.id, battleId));
+}
+
+export async function getOpenBattles(excludeUserId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  // Return waiting battles not created by this user, not expired
+  const rows = await db.select({
+    id: battleRooms.id,
+    code: battleRooms.code,
+    topicId: battleRooms.topicId,
+    xpWager: battleRooms.xpWager,
+    challengerId: battleRooms.challengerId,
+    expiresAt: battleRooms.expiresAt,
+    createdAt: battleRooms.createdAt,
+  }).from(battleRooms)
+    .where(and(
+      eq(battleRooms.status, "waiting"),
+      sql`${battleRooms.challengerId} != ${excludeUserId}`,
+      sql`${battleRooms.expiresAt} > NOW()`
+    ))
+    .orderBy(desc(battleRooms.createdAt))
+    .limit(20);
+  // Enrich with challenger name and topic name
+  const enriched = await Promise.all(rows.map(async (r) => {
+    const [challenger] = await db.select({ name: users.name }).from(users).where(eq(users.id, r.challengerId)).limit(1);
+    const topic = await getTopicById(r.topicId);
+    return { ...r, challengerName: challenger?.name ?? "Unknown", topicName: topic?.name ?? "Unknown" };
+  }));
+  return enriched;
+}
+
+export async function getUserBattles(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const rows = await db.select().from(battleRooms)
+    .where(sql`(${battleRooms.challengerId} = ${userId} OR ${battleRooms.challengedId} = ${userId})`)
+    .orderBy(desc(battleRooms.createdAt))
+    .limit(20);
+  const enriched = await Promise.all(rows.map(async (r) => {
+    const opponentId = r.challengerId === userId ? r.challengedId : r.challengerId;
+    const topic = await getTopicById(r.topicId);
+    let opponentName = "Waiting...";
+    if (opponentId) {
+      const [opp] = await db.select({ name: users.name }).from(users).where(eq(users.id, opponentId)).limit(1);
+      opponentName = opp?.name ?? "Unknown";
+    }
+    const myScore = r.challengerId === userId ? r.challengerScore : r.challengedScore;
+    const oppScore = r.challengerId === userId ? r.challengedScore : r.challengerScore;
+    const won = r.winnerId === userId;
+    const tied = r.status === "finished" && r.winnerId === null;
+    return {
+      id: r.id,
+      code: r.code,
+      topicName: topic?.name ?? "Unknown",
+      xpWager: r.xpWager,
+      status: r.status,
+      opponentName,
+      myScore,
+      oppScore,
+      won,
+      tied,
+      xpTransferred: r.xpTransferred,
+      createdAt: r.createdAt,
+    };
+  }));
+  return enriched;
 }

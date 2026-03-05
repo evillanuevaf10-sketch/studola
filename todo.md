@@ -151,3 +151,12 @@
 - [x] Mastery Rating per topic (0–100 score, decays over time if not reviewed) — shown in Profile weak topics
 - [x] Boss Battles — 30-question mega-quiz on SubjectPage (unlocks at 50% progress), 400+ XP reward
 - [x] AI Tutor wired to weak spots — ChatPage now shows your lowest-scoring topics as quick-start prompts
+
+## Study Battles (Direct User vs User)
+- [x] Add battle_rooms and battle_answers tables to schema + migrate
+- [x] Backend: create challenge, join battle, submit answers, compute result, transfer XP
+- [x] BattlesPage: lobby showing open challenges + active battles
+- [x] Challenge flow: pick topic, set XP wager, share invite link or challenge from leaderboard
+- [x] Live battle UI: both users answer same 10 questions, see opponent progress in real-time (polling)
+- [x] Result screen: winner/loser declared, XP transferred, rematch button
+- [x] Add Battles nav link in AppLayout
