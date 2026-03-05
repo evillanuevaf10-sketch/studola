@@ -8,6 +8,7 @@ import {
   boolean,
   float,
   json,
+  date,
 } from "drizzle-orm/mysql-core";
 
 // ─── Users ────────────────────────────────────────────────────────────────────
@@ -24,6 +25,11 @@ export const users = mysqlTable("users", {
   level: int("level").default(1).notNull(),
   streakDays: int("streakDays").default(0).notNull(),
   lastStudiedAt: timestamp("lastStudiedAt"),
+  // New gamification fields
+  streakFreezes: int("streakFreezes").default(0).notNull(),
+  weeklyXp: int("weeklyXp").default(0).notNull(),
+  weeklyXpResetAt: timestamp("weeklyXpResetAt"),
+  comboCount: int("comboCount").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -199,3 +205,31 @@ export const audioRecordings = mysqlTable("audio_recordings", {
 });
 
 export type AudioRecording = typeof audioRecordings.$inferSelect;
+
+// ─── Daily Challenge Attempts ─────────────────────────────────────────────────
+export const dailyChallengeAttempts = mysqlTable("daily_challenge_attempts", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  challengeDate: date("challengeDate").notNull(),
+  topicId: int("topicId").notNull(),
+  score: float("score").notNull(),
+  xpEarned: int("xpEarned").default(0).notNull(),
+  answers: json("answers").$type<{ questionId: number; selected: string; correct: boolean }[]>(),
+  completedAt: timestamp("completedAt").defaultNow().notNull(),
+});
+
+export type DailyChallengeAttempt = typeof dailyChallengeAttempts.$inferSelect;
+
+// ─── Boss Battle Attempts ─────────────────────────────────────────────────────
+export const bossBattleAttempts = mysqlTable("boss_battle_attempts", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  subjectId: int("subjectId").notNull(),
+  score: float("score").notNull(),
+  passed: boolean("passed").notNull(),
+  xpEarned: int("xpEarned").default(0).notNull(),
+  answers: json("answers").$type<{ questionId: number; selected: string; correct: boolean }[]>(),
+  completedAt: timestamp("completedAt").defaultNow().notNull(),
+});
+
+export type BossBattleAttempt = typeof bossBattleAttempts.$inferSelect;

@@ -2,37 +2,213 @@ import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { BookOpen, Flame, Star, Trophy, ChevronRight, CheckCircle, Zap, Brain, Sparkles, PlayCircle, ArrowRight } from "lucide-react";
+import { useState } from "react";
+import {
+  BookOpen, Flame, Star, Trophy, ChevronRight, CheckCircle, Zap, Brain,
+  Sparkles, PlayCircle, ArrowRight, Lock, Shield, CalendarDays, Swords, X, ChevronLeft
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
+// ─── Daily Challenge Modal ────────────────────────────────────────────────────
+function DailyChallengeModal({ onClose }: { onClose: () => void }) {
+  const utils = trpc.useUtils();
+  const { data: challenge } = trpc.dailyChallenge.today.useQuery();
+  const { data: questions } = trpc.dailyChallenge.questions.useQuery();
+  const submitChallenge = trpc.dailyChallenge.submit.useMutation();
+
+  const [step, setStep] = useState<"intro" | "quiz" | "result">("intro");
+  const [currentQ, setCurrentQ] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<{ questionId: number; selected: string; correct: boolean }[]>([]);
+  const [result, setResult] = useState<{ score: number; xpEarned: number; combo: number } | null>(null);
+
+  const question = questions?.[currentQ];
+  const totalQ = questions?.length || 10;
+
+  const handleSelect = (opt: string) => {
+    if (selected) return;
+    setSelected(opt);
+  };
+
+  const handleNext = async () => {
+    if (!question || !selected) return;
+    const correct = selected === question.correctOption;
+    const newAnswers = [...answers, { questionId: question.id, selected, correct }];
+    setAnswers(newAnswers);
+
+    if (currentQ + 1 >= totalQ) {
+      // Submit
+      try {
+        const res = await submitChallenge.mutateAsync({ answers: newAnswers });
+        setResult({ score: res.score, xpEarned: res.xpEarned || 0, combo: res.combo || 0 });
+        setStep("result");
+        utils.gamification.stats.invalidate();
+        utils.dailyChallenge.today.invalidate();
+      } catch {
+        toast.error("Failed to submit challenge");
+      }
+    } else {
+      setCurrentQ((q) => q + 1);
+      setSelected(null);
+    }
+  };
+
+  const optionLabels = ["A", "B", "C", "D"] as const;
+  const optionKeys = ["optionA", "optionB", "optionC", "optionD"] as const;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-violet-500 to-purple-600 p-5 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
+              <CalendarDays className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <p className="text-xs text-white/80 font-semibold uppercase tracking-wide">Daily Challenge</p>
+              <p className="text-white font-bold">{challenge?.topic?.name || "Today's Quiz"}</p>
+            </div>
+          </div>
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-colors">
+            <X className="w-4 h-4 text-white" />
+          </button>
+        </div>
+
+        <div className="p-6">
+          {step === "intro" && (
+            <div className="text-center py-4">
+              {challenge?.alreadyCompleted ? (
+                <>
+                  <div className="text-4xl mb-3">✅</div>
+                  <h3 className="text-xl font-bold text-foreground mb-2">Already Completed!</h3>
+                  <p className="text-muted-foreground text-sm mb-4">You scored {challenge.score}% and earned {challenge.xpEarned} XP today.</p>
+                  <p className="text-sm text-muted-foreground">Come back tomorrow for a new challenge.</p>
+                  <Button onClick={onClose} className="mt-6 w-full">Close</Button>
+                </>
+              ) : (
+                <>
+                  <div className="text-5xl mb-4">⚡</div>
+                  <h3 className="text-xl font-bold text-foreground mb-2">Ready for today's challenge?</h3>
+                  <p className="text-muted-foreground text-sm mb-1">10 questions · Topic: <strong>{challenge?.topic?.name}</strong></p>
+                  <p className="text-sm text-violet-600 font-semibold mb-6">1.5× XP Bonus on all correct answers!</p>
+                  <Button onClick={() => setStep("quiz")} className="w-full bg-violet-500 hover:bg-violet-600">
+                    Start Challenge
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
+
+          {step === "quiz" && question && (
+            <div>
+              {/* Progress */}
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-sm font-semibold text-muted-foreground">Question {currentQ + 1} / {totalQ}</span>
+                <div className="flex gap-1">
+                  {Array.from({ length: totalQ }).map((_, i) => (
+                    <div key={i} className={cn("w-2 h-2 rounded-full", i < currentQ ? "bg-violet-500" : i === currentQ ? "bg-violet-300" : "bg-slate-200")} />
+                  ))}
+                </div>
+              </div>
+              <p className="text-sm font-semibold text-foreground mb-5 leading-relaxed">{question.question}</p>
+              <div className="space-y-2 mb-6">
+                {optionLabels.map((label, i) => {
+                  const text = question[optionKeys[i]];
+                  const isSelected = selected === label;
+                  const isCorrect = selected && label === question.correctOption;
+                  const isWrong = selected && isSelected && label !== question.correctOption;
+                  return (
+                    <button
+                      key={label}
+                      onClick={() => handleSelect(label)}
+                      disabled={!!selected}
+                      className={cn(
+                        "w-full text-left rounded-xl border p-3 text-sm transition-all",
+                        !selected ? "border-border hover:border-violet-300 hover:bg-violet-50" : "",
+                        isCorrect ? "border-teal-400 bg-teal-50 text-teal-800" : "",
+                        isWrong ? "border-red-400 bg-red-50 text-red-800" : "",
+                        isSelected && !isWrong ? "border-violet-400 bg-violet-50" : ""
+                      )}
+                    >
+                      <span className="font-bold mr-2">{label}.</span>{text}
+                    </button>
+                  );
+                })}
+              </div>
+              {selected && (
+                <Button onClick={handleNext} className="w-full bg-violet-500 hover:bg-violet-600">
+                  {currentQ + 1 >= totalQ ? "Submit" : "Next Question"}
+                </Button>
+              )}
+            </div>
+          )}
+
+          {step === "result" && result && (
+            <div className="text-center py-4">
+              <div className="text-5xl mb-3">{result.score >= 80 ? "🏆" : result.score >= 60 ? "👍" : "💪"}</div>
+              <h3 className="text-2xl font-bold text-foreground mb-1">{result.score}%</h3>
+              <p className="text-muted-foreground text-sm mb-4">
+                {result.score >= 80 ? "Excellent work!" : result.score >= 60 ? "Good effort!" : "Keep practicing!"}
+              </p>
+              <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 mb-6">
+                <p className="text-violet-700 font-bold text-lg">+{result.xpEarned} XP earned!</p>
+                {result.combo >= 3 && <p className="text-orange-500 text-sm font-semibold mt-1">🔥 {result.combo}x Combo!</p>}
+              </div>
+              <Button onClick={onClose} className="w-full">Done</Button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Dashboard ────────────────────────────────────────────────────────────────
 export default function Dashboard() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
+  const utils = trpc.useUtils();
   const { data: exams } = trpc.exams.list.useQuery();
   const { data: stats } = trpc.gamification.stats.useQuery();
   const { data: myBadges } = trpc.gamification.myBadges.useQuery();
   const { data: allProgress } = trpc.progress.all.useQuery();
   const { data: lastStudied } = trpc.progress.lastStudied.useQuery();
   const { data: examSummary } = trpc.progress.examSummary.useQuery();
+  const { data: challenge } = trpc.dailyChallenge.today.useQuery();
+  const buyFreeze = trpc.gamification.buyStreakFreeze.useMutation({
+    onSuccess: (res) => {
+      if (res.success) {
+        toast.success(res.message);
+        utils.gamification.stats.invalidate();
+      } else {
+        toast.error(res.message);
+      }
+    },
+  });
+
+  const [showChallenge, setShowChallenge] = useState(false);
 
   const totalPassed = allProgress?.filter((p) => p.status === "passed").length || 0;
   const xp = stats?.xp ?? 0;
   const level = stats?.level ?? 1;
   const xpProgress = stats?.xpProgress ?? 0;
-  const xpToNextLevel = stats?.xpToNextLevel ?? level * 200;
+  const xpToNextLevel = stats?.xpToNextLevel ?? 200;
+  const streakDays = stats?.streakDays ?? 0;
+  const streakFreezes = stats?.streakFreezes ?? 0;
+  const weeklyXp = stats?.weeklyXp ?? 0;
+  const comboCount = stats?.comboCount ?? 0;
 
-  const statCards = [
-    { label: "Total XP", value: xp.toLocaleString(), icon: Star, bg: "bg-amber-50", border: "border-amber-200", iconCls: "text-amber-500" },
-    { label: "Level", value: `Lv. ${level}`, icon: Zap, bg: "bg-blue-50", border: "border-blue-200", iconCls: "text-blue-500" },
-    { label: "Day Streak", value: `${stats?.streakDays ?? 0} 🔥`, icon: Flame, bg: "bg-orange-50", border: "border-orange-200", iconCls: "text-orange-500" },
-    { label: "Topics Passed", value: totalPassed, icon: CheckCircle, bg: "bg-teal-50", border: "border-teal-200", iconCls: "text-teal-500" },
-  ];
+  // Streak flame intensity
+  const flameEmoji = streakDays >= 30 ? "🔥🔥🔥" : streakDays >= 14 ? "🔥🔥" : "🔥";
 
   const examConfig: Record<string, { bg: string; border: string; iconBg: string; iconColor: string; icon: typeof Brain; progressColor: string }> = {
     mcat:  { bg: "bg-blue-50 hover:bg-blue-100",   border: "border-blue-200",  iconBg: "bg-blue-100",  iconColor: "text-blue-600",  icon: Brain,    progressColor: "bg-blue-500" },
     step2: { bg: "bg-teal-50 hover:bg-teal-100",   border: "border-teal-200",  iconBg: "bg-teal-100",  iconColor: "text-teal-600",  icon: BookOpen, progressColor: "bg-teal-500" },
   };
 
-  // Build progress lookup by examSlug
   const examProgressMap: Record<string, { total: number; passed: number }> = {};
   if (examSummary) {
     for (const s of examSummary) {
@@ -42,20 +218,20 @@ export default function Dashboard() {
 
   return (
     <AppLayout>
+      {showChallenge && <DailyChallengeModal onClose={() => setShowChallenge(false)} />}
+
       <div className="container py-8">
         {/* Welcome */}
-        <div className="mb-8">
+        <div className="mb-6">
           <h1 className="text-3xl font-display font-800 text-foreground">
             Welcome back, <span className="gradient-text">{user?.name?.split(" ")[0] || "Student"}</span>
           </h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            Keep the momentum going. Every card counts.
-          </p>
+          <p className="text-muted-foreground mt-1 text-sm">Keep the momentum going. Every card counts.</p>
         </div>
 
-        {/* Continue where you left off */}
+        {/* Continue Banner */}
         {lastStudied && (
-          <div className="mb-8">
+          <div className="mb-6">
             <button
               onClick={() => navigate(`/exam/${lastStudied.examSlug}/subject/${lastStudied.subjectSlug}/topic/${lastStudied.topicId}/flashcards`)}
               className="w-full bg-gradient-to-r from-teal-500 to-cyan-600 rounded-2xl p-5 text-left group hover:from-teal-600 hover:to-cyan-700 transition-all shadow-md hover:shadow-lg animate-banner-pulse"
@@ -66,19 +242,11 @@ export default function Dashboard() {
                     <PlayCircle className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-white uppercase tracking-widest mb-1 opacity-90">
-                      ▶ Continue where you left off
-                    </p>
-                    <h3 className="text-lg font-display font-700 text-white leading-tight">
-                      {lastStudied.topicName}
-                    </h3>
+                    <p className="text-xs font-bold text-white uppercase tracking-widest mb-1 opacity-90">▶ Continue where you left off</p>
+                    <h3 className="text-lg font-display font-700 text-white leading-tight">{lastStudied.topicName}</h3>
                     <p className="text-sm text-white/80 mt-0.5">
                       {lastStudied.subjectName} · {lastStudied.examName}
-                      {lastStudied.lastCardIndex > 0 && (
-                        <span className="ml-2 text-white/90 font-semibold">
-                          · Card {lastStudied.lastCardIndex + 1}
-                        </span>
-                      )}
+                      {lastStudied.lastCardIndex > 0 && <span className="ml-2 text-white/90 font-semibold">· Card {lastStudied.lastCardIndex + 1}</span>}
                     </p>
                   </div>
                 </div>
@@ -90,29 +258,126 @@ export default function Dashboard() {
 
         {/* Stat Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          {statCards.map((s) => (
-            <div key={s.label} className={`rounded-2xl p-5 border ${s.bg} ${s.border}`}>
-              <s.icon className={`w-5 h-5 mb-3 ${s.iconCls}`} />
-              <div className="text-2xl font-display font-bold text-foreground">{s.value}</div>
-              <div className="text-xs text-muted-foreground mt-0.5 font-medium">{s.label}</div>
+          <div className="rounded-2xl p-5 border bg-amber-50 border-amber-200">
+            <Star className="w-5 h-5 mb-3 text-amber-500" />
+            <div className="text-2xl font-display font-bold text-foreground">{xp.toLocaleString()}</div>
+            <div className="text-xs text-muted-foreground mt-0.5 font-medium">Total XP</div>
+          </div>
+          <div className="rounded-2xl p-5 border bg-blue-50 border-blue-200">
+            <Zap className="w-5 h-5 mb-3 text-blue-500" />
+            <div className="text-2xl font-display font-bold text-foreground">Lv. {level}</div>
+            <div className="text-xs text-muted-foreground mt-0.5 font-medium">Level</div>
+          </div>
+          {/* Streak card with freeze button */}
+          <div className="rounded-2xl p-5 border bg-orange-50 border-orange-200 relative">
+            <Flame className="w-5 h-5 mb-3 text-orange-500" />
+            <div className="text-2xl font-display font-bold text-foreground">
+              {streakDays} {flameEmoji}
             </div>
-          ))}
+            <div className="text-xs text-muted-foreground mt-0.5 font-medium">Day Streak</div>
+            {/* Freeze indicator */}
+            <div className="mt-2 flex items-center gap-1">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className={cn("w-4 h-4 rounded-full flex items-center justify-center", i < streakFreezes ? "bg-blue-400" : "bg-slate-200")}>
+                  <Shield className={cn("w-2.5 h-2.5", i < streakFreezes ? "text-white" : "text-slate-400")} />
+                </div>
+              ))}
+              <span className="text-xs text-muted-foreground ml-1">{streakFreezes} freeze{streakFreezes !== 1 ? "s" : ""}</span>
+            </div>
+            {streakFreezes < 3 && (
+              <button
+                onClick={() => buyFreeze.mutate()}
+                disabled={buyFreeze.isPending || xp < 100}
+                className="mt-2 text-xs text-blue-600 hover:text-blue-700 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {buyFreeze.isPending ? "Buying..." : "+ Buy freeze (100 XP)"}
+              </button>
+            )}
+          </div>
+          <div className="rounded-2xl p-5 border bg-teal-50 border-teal-200">
+            <CheckCircle className="w-5 h-5 mb-3 text-teal-500" />
+            <div className="text-2xl font-display font-bold text-foreground">{totalPassed}</div>
+            <div className="text-xs text-muted-foreground mt-0.5 font-medium">Topics Passed</div>
+          </div>
         </div>
 
-        {/* XP Progress */}
-        <div className="bg-white border border-border rounded-2xl p-5 mb-8 shadow-sm">
+        {/* XP Progress + Weekly XP + Combo */}
+        <div className="bg-white border border-border rounded-2xl p-5 mb-6 shadow-sm">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-teal-500" />
-              <span className="text-sm font-bold text-foreground">
-                Level {level} → Level {level + 1}
-              </span>
+              <span className="text-sm font-bold text-foreground">Level {level} → Level {level + 1}</span>
             </div>
-            <span className="text-xs text-muted-foreground font-medium">{xpToNextLevel} XP to go</span>
+            <div className="flex items-center gap-3">
+              {comboCount >= 3 && (
+                <span className="text-xs font-bold text-orange-500 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full">
+                  🔥 {comboCount}x Combo
+                </span>
+              )}
+              <span className="text-xs text-muted-foreground font-medium">{xpToNextLevel} XP to go</span>
+            </div>
           </div>
-          <div className="progress-bar">
+          <div className="progress-bar mb-3">
             <div className="progress-bar-fill" style={{ width: `${xpProgress * 100}%` }} />
           </div>
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>Weekly XP: <strong className="text-foreground">{weeklyXp.toLocaleString()}</strong></span>
+            <button onClick={() => navigate("/leaderboard")} className="text-teal-600 hover:text-teal-700 font-semibold flex items-center gap-1">
+              <Trophy className="w-3 h-3" /> Leaderboard
+            </button>
+          </div>
+        </div>
+
+        {/* Daily Challenge + Quick Actions */}
+        <div className="grid sm:grid-cols-2 gap-4 mb-6">
+          {/* Daily Challenge */}
+          <button
+            onClick={() => setShowChallenge(true)}
+            className={cn(
+              "rounded-2xl p-5 text-left border transition-all shadow-sm hover:shadow-md",
+              challenge?.alreadyCompleted
+                ? "bg-slate-50 border-border"
+                : "bg-gradient-to-br from-violet-50 to-purple-50 border-violet-200 hover:border-violet-300"
+            )}
+          >
+            <div className="flex items-center gap-3 mb-3">
+              <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", challenge?.alreadyCompleted ? "bg-slate-200" : "bg-violet-500")}>
+                <CalendarDays className={cn("w-5 h-5", challenge?.alreadyCompleted ? "text-slate-500" : "text-white")} />
+              </div>
+              <div>
+                <p className="font-bold text-sm text-foreground">Daily Challenge</p>
+                <p className="text-xs text-muted-foreground">
+                  {challenge?.alreadyCompleted ? `Completed · ${challenge.score}%` : "10 questions · 1.5× XP bonus"}
+                </p>
+              </div>
+            </div>
+            {challenge?.alreadyCompleted ? (
+              <p className="text-xs text-muted-foreground">Come back tomorrow for a new challenge!</p>
+            ) : (
+              <div className="flex items-center gap-1 text-violet-600 text-xs font-semibold">
+                <Zap className="w-3 h-3" /> Start today's challenge →
+              </div>
+            )}
+          </button>
+
+          {/* AI Tutor */}
+          <button
+            onClick={() => navigate("/chat")}
+            className="rounded-2xl p-5 text-left border bg-gradient-to-br from-teal-50 to-cyan-50 border-teal-200 hover:border-teal-300 transition-all shadow-sm hover:shadow-md"
+          >
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center">
+                <Brain className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <p className="font-bold text-sm text-foreground">AI Tutor</p>
+                <p className="text-xs text-muted-foreground">Personalized explanations · +5 XP/question</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1 text-teal-600 text-xs font-semibold">
+              <Sparkles className="w-3 h-3" /> Ask anything →
+            </div>
+          </button>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-6">
@@ -137,7 +402,6 @@ export default function Dashboard() {
                     </div>
                     <h3 className="font-display font-700 text-foreground mb-1">{exam.name}</h3>
                     <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{exam.description}</p>
-                    {/* Progress bar */}
                     {(() => {
                       const prog = examProgressMap[exam.slug];
                       if (!prog || prog.total === 0) return null;
@@ -149,10 +413,7 @@ export default function Dashboard() {
                             <span className="text-xs font-bold text-foreground">{prog.passed} / {prog.total} topics</span>
                           </div>
                           <div className="w-full h-2.5 bg-white/60 rounded-full overflow-hidden">
-                            <div
-                              className={`h-full rounded-full transition-all ${cfg.progressColor}`}
-                              style={{ width: `${pct}%` }}
-                            />
+                            <div className={`h-full rounded-full transition-all ${cfg.progressColor}`} style={{ width: `${pct}%` }} />
                           </div>
                           <p className="text-xs text-muted-foreground mt-1">{pct}% complete</p>
                         </div>
@@ -168,10 +429,7 @@ export default function Dashboard() {
           <div>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-display font-700 text-foreground">Badges</h2>
-              <button
-                onClick={() => navigate("/profile")}
-                className="text-sm text-teal-600 hover:text-teal-700 font-semibold transition-colors"
-              >
+              <button onClick={() => navigate("/profile")} className="text-sm text-teal-600 hover:text-teal-700 font-semibold transition-colors">
                 View all
               </button>
             </div>
@@ -179,10 +437,7 @@ export default function Dashboard() {
               <div className="space-y-3">
                 {myBadges.slice(0, 5).map(({ badge }) => (
                   <div key={badge.id} className="bg-white border border-border rounded-xl flex items-center gap-3 p-4 shadow-sm">
-                    <div
-                      className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-                      style={{ backgroundColor: `${badge.color || "#0d9488"}20` }}
-                    >
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${badge.color || "#0d9488"}20` }}>
                       <Trophy className="w-5 h-5" style={{ color: badge.color || "#0d9488" }} />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -197,15 +452,9 @@ export default function Dashboard() {
                 <div className="w-12 h-12 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto mb-3">
                   <Trophy className="w-6 h-6 text-amber-500" />
                 </div>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Complete quizzes to earn your first badge!
-                </p>
-                <button
-                  onClick={() => navigate("/dashboard")}
-                  className="btn-gradient px-5 py-2 text-sm font-bold text-white rounded-full inline-flex items-center gap-2"
-                >
-                  <BookOpen className="w-4 h-4" />
-                  Start Studying
+                <p className="text-sm text-muted-foreground mb-4">Complete quizzes to earn your first badge!</p>
+                <button onClick={() => navigate("/dashboard")} className="btn-gradient px-5 py-2 text-sm font-bold text-white rounded-full inline-flex items-center gap-2">
+                  <BookOpen className="w-4 h-4" /> Start Studying
                 </button>
               </div>
             )}

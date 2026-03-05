@@ -14,6 +14,7 @@ import QuizPage from "./pages/QuizPage";
 import LeaderboardPage from "./pages/LeaderboardPage";
 import ProfilePage from "./pages/ProfilePage";
 import ChatPage from "./pages/ChatPage";
+import BossBattlePage from "./pages/BossBattlePage";
 
 function Router() {
   return (
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/leaderboard" component={LeaderboardPage} />
       <Route path="/profile" component={ProfilePage} />
       <Route path="/chat" component={ChatPage} />
+      <Route path="/exam/:examSlug/subject/:subjectSlug/boss-battle" component={BossBattlePage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

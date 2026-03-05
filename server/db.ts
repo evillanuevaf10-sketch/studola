@@ -482,3 +482,198 @@ export async function getSubjectProgressSummary(userId: number, examSlug: string
   );
   return results;
 }
+
+// ─── Gamification: XP with Combo Multiplier ───────────────────────────────────
+export async function addXPWithCombo(userId: number, baseXp: number, correct: boolean) {
+  const db = await getDb();
+  if (!db) return null;
+  const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!user[0]) return null;
+
+  let newCombo = correct ? (user[0].comboCount || 0) + 1 : 0;
+  // Multiplier: 1x for <5, 1.5x for 5-9, 2x for 10-14, 3x for 15+
+  const multiplier = newCombo >= 15 ? 3 : newCombo >= 10 ? 2 : newCombo >= 5 ? 1.5 : 1;
+  const xpEarned = Math.round(baseXp * multiplier);
+
+  const newXp = (user[0].xp || 0) + xpEarned;
+  const newLevel = Math.floor(newXp / 200) + 1;
+
+  // Reset weekly XP if it's a new week (Monday reset)
+  const now = new Date();
+  const resetAt = user[0].weeklyXpResetAt;
+  let newWeeklyXp = (user[0].weeklyXp || 0) + xpEarned;
+  let weeklyXpResetAt = resetAt;
+  if (!resetAt || now.getTime() - resetAt.getTime() > 7 * 24 * 60 * 60 * 1000) {
+    newWeeklyXp = xpEarned;
+    weeklyXpResetAt = now;
+  }
+
+  await db.update(users).set({
+    xp: newXp,
+    level: newLevel,
+    comboCount: newCombo,
+    weeklyXp: newWeeklyXp,
+    weeklyXpResetAt,
+    lastStudiedAt: now,
+  }).where(eq(users.id, userId));
+
+  return { xp: newXp, level: newLevel, combo: newCombo, multiplier, xpEarned };
+}
+
+// ─── Gamification: Streak with Freeze ────────────────────────────────────────
+export async function updateStreakWithFreeze(userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!user[0]) return;
+
+  const lastStudied = user[0].lastStudiedAt;
+  const now = new Date();
+  const oneDayMs = 24 * 60 * 60 * 1000;
+  let newStreak = user[0].streakDays || 0;
+
+  if (lastStudied) {
+    const diffMs = now.getTime() - lastStudied.getTime();
+    if (diffMs < oneDayMs) {
+      // Same day — no change to streak
+      return newStreak;
+    } else if (diffMs < 2 * oneDayMs) {
+      // Consecutive day
+      newStreak += 1;
+    } else {
+      // Missed day — try to use a freeze
+      if ((user[0].streakFreezes || 0) > 0) {
+        await db.update(users).set({ streakFreezes: sql`streakFreezes - 1` as unknown as number }).where(eq(users.id, userId));
+        // Streak preserved
+      } else {
+        newStreak = 1;
+      }
+    }
+  } else {
+    newStreak = 1;
+  }
+
+  await db.update(users).set({ streakDays: newStreak }).where(eq(users.id, userId));
+  return newStreak;
+}
+
+// ─── Gamification: Buy Streak Freeze ─────────────────────────────────────────
+export async function buyStreakFreeze(userId: number) {
+  const db = await getDb();
+  if (!db) return { success: false, message: "DB unavailable" };
+  const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!user[0]) return { success: false, message: "User not found" };
+  const cost = 100;
+  if ((user[0].xp || 0) < cost) return { success: false, message: "Not enough XP (100 XP required)" };
+  if ((user[0].streakFreezes || 0) >= 3) return { success: false, message: "You already have the maximum 3 streak freezes" };
+  await db.update(users).set({
+    xp: sql`xp - ${cost}` as unknown as number,
+    streakFreezes: sql`streakFreezes + 1` as unknown as number,
+  }).where(eq(users.id, userId));
+  return { success: true, message: "Streak freeze purchased!" };
+}
+
+// ─── Gamification: Weekly Leaderboard ────────────────────────────────────────
+export async function getWeeklyLeaderboard(limit = 20) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({
+    id: users.id,
+    name: users.name,
+    weeklyXp: users.weeklyXp,
+    level: users.level,
+    streakDays: users.streakDays,
+  }).from(users).orderBy(desc(users.weeklyXp)).limit(limit);
+}
+
+// ─── Gamification: Daily Challenge ───────────────────────────────────────────
+export async function getDailyChallengeTopic() {
+  const db = await getDb();
+  if (!db) return null;
+  // Pick a deterministic topic based on today's date
+  const today = new Date();
+  const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
+  const allTopics = await db.select({ id: topics.id, name: topics.name }).from(topics).orderBy(asc(topics.id));
+  if (allTopics.length === 0) return null;
+  return allTopics[dayOfYear % allTopics.length];
+}
+
+export async function getDailyChallengeAttempt(userId: number, date: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const { dailyChallengeAttempts } = await import("../drizzle/schema");
+  const result = await db.select().from(dailyChallengeAttempts).where(
+    and(eq(dailyChallengeAttempts.userId, userId), eq(dailyChallengeAttempts.challengeDate, date as unknown as Date))
+  ).limit(1);
+  return result[0] || null;
+}
+
+export async function saveDailyChallengeAttempt(userId: number, date: string, topicId: number, score: number, xpEarned: number, answers: { questionId: number; selected: string; correct: boolean }[]) {
+  const db = await getDb();
+  if (!db) return;
+  const { dailyChallengeAttempts } = await import("../drizzle/schema");
+  await db.insert(dailyChallengeAttempts).values({
+    userId,
+    challengeDate: date as unknown as Date,
+    topicId,
+    score,
+    xpEarned,
+    answers,
+  });
+}
+
+// ─── Gamification: Boss Battle ────────────────────────────────────────────────
+export async function getBossBattleAttempt(userId: number, subjectId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const { bossBattleAttempts } = await import("../drizzle/schema");
+  const result = await db.select().from(bossBattleAttempts).where(
+    and(eq(bossBattleAttempts.userId, userId), eq(bossBattleAttempts.subjectId, subjectId))
+  ).orderBy(desc(bossBattleAttempts.completedAt)).limit(1);
+  return result[0] || null;
+}
+
+export async function saveBossBattleAttempt(userId: number, subjectId: number, score: number, passed: boolean, xpEarned: number, answers: { questionId: number; selected: string; correct: boolean }[]) {
+  const db = await getDb();
+  if (!db) return;
+  const { bossBattleAttempts } = await import("../drizzle/schema");
+  await db.insert(bossBattleAttempts).values({ userId, subjectId, score, passed, xpEarned, answers });
+}
+
+// ─── Gamification: Topic Mastery ─────────────────────────────────────────────
+export async function getTopicMastery(userId: number, topicId: number) {
+  const db = await getDb();
+  if (!db) return 0;
+  // Mastery = weighted average of: best quiz score (60%) + SR card performance (40%)
+  const progress = await getUserTopicProgress(userId, topicId);
+  if (!progress) return 0;
+  const quizScore = progress.bestScore || 0;
+  // SR performance: ratio of cards with repetitions >= 2
+  const allCards = await db.select().from(spacedRepetitionCards).where(
+    and(eq(spacedRepetitionCards.userId, userId))
+  );
+  const topicFlashcards = await getFlashcardsByTopic(topicId);
+  const topicCardIds = new Set(topicFlashcards.map((f) => f.id));
+  const topicSRCards = allCards.filter((c) => topicCardIds.has(c.flashcardId));
+  const masteredCards = topicSRCards.filter((c) => c.repetitions >= 2).length;
+  const srScore = topicFlashcards.length > 0 ? (masteredCards / topicFlashcards.length) * 100 : 0;
+  return Math.round(quizScore * 0.6 + srScore * 0.4);
+}
+
+// ─── Gamification: Weak Topics for AI Tutor ──────────────────────────────────
+export async function getWeakTopics(userId: number, limit = 5) {
+  const db = await getDb();
+  if (!db) return [];
+  // Topics with quiz attempts where avg score < 70%
+  const attempts = await db.select({
+    topicId: quizAttempts.topicId,
+    avgScore: sql<number>`AVG(score)`,
+    attempts: sql<number>`COUNT(*)`,
+  }).from(quizAttempts).where(eq(quizAttempts.userId, userId)).groupBy(quizAttempts.topicId).having(sql`AVG(score) < 70`).orderBy(sql`AVG(score) ASC`).limit(limit);
+
+  const result = await Promise.all(attempts.map(async (a) => {
+    const topic = await getTopicById(a.topicId);
+    return { topicId: a.topicId, topicName: topic?.name || "Unknown", avgScore: a.avgScore, attempts: a.attempts };
+  }));
+  return result;
+}

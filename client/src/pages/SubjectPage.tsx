@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, Lock, CheckCircle, PlayCircle, Star } from "lucide-react";
+import { ArrowLeft, Lock, CheckCircle, PlayCircle, Star, Swords, Trophy } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +45,34 @@ export default function SubjectPage() {
                   : "Subject complete! 🎉"}
               </p>
             </div>
+          )}
+          {/* Boss Battle CTA */}
+          {subject && (
+            <button
+              onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/boss-battle`)}
+              className={cn(
+                "mt-4 w-full rounded-2xl p-4 text-left border transition-all shadow-sm flex items-center gap-4",
+                progressPct >= 50
+                  ? "bg-gradient-to-r from-red-900 to-slate-900 border-red-800 hover:from-red-800 hover:to-slate-800"
+                  : "bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed"
+              )}
+              disabled={progressPct < 50}
+            >
+              <div className="w-10 h-10 rounded-xl bg-red-600/30 flex items-center justify-center flex-shrink-0">
+                <Swords className="w-5 h-5 text-red-300" />
+              </div>
+              <div className="flex-1">
+                <p className="font-bold text-white text-sm">Boss Battle</p>
+                <p className="text-xs text-slate-400">
+                  {progressPct >= 50 ? "30-question mega-quiz · 400+ XP reward" : `Complete 50% of topics to unlock (${Math.round(progressPct)}% done)`}
+                </p>
+              </div>
+              {progressPct >= 50 && (
+                <div className="text-amber-400 font-bold text-sm flex items-center gap-1">
+                  <Trophy className="w-4 h-4" /> 400+ XP
+                </div>
+              )}
+            </button>
           )}
         </div>
 

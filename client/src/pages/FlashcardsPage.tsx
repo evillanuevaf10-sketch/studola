@@ -85,6 +85,10 @@ export default function FlashcardsPage() {
   const [xpPerCard] = useState(() => 5 + Math.floor(Math.random() * 6)); // 5–10 XP
   const [bonusXp] = useState(() => 15 + Math.floor(Math.random() * 36)); // 15–50 XP bonus
   const containerRef = useRef<HTMLDivElement>(null);
+  // Combo state
+  const [comboCount, setComboCount] = useState(0);
+  const [showComboOverlay, setShowComboOverlay] = useState(false);
+  const [isHotStreak, setIsHotStreak] = useState(false);
 
   // Restore saved position once topic data is loaded
   useEffect(() => {
@@ -118,9 +122,25 @@ export default function FlashcardsPage() {
     }
 
     try {
-      await reviewCard.mutateAsync({ flashcardId: currentCard.id, quality });
+      await reviewCard.mutateAsync({ flashcardId: currentCard.id, quality, topicId });
       // Refresh XP in nav bar immediately
       utils.gamification.stats.invalidate();
+      // Combo tracking
+      if (known) {
+        const newCombo = comboCount + 1;
+        setComboCount(newCombo);
+        if (newCombo === 5) {
+          setIsHotStreak(true);
+          setShowComboOverlay(true);
+          setTimeout(() => setShowComboOverlay(false), 2500);
+        } else if (newCombo > 5 && newCombo % 5 === 0) {
+          setShowComboOverlay(true);
+          setTimeout(() => setShowComboOverlay(false), 2000);
+        }
+      } else {
+        setComboCount(0);
+        setIsHotStreak(false);
+      }
     } catch {}
 
     setTimeout(() => {
@@ -252,12 +272,36 @@ export default function FlashcardsPage() {
           </div>
         </div>
 
-        {/* Known count badge */}
-        <div className="flex justify-end mb-4">
+        {/* Known count badge + combo indicator */}
+        <div className="flex justify-between items-center mb-4">
+          <div className="flex items-center gap-2">
+            {comboCount >= 3 && (
+              <span className={cn(
+                "text-xs font-bold px-2.5 py-1 rounded-full border flex items-center gap-1 transition-all",
+                isHotStreak
+                  ? "bg-orange-100 border-orange-300 text-orange-700 animate-pulse"
+                  : "bg-amber-50 border-amber-200 text-amber-700"
+              )}>
+                {isHotStreak ? "🔥" : "⚡"} {comboCount}x Combo{isHotStreak ? " (2x XP!)" : ""}
+              </span>
+            )}
+          </div>
           <Badge variant="secondary" className="text-xs bg-teal-50 text-teal-700 border-teal-200">
             ✓ {knownCount} known
           </Badge>
         </div>
+        {/* Combo Overlay */}
+        {showComboOverlay && (
+          <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center">
+            <div className="animate-bounce-in text-center">
+              <div className="text-6xl mb-2">🔥</div>
+              <div className="bg-gradient-to-r from-orange-500 to-red-500 text-white font-display font-bold text-2xl px-8 py-4 rounded-2xl shadow-2xl">
+                {comboCount}x HOT STREAK!
+              </div>
+              <div className="text-white font-bold mt-2 text-lg drop-shadow-lg">2x XP Active!</div>
+            </div>
+          </div>
+        )}
 
         {/* Flashcard with animations */}
         <div

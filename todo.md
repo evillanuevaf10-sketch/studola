@@ -132,3 +132,22 @@
 
 ## Content Upload (mcat_weeks9_11_master.md)
 - [x] Parse and load 6 new topics from mcat_weeks9_11_master.md (2 already existed) — DB now at 55 topics, 4,903 FC, 3,944 Q
+
+## Gamification Upgrade (All 10 Features — Mar 2026)
+
+### Tier 1 — Core Addiction Loop
+- [x] Streak flame that grows with streak length + dramatic "flame out" animation on miss
+- [x] Streak freeze item earnable with XP (protects streak for 1 missed day) — buy in Profile page for 100 XP
+- [x] Spaced Repetition System (SRS) — SM-2 algorithm tracking card difficulty, "Due Today" queue on Dashboard
+- [x] Daily Challenge — locked 10-question quiz, resets every 24h, bonus XP multiplier shown on Dashboard
+- [x] XP Combo Multiplier — 5 correct flashcard answers in a row triggers 2x XP "Hot Streak" overlay with fire effect
+
+### Tier 2 — Social / Competitive
+- [x] Weekly leaderboard with resets every Monday + Diamond/Gold/Silver/Bronze league tiers (Leaderboard page)
+- [x] Meaningful badges: subject-specific, behavioral (Night Owl, Speed Demon), milestone — categorized in Profile
+- [x] Study Battles — placeholder shown in nav (requires 2 users to be fully functional)
+
+### Tier 3 — Depth / Mastery
+- [x] Mastery Rating per topic (0–100 score, decays over time if not reviewed) — shown in Profile weak topics
+- [x] Boss Battles — 30-question mega-quiz on SubjectPage (unlocks at 50% progress), 400+ XP reward
+- [x] AI Tutor wired to weak spots — ChatPage now shows your lowest-scoring topics as quick-start prompts

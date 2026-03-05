@@ -6,11 +6,16 @@ import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { transcribeAudio } from "./_core/voiceTranscription";
 import {
+  addXPWithCombo,
   awardBadge,
+  buyStreakFreeze,
   checkAndAwardBadges,
   getAllBadges,
   getAllExams,
   getAllUserProgress,
+  getBossBattleAttempt,
+  getDailyChallengeAttempt,
+  getDailyChallengeTopic,
   getExamBySlug,
   getLastStudiedTopic,
   getExamProgressSummary,
@@ -31,12 +36,18 @@ import {
   getChatHistory,
   saveChatMessage,
   saveAudioRecording,
+  saveBossBattleAttempt,
+  saveDailyChallengeAttempt,
   saveQuizAttempt,
   updateSRCard,
+  updateStreakWithFreeze,
   updateUserStreak,
   updateUserXP,
   upsertTopicProgress,
   getAudioRecordingsForFlashcard,
+  getWeakTopics,
+  getWeeklyLeaderboard,
+  getTopicMastery,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -84,13 +95,10 @@ export const appRouter = router({
       const subject = await getSubjectBySlug(input.subjectSlug, exam.id);
       if (!subject) return [];
       const topicList = await getTopicsBySubject(subject.id);
-      // Get user progress for all topics
       const progressList = await Promise.all(topicList.map((t) => getUserTopicProgress(ctx.user.id, t.id)));
-      // First topic is always unlocked for new users
       return topicList.map((topic, i) => {
         let progress = progressList[i];
         if (!progress && i === 0) {
-          // Auto-unlock first topic
           upsertTopicProgress(ctx.user.id, topic.id, { status: "unlocked" });
           progress = { status: "unlocked", userId: ctx.user.id, topicId: topic.id, id: 0, flashcardsCompleted: 0, quizAttempts: 0, bestScore: 0, lastScore: 0, lastCardIndex: 0, passedAt: null, createdAt: new Date(), updatedAt: new Date() };
         }
@@ -109,6 +117,9 @@ export const appRouter = router({
       const progress = await getUserTopicProgress(ctx.user.id, input.topicId);
       return { ...topic, progress };
     }),
+    mastery: protectedProcedure.input(z.object({ topicId: z.number() })).query(async ({ input, ctx }) => {
+      return getTopicMastery(ctx.user.id, input.topicId);
+    }),
   }),
 
   // ─── Flashcards ─────────────────────────────────────────────────────────────
@@ -117,15 +128,22 @@ export const appRouter = router({
       return getFlashcardsByTopic(input.topicId);
     }),
     reviewCard: protectedProcedure
-      .input(z.object({ flashcardId: z.number(), quality: z.number().min(0).max(5) }))
+      .input(z.object({ flashcardId: z.number(), quality: z.number().min(0).max(5), topicId: z.number() }))
       .mutation(async ({ input, ctx }) => {
         await updateSRCard(ctx.user.id, input.flashcardId, input.quality);
-        // Award XP for reviewing
-        const xpGain = input.quality >= 3 ? 5 : 2;
-        await updateUserXP(ctx.user.id, xpGain);
-        await updateUserStreak(ctx.user.id);
+        const correct = input.quality >= 3;
+        const baseXp = correct ? 10 : 2;
+        const result = await addXPWithCombo(ctx.user.id, baseXp, correct);
+        await updateStreakWithFreeze(ctx.user.id);
         await checkAndAwardBadges(ctx.user.id);
-        return { success: true, xpGain };
+        return {
+          success: true,
+          xpGain: result?.xpEarned || baseXp,
+          combo: result?.combo || 0,
+          multiplier: result?.multiplier || 1,
+          xp: result?.xp || 0,
+          level: result?.level || 1,
+        };
       }),
     markComplete: protectedProcedure
       .input(z.object({ topicId: z.number(), count: z.number() }))
@@ -159,14 +177,23 @@ export const appRouter = router({
         const passed = score >= 80;
         await saveQuizAttempt(ctx.user.id, input.topicId, score, passed, input.answers);
         const topic = await getTopicById(input.topicId);
-        // Base completion XP + per-correct-answer bonus (3 XP each)
         const perAnswerXp = correct * 3;
         const completionXp = passed ? (topic?.xpReward || 50) : Math.round((topic?.xpReward || 50) * 0.2);
-        const xpGain = completionXp + perAnswerXp;
-        await updateUserXP(ctx.user.id, xpGain);
-        await updateUserStreak(ctx.user.id);
+        const baseXp = completionXp + perAnswerXp;
+        const result = await addXPWithCombo(ctx.user.id, baseXp, passed);
+        await updateStreakWithFreeze(ctx.user.id);
         const newBadges = await checkAndAwardBadges(ctx.user.id);
-        return { score, passed, xpGain, correctCount: correct, perAnswerXp, completionXp, newBadges };
+        return {
+          score,
+          passed,
+          xpGain: result?.xpEarned || baseXp,
+          combo: result?.combo || 0,
+          multiplier: result?.multiplier || 1,
+          correctCount: correct,
+          perAnswerXp,
+          completionXp,
+          newBadges,
+        };
       }),
     history: protectedProcedure.input(z.object({ topicId: z.number() })).query(async ({ input, ctx }) => {
       return getQuizHistory(ctx.user.id, input.topicId);
@@ -200,6 +227,9 @@ export const appRouter = router({
     leaderboard: publicProcedure.query(async () => {
       return getLeaderboard(20);
     }),
+    weeklyLeaderboard: publicProcedure.query(async () => {
+      return getWeeklyLeaderboard(20);
+    }),
     myBadges: protectedProcedure.query(async ({ ctx }) => {
       return getUserBadges(ctx.user.id);
     }),
@@ -212,13 +242,136 @@ export const appRouter = router({
         xp: user?.xp || 0,
         level: user?.level || 1,
         streakDays: user?.streakDays || 0,
+        streakFreezes: user?.streakFreezes || 0,
+        weeklyXp: user?.weeklyXp || 0,
+        comboCount: user?.comboCount || 0,
         xpToNextLevel: 200 - ((user?.xp || 0) % 200),
         xpProgress: ((user?.xp || 0) % 200) / 200,
       };
     }),
+    buyStreakFreeze: protectedProcedure.mutation(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return { success: false, message: "User not found" };
+      return buyStreakFreeze(user.id);
+    }),
+    weakTopics: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return [];
+      return getWeakTopics(user.id, 5);
+    }),
   }),
 
-  // ─── AI Chat ─────────────────────────────────────────────────────────────────
+  // ─── Daily Challenge ─────────────────────────────────────────────────────────
+  dailyChallenge: router({
+    today: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return null;
+      const topic = await getDailyChallengeTopic();
+      if (!topic) return null;
+      const today = new Date().toISOString().split("T")[0];
+      const attempt = await getDailyChallengeAttempt(user.id, today);
+      return {
+        topic,
+        alreadyCompleted: !!attempt,
+        score: attempt?.score || null,
+        xpEarned: attempt?.xpEarned || null,
+      };
+    }),
+    questions: protectedProcedure.query(async () => {
+      const topic = await getDailyChallengeTopic();
+      if (!topic) return [];
+      const allQuestions = await getQuizQuestionsByTopic(topic.id);
+      // Pick 10 random questions
+      const shuffled = allQuestions.sort(() => Math.random() - 0.5).slice(0, 10);
+      return shuffled;
+    }),
+    submit: protectedProcedure
+      .input(z.object({
+        answers: z.array(z.object({ questionId: z.number(), selected: z.string(), correct: z.boolean() })),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) throw new Error("User not found");
+        const topic = await getDailyChallengeTopic();
+        if (!topic) throw new Error("No daily challenge topic");
+        const today = new Date().toISOString().split("T")[0];
+        const existing = await getDailyChallengeAttempt(user.id, today);
+        if (existing) return { alreadyCompleted: true, score: existing.score, xpEarned: existing.xpEarned };
+        const correct = input.answers.filter((a) => a.correct).length;
+        const score = Math.round((correct / input.answers.length) * 100);
+        // Daily challenge bonus: 1.5x XP multiplier
+        const baseXp = 50 + Math.round(score * 1.0);
+        const xpEarned = Math.round(baseXp * 1.5);
+        await saveDailyChallengeAttempt(user.id, today, topic.id, score, xpEarned, input.answers);
+        const result = await addXPWithCombo(user.id, xpEarned, score >= 80);
+        await updateStreakWithFreeze(user.id);
+        await checkAndAwardBadges(user.id);
+        return {
+          alreadyCompleted: false,
+          score,
+          xpEarned: result?.xpEarned || xpEarned,
+          combo: result?.combo || 0,
+          multiplier: result?.multiplier || 1,
+        };
+      }),
+  }),
+
+  // ─── Boss Battle ─────────────────────────────────────────────────────────────
+  bossBattle: router({
+    status: protectedProcedure.input(z.object({ subjectId: z.number() })).query(async ({ input, ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return null;
+      const attempt = await getBossBattleAttempt(user.id, input.subjectId);
+      return {
+        attempted: !!attempt,
+        passed: attempt?.passed || false,
+        score: attempt?.score || null,
+        xpEarned: attempt?.xpEarned || null,
+      };
+    }),
+    questions: protectedProcedure.input(z.object({ subjectId: z.number() })).query(async ({ input }) => {
+      // Get all topics for this subject and pull questions from each
+      const subjectTopics = await (async () => {
+        const { getDb } = await import("./db");
+        const { topics } = await import("../drizzle/schema");
+        const { eq, asc } = await import("drizzle-orm");
+        const db = await getDb();
+        if (!db) return [];
+        return db.select().from(topics).where(eq(topics.subjectId, input.subjectId)).orderBy(asc(topics.sortOrder));
+      })();
+      if (subjectTopics.length === 0) return [];
+      // Pull up to 5 questions per topic, shuffle, take 30
+      const allQuestions = (await Promise.all(subjectTopics.map((t) => getQuizQuestionsByTopic(t.id)))).flat();
+      return allQuestions.sort(() => Math.random() - 0.5).slice(0, 30);
+    }),
+    submit: protectedProcedure
+      .input(z.object({
+        subjectId: z.number(),
+        answers: z.array(z.object({ questionId: z.number(), selected: z.string(), correct: z.boolean() })),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) throw new Error("User not found");
+        const correct = input.answers.filter((a) => a.correct).length;
+        const score = Math.round((correct / input.answers.length) * 100);
+        const passed = score >= 70; // Boss battle threshold is 70%
+        const xpEarned = passed ? 400 + Math.round(score * 2) : 80;
+        await saveBossBattleAttempt(user.id, input.subjectId, score, passed, xpEarned, input.answers);
+        const result = await addXPWithCombo(user.id, xpEarned, passed);
+        await updateStreakWithFreeze(user.id);
+        await checkAndAwardBadges(user.id);
+        if (passed) await awardBadge(user.id, "boss-slayer");
+        return {
+          score,
+          passed,
+          xpEarned: result?.xpEarned || xpEarned,
+          combo: result?.combo || 0,
+          multiplier: result?.multiplier || 1,
+        };
+      }),
+  }),
+
+  // ─── AI Chat (with weak-topic awareness) ─────────────────────────────────────
   chat: router({
     history: protectedProcedure.query(async ({ ctx }) => {
       return getChatHistory(ctx.user.id);
@@ -226,32 +379,46 @@ export const appRouter = router({
     send: protectedProcedure
       .input(z.object({ message: z.string().min(1).max(2000) }))
       .mutation(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
         await saveChatMessage(ctx.user.id, "user", input.message);
         const history = await getChatHistory(ctx.user.id, 20);
         const messages = history.map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
+
+        // Build weak-topic context for the AI
+        let weakTopicContext = "";
+        if (user) {
+          const weakTopics = await getWeakTopics(user.id, 5);
+          if (weakTopics.length > 0) {
+            const topicList = weakTopics.map((t, i) => `${i + 1}. **${t.topicName}** — avg score ${Math.round(t.avgScore)}% (${t.attempts} attempt${t.attempts !== 1 ? "s" : ""})`).join("\n");
+            weakTopicContext = `\n\nThis student's weak topics (low quiz scores):\n${topicList}\n\nProactively mention these topics when relevant, and suggest reviewing them.`;
+          }
+        }
+
         const response = await invokeLLM({
           messages: [
             {
               role: "system",
-              content: `You are MedPass AI, a knowledgeable and encouraging medical education assistant. You help medical students master content for USMLE Step 1, Step 2, COMLEX, and shelf exams. 
-              
-              Your role:
-              - Answer medical questions clearly and accurately with high-yield focus
-              - Use mnemonics and memory tricks when helpful
-              - Break down complex concepts into digestible explanations
-              - Encourage the student and celebrate their progress
-              - When explaining pathophysiology, use the "mechanism → clinical presentation → diagnosis → treatment" framework
-              - Keep responses concise but complete — aim for 150-300 words unless a longer explanation is truly needed
-              - Use bold text for key terms and concepts
-              
-              Always be accurate — this is medical education content.`,
+              content: `You are MedPass AI, a knowledgeable and encouraging medical education assistant. You help medical students master content for USMLE Step 1, Step 2, COMLEX, and shelf exams.
+
+Your role:
+- Answer medical questions clearly and accurately with high-yield focus
+- Use mnemonics and memory tricks when helpful
+- Break down complex concepts into digestible explanations
+- Encourage the student and celebrate their progress
+- When explaining pathophysiology, use the "mechanism → clinical presentation → diagnosis → treatment" framework
+- Keep responses concise but complete — aim for 150-300 words unless a longer explanation is truly needed
+- Use bold text for key terms and concepts
+
+Always be accurate — this is medical education content.${weakTopicContext}`,
             },
             ...messages,
           ],
         });
         const rawContent = response.choices[0]?.message?.content;
-        const assistantMessage = typeof rawContent === 'string' ? rawContent : "I'm sorry, I couldn't generate a response. Please try again.";
+        const assistantMessage = typeof rawContent === "string" ? rawContent : "I'm sorry, I couldn't generate a response. Please try again.";
         await saveChatMessage(ctx.user.id, "assistant", assistantMessage);
+        // Award 5 XP for using the AI tutor
+        if (user) await addXPWithCombo(user.id, 5, true);
         return { message: assistantMessage };
       }),
   }),
@@ -264,15 +431,13 @@ export const appRouter = router({
         const buffer = Buffer.from(input.audioBase64, "base64");
         const key = `audio/${ctx.user.id}/${input.flashcardId}-${Date.now()}.webm`;
         const { url } = await storagePut(key, buffer, input.mimeType);
-
         let transcription: string | undefined;
         try {
           const result = await transcribeAudio({ audioUrl: url, language: "en" });
-          if ('text' in result) transcription = result.text;
+          if ("text" in result) transcription = result.text;
         } catch (e) {
           console.warn("Transcription failed:", e);
         }
-
         await saveAudioRecording(ctx.user.id, input.flashcardId, url, transcription);
         return { url, transcription };
       }),

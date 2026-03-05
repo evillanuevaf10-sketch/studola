@@ -1,0 +1,9 @@
+{
+  "query": "\nALTER TABLE `users` ADD COLUMN IF NOT EXISTS `streakFreezes` int DEFAULT 0 NOT NULL;\nALTER TABLE `users` ADD COLUMN IF NOT EXISTS `weeklyXp` int DEFAULT 0 NOT NULL;\nALTER TABLE `users` ADD COLUMN IF NOT EXISTS `weeklyXpResetAt` timestamp;\nALTER TABLE `users` ADD COLUMN IF NOT EXISTS `comboCount` int DEFAULT 0 NOT NULL;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute \nALTER TABLE `users` ADD COLUMN IF NOT EXISTS `streakFreezes` int DEFAULT 0 NOT NULL;\nALTER TABLE `users` ADD COLUMN IF NOT EXISTS `weeklyXp` int DEFAULT 0 NOT NULL;\nALTER TABLE `users` ADD COLUMN IF NOT EXISTS `weeklyXpResetAt` timestamp;\nALTER TABLE `users` ADD COLUMN IF NOT EXISTS `comboCount` int DEFAULT 0 NOT NULL;\n",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 73
+}
