@@ -1,11 +1,62 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { useState, useCallback, useEffect } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, RotateCcw, CheckCircle } from "lucide-react";
+import { useState, useCallback, useEffect, useRef } from "react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, RotateCcw, CheckCircle, Zap, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+
+// ─── Confetti Burst ──────────────────────────────────────────────────────────
+const CONFETTI_COLORS = [
+  "oklch(0.56 0.17 195)",
+  "oklch(0.60 0.22 250)",
+  "oklch(0.65 0.20 160)",
+  "oklch(0.72 0.20 55)",
+  "oklch(0.68 0.22 330)",
+];
+
+function ConfettiBurst({ active }: { active: boolean }) {
+  if (!active) return null;
+  const pieces = Array.from({ length: 26 }, (_, i) => ({
+    id: i,
+    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+    left: `${8 + Math.random() * 84}%`,
+    top: `${5 + Math.random() * 45}%`,
+    delay: `${(Math.random() * 0.5).toFixed(2)}s`,
+    size: `${6 + Math.random() * 6}px`,
+  }));
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-xl z-20">
+      {pieces.map((p) => (
+        <div
+          key={p.id}
+          className="confetti-piece"
+          style={{
+            left: p.left,
+            top: p.top,
+            width: p.size,
+            height: p.size,
+            background: p.color,
+            animationDelay: p.delay,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// ─── XP Float ────────────────────────────────────────────────────────────────
+function XpFloat({ amount, active }: { amount: number; active: boolean }) {
+  if (!active) return null;
+  return (
+    <div className="absolute top-2 right-4 z-30 pointer-events-none">
+      <div className="animate-xp-float flex items-center gap-1 bg-teal-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-lg">
+        <Zap className="w-3.5 h-3.5" />+{amount} XP
+      </div>
+    </div>
+  );
+}
 
 export default function FlashcardsPage() {
   const params = useParams<{ examSlug: string; subjectSlug: string; topicId: string }>();
@@ -24,6 +75,15 @@ export default function FlashcardsPage() {
   const [completed, setCompleted] = useState(false);
   const [knownCount, setKnownCount] = useState(0);
 
+  // Animation states
+  const [cardEnterClass, setCardEnterClass] = useState("");
+  const [gotItGlow, setGotItGlow] = useState(false);
+  const [showXpFloat, setShowXpFloat] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [xpPerCard] = useState(() => 5 + Math.floor(Math.random() * 6)); // 5–10 XP
+  const [bonusXp] = useState(() => 15 + Math.floor(Math.random() * 36)); // 15–50 XP bonus
+  const containerRef = useRef<HTMLDivElement>(null);
+
   // Restore saved position once topic data is loaded
   useEffect(() => {
     if (topic?.progress !== undefined && currentIndex === null) {
@@ -36,11 +96,21 @@ export default function FlashcardsPage() {
   const totalCards = flashcards?.length || 0;
   const progressPct = totalCards > 0 ? ((currentIndex ?? 0) / totalCards) * 100 : 0;
 
+  const triggerGotIt = useCallback(() => {
+    setGotItGlow(true);
+    setShowXpFloat(true);
+    setTimeout(() => setGotItGlow(false), 550);
+    setTimeout(() => setShowXpFloat(false), 1200);
+  }, []);
+
   const handleAnswer = useCallback(async (known: boolean) => {
     if (!currentCard || swipeClass || currentIndex === null) return;
     const quality = known ? 4 : 1;
     setSwipeClass(known ? "swipe-right" : "swipe-left");
-    if (known) setKnownCount((c) => c + 1);
+    if (known) {
+      setKnownCount((c) => c + 1);
+      triggerGotIt();
+    }
 
     try {
       await reviewCard.mutateAsync({ flashcardId: currentCard.id, quality });
@@ -51,22 +121,26 @@ export default function FlashcardsPage() {
       setIsFlipped(false);
       if (currentIndex + 1 >= totalCards) {
         setCompleted(true);
+        setShowConfetti(true);
         markComplete.mutate({ topicId, count: totalCards });
-        // Reset position to 0 on completion
         savePosition.mutate({ topicId, cardIndex: 0 });
+        setTimeout(() => setShowConfetti(false), 1600);
       } else {
         const nextIndex = currentIndex + 1;
+        setCardEnterClass("animate-card-enter-right");
         setCurrentIndex(nextIndex);
-        // Persist position every card
         savePosition.mutate({ topicId, cardIndex: nextIndex });
+        setTimeout(() => setCardEnterClass(""), 350);
       }
     }, 400);
-  }, [currentCard, currentIndex, totalCards, swipeClass, reviewCard, markComplete, savePosition, topicId]);
+  }, [currentCard, currentIndex, totalCards, swipeClass, reviewCard, markComplete, savePosition, topicId, triggerGotIt]);
 
-  const goToIndex = useCallback((idx: number) => {
+  const goToIndex = useCallback((idx: number, dir: "left" | "right" = "right") => {
+    setCardEnterClass(dir === "right" ? "animate-card-enter-right" : "animate-card-enter-left");
     setCurrentIndex(idx);
     setIsFlipped(false);
     savePosition.mutate({ topicId, cardIndex: idx });
+    setTimeout(() => setCardEnterClass(""), 350);
   }, [savePosition, topicId]);
 
   if (isLoading || currentIndex === null) {
@@ -79,46 +153,75 @@ export default function FlashcardsPage() {
     );
   }
 
+  // ─── Completion Screen ───────────────────────────────────────────────────
   if (completed || !flashcards || flashcards.length === 0) {
     const pct = totalCards > 0 ? Math.round((knownCount / totalCards) * 100) : 0;
     return (
       <AppLayout>
-        <div className="container py-8 flex flex-col items-center justify-center min-h-[60vh] text-center max-w-md mx-auto">
-          <div className="w-20 h-20 rounded-full bg-teal-50 border-2 border-teal-200 flex items-center justify-center mb-6">
-            <CheckCircle className="w-10 h-10 text-teal-500" />
+        <div className="container py-8 flex flex-col items-center justify-center min-h-[60vh] text-center max-w-md mx-auto relative">
+          {/* Confetti */}
+          <div className="relative w-full">
+            <ConfettiBurst active={showConfetti} />
           </div>
-          <h2 className="text-3xl font-display font-800 mb-2 gradient-text">Deck Complete!</h2>
-          <p className="text-muted-foreground mb-2">You reviewed all {totalCards} cards.</p>
-          <p className="text-2xl font-display font-700 text-teal-600 mb-2">{pct}% mastered</p>
-          <p className="text-sm text-muted-foreground mb-8">{knownCount} of {totalCards} cards marked as known</p>
 
-          {/* Progress bar on completion */}
+          {/* Animated trophy */}
+          <div className="animate-bounce-in w-24 h-24 rounded-full bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center mb-6 shadow-xl">
+            <CheckCircle className="w-12 h-12 text-white" />
+          </div>
+
+          <h2 className="text-3xl font-display font-800 mb-2 gradient-text animate-fade-in-up">Deck Complete!</h2>
+          <p className="text-muted-foreground mb-2 animate-fade-in-up">You reviewed all {totalCards} cards.</p>
+          <p className="text-2xl font-display font-700 text-teal-600 mb-1 animate-fade-in-up">{pct}% mastered</p>
+          <p className="text-sm text-muted-foreground mb-5 animate-fade-in-up">{knownCount} of {totalCards} cards marked as known</p>
+
+          {/* Variable bonus XP reward reveal */}
+          <div className="animate-reward-reveal mb-6 bg-gradient-to-r from-teal-50 to-blue-50 border border-teal-200 rounded-2xl px-6 py-4 flex items-center gap-3 w-full">
+            <div className="w-10 h-10 rounded-full bg-teal-500 flex items-center justify-center shrink-0">
+              <Zap className="w-5 h-5 text-white" />
+            </div>
+            <div className="text-left">
+              <p className="text-xs text-teal-600 font-semibold uppercase tracking-wide">Bonus Reward</p>
+              <p className="text-xl font-display font-bold text-teal-700">+{bonusXp} XP earned!</p>
+              <p className="text-xs text-muted-foreground">{pct >= 80 ? "Great accuracy bonus 🎯" : "Completion bonus"}</p>
+            </div>
+          </div>
+
+          {/* Progress bar */}
           <div className="w-full mb-8">
             <div className="progress-bar">
               <div className="progress-bar-fill" style={{ width: `${pct}%` }} />
             </div>
           </div>
 
-          <div className="flex gap-3">
-            <Button variant="outline" onClick={() => { goToIndex(0); setCompleted(false); setKnownCount(0); }}>
+          <div className="flex gap-3 w-full">
+            <Button variant="outline" className="flex-1" onClick={() => { goToIndex(0); setCompleted(false); setKnownCount(0); }}>
               <RotateCcw className="w-4 h-4 mr-2" /> Restart
             </Button>
             <Button
-              className="btn-gradient"
+              className="btn-gradient flex-1"
               onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}/quiz`)}
             >
-              Take Quiz →
+              Take Quiz <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           </div>
+
+          {/* Keep going — flow state */}
+          <button
+            className="mt-4 text-sm text-teal-600 hover:text-teal-700 underline underline-offset-2 transition-colors"
+            onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}`)}
+          >
+            Browse more topics →
+          </button>
         </div>
       </AppLayout>
     );
   }
 
+  // ─── Main Flashcard View ─────────────────────────────────────────────────
   return (
     <AppLayout>
       <div className="container py-6 max-w-2xl mx-auto">
-        {/* Header with progress bar */}
+        {/* Header */}
         <div className="flex items-center gap-4 mb-2">
           <Button
             variant="ghost"
@@ -133,7 +236,6 @@ export default function FlashcardsPage() {
               <span className="text-sm font-medium text-foreground truncate">{topic?.name}</span>
               <span className="text-sm text-muted-foreground shrink-0 ml-2">{currentIndex + 1} / {totalCards}</span>
             </div>
-            {/* Progress bar */}
             <div className="progress-bar">
               <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
             </div>
@@ -147,9 +249,20 @@ export default function FlashcardsPage() {
           </Badge>
         </div>
 
-        {/* Flashcard */}
-        <div className="flashcard-container mb-6" style={{ height: "340px" }}>
-          <div className={cn("flashcard-inner", isFlipped && "flipped", swipeClass)}>
+        {/* Flashcard with animations */}
+        <div
+          ref={containerRef}
+          className={cn("flashcard-container mb-6 relative", cardEnterClass)}
+          style={{ height: "340px" }}
+        >
+          <XpFloat amount={xpPerCard} active={showXpFloat} />
+
+          <div className={cn(
+            "flashcard-inner",
+            isFlipped && "flipped",
+            swipeClass,
+            gotItGlow && "animate-got-it"
+          )}>
             {/* Front */}
             <div
               className="flashcard-front glass-card flex flex-col items-center justify-center p-8 cursor-pointer select-none"
@@ -190,7 +303,7 @@ export default function FlashcardsPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => { if (currentIndex > 0) goToIndex(currentIndex - 1); }}
+              onClick={() => { if (currentIndex > 0) goToIndex(currentIndex - 1, "left"); }}
               disabled={currentIndex === 0}
             >
               <ChevronLeft className="w-4 h-4" />
@@ -201,7 +314,7 @@ export default function FlashcardsPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => goToIndex(Math.min(currentIndex + 1, totalCards - 1))}
+              onClick={() => goToIndex(Math.min(currentIndex + 1, totalCards - 1), "right")}
               disabled={currentIndex === totalCards - 1}
             >
               <ChevronRight className="w-4 h-4" />
@@ -219,7 +332,7 @@ export default function FlashcardsPage() {
             </Button>
             <Button
               size="lg"
-              className="flex-1 max-w-[180px] bg-teal-500 hover:bg-teal-600 text-white font-bold"
+              className="flex-1 max-w-[180px] bg-teal-500 hover:bg-teal-600 text-white font-bold active:scale-95 transition-transform"
               onClick={() => handleAnswer(true)}
             >
               <ThumbsUp className="w-5 h-5 mr-2" /> Got It!
@@ -235,10 +348,8 @@ export default function FlashcardsPage() {
               <div
                 key={idx}
                 className={cn(
-                  "rounded-full transition-all",
-                  idx === currentIndex
-                    ? "w-4 h-2 bg-teal-500"
-                    : "w-2 h-2 bg-slate-200"
+                  "rounded-full transition-all duration-300",
+                  idx === currentIndex ? "w-4 h-2 bg-teal-500" : "w-2 h-2 bg-slate-200"
                 )}
               />
             );

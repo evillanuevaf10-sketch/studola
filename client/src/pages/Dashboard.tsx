@@ -58,7 +58,7 @@ export default function Dashboard() {
           <div className="mb-8">
             <button
               onClick={() => navigate(`/exam/${lastStudied.examSlug}/subject/${lastStudied.subjectSlug}/topic/${lastStudied.topicId}/flashcards`)}
-              className="w-full bg-gradient-to-r from-teal-500 to-cyan-600 rounded-2xl p-5 text-left group hover:from-teal-600 hover:to-cyan-700 transition-all shadow-md hover:shadow-lg"
+              className="w-full bg-gradient-to-r from-teal-500 to-cyan-600 rounded-2xl p-5 text-left group hover:from-teal-600 hover:to-cyan-700 transition-all shadow-md hover:shadow-lg animate-banner-pulse"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">

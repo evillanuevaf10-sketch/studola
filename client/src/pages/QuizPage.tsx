@@ -26,6 +26,7 @@ export default function QuizPage() {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [quizDone, setQuizDone] = useState(false);
   const [result, setResult] = useState<{ score: number; passed: boolean; xpGain: number; newBadges: string[] } | null>(null);
+  const [answerAnim, setAnswerAnim] = useState<"correct" | "wrong" | null>(null);
 
   const currentQuestion = questions?.[currentIndex];
   const totalQuestions = questions?.length || 0;
@@ -43,6 +44,9 @@ export default function QuizPage() {
     if (selectedOption) return;
     setSelectedOption(option);
     setShowExplanation(true);
+    const correct = option === currentQuestion?.correctOption;
+    setAnswerAnim(correct ? "correct" : "wrong");
+    setTimeout(() => setAnswerAnim(null), 600);
   };
 
   const handleNext = async () => {
@@ -69,6 +73,7 @@ export default function QuizPage() {
       setCurrentIndex((i) => i + 1);
       setSelectedOption(null);
       setShowExplanation(false);
+      setAnswerAnim(null);
     }
   };
 
@@ -79,6 +84,7 @@ export default function QuizPage() {
     setAnswers([]);
     setQuizDone(false);
     setResult(null);
+    setAnswerAnim(null);
   };
 
   if (isLoading) {
@@ -111,7 +117,7 @@ export default function QuizPage() {
       <AppLayout>
         <div className="container py-8 max-w-2xl mx-auto text-center">
           <div className={cn(
-            "w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 border-2",
+            "animate-bounce-in w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 border-2",
             passed ? "bg-teal-50 border-teal-300" : "bg-red-50 border-red-300"
           )}>
             {passed
@@ -252,6 +258,13 @@ export default function QuizPage() {
               else optionClass = "bg-white border-border text-muted-foreground opacity-50 cursor-default";
             }
 
+            // Animation: glow on correct, shake on wrong
+            const animClass = showResult && isCorrect && answerAnim === "correct"
+              ? "animate-quiz-correct"
+              : showResult && isSelected && !isCorrect && answerAnim === "wrong"
+              ? "animate-quiz-wrong"
+              : "";
+
             return (
               <button
                 key={label}
@@ -259,7 +272,8 @@ export default function QuizPage() {
                 onClick={() => handleSelect(label)}
                 className={cn(
                   "w-full rounded-xl border p-4 text-left transition-all flex items-start gap-3",
-                  optionClass
+                  optionClass,
+                  animClass
                 )}
               >
                 <span className={cn(

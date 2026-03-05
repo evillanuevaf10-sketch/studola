@@ -114,3 +114,13 @@
 
 ## Content Upload (mcat_weeks5_6_master.md)
 - [x] Parse and load all 9 topics × 100 flashcards + ~98 quiz questions (900 + 885 total) from mcat_weeks5_6_master.md
+
+## Emotional Design Improvements (Video Learnings)
+- [x] Confetti burst animation when all flashcards in a topic are completed
+- [x] Floating "+XP" number animation when earning XP
+- [x] Card glow + bounce on 'Got It' button click
+- [x] Smooth slide/fade transition between flashcards (no jarring jumps)
+- [x] Green glow + checkmark on correct quiz answer, red shake on wrong
+- [x] Subtle pulse/glow animation on the 'Continue where you left off' banner
+- [x] 'Keep going' auto-suggest next topic after completing a deck
+- [x] Variable bonus XP reward reveal after topic completion (surprise element)
