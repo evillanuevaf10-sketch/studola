@@ -14,20 +14,24 @@ const subjectIcons: Record<string, React.ElementType> = {
   cars:         FileText,
 };
 
-// Neon-tinted card styles for dark theme
-const subjectCardStyles: Record<string, { card: string; iconColor: string; glowColor: string }> = {
-  biology:      { card: "stat-card-green",  iconColor: "text-green-400",  glowColor: "#22c55e" },
-  biochemistry: { card: "stat-card-purple", iconColor: "text-purple-400", glowColor: "#a855f7" },
-  "gen-chem":   { card: "stat-card-purple", iconColor: "text-blue-400",   glowColor: "#3b82f6" },
-  "org-chem":   { card: "stat-card-orange", iconColor: "text-orange-400", glowColor: "#f97316" },
-  physics:      { card: "stat-card-orange", iconColor: "text-red-400",    glowColor: "#ef4444" },
-  "psych-soc":  { card: "stat-card-pink",   iconColor: "text-pink-400",   glowColor: "#ec4899" },
-  cars:         { card: "stat-card-purple", iconColor: "text-cyan-400",   glowColor: "#06b6d4" },
+const subjectCardStyles: Record<string, {
+  iconBg: string; iconColor: string;
+  progressFrom: string; progressTo: string;
+}> = {
+  biology:      { iconBg: "bg-emerald-100", iconColor: "text-emerald-600", progressFrom: "oklch(0.62 0.21 162)", progressTo: "oklch(0.68 0.20 148)" },
+  biochemistry: { iconBg: "bg-violet-100",  iconColor: "text-violet-600",  progressFrom: "oklch(0.54 0.22 295)", progressTo: "oklch(0.60 0.20 280)" },
+  "gen-chem":   { iconBg: "bg-blue-100",    iconColor: "text-blue-600",    progressFrom: "oklch(0.55 0.24 252)", progressTo: "oklch(0.50 0.22 268)" },
+  "org-chem":   { iconBg: "bg-orange-100",  iconColor: "text-orange-600",  progressFrom: "oklch(0.65 0.22 50)",  progressTo: "oklch(0.60 0.23 38)" },
+  physics:      { iconBg: "bg-red-100",     iconColor: "text-red-600",     progressFrom: "oklch(0.58 0.23 25)",  progressTo: "oklch(0.52 0.24 15)" },
+  "psych-soc":  { iconBg: "bg-pink-100",    iconColor: "text-pink-600",    progressFrom: "oklch(0.62 0.22 340)", progressTo: "oklch(0.58 0.24 325)" },
+  cars:         { iconBg: "bg-cyan-100",    iconColor: "text-cyan-700",    progressFrom: "oklch(0.55 0.18 210)", progressTo: "oklch(0.50 0.19 196)" },
 };
 
-const examConfig: Record<string, { label: string; gradient: string }> = {
-  mcat:  { label: "MCAT",            gradient: "gradient-text" },
-  step2: { label: "USMLE Step 2 CK", gradient: "gradient-text-green" },
+const defaultCardStyle = subjectCardStyles["biology"];
+
+const examConfig: Record<string, { gradient: string }> = {
+  mcat:  { gradient: "gradient-text" },
+  step2: { gradient: "gradient-text-green" },
 };
 
 export default function ExamPage() {
@@ -39,7 +43,6 @@ export default function ExamPage() {
 
   const cfg = examConfig[params.examSlug] ?? examConfig["mcat"];
 
-  // Build subject progress lookup
   const subjectProgressMap: Record<string, { total: number; passed: number }> = {};
   let totalTopics = 0;
   let totalPassed = 0;
@@ -54,98 +57,116 @@ export default function ExamPage() {
 
   return (
     <AppLayout>
-      <div className="container py-8">
+      <div className="container py-10 max-w-6xl">
+
+        {/* Back */}
         <button
           onClick={() => navigate("/dashboard")}
-          className="mb-6 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors font-semibold"
+          className="mb-8 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors font-semibold group"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Dashboard
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+          Back to Dashboard
         </button>
 
+        {/* Header */}
         {examLoading ? (
-          <div className="space-y-4 mb-8">
-            <Skeleton className="h-10 w-64 bg-secondary/60" />
+          <div className="space-y-4 mb-10">
+            <Skeleton className="h-12 w-64 bg-secondary/60" />
             <Skeleton className="h-5 w-96 bg-secondary/60" />
           </div>
         ) : (
-          <div className="mb-8">
-            <h1 className="text-3xl font-black text-foreground mb-2">
+          <div className="mb-10">
+            <h1 className="text-4xl font-display font-extrabold tracking-tight mb-2">
               <span className={cfg.gradient}>{exam?.name}</span>
             </h1>
-            <p className="text-muted-foreground max-w-2xl text-sm mb-6">{exam?.description}</p>
-            {/* Overall exam progress bar */}
+            <p className="text-muted-foreground max-w-2xl text-base leading-relaxed mb-8">{exam?.description}</p>
+
+            {/* Overall exam progress */}
             {totalTopics > 0 && (
-              <div className="bg-white border border-border rounded-2xl p-5 shadow-sm">
-                <div className="flex items-center justify-between mb-3">
+              <div
+                className="rounded-2xl border border-border/60 bg-card p-6"
+                style={{
+                  boxShadow: "0 0 0 1px oklch(0 0 0 / 0.03), 0 1px 2px oklch(0 0 0 / 0.06), 0 4px 20px oklch(0 0 0 / 0.05)",
+                }}
+              >
+                <div className="flex items-end justify-between mb-4">
                   <div>
-                    <span className="text-base font-bold text-foreground">Overall Progress</span>
-                    <span className="ml-2 text-sm text-muted-foreground">{exam?.name}</span>
+                    <h2 className="text-base font-bold text-foreground">Overall Progress</h2>
+                    <p className="text-sm text-muted-foreground mt-0.5">{totalPassed} of {totalTopics} topics passed</p>
                   </div>
-                  <div className="text-right">
-                    <span className="text-2xl font-black text-teal-600">{examPct}%</span>
-                    <p className="text-xs text-muted-foreground">{totalPassed} / {totalTopics} topics passed</p>
-                  </div>
+                  <span
+                    className="text-4xl font-display font-extrabold tracking-tight"
+                    style={{ color: "oklch(0.50 0.19 196)" }}
+                  >
+                    {examPct}%
+                  </span>
                 </div>
-                <div className="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+                <div className="w-full h-3 rounded-full bg-secondary overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-teal-500 to-cyan-500 transition-all duration-500"
-                    style={{ width: `${examPct}%` }}
+                    className="h-full rounded-full transition-all duration-700"
+                    style={{
+                      width: `${examPct}%`,
+                      background: "linear-gradient(90deg, oklch(0.50 0.19 196), oklch(0.55 0.24 252))",
+                      boxShadow: examPct > 0 ? "0 0 12px oklch(0.50 0.19 196 / 0.40)" : "none",
+                    }}
                   />
                 </div>
                 {examPct === 100 && (
-                  <p className="text-sm font-bold text-teal-600 mt-2 text-center">Exam complete! 🎉</p>
+                  <p className="text-sm font-bold mt-3 text-center" style={{ color: "oklch(0.50 0.19 196)" }}>
+                    Exam complete! 🎉
+                  </p>
                 )}
               </div>
             )}
           </div>
         )}
 
-        <h2 className="text-xl font-bold text-foreground mb-4">Subjects</h2>
+        {/* Subjects */}
+        <h2 className="text-xl font-display font-bold tracking-tight text-foreground mb-5">Subjects</h2>
         {subjectsLoading ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[...Array(7)].map((_, i) => (
-              <Skeleton key={i} className="h-36 rounded-2xl bg-secondary/60" />
+              <Skeleton key={i} className="h-44 rounded-2xl bg-secondary/60" />
             ))}
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {subjects?.map((subject) => {
               const Icon = subjectIcons[subject.slug] ?? BookOpen;
-              const style = subjectCardStyles[subject.slug] ?? subjectCardStyles["biology"];
+              const style = subjectCardStyles[subject.slug] ?? defaultCardStyle;
+              const prog = subjectProgressMap[subject.slug];
+              const pct = prog && prog.total > 0 ? Math.round((prog.passed / prog.total) * 100) : 0;
               return (
                 <button
                   key={subject.id}
                   onClick={() => navigate(`/exam/${params.examSlug}/subject/${subject.slug}`)}
-                  className={`glass-card-hover p-6 text-left group ${style.card}`}
+                  className="glass-card-hover rounded-2xl p-6 text-left group"
                 >
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-11 h-11 rounded-xl glass flex items-center justify-center">
-                      <Icon className={`w-5 h-5 ${style.iconColor}`} />
+                  <div className="flex items-center justify-between mb-5">
+                    <div className={`w-12 h-12 rounded-xl ${style.iconBg} flex items-center justify-center`}>
+                      <Icon className={`w-5.5 h-5.5 ${style.iconColor}`} />
                     </div>
-                    <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                    <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all" />
                   </div>
-                  <h3 className="font-bold text-foreground mb-1">{subject.name}</h3>
-                  <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{subject.description}</p>
-                  {/* Progress bar */}
-                  {(() => {
-                    const prog = subjectProgressMap[subject.slug];
-                    if (!prog || prog.total === 0) return null;
-                    const pct = Math.round((prog.passed / prog.total) * 100);
-                    return (
-                      <div>
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs text-muted-foreground">{prog.passed}/{prog.total} topics</span>
-                          <span className="text-xs font-bold text-foreground">{pct}%</span>
-                        </div>
-                        <div className="w-full h-2 bg-slate-200/40 rounded-full overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-teal-400 transition-all"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
+                  <h3 className="font-display font-bold text-foreground text-base tracking-tight mb-1.5">{subject.name}</h3>
+                  <p className="text-sm text-muted-foreground line-clamp-2 mb-4 leading-relaxed">{subject.description}</p>
+                  {prog && prog.total > 0 && (
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="text-xs text-muted-foreground font-medium">{prog.passed}/{prog.total} topics</span>
+                        <span className="text-xs font-bold text-foreground">{pct}%</span>
                       </div>
-                    );
-                  })()}
+                      <div className="w-full h-1.5 rounded-full bg-secondary overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{
+                            width: `${pct}%`,
+                            background: `linear-gradient(90deg, ${style.progressFrom}, ${style.progressTo})`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </button>
               );
             })}
