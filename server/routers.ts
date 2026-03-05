@@ -71,6 +71,7 @@ import {
   getPassageCompletionCountForSubject,
   recordPassageAttempt,
   getDailyChallengeStreak,
+  updateInstagramHandle,
 } from "./db";
 import { storagePut } from "./storage";
 
@@ -84,6 +85,14 @@ export const appRouter = router({
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
       return { success: true } as const;
     }),
+    updateInstagram: protectedProcedure
+      .input(z.object({ handle: z.string().max(64).nullable() }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) throw new Error("User not found");
+        await updateInstagramHandle(user.id, input.handle);
+        return { success: true };
+      }),
   }),
 
   // ─── Exams ──────────────────────────────────────────────────────────────────

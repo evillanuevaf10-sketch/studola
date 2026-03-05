@@ -1063,3 +1063,12 @@ export async function getPassageCompletionCountForSubject(userId: number, subjec
   }));
   return results;
 }
+
+// ─── Profile Social Links ─────────────────────────────────────────────────────
+export async function updateInstagramHandle(userId: number, handle: string | null) {
+  const db = await getDb();
+  if (!db) return;
+  // Strip leading @ if user typed it
+  const cleaned = handle ? handle.replace(/^@/, "").trim() : null;
+  await db.update(users).set({ instagramHandle: cleaned }).where(eq(users.id, userId));
+}

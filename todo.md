@@ -204,3 +204,10 @@
 - [x] Admin role-gating: only users with role=admin can access /admin (backend procedures + frontend nav)
 - [x] Passage retry: add Retry button on passage score summary to redo the same passage
 - [x] Daily Challenge streak badge: award special badge for completing Daily Challenge 7 days in a row
+
+## Instagram Profile Connect (Gen Z Feature)
+- [x] Add instagramHandle column to users table + DB migration
+- [x] Backend: updateProfile procedure to save instagramHandle
+- [x] Backend: auth.me returns instagramHandle
+- [x] ProfilePage: sleek Gen Z Instagram connect card (gradient border, IG icon, handle display + edit)
+- [x] Show IG handle as clickable link to instagram.com/handle on profile

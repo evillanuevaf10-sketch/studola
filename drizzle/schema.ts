@@ -29,6 +29,8 @@ export const users = mysqlTable("users", {
   weeklyXp: int("weeklyXp").default(0).notNull(),
   weeklyXpResetAt: timestamp("weeklyXpResetAt"),
   comboCount: int("comboCount").default(0).notNull(),
+  // Social links
+  instagramHandle: varchar("instagramHandle", { length: 64 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),

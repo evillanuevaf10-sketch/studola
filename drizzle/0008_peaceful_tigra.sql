@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `instagramHandle` varchar(64);

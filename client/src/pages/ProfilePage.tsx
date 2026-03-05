@@ -1,9 +1,11 @@
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Flame, Star, Trophy, Zap, CheckCircle, Lock, AlertTriangle, Target, Swords, FileText } from "lucide-react";
+import { Flame, Star, Trophy, Zap, CheckCircle, Lock, AlertTriangle, Target, Swords, FileText, ExternalLink, Pencil, X, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 function getBadgeEmoji(slug: string): string {
   if (slug.includes("streak")) return "🔥";
@@ -28,8 +30,31 @@ export default function ProfilePage() {
   const { data: weakTopics } = trpc.gamification.weakTopics.useQuery();
   const { data: myBattles } = trpc.battles.myBattles.useQuery();
   const { data: passageStats } = trpc.passages.stats.useQuery();
-
   const totalPassed = allProgress?.filter((p) => p.status === "passed").length || 0;
+
+  // Instagram handle state
+  const [igEditing, setIgEditing] = useState(false);
+  const [igInput, setIgInput] = useState("");
+  const updateInstagram = trpc.auth.updateInstagram.useMutation({
+    onSuccess: () => {
+      toast.success("Instagram connected!");
+      utils.auth.me.invalidate();
+      setIgEditing(false);
+    },
+    onError: (err) => toast.error(`Failed: ${err.message}`),
+  });
+  const handleIgSave = () => {
+    const cleaned = igInput.replace(/^@/, "").trim();
+    if (cleaned && !/^[a-zA-Z0-9._]{1,30}$/.test(cleaned)) {
+      toast.error("Invalid Instagram handle");
+      return;
+    }
+    updateInstagram.mutate({ handle: cleaned || null });
+  };
+  const handleIgEdit = () => {
+    setIgInput(user?.instagramHandle || "");
+    setIgEditing(true);
+  };
   const earnedBadgeIds = new Set(myBadges?.map((b) => b.badge.id) || []);
   const weeklyXp = stats?.weeklyXp ?? 0;
   const finishedBattles = myBattles?.filter((b) => b.status === "finished") ?? [];
@@ -94,6 +119,97 @@ export default function ProfilePage() {
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-sm font-bold">
               <Flame className="w-4 h-4" /> {stats?.streakDays || 0} day streak
             </div>
+          </div>
+        </div>
+
+        {/* ── Instagram Connect Card ── */}
+        <div className="relative mb-6 rounded-2xl overflow-hidden shadow-sm">
+          {/* Gradient border effect */}
+          <div className="absolute inset-0 rounded-2xl p-[2px] bg-gradient-to-r from-[#f09433] via-[#e6683c] via-[#dc2743] via-[#cc2366] to-[#bc1888]" />
+          <div className="relative bg-white rounded-[14px] p-5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                {/* IG gradient icon */}
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                  style={{ background: "linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)" }}>
+                  <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                  </svg>
+                </div>
+                <div>
+                  <p className="font-bold text-sm text-foreground">Instagram</p>
+                  {user?.instagramHandle ? (
+                    <a
+                      href={`https://instagram.com/${user.instagramHandle}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-semibold text-transparent bg-clip-text flex items-center gap-1 hover:opacity-80 transition-opacity"
+                      style={{ backgroundImage: "linear-gradient(90deg, #e6683c, #cc2366)" }}
+                    >
+                      @{user.instagramHandle}
+                      <ExternalLink className="w-3 h-3 text-pink-500" />
+                    </a>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">Connect your Instagram</p>
+                  )}
+                </div>
+              </div>
+              {!igEditing && (
+                <button
+                  onClick={handleIgEdit}
+                  className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-pink-200 text-pink-600 hover:bg-pink-50 transition-colors"
+                >
+                  <Pencil className="w-3 h-3" />
+                  {user?.instagramHandle ? "Edit" : "Connect"}
+                </button>
+              )}
+            </div>
+
+            {/* Edit mode */}
+            {igEditing && (
+              <div className="mt-4 flex items-center gap-2">
+                <div className="relative flex-1">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-semibold">@</span>
+                  <input
+                    type="text"
+                    value={igInput}
+                    onChange={(e) => setIgInput(e.target.value.replace(/^@/, ""))}
+                    onKeyDown={(e) => { if (e.key === "Enter") handleIgSave(); if (e.key === "Escape") setIgEditing(false); }}
+                    placeholder="yourhandle"
+                    maxLength={30}
+                    autoFocus
+                    className="w-full pl-7 pr-3 py-2 rounded-xl border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-pink-50/40"
+                  />
+                </div>
+                <button
+                  onClick={handleIgSave}
+                  disabled={updateInstagram.isPending}
+                  className="w-9 h-9 rounded-xl flex items-center justify-center bg-gradient-to-br from-[#e6683c] to-[#cc2366] text-white hover:opacity-90 transition-opacity disabled:opacity-50 flex-shrink-0"
+                >
+                  {updateInstagram.isPending ? (
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <Check className="w-4 h-4" />
+                  )}
+                </button>
+                <button
+                  onClick={() => setIgEditing(false)}
+                  className="w-9 h-9 rounded-xl flex items-center justify-center border border-border text-muted-foreground hover:bg-slate-100 transition-colors flex-shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+
+            {/* Disconnect option */}
+            {user?.instagramHandle && !igEditing && (
+              <button
+                onClick={() => updateInstagram.mutate({ handle: null })}
+                className="mt-3 text-xs text-muted-foreground hover:text-red-500 transition-colors underline underline-offset-2"
+              >
+                Disconnect
+              </button>
+            )}
           </div>
         </div>
 
