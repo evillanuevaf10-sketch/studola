@@ -72,6 +72,16 @@ export default function AdminPage() {
     onError: (err) => toast.error(err.message),
   });
 
+  const [isTagging, setIsTagging] = useState(false);
+  const autoTagDifficulty = trpc.adminQuestions.autoTagDifficulty.useMutation({
+    onSuccess: (res) => {
+      toast.success(`Auto-tagged ${res.tagged} of ${res.total} questions with AI difficulty`);
+      utils.adminQuestions.list.invalidate();
+      setIsTagging(false);
+    },
+    onError: (err) => { toast.error(err.message); setIsTagging(false); },
+  });
+
   const startEditQ = (q: NonNullable<typeof topicQuestions>[number]) => {
     setEditingQuestion(q);
     setEditForm({ question: q.question, optionA: q.optionA, optionB: q.optionB, optionC: q.optionC, optionD: q.optionD, correctOption: q.correctOption, explanation: q.explanation ?? "" });
@@ -407,7 +417,20 @@ export default function AdminPage() {
             {topicQuestions && topicQuestions.length === 0 && <p className="text-sm text-muted-foreground">No questions found for this topic.</p>}
             {topicQuestions && topicQuestions.length > 0 && (
               <div className="space-y-3">
-                <p className="text-xs text-muted-foreground">{topicQuestions.length} questions</p>
+                <div className="flex items-center justify-between">
+                  <p className="text-xs text-muted-foreground">{topicQuestions.length} questions</p>
+                  <button
+                    onClick={() => { setIsTagging(true); autoTagDifficulty.mutate({ topicId: selectedQTopicId }); }}
+                    disabled={isTagging || autoTagDifficulty.isPending}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isTagging ? (
+                      <><span className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin" />Tagging…</>
+                    ) : (
+                      <><Zap className="w-3 h-3" />AI Auto-Tag Difficulty</>
+                    )}
+                  </button>
+                </div>
                 {topicQuestions.map((q: { id: number; question: string; optionA: string; optionB: string; optionC: string; optionD: string; correctOption: "A"|"B"|"C"|"D"; explanation: string | null }) => (
                   <div key={q.id} className="border border-border rounded-xl p-4 bg-slate-50">
                     {editingQuestion?.id === q.id ? (

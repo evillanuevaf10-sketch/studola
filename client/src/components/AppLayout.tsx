@@ -6,10 +6,12 @@ import {
   Brain, BookOpen, LayoutDashboard, Trophy, User, MessageSquare,
   Flame, Star, LogOut, Menu, X, ChevronRight, ChevronDown,
   Swords, ShieldCheck, Users, Rss, Dices, HelpCircle, Sparkles,
-  CalendarDays, ClipboardList, Calendar, Heart, TrendingUp, Lightbulb
+  CalendarDays, ClipboardList, Calendar, Heart, TrendingUp, Lightbulb,
+  Moon, Sun
 } from "lucide-react";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
+import { useTheme } from "@/contexts/ThemeContext";
 
 // ─── Nav structure ────────────────────────────────────────────────────────────
 interface NavItem {
@@ -214,6 +216,7 @@ function MobileGroup({
 // ─── Main Layout ──────────────────────────────────────────────────────────────
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [location, navigate] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { data: stats } = trpc.gamification.stats.useQuery(undefined, { enabled: isAuthenticated });
@@ -283,6 +286,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <span className="text-xs text-teal-600">Lv.{level}</span>
             </div>
 
+            {/* Theme toggle */}
+            <button
+              onClick={() => toggleTheme?.()}
+              className="hidden sm:flex items-center justify-center w-8 h-8 rounded-full hover:bg-secondary/60 transition-colors text-muted-foreground"
+              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            >
+              {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
             {/* Avatar dropdown */}
             <div className="relative group hidden md:block">
               <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center cursor-pointer text-white font-bold text-sm">
@@ -299,6 +310,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 >
                   <User className="w-4 h-4" />
                   Profile
+                </button>
+                <button
+                  onClick={() => toggleTheme?.()}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-slate-100 transition-colors"
+                >
+                  {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                  {theme === "dark" ? "Light mode" : "Dark mode"}
                 </button>
                 <button
                   onClick={() => logout()}
@@ -366,7 +384,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               />
             ))}
 
-            <div className="mt-2 pt-2 border-t border-border/40">
+            <div className="mt-2 pt-2 border-t border-border/40 space-y-1">
+              <button
+                onClick={() => toggleTheme?.()}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
+              >
+                {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                {theme === "dark" ? "Light mode" : "Dark mode"}
+              </button>
               <button
                 onClick={() => logout()}
                 className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-destructive hover:bg-destructive/10 transition-colors"

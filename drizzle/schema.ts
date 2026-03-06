@@ -53,6 +53,9 @@ export const users = mysqlTable("users", {
   goalScore: int("goalScore"),
   myWhy: text("myWhy"),
   onboardingCompleted: boolean("onboardingCompleted").default(false).notNull(),
+  // Notification tracking
+  srsNotifSentAt: timestamp("srsNotifSentAt"),
+  examAlertSentAt: timestamp("examAlertSentAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),

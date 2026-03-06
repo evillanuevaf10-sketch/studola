@@ -1901,6 +1901,7 @@ export async function updateQuestion(id: number, data: {
   optionD?: string;
   correctOption?: "A" | "B" | "C" | "D";
   explanation?: string;
+  difficulty?: "easy" | "medium" | "hard";
 }) {
   const db = await getDb();
   if (!db) return;
@@ -1912,6 +1913,7 @@ export async function updateQuestion(id: number, data: {
   if (data.optionD !== undefined) update.optionD = data.optionD;
   if (data.correctOption !== undefined) update.correctOption = data.correctOption;
   if (data.explanation !== undefined) update.explanation = data.explanation;
+  if (data.difficulty !== undefined) update.difficulty = data.difficulty;
   if (Object.keys(update).length === 0) return;
   await db.update(quizQuestions).set(update).where(eq(quizQuestions.id, id));
 }
@@ -5035,4 +5037,67 @@ export async function getFeynmanHistory(userId: number, topicId: number) {
     .where(and(eq(feynmanAttempts.userId, userId), eq(feynmanAttempts.topicId, topicId)))
     .orderBy(desc(feynmanAttempts.createdAt))
     .limit(5);
+}
+
+// ─── Feynman Leaderboard ──────────────────────────────────────────────────────
+export async function getFeynmanLeaderboard(limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  const rows = await db
+    .select({
+      userId: feynmanAttempts.userId,
+      name: users.name,
+      attempts: sql<number>`COUNT(*)`,
+      avgScore: sql<number>`ROUND(AVG(${feynmanAttempts.aiScore}), 1)`,
+      totalXp: sql<number>`SUM(${feynmanAttempts.xpAwarded})`,
+      bestScore: sql<number>`MAX(${feynmanAttempts.aiScore})`,
+    })
+    .from(feynmanAttempts)
+    .innerJoin(users, eq(feynmanAttempts.userId, users.id))
+    .groupBy(feynmanAttempts.userId, users.name)
+    .orderBy(desc(sql`AVG(${feynmanAttempts.aiScore})`), desc(sql`COUNT(*)`))
+    .limit(limit);
+  return rows;
+}
+
+// ─── Notification Helpers ─────────────────────────────────────────────────────
+/** Returns true if the user has ≥10 due SRS cards and hasn't been notified today. */
+export async function checkSrsNotification(userId: number): Promise<{ shouldNotify: boolean; dueCount: number }> {
+  const db = await getDb();
+  if (!db) return { shouldNotify: false, dueCount: 0 };
+  const dueCount = await getDueCount(userId);
+  if (dueCount < 10) return { shouldNotify: false, dueCount };
+  const [row] = await db.select({ srsNotifSentAt: users.srsNotifSentAt }).from(users).where(eq(users.id, userId));
+  if (!row) return { shouldNotify: false, dueCount };
+  const lastSent = row.srsNotifSentAt;
+  const today = new Date().toISOString().split("T")[0];
+  if (lastSent && lastSent.toISOString().split("T")[0] === today) return { shouldNotify: false, dueCount };
+  return { shouldNotify: true, dueCount };
+}
+
+export async function markSrsNotifSent(userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set({ srsNotifSentAt: new Date() }).where(eq(users.id, userId));
+}
+
+/** Returns days until exam and whether to alert (within 7 days, not yet alerted today). */
+export async function checkExamAlert(userId: number): Promise<{ shouldAlert: boolean; daysLeft: number | null; examDate: string | null }> {
+  const db = await getDb();
+  if (!db) return { shouldAlert: false, daysLeft: null, examDate: null };
+  const [row] = await db.select({ examDate: users.examDate, examAlertSentAt: users.examAlertSentAt }).from(users).where(eq(users.id, userId));
+  if (!row?.examDate) return { shouldAlert: false, daysLeft: null, examDate: null };
+  const exam = new Date(row.examDate);
+  const now = new Date();
+  const daysLeft = Math.ceil((exam.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  if (daysLeft < 0 || daysLeft > 30) return { shouldAlert: false, daysLeft, examDate: row.examDate };
+  const today = now.toISOString().split("T")[0];
+  if (row.examAlertSentAt && row.examAlertSentAt.toISOString().split("T")[0] === today) return { shouldAlert: false, daysLeft, examDate: row.examDate };
+  return { shouldAlert: true, daysLeft, examDate: row.examDate };
+}
+
+export async function markExamAlertSent(userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set({ examAlertSentAt: new Date() }).where(eq(users.id, userId));
 }

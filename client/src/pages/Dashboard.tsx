@@ -618,6 +618,30 @@ export default function Dashboard() {
   const { data: scorePrediction } = trpc.scorePrediction.get.useQuery();
   const { data: scoreHistory } = trpc.scorePrediction.history.useQuery();
   const { data: myWhyData } = trpc.myWhy.get.useQuery();
+  const checkNotifications = trpc.notifications.checkAndSend.useMutation();
+
+  useEffect(() => {
+    // Check SRS and exam notifications once on mount (rate-limited server-side to once/day)
+    checkNotifications.mutate(undefined, {
+      onSuccess: (result) => {
+        if (result.srs && result.dueCount >= 10) {
+          toast.info(`🧠 You have ${result.dueCount} flashcards due for review!`, {
+            description: "Keep your streak going — review them now.",
+            action: { label: "Review", onClick: () => navigate("/exam/mcat") },
+            duration: 8000,
+          });
+        }
+        if (result.exam && result.daysLeft !== null && result.daysLeft <= 30) {
+          const urgency = result.daysLeft <= 7 ? "🚨" : result.daysLeft <= 14 ? "⏰" : "📅";
+          toast.warning(`${urgency} Exam in ${result.daysLeft} day${result.daysLeft !== 1 ? "s" : ""}!`, {
+            description: result.daysLeft <= 7 ? "Final stretch — every session counts." : "Stay consistent with your study plan.",
+            duration: 10000,
+          });
+        }
+      },
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [showChallenge, setShowChallenge] = useState(false);
   const [showDrill, setShowDrill] = useState(false);

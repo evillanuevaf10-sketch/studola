@@ -7,7 +7,7 @@ import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
-type Tab = "weekly" | "alltime" | "friends" | "groups";
+type Tab = "weekly" | "alltime" | "friends" | "groups" | "feynman";
 
 function getTier(xp: number): { name: string; color: string; bg: string; border: string } {
   if (xp >= 5000) return { name: "Diamond", color: "text-cyan-500", bg: "bg-cyan-50", border: "border-cyan-300" };
@@ -32,6 +32,7 @@ export default function LeaderboardPage() {
   }, [searchInput]);
 
   const { data: allTime, isLoading: loadingAll } = trpc.gamification.leaderboard.useQuery(undefined, { staleTime: 0 });
+  const { data: feynmanLb, isLoading: loadingFeynman } = trpc.gamification.feynmanLeaderboard.useQuery(undefined, { enabled: tab === "feynman" });
   const { data: groupsLb, isLoading: loadingGroups } = trpc.groupsLeaderboard.list.useQuery(
     undefined,
     { enabled: tab === "groups" }
@@ -209,6 +210,16 @@ export default function LeaderboardPage() {
           >
             <span className="inline mr-1 text-base leading-none">🏆</span>
             Groups
+          </button>
+          <button
+            onClick={() => setTab("feynman")}
+            className={cn(
+              "flex-1 py-2 rounded-lg text-sm font-semibold transition-all",
+              tab === "feynman" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <span className="inline mr-1 text-base leading-none">🧠</span>
+            Feynman
           </button>
         </div>
         )}
@@ -404,6 +415,48 @@ export default function LeaderboardPage() {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+        {/* Feynman Leaderboard Tab */}
+        {!isSearching && tab === "feynman" && (
+          <div className="space-y-3">
+            <p className="text-xs text-muted-foreground text-center mb-4">Ranked by average AI score across all Feynman teaching attempts</p>
+            {loadingFeynman ? (
+              <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-teal-400 border-t-transparent rounded-full animate-spin" /></div>
+            ) : (!feynmanLb || feynmanLb.length === 0) ? (
+              <div className="text-center py-16 text-muted-foreground bg-white border border-dashed border-border rounded-2xl">
+                <span className="text-5xl block mb-3">🧠</span>
+                <p className="font-semibold text-foreground mb-1">No Feynman attempts yet</p>
+                <p className="text-sm mb-4">Use Feynman Mode to teach concepts back and earn a score.</p>
+                <button
+                  onClick={() => navigate("/feynman-home")}
+                  className="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors"
+                >
+                  Try Feynman Mode
+                </button>
+              </div>
+            ) : feynmanLb.map((entry, idx) => {
+              const isCurrentUser = user && entry.name === user.name;
+              return (
+                <div key={entry.userId} className={cn(
+                  "flex items-center gap-3 p-4 rounded-2xl border transition-all",
+                  isCurrentUser ? "bg-teal-50 border-teal-300 ring-1 ring-teal-400" :
+                  idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-white border-border"
+                )}>
+                  <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black",
+                    idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"
+                  )}>{idx + 1}</div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-bold text-sm text-foreground truncate">{entry.name}{isCurrentUser && <span className="ml-1.5 text-xs text-teal-600 font-semibold">(you)</span>}</p>
+                    <p className="text-xs text-muted-foreground">{Number(entry.attempts)} attempt{Number(entry.attempts) !== 1 ? "s" : ""} · Best: {entry.bestScore ?? "—"}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-black text-sm text-teal-600">{entry.avgScore ?? "—"}<span className="text-xs font-normal text-muted-foreground ml-0.5">/100</span></p>
+                    <p className="text-xs text-muted-foreground">{Number(entry.totalXp)} XP</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

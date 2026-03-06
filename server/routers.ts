@@ -276,6 +276,11 @@ import {
   getRoomTimerState,
   saveFeynmanAttempt,
   getFeynmanHistory,
+  getFeynmanLeaderboard,
+  checkSrsNotification,
+  markSrsNotifSent,
+  checkExamAlert,
+  markExamAlertSent,
 } from "./db";
 import { storagePut } from "./storage";
 export const appRouter = router({
@@ -646,6 +651,9 @@ export const appRouter = router({
       const user = await getUserByOpenId(ctx.user.openId);
       if (!user) return [];
       return getWeakTopics(user.id, 5);
+    }),
+    feynmanLeaderboard: publicProcedure.query(async () => {
+      return getFeynmanLeaderboard(50);
     }),
   }),
 
@@ -1795,6 +1803,32 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         if (!me || me.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
         return bulkImportFromCSV(input.rows);
       }),
+    autoTagDifficulty: protectedProcedure
+      .input(z.object({ topicId: z.number().optional() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me || me.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        const questions = await getQuestionsForAdmin(input.topicId, undefined, 200, 0);
+        let tagged = 0;
+        for (const q of questions) {
+          const prompt = `You are an MCAT/USMLE question difficulty classifier. Classify the following question as exactly one of: easy, medium, hard. Return ONLY valid JSON: {"difficulty": "easy" | "medium" | "hard"}\n\nQuestion: ${q.question}\nOptions: A) ${q.optionA} B) ${q.optionB} C) ${q.optionC} D) ${q.optionD}\nCorrect: ${q.correctOption}\nExplanation: ${q.explanation ?? ""}\n\nCriteria: easy = recall/definition, medium = application/analysis, hard = multi-step reasoning/synthesis`;
+          try {
+            const response = await invokeLLM({
+              messages: [{ role: "user", content: prompt }],
+              response_format: { type: "json_schema", json_schema: { name: "difficulty_tag", strict: true, schema: { type: "object", properties: { difficulty: { type: "string", enum: ["easy", "medium", "hard"] } }, required: ["difficulty"], additionalProperties: false } } },
+            });
+            const raw = response.choices?.[0]?.message?.content;
+            if (typeof raw === "string") {
+              const parsed = JSON.parse(raw) as { difficulty: "easy" | "medium" | "hard" };
+              if (["easy", "medium", "hard"].includes(parsed.difficulty)) {
+                await updateQuestion(q.id, { difficulty: parsed.difficulty });
+                tagged++;
+              }
+            }
+          } catch { /* skip on LLM error */ }
+        }
+        return { tagged, total: questions.length };
+      }),
   }),
   // ── Social Feed ───────────────────────────────────────────────────────────────
   feed: router({
@@ -2819,6 +2853,31 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const content = response.choices?.[0]?.message?.content ?? "Unable to generate explanation.";
         return { explanation: content };
       }),
+  }),
+  // ─── Notifications ──────────────────────────────────────────────────────────
+  notifications: router({
+    checkAndSend: protectedProcedure.mutation(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return { srs: false, exam: false, dueCount: 0, daysLeft: null as number | null };
+      const srsResult = await checkSrsNotification(user.id);
+      const examResult = await checkExamAlert(user.id);
+      const results = { srs: false, exam: false, dueCount: srsResult.dueCount, daysLeft: examResult.daysLeft };
+      if (srsResult.shouldNotify) {
+        await markSrsNotifSent(user.id);
+        results.srs = true;
+      }
+      if (examResult.shouldAlert) {
+        await markExamAlertSent(user.id);
+        results.exam = true;
+      }
+      return results;
+    }),
+    checkStatus: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return { dueCount: 0, daysLeft: null, examDate: null };
+      const [srs, exam] = await Promise.all([checkSrsNotification(user.id), checkExamAlert(user.id)]);
+      return { dueCount: srs.dueCount, daysLeft: exam.daysLeft, examDate: exam.examDate };
+    }),
   }),
 });
 export type AppRouter = typeof appRouter;

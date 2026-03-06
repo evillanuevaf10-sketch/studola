@@ -897,3 +897,10 @@
 - [x] LineChart added to ScorePredictorPage using recharts
 - [x] X-axis: date, Y-axis: predicted composite score
 - [x] Shows empty state when < 2 data points with CTA to take a practice exam
+
+## Batch: Four New Features (Mar 2026)
+- [x] Dark/Light theme toggle in AppLayout nav (Moon/Sun icon)
+- [x] Feynman leaderboard tab on LeaderboardPage
+- [x] SRS and exam countdown notifications (toast on Dashboard mount)
+- [x] LLM auto-tagger for question difficulty in AdminPage
+- [x] vitest: server/four-new-features.test.ts (9 tests passing)
