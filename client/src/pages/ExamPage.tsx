@@ -3,6 +3,7 @@ import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
 import { ChevronRight, ArrowLeft, BookOpen, FlaskConical, Atom, Microscope, Zap, Brain, FileText } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 const subjectIcons: Record<string, React.ElementType> = {
   biology:      Microscope,
@@ -75,6 +76,7 @@ export default function ExamPage() {
     );
   }
 
+  usePageTitle("Exam");
   return (
     <AppLayout>
       <div className="container py-8">

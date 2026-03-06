@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function TopicPage() {
   const params = useParams<{ examSlug: string; subjectSlug: string; topicId: string }>();
@@ -29,6 +30,7 @@ export default function TopicPage() {
 
   const basePath = `/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}`;
 
+  usePageTitle("Topic");
   return (
     <AppLayout>
       <div className="container py-8">

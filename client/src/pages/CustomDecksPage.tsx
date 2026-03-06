@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, ChevronLeft, ChevronRight, RotateCcw, Check } from "lucide-react";
 import { toast } from "sonner";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type DeckCard = {
@@ -64,6 +65,7 @@ function StudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () => void 
     );
   }
 
+  usePageTitle("Custom Decks");
   return (
     <div className="fixed inset-0 z-50 bg-background flex flex-col">
       {/* Header */}

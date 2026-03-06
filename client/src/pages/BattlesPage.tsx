@@ -9,6 +9,7 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Swords, Trophy, Clock, Zap, Copy, Users, ChevronRight, ArrowLeft, CheckCircle, XCircle, Timer, Share2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 type BattleView = "lobby" | "create" | "waiting" | "battle" | "result";
 
@@ -747,6 +748,7 @@ function TopicPicker({ selectedTopicId, onSelect }: { selectedTopicId: number | 
     { enabled: !!selectedSubjectSlug && !!selectedExamSlug }
   );
 
+  usePageTitle("Study Battles");
   return (
     <div className="space-y-3">
       {exams && (

@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ThumbsUp, ThumbsDown, PlusCircle, CheckCircle, Clock, XCircle, Send } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/_core/hooks/useAuth";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 type CorrectOption = "A" | "B" | "C" | "D";
 
@@ -51,6 +52,7 @@ function SubmitForm({ onSuccess }: { onSuccess: () => void }) {
     submit.mutate({ topicId, ...form });
   };
 
+  usePageTitle("Community Questions");
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 function getBadgeEmoji(slug: string): string {
   if (slug.includes("streak")) return "🔥";
@@ -228,6 +229,7 @@ export default function ProfilePage() {
     </div>
   );
 
+  usePageTitle("My Profile");
   return (
     <AppLayout>
       <div className="container py-8 max-w-3xl mx-auto">

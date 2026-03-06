@@ -5,6 +5,7 @@ import { Flame, Star, Zap, Trophy, ExternalLink, ArrowLeft, Share2, Check, UserP
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { toast } from "sonner";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 function getBadgeEmoji(slug: string): string {
   if (slug.includes("streak")) return "🔥";
@@ -125,6 +126,7 @@ export default function PublicProfilePage() {
   const isFollowing = profile.isFollowing;
   const isMutual = profile.isMutual;
 
+  usePageTitle("Profile");
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50/30">
       {/* Top bar */}

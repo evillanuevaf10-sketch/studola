@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { playGotIt, playStillLearning, playDeckComplete, playCardFlip } from "@/lib/sounds";
 import { toast } from "sonner";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 // ─── Confetti Burst ──────────────────────────────────────────────────────────
 const CONFETTI_COLORS = [
@@ -28,6 +29,7 @@ function ConfettiBurst({ active }: { active: boolean }) {
     delay: `${(Math.random() * 0.5).toFixed(2)}s`,
     size: `${6 + Math.random() * 6}px`,
   }));
+  usePageTitle("Flashcards");
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-xl z-20">
       {pieces.map((p) => (

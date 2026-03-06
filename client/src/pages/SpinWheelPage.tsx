@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Zap, CheckCircle, XCircle, Trophy, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 type Phase = "idle" | "spinning" | "quiz" | "result";
 
@@ -102,6 +103,7 @@ export default function SpinWheelPage() {
     );
   }
 
+  usePageTitle("Spin the Wheel");
   return (
     <AppLayout>
       <div className="max-w-lg mx-auto px-4 py-8">

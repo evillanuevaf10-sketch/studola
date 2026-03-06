@@ -29,6 +29,7 @@ import {
   BookOpen,
   GitCompare,
 } from "lucide-react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 const SECTION_COLORS: Record<string, string> = {
   CP: "bg-blue-500/20 text-blue-400 border-blue-500/30",
@@ -112,6 +113,7 @@ export default function PracticeExamsPage() {
     PS: t.PS,
   })) ?? [];
 
+  usePageTitle("Practice Exams");
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}

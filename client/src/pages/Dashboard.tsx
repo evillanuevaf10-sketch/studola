@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, Area, AreaChart } from "recharts";
 import { useEffect, useMemo } from "react";
 import { playQuizCorrect, playQuizWrong } from "@/lib/sounds";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 // ─── Daily Challenge Modal ────────────────────────────────────────────────────
 function DailyChallengeModal({ onClose }: { onClose: () => void }) {
@@ -66,6 +67,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
   const optionLabels = ["A", "B", "C", "D"] as const;
   const optionKeys = ["optionA", "optionB", "optionC", "optionD"] as const;
 
+  usePageTitle("Dashboard");
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
       <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden max-h-[90vh] flex flex-col">

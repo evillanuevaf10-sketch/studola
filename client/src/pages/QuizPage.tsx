@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { playQuizCorrect, playQuizWrong, playDeckComplete } from "@/lib/sounds";
 import confetti from "canvas-confetti";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 type Answer = { questionId: number; selected: string; correct: boolean };
 type QuizMode = "normal" | "timed" | "review";
@@ -19,6 +20,7 @@ const TIMED_SECONDS = 90;
 function TimerBar({ seconds, total }: { seconds: number; total: number }) {
   const pct = (seconds / total) * 100;
   const color = pct > 50 ? "bg-teal-500" : pct > 25 ? "bg-amber-500" : "bg-red-500";
+  usePageTitle("Quiz");
   return (
     <div className="flex items-center gap-2 mb-3">
       <Timer className={cn("w-4 h-4 shrink-0", pct <= 25 ? "text-red-500 animate-pulse" : "text-muted-foreground")} />

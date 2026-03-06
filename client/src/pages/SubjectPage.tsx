@@ -5,6 +5,7 @@ import { ArrowLeft, Lock, CheckCircle, PlayCircle, Star, Swords, Trophy, Crown, 
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function SubjectPage() {
   const params = useParams<{ examSlug: string; subjectSlug: string }>();
@@ -35,6 +36,7 @@ export default function SubjectPage() {
   const totalCount = topics?.length || 0;
   const progressPct = totalCount > 0 ? (passedCount / totalCount) * 100 : 0;
 
+  usePageTitle("Subject");
   return (
     <AppLayout>
       <div className="container py-8 max-w-3xl mx-auto">

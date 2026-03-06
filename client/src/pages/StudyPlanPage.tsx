@@ -19,6 +19,7 @@ import {
   RefreshCw,
   X,
 } from "lucide-react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLocation } from "wouter";
 import {
   DndContext,
@@ -104,6 +105,7 @@ function DraggableTask({
     ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`, zIndex: 50 }
     : undefined;
 
+  usePageTitle("Study Plan");
   return (
     <div
       ref={setNodeRef}

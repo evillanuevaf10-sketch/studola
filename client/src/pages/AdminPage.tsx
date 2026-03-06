@@ -8,6 +8,7 @@ import { useState, useRef } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function AdminPage() {
   const { user, isAuthenticated } = useAuth();
@@ -196,6 +197,7 @@ export default function AdminPage() {
     );
   }
 
+  usePageTitle("Admin Panel");
   return (
     <AppLayout>
       <div className="container py-8 max-w-4xl mx-auto space-y-6">

@@ -5,6 +5,7 @@ import { Send, Bot, User, Loader2, MessageSquare, Brain, Zap, AlertTriangle, Spa
 import { Button } from "@/components/ui/button";
 import { Streamdown } from "streamdown";
 import { cn } from "@/lib/utils";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 const QUICK_PROMPTS = [
   { label: "Explain ACE inhibitors", icon: "💊" },
@@ -68,6 +69,7 @@ export default function ChatPage() {
     }
   };
 
+  usePageTitle("AI Tutor");
   return (
     <AppLayout>
       <div className="flex flex-col h-[calc(100vh-3.5rem)]">

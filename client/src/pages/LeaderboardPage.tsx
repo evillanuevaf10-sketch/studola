@@ -5,6 +5,7 @@ import { Trophy, Flame, Star, Medal, Zap, Swords, Search, X, PartyPopper, Crown 
 import { cn } from "@/lib/utils";
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 type Tab = "weekly" | "alltime" | "friends" | "groups";
 
@@ -76,6 +77,7 @@ export default function LeaderboardPage() {
     "bg-orange-50 border border-orange-300",
   ];
 
+  usePageTitle("Leaderboard");
   return (
     <AppLayout>
       {/* Monthly Ceremony Modal */}

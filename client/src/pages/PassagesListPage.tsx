@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 const DIFFICULTY_CONFIG = {
   easy: { label: "Easy", color: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30", bar: "bg-emerald-500" },
@@ -34,6 +35,7 @@ export default function PassagesListPage() {
   const completedCount = passages?.filter((p) => p.completion !== null).length ?? 0;
   const totalCount = passages?.length ?? 0;
 
+  usePageTitle("CARS Passages");
   return (
     <AppLayout>
       <div className="container py-8 max-w-3xl mx-auto">

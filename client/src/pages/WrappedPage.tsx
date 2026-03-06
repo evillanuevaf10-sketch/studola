@@ -10,6 +10,7 @@ import {
   TrendingUp, Calendar, Star, Zap, BarChart3, RefreshCw
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function WrappedPage() {
   const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
@@ -41,6 +42,7 @@ export default function WrappedPage() {
     { icon: <Target className="w-5 h-5" />, label: "Total Battles", value: wrapped.totalBattles ?? 0, color: "text-green-600 bg-green-50" },
   ] : [];
 
+  usePageTitle("My Year in Review");
   return (
     <AppLayout>
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-8">

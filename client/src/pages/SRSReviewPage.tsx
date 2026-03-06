@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { playGotIt, playStillLearning, playCardFlip, playDeckComplete } from "@/lib/sounds";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 // ─── Quality Button ───────────────────────────────────────────────────────────
 interface QualityButtonProps {
@@ -20,6 +21,7 @@ interface QualityButtonProps {
   onClick: () => void;
 }
 function QualityButton({ label, sublabel, color, onClick }: QualityButtonProps) {
+  usePageTitle("Due for Review");
   return (
     <button
       onClick={onClick}

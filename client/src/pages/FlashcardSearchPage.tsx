@@ -4,6 +4,7 @@ import { useState, useDeferredValue } from "react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search, BookOpen } from "lucide-react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function FlashcardSearchPage() {
   const [query, setQuery] = useState("");
@@ -16,6 +17,7 @@ export default function FlashcardSearchPage() {
 
   const [flippedId, setFlippedId] = useState<number | null>(null);
 
+  usePageTitle("Search Flashcards");
   return (
     <AppLayout>
       <div className="container py-6 max-w-3xl">

@@ -753,3 +753,9 @@
 - [x] ProfilePage passages/battles grid-cols-3 - reduced padding and font size on mobile
 - [x] LeaderboardPage tier legend grid-cols-4 - changed to grid-cols-2 sm:grid-cols-4
 - [x] AppLayout mobile drawer - already has hamburger menu and full mobile nav
+
+## Phase 5 — Page Titles (Completed Mar 2026)
+- [x] Created usePageTitle hook at client/src/hooks/usePageTitle.ts
+- [x] Added page titles to all 32 pages (Dashboard, Flashcards, Quiz, Practice Exams, etc.)
+- [x] Landing page uses raw title: "MedPass — Ace the MCAT"
+- [x] All other pages append " · MedPass" suffix automatically

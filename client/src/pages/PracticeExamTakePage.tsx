@@ -19,6 +19,7 @@ import {
   Pause,
   Play,
 } from "lucide-react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface Choice { A: string; B: string; C: string; D: string }
@@ -89,6 +90,7 @@ function SectionBreakScreen({
   nextSectionName: string;
   onContinue: () => void;
 }) {
+  usePageTitle("Practice Exam");
   return (
     <div className="min-h-screen bg-background flex items-center justify-center">
       <div className="max-w-md w-full mx-4 text-center space-y-6">

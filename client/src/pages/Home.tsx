@@ -3,6 +3,7 @@ import { getLoginUrl } from "@/const";
 import { BookOpen, Brain, CheckCircle, ChevronRight, Flame, Star, TrendingUp, Zap, Swords, ClipboardList, BarChart3 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 // ─── Intersection Observer hook for scroll animations ─────────────────────────
 function useFadeIn(threshold = 0.15) {
@@ -140,6 +141,7 @@ export default function Home() {
   const featuresRef = useFadeIn();
   const ctaRef = useFadeIn();
 
+  usePageTitle("MedPass — Ace the MCAT", true);
   return (
     <div className="min-h-screen bg-background">
       {/* Nav */}

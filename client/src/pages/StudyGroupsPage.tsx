@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 type GroupView = "list" | "browse" | "chat" | "leaderboard" | "settings" | "challenge";
 
@@ -538,6 +539,7 @@ export default function StudyGroupsPage() {
   }
 
   // ── Group Detail (Chat / Leaderboard / Settings) ─────────────────────────────
+  usePageTitle("Study Groups");
   return (
     <AppLayout>
       <div className="container py-6 max-w-2xl mx-auto flex flex-col" style={{ height: "calc(100vh - 64px)" }}>

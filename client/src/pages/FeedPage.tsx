@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Flame, Dumbbell, Brain, Zap, Trophy, BookOpen, Star, Users, Target } from "lucide-react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 const ACTIVITY_LABELS: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
   quiz_completed: { label: "completed a quiz", icon: <BookOpen className="w-4 h-4" />, color: "text-blue-400" },
@@ -103,6 +104,7 @@ export default function FeedPage() {
     );
   }
 
+  usePageTitle("Activity Feed");
   return (
     <AppLayout>
       <div className="max-w-xl mx-auto px-4 py-8">

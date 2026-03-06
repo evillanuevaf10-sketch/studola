@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { BookOpen, Download, User, Calendar, ArrowLeft, CheckCircle, Lock } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function SharedDeckPage() {
   const params = useParams<{ token: string }>();
@@ -71,6 +72,7 @@ export default function SharedDeckPage() {
     ? new Date(deck.createdAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
     : null;
 
+  usePageTitle("Shared Deck");
   return (
     <AppLayout>
       <div className="container py-8 max-w-2xl mx-auto">

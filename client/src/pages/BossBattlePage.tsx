@@ -7,6 +7,7 @@ import { Swords, ChevronLeft, Trophy, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 const BOSS_NAMES: Record<string, { name: string; emoji: string; description: string }> = {
   default: { name: "The Final Examiner", emoji: "🧙", description: "Master of all topics in this subject" },
@@ -136,6 +137,7 @@ export default function BossBattlePage() {
       </AppLayout>
     );
   }
+  usePageTitle("Boss Battle");
   return (
     <AppLayout>
       <div className="container py-8 max-w-2xl mx-auto">

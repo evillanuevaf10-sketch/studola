@@ -25,6 +25,7 @@ import {
   TrendingUp,
   AlertTriangle,
 } from "lucide-react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 // ── Section color map ──────────────────────────────────────────────────────────
 const SECTION_COLORS: Record<string, string> = {
@@ -43,6 +44,7 @@ const SECTION_BG: Record<string, string> = {
 function ScoreBand({ score }: { score: number }) {
   const pct = ((score - 472) / (528 - 472)) * 100;
   const color = score >= 515 ? "bg-emerald-500" : score >= 505 ? "bg-teal-500" : score >= 495 ? "bg-amber-500" : "bg-red-500";
+  usePageTitle("Exam Results");
   return (
     <div className="relative h-3 bg-muted rounded-full overflow-hidden">
       <div className={`h-full rounded-full transition-all ${color}`} style={{ width: `${pct}%` }} />

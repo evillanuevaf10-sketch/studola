@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function DailyChallengePage() {
   const [, navigate] = useLocation();
@@ -68,6 +69,7 @@ export default function DailyChallengePage() {
   const optionLabels = ["A", "B", "C", "D"] as const;
   const optionKeys = ["optionA", "optionB", "optionC", "optionD"] as const;
 
+  usePageTitle("Daily Challenge");
   return (
     <AppLayout>
       <div className="container py-8 max-w-2xl mx-auto">

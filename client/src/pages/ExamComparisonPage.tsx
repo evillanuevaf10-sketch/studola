@@ -11,6 +11,7 @@ import {
   XCircle,
   AlertTriangle,
 } from "lucide-react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 const SECTION_COLORS: Record<string, string> = {
   CP: "text-blue-400",
@@ -52,6 +53,7 @@ export default function ExamComparisonPage() {
 
   const scoreDiff = (comparison.latest.composite ?? 0) - (comparison.previous.composite ?? 0);
 
+  usePageTitle("Exam Comparison");
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
