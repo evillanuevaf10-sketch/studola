@@ -1,12 +1,29 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useCallback } from "react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
+import { Progress } from "@/components/ui/progress";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import {
   FileText,
@@ -21,6 +38,15 @@ import {
   RotateCcw,
   CheckCircle,
   XCircle,
+  Link,
+  File,
+  Music,
+  Video,
+  Image,
+  X,
+  Save,
+  Plus,
+  Youtube,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -41,7 +67,52 @@ interface ChatMessage {
   content: string;
 }
 
-// ─── Markdown renderer (simple, no dep) ──────────────────────────────────────
+interface UploadedFile {
+  name: string;
+  mimeType: string;
+  base64: string;
+  size: number;
+  status: "pending" | "extracting" | "done" | "error";
+  extractedText?: string;
+  errorMsg?: string;
+}
+
+// ─── File type helpers ────────────────────────────────────────────────────────
+function getFileIcon(mimeType: string) {
+  if (mimeType.startsWith("audio/")) return <Music className="w-4 h-4 text-blue-500" />;
+  if (mimeType.startsWith("video/")) return <Video className="w-4 h-4 text-purple-500" />;
+  if (mimeType.startsWith("image/")) return <Image className="w-4 h-4 text-green-500" />;
+  if (mimeType === "application/pdf") return <FileText className="w-4 h-4 text-red-500" />;
+  return <File className="w-4 h-4 text-muted-foreground" />;
+}
+
+function formatBytes(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+const ACCEPTED_TYPES = [
+  "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/msword",
+  "text/plain",
+  "text/markdown",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "audio/mpeg",
+  "audio/wav",
+  "audio/ogg",
+  "audio/mp4",
+  "audio/webm",
+  "video/mp4",
+  "video/quicktime",
+  "video/webm",
+].join(",");
+
+// ─── Markdown renderer ────────────────────────────────────────────────────────
 function SimpleMarkdown({ text }: { text: string }) {
   const lines = text.split("\n");
   return (
@@ -54,7 +125,6 @@ function SimpleMarkdown({ text }: { text: string }) {
         if (line.startsWith("- ") || line.startsWith("* "))
           return <li key={i} className="ml-4 list-disc text-muted-foreground">{line.slice(2)}</li>;
         if (line.trim() === "") return <div key={i} className="h-1" />;
-        // Bold
         const parts = line.split(/(\*\*[^*]+\*\*)/g);
         return (
           <p key={i} className="text-muted-foreground">
@@ -72,7 +142,16 @@ function SimpleMarkdown({ text }: { text: string }) {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function AIStudyHubPage() {
+  // ── Input state ─────────────────────────────────────────────────────────────
   const [rawText, setRawText] = useState("");
+  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
+  const [videoUrl, setVideoUrl] = useState("");
+  const [videoUrlStatus, setVideoUrlStatus] = useState<"idle" | "extracting" | "done" | "error">("idle");
+  const [videoUrlError, setVideoUrlError] = useState("");
+  const [isDragOver, setIsDragOver] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // ── Generated content state ──────────────────────────────────────────────────
   const [notes, setNotes] = useState("");
   const [flashcards, setFlashcards] = useState<Flashcard[]>([]);
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
@@ -83,6 +162,20 @@ export default function AIStudyHubPage() {
   const [showExplanations, setShowExplanations] = useState<Set<number>>(new Set());
   const [activeTab, setActiveTab] = useState("input");
   const chatEndRef = useRef<HTMLDivElement>(null);
+
+  // ── Save-to-deck dialog ──────────────────────────────────────────────────────
+  const [saveDeckOpen, setSaveDeckOpen] = useState(false);
+  const [saveDeckMode, setSaveDeckMode] = useState<"new" | "existing">("new");
+  const [newDeckTitle, setNewDeckTitle] = useState("");
+  const [selectedDeckId, setSelectedDeckId] = useState<string>("");
+
+  // ── Save-to-question-bank dialog ─────────────────────────────────────────────
+  const [saveQBOpen, setSaveQBOpen] = useState(false);
+  const [selectedTopicId, setSelectedTopicId] = useState<string>("");
+
+  // ── tRPC mutations ───────────────────────────────────────────────────────────
+  const extractFileMut = trpc.ai.extractFile.useMutation();
+  const extractVideoMut = trpc.ai.extractVideoLink.useMutation();
 
   const generateNotesMut = trpc.ai.generateNotes.useMutation({
     onSuccess: (data) => {
@@ -122,22 +215,151 @@ export default function AIStudyHubPage() {
     onError: (e) => toast.error(`Chat failed: ${e.message}`),
   });
 
-  const notesSource = notes || rawText;
-  const canGenerate = rawText.trim().length > 20;
+  const saveFlashcardsMut = trpc.ai.saveFlashcardsToDeck.useMutation({
+    onSuccess: (data) => {
+      setSaveDeckOpen(false);
+      toast.success(`${data.saved} flashcards saved to deck!`);
+    },
+    onError: (e) => toast.error(`Save failed: ${e.message}`),
+  });
+
+  const saveQuizMut = trpc.ai.saveQuizToQuestionBank.useMutation({
+    onSuccess: (data) => {
+      setSaveQBOpen(false);
+      toast.success(`${data.saved} questions submitted for admin review!`);
+    },
+    onError: (e) => toast.error(`Save failed: ${e.message}`),
+  });
+
+  // ── tRPC queries ─────────────────────────────────────────────────────────────
+  const { data: customDecks } = trpc.customDecks.list.useQuery();
+  const { data: allTopics } = trpc.topics.listAll.useQuery();
+
+  // ── Combined text from all sources ──────────────────────────────────────────
+  const extractedFileTexts = uploadedFiles
+    .filter((f) => f.status === "done" && f.extractedText)
+    .map((f) => `[From: ${f.name}]\n${f.extractedText}`)
+    .join("\n\n---\n\n");
+
+  const combinedText = [rawText, extractedFileTexts]
+    .filter(Boolean)
+    .join("\n\n---\n\n");
+
+  const notesSource = notes || combinedText;
+  const canGenerate = combinedText.trim().length > 20;
   const canGenerateFromNotes = notesSource.trim().length > 20;
 
+  // ── File upload handling ─────────────────────────────────────────────────────
+  const processFile = useCallback(async (file: File) => {
+    const MAX_SIZE = 16 * 1024 * 1024; // 16 MB
+    if (file.size > MAX_SIZE) {
+      toast.error(`${file.name} exceeds the 16 MB limit.`);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const dataUrl = e.target?.result as string;
+      const base64 = dataUrl.split(",")[1];
+      const newFile: UploadedFile = {
+        name: file.name,
+        mimeType: file.type || "application/octet-stream",
+        base64,
+        size: file.size,
+        status: "extracting",
+      };
+      setUploadedFiles((prev) => [...prev, newFile]);
+
+      try {
+        const result = await extractFileMut.mutateAsync({
+          fileBase64: base64,
+          mimeType: file.type || "application/octet-stream",
+          filename: file.name,
+        });
+        setUploadedFiles((prev) =>
+          prev.map((f) =>
+            f.name === file.name && f.status === "extracting"
+              ? { ...f, status: "done", extractedText: result.text }
+              : f
+          )
+        );
+        toast.success(`Extracted text from ${file.name}`);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Extraction failed";
+        setUploadedFiles((prev) =>
+          prev.map((f) =>
+            f.name === file.name && f.status === "extracting"
+              ? { ...f, status: "error", errorMsg: msg }
+              : f
+          )
+        );
+        toast.error(`Failed to extract ${file.name}: ${msg}`);
+      }
+    };
+    reader.readAsDataURL(file);
+  }, [extractFileMut]);
+
+  const handleFileInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const files = Array.from(e.target.files ?? []);
+      files.forEach(processFile);
+      e.target.value = "";
+    },
+    [processFile]
+  );
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      setIsDragOver(false);
+      const files = Array.from(e.dataTransfer.files);
+      files.forEach(processFile);
+    },
+    [processFile]
+  );
+
+  const removeFile = (name: string) => {
+    setUploadedFiles((prev) => prev.filter((f) => f.name !== name));
+  };
+
+  // ── Video URL extraction ─────────────────────────────────────────────────────
+  async function handleExtractVideoUrl() {
+    const url = videoUrl.trim();
+    if (!url) return;
+    setVideoUrlStatus("extracting");
+    setVideoUrlError("");
+    try {
+      const result = await extractVideoMut.mutateAsync({ url });
+      // Append transcript to rawText
+      setRawText((prev) =>
+        prev
+          ? `${prev}\n\n---\n\n[Video Transcript from ${url}]\n${result.text}`
+          : `[Video Transcript from ${url}]\n${result.text}`
+      );
+      setVideoUrl("");
+      setVideoUrlStatus("done");
+      toast.success("Video transcript extracted!");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Extraction failed";
+      setVideoUrlStatus("error");
+      setVideoUrlError(msg);
+      toast.error(`Video extraction failed: ${msg}`);
+    }
+  }
+
+  // ── AI generation ────────────────────────────────────────────────────────────
   function handleGenerateNotes() {
-    if (!canGenerate) return toast.error("Please paste at least 20 characters of text first.");
-    generateNotesMut.mutate({ rawText });
+    if (!canGenerate) return toast.error("Please add at least 20 characters of content first.");
+    generateNotesMut.mutate({ rawText: combinedText });
   }
 
   function handleGenerateFlashcards() {
-    if (!canGenerateFromNotes) return toast.error("Generate notes first or paste text.");
+    if (!canGenerateFromNotes) return toast.error("Generate notes first or add content.");
     generateFlashcardsMut.mutate({ notesText: notesSource });
   }
 
   function handleGenerateQuiz() {
-    if (!canGenerateFromNotes) return toast.error("Generate notes first or paste text.");
+    if (!canGenerateFromNotes) return toast.error("Generate notes first or add content.");
     generateQuizMut.mutate({ notesText: notesSource });
   }
 
@@ -159,15 +381,64 @@ export default function AIStudyHubPage() {
   }
 
   function handleQuizAnswer(qi: number, option: string) {
-    if (quizAnswers[qi]) return; // already answered
+    if (quizAnswers[qi]) return;
     setQuizAnswers((prev) => ({ ...prev, [qi]: option }));
     setShowExplanations((prev) => new Set(Array.from(prev).concat(qi)));
+  }
+
+  // ── Save to deck ─────────────────────────────────────────────────────────────
+  function handleSaveToDeck() {
+    if (flashcards.length === 0) return;
+    setSaveDeckMode("new");
+    setNewDeckTitle("AI Study Hub Deck");
+    setSelectedDeckId("");
+    setSaveDeckOpen(true);
+  }
+
+  function confirmSaveToDeck() {
+    const cards = flashcards.map((c) => ({ front: c.front, back: c.back }));
+    if (saveDeckMode === "new") {
+      saveFlashcardsMut.mutate({ deckId: null, deckTitle: newDeckTitle || "AI Study Hub Deck", cards });
+    } else {
+      const id = parseInt(selectedDeckId);
+      if (!id) return toast.error("Please select a deck.");
+      saveFlashcardsMut.mutate({ deckId: id, cards });
+    }
+  }
+
+  // ── Save to question bank ────────────────────────────────────────────────────
+  function handleSaveToQB() {
+    if (quizQuestions.length === 0) return;
+    setSelectedTopicId("");
+    setSaveQBOpen(true);
+  }
+
+  function confirmSaveToQB() {
+    const topicId = parseInt(selectedTopicId);
+    if (!topicId) return toast.error("Please select a topic.");
+    const questions = quizQuestions.map((q) => {
+      const optionLetters = ["A", "B", "C", "D"] as const;
+      const correctIdx = q.options.findIndex((o) => o[0] === q.correct_answer);
+      const correctOption = optionLetters[correctIdx >= 0 ? correctIdx : 0];
+      return {
+        question: q.question,
+        optionA: q.options[0]?.slice(3) || q.options[0] || "",
+        optionB: q.options[1]?.slice(3) || q.options[1] || "",
+        optionC: q.options[2]?.slice(3) || q.options[2] || "",
+        optionD: q.options[3]?.slice(3) || q.options[3] || "",
+        correctOption,
+        explanation: q.explanation,
+      };
+    });
+    saveQuizMut.mutate({ topicId, questions });
   }
 
   const isLoading =
     generateNotesMut.isPending ||
     generateFlashcardsMut.isPending ||
     generateQuizMut.isPending;
+
+  const extractingCount = uploadedFiles.filter((f) => f.status === "extracting").length;
 
   return (
     <div className="container py-6 max-w-5xl">
@@ -180,7 +451,7 @@ export default function AIStudyHubPage() {
           <div>
             <h1 className="text-2xl font-bold text-foreground">AI Study Hub</h1>
             <p className="text-sm text-muted-foreground">
-              Powered by Claude Sonnet · Paste your notes and generate study materials instantly
+              Powered by Claude Sonnet · Upload files, paste text, or add video links to generate study materials
             </p>
           </div>
         </div>
@@ -210,60 +481,214 @@ export default function AIStudyHubPage() {
 
         {/* ── Input Tab ─────────────────────────────────────────────────────── */}
         <TabsContent value="input">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <Upload className="w-4 h-4 text-violet-500" />
-                Paste Your Lecture Notes or Textbook Excerpt
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Textarea
-                placeholder="Paste your lecture notes, textbook excerpt, or any MCAT study material here... (minimum 20 characters)"
-                className="min-h-[280px] font-mono text-sm resize-y"
-                value={rawText}
-                onChange={(e) => setRawText(e.target.value)}
-              />
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">{rawText.length.toLocaleString()} / 50,000 characters</span>
-                <div className="flex gap-2 flex-wrap justify-end">
+          <div className="space-y-4">
+            {/* File Upload Dropzone */}
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Upload className="w-4 h-4 text-violet-500" />
+                  Upload Files
+                  <span className="text-xs font-normal text-muted-foreground ml-1">
+                    PDF, Word, Images, Audio, Video · Max 16 MB each
+                  </span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {/* Drop zone */}
+                <div
+                  className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${
+                    isDragOver
+                      ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20"
+                      : "border-border hover:border-violet-300 hover:bg-muted/30"
+                  }`}
+                  onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+                  onDragLeave={() => setIsDragOver(false)}
+                  onDrop={handleDrop}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    multiple
+                    accept={ACCEPTED_TYPES}
+                    className="hidden"
+                    onChange={handleFileInputChange}
+                  />
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="flex gap-2 text-muted-foreground/60">
+                      <FileText className="w-6 h-6" />
+                      <Music className="w-6 h-6" />
+                      <Image className="w-6 h-6" />
+                      <Video className="w-6 h-6" />
+                    </div>
+                    <p className="text-sm font-medium text-foreground">
+                      Drop files here or click to browse
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      PDF · DOCX · TXT · JPG/PNG · MP3/WAV/M4A · MP4/MOV
+                    </p>
+                  </div>
+                </div>
+
+                {/* File list */}
+                {uploadedFiles.length > 0 && (
+                  <div className="space-y-2">
+                    {uploadedFiles.map((f) => (
+                      <div
+                        key={f.name}
+                        className="flex items-center gap-3 p-2.5 rounded-lg border bg-muted/30"
+                      >
+                        {getFileIcon(f.mimeType)}
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-foreground truncate">{f.name}</p>
+                          <p className="text-xs text-muted-foreground">{formatBytes(f.size)}</p>
+                          {f.status === "extracting" && (
+                            <div className="mt-1">
+                              <Progress value={undefined} className="h-1" />
+                              <p className="text-xs text-muted-foreground mt-0.5">Extracting text…</p>
+                            </div>
+                          )}
+                          {f.status === "done" && (
+                            <p className="text-xs text-green-600 dark:text-green-400 mt-0.5">
+                              ✓ {f.extractedText?.length.toLocaleString()} characters extracted
+                            </p>
+                          )}
+                          {f.status === "error" && (
+                            <p className="text-xs text-red-500 mt-0.5">✗ {f.errorMsg}</p>
+                          )}
+                        </div>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="shrink-0 h-7 w-7"
+                          onClick={() => removeFile(f.name)}
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Video Link */}
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Youtube className="w-4 h-4 text-red-500" />
+                  Video Link
+                  <span className="text-xs font-normal text-muted-foreground ml-1">
+                    YouTube · Vimeo · Any video URL
+                  </span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex gap-2">
+                  <div className="flex-1 relative">
+                    <Link className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input
+                      placeholder="https://youtube.com/watch?v=..."
+                      className="pl-9"
+                      value={videoUrl}
+                      onChange={(e) => { setVideoUrl(e.target.value); setVideoUrlStatus("idle"); setVideoUrlError(""); }}
+                      onKeyDown={(e) => { if (e.key === "Enter") handleExtractVideoUrl(); }}
+                    />
+                  </div>
                   <Button
-                    onClick={handleGenerateNotes}
-                    disabled={!canGenerate || isLoading}
-                    className="bg-violet-600 hover:bg-violet-700 text-white"
-                  >
-                    {generateNotesMut.isPending ? (
-                      <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating Notes…</>
-                    ) : (
-                      <><FileText className="w-4 h-4 mr-2" /> Generate Notes</>
-                    )}
-                  </Button>
-                  <Button
+                    onClick={handleExtractVideoUrl}
+                    disabled={!videoUrl.trim() || videoUrlStatus === "extracting"}
                     variant="outline"
-                    onClick={handleGenerateFlashcards}
-                    disabled={!canGenerate || isLoading}
+                    className="shrink-0"
                   >
-                    {generateFlashcardsMut.isPending ? (
-                      <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating…</>
+                    {videoUrlStatus === "extracting" ? (
+                      <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Extracting…</>
                     ) : (
-                      <><BookOpen className="w-4 h-4 mr-2" /> Flashcards</>
-                    )}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={handleGenerateQuiz}
-                    disabled={!canGenerate || isLoading}
-                  >
-                    {generateQuizMut.isPending ? (
-                      <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating…</>
-                    ) : (
-                      <><Zap className="w-4 h-4 mr-2" /> Quiz</>
+                      <><FileText className="w-4 h-4 mr-2" /> Extract Transcript</>
                     )}
                   </Button>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+                {videoUrlStatus === "done" && (
+                  <p className="text-xs text-green-600 dark:text-green-400 mt-2">✓ Transcript added to text input below</p>
+                )}
+                {videoUrlStatus === "error" && (
+                  <p className="text-xs text-red-500 mt-2">✗ {videoUrlError}</p>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Text Input */}
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-violet-500" />
+                  Paste Text
+                  <span className="text-xs font-normal text-muted-foreground ml-1">
+                    Lecture notes, textbook excerpts, or any study material
+                  </span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Textarea
+                  placeholder="Paste your lecture notes, textbook excerpt, or any MCAT study material here… (minimum 20 characters)"
+                  className="min-h-[200px] font-mono text-sm resize-y"
+                  value={rawText}
+                  onChange={(e) => setRawText(e.target.value)}
+                />
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                    <span>{rawText.length.toLocaleString()} chars typed</span>
+                    {extractedFileTexts && (
+                      <span className="text-violet-600 dark:text-violet-400">
+                        + {extractedFileTexts.length.toLocaleString()} from files
+                      </span>
+                    )}
+                    {extractingCount > 0 && (
+                      <span className="flex items-center gap-1">
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                        Extracting {extractingCount} file{extractingCount > 1 ? "s" : ""}…
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex gap-2 flex-wrap justify-end">
+                    <Button
+                      onClick={handleGenerateNotes}
+                      disabled={!canGenerate || isLoading}
+                      className="bg-violet-600 hover:bg-violet-700 text-white"
+                    >
+                      {generateNotesMut.isPending ? (
+                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating Notes…</>
+                      ) : (
+                        <><FileText className="w-4 h-4 mr-2" /> Generate Notes</>
+                      )}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={handleGenerateFlashcards}
+                      disabled={!canGenerate || isLoading}
+                    >
+                      {generateFlashcardsMut.isPending ? (
+                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating…</>
+                      ) : (
+                        <><BookOpen className="w-4 h-4 mr-2" /> Flashcards</>
+                      )}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={handleGenerateQuiz}
+                      disabled={!canGenerate || isLoading}
+                    >
+                      {generateQuizMut.isPending ? (
+                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating…</>
+                      ) : (
+                        <><Zap className="w-4 h-4 mr-2" /> Quiz</>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
 
         {/* ── Notes Tab ─────────────────────────────────────────────────────── */}
@@ -296,21 +721,27 @@ export default function AIStudyHubPage() {
         {/* ── Flashcards Tab ────────────────────────────────────────────────── */}
         <TabsContent value="flashcards">
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between flex-wrap gap-2">
               <p className="text-sm text-muted-foreground">{flashcards.length} flashcards · Click a card to flip it</p>
-              <Button size="sm" variant="outline" onClick={() => setFlippedCards(new Set())}>
-                <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> Reset All
-              </Button>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" onClick={() => setFlippedCards(new Set())}>
+                  <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> Reset All
+                </Button>
+                <Button
+                  size="sm"
+                  className="bg-violet-600 hover:bg-violet-700 text-white"
+                  onClick={handleSaveToDeck}
+                  disabled={flashcards.length === 0}
+                >
+                  <Save className="w-3.5 h-3.5 mr-1.5" /> Save to My Decks
+                </Button>
+              </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {flashcards.map((card, i) => {
                 const flipped = flippedCards.has(i);
                 return (
-                  <div
-                    key={i}
-                    onClick={() => toggleCard(i)}
-                    className="cursor-pointer select-none"
-                  >
+                  <div key={i} onClick={() => toggleCard(i)} className="cursor-pointer select-none">
                     <Card className={`min-h-[120px] transition-all duration-200 hover:shadow-md border-2 ${flipped ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20" : "border-border"}`}>
                       <CardContent className="p-4 flex flex-col justify-between h-full">
                         <div className="flex items-start justify-between gap-2">
@@ -334,10 +765,20 @@ export default function AIStudyHubPage() {
         {/* ── Quiz Tab ──────────────────────────────────────────────────────── */}
         <TabsContent value="quiz">
           <div className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              {Object.keys(quizAnswers).length} / {quizQuestions.length} answered ·{" "}
-              {Object.entries(quizAnswers).filter(([qi, ans]) => quizQuestions[+qi]?.correct_answer === ans[0]).length} correct
-            </p>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <p className="text-sm text-muted-foreground">
+                {Object.keys(quizAnswers).length} / {quizQuestions.length} answered ·{" "}
+                {Object.entries(quizAnswers).filter(([qi, ans]) => quizQuestions[+qi]?.correct_answer === ans[0]).length} correct
+              </p>
+              <Button
+                size="sm"
+                className="bg-violet-600 hover:bg-violet-700 text-white"
+                onClick={handleSaveToQB}
+                disabled={quizQuestions.length === 0}
+              >
+                <Save className="w-3.5 h-3.5 mr-1.5" /> Submit to Question Bank
+              </Button>
+            </div>
             {quizQuestions.map((q, qi) => {
               const answered = quizAnswers[qi];
               const correct = q.correct_answer;
@@ -411,7 +852,7 @@ export default function AIStudyHubPage() {
                   <MessageCircle className="w-10 h-10 text-muted-foreground/40" />
                   <p className="text-sm text-muted-foreground">
                     Ask me anything about your notes.<br />
-                    {notesSource ? "Your notes are loaded as context." : "Paste notes in the Input tab for context-aware answers."}
+                    {notesSource ? "Your notes are loaded as context." : "Add content in the Input tab for context-aware answers."}
                   </p>
                   <div className="flex flex-wrap gap-2 justify-center mt-2">
                     {["Summarize the key concepts", "What are the most important points?", "Create a mnemonic for this"].map((s) => (
@@ -473,6 +914,127 @@ export default function AIStudyHubPage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* ── Save to Deck Dialog ──────────────────────────────────────────────── */}
+      <Dialog open={saveDeckOpen} onOpenChange={setSaveDeckOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-violet-500" />
+              Save {flashcards.length} Flashcards to Deck
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant={saveDeckMode === "new" ? "default" : "outline"}
+                onClick={() => setSaveDeckMode("new")}
+                className="flex-1"
+              >
+                <Plus className="w-3.5 h-3.5 mr-1.5" /> New Deck
+              </Button>
+              <Button
+                size="sm"
+                variant={saveDeckMode === "existing" ? "default" : "outline"}
+                onClick={() => setSaveDeckMode("existing")}
+                className="flex-1"
+                disabled={!customDecks || customDecks.length === 0}
+              >
+                <BookOpen className="w-3.5 h-3.5 mr-1.5" /> Existing Deck
+              </Button>
+            </div>
+
+            {saveDeckMode === "new" ? (
+              <div className="space-y-2">
+                <Label htmlFor="deck-title">Deck Name</Label>
+                <Input
+                  id="deck-title"
+                  value={newDeckTitle}
+                  onChange={(e) => setNewDeckTitle(e.target.value)}
+                  placeholder="AI Study Hub Deck"
+                />
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <Label>Select Deck</Label>
+                <Select value={selectedDeckId} onValueChange={setSelectedDeckId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choose a deck…" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {customDecks?.map((d) => (
+                      <SelectItem key={d.id} value={String(d.id)}>
+                        {d.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setSaveDeckOpen(false)}>Cancel</Button>
+            <Button
+              className="bg-violet-600 hover:bg-violet-700 text-white"
+              onClick={confirmSaveToDeck}
+              disabled={saveFlashcardsMut.isPending}
+            >
+              {saveFlashcardsMut.isPending ? (
+                <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving…</>
+              ) : (
+                <><Save className="w-4 h-4 mr-2" /> Save Cards</>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ── Save to Question Bank Dialog ─────────────────────────────────────── */}
+      <Dialog open={saveQBOpen} onOpenChange={setSaveQBOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Zap className="w-5 h-5 text-violet-500" />
+              Submit {quizQuestions.length} Questions to Question Bank
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <p className="text-sm text-muted-foreground">
+              Questions will be submitted for admin review before being added to the official question pool.
+            </p>
+            <div className="space-y-2">
+              <Label>Topic</Label>
+              <Select value={selectedTopicId} onValueChange={setSelectedTopicId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a topic…" />
+                </SelectTrigger>
+                <SelectContent>
+                  {allTopics?.map((t) => (
+                    <SelectItem key={t.id} value={String(t.id)}>
+                      {t.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setSaveQBOpen(false)}>Cancel</Button>
+            <Button
+              className="bg-violet-600 hover:bg-violet-700 text-white"
+              onClick={confirmSaveToQB}
+              disabled={saveQuizMut.isPending || !selectedTopicId}
+            >
+              {saveQuizMut.isPending ? (
+                <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Submitting…</>
+              ) : (
+                <><Save className="w-4 h-4 mr-2" /> Submit Questions</>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

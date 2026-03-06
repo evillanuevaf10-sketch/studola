@@ -961,10 +961,20 @@
 - [x] Shared study plan templates (admin publish + user clone)
 - [ ] XP Shop streak_freeze item type + seed + use logic
 
-## Claude AI Study Hub (claude-3-5-sonnet-20241022)
-- [ ] Install @anthropic-ai/sdk and store ANTHROPIC_API_KEY
-- [ ] claudeService.ts with generateNotes, generateFlashcards, generateQuiz, chatWithTutor (prompt caching)
-- [ ] tRPC procedures: ai.generateNotes, ai.generateFlashcards, ai.generateQuiz, ai.chat
-- [ ] AI Study Hub page: upload/paste text, generate notes, flashcards, quiz, chat with tutor
-- [ ] Nav link under Study group
-- [ ] Vitest tests for all four procedures
+#### Claude AI Study Hub (claude-3-5-sonnet-20241022)
+- [x] Install @anthropic-ai/sdk and store ANTHROPIC_API_KEY
+- [x] claudeService.ts with generateNotes, generateFlashcards, generateQuiz, chatWithTutor (prompt caching)
+- [x] tRPC procedures: ai.generateNotes, ai.generateFlashcards, ai.generateQuiz, ai.chat
+- [x] AI Study Hub page: upload/paste text, generate notes, flashcards, quiz, chat with tutor
+- [x] Nav link under Study group
+- [x] Vitest tests for all four procedures
+## AI Study Hub — File Upload & Save Features
+- [x] Multi-format file upload (PDF, audio, images, video, Word, txt)
+- [x] YouTube/video link ingestion (transcript extraction)
+- [x] Save generated flashcards to a custom deck
+- [x] Save generated quiz questions to the question bank (admin approval)
+## AI Study Hub — File Upload & Save Features (duplicate, completed)
+- [x] Multi-format file upload (PDF, audio, images, video, Word, txt)
+- [x] YouTube/video link ingestion (transcript extraction)
+- [x] Save generated flashcards to a custom deck
+- [x] Save generated quiz questions to the question bank
