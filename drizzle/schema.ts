@@ -49,6 +49,8 @@ export const users = mysqlTable("users", {
   // Push notifications
   pushSubscription: text("pushSubscription"),
   examDate: varchar("examDate", { length: 10 }),
+  goalScore: int("goalScore"),
+  myWhy: text("myWhy"),
   onboardingCompleted: boolean("onboardingCompleted").default(false).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -217,6 +219,7 @@ export const flashcards = mysqlTable("flashcards", {
   frontImageUrl: text("frontImageUrl"),
   backImageUrl: text("backImageUrl"),
   sortOrder: int("sortOrder").default(0).notNull(),
+  yieldTier: int("yieldTier").default(2).notNull(), // 1=high, 2=medium, 3=low
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
@@ -235,6 +238,7 @@ export const quizQuestions = mysqlTable("quiz_questions", {
   explanation: text("explanation"),
   difficulty: mysqlEnum("difficulty", ["easy", "medium", "hard"]).default("medium").notNull(),
   sortOrder: int("sortOrder").default(0).notNull(),
+  yieldTier: int("yieldTier").default(2).notNull(), // 1=high, 2=medium, 3=low
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
@@ -700,6 +704,8 @@ export const practiceExamAttempts = mysqlTable("practice_exam_attempts", {
   completedAt: timestamp("completedAt"),
   scoreReport: text("scoreReport"), // JSON: full score report object
   xpAwarded: int("xpAwarded").default(0).notNull(),
+  testDayMode: boolean("testDayMode").default(false).notNull(),
+  pressureReport: text("pressureReport"), // JSON: { firstHalfAccuracy, secondHalfAccuracy, fatigueDropPct }
 });
 export type PracticeExamAttempt = typeof practiceExamAttempts.$inferSelect;
 
@@ -792,3 +798,57 @@ export const studySessions = mysqlTable("study_sessions", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 export type StudySession = typeof studySessions.$inferSelect;
+
+// ─── Rest Days ────────────────────────────────────────────────────────────────
+export const restDays = mysqlTable("rest_days", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  date: varchar("date", { length: 10 }).notNull(), // YYYY-MM-DD
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type RestDay = typeof restDays.$inferSelect;
+
+// ─── Mental Health Check-Ins ──────────────────────────────────────────────────
+export const mentalHealthCheckins = mysqlTable("mental_health_checkins", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  energy: int("energy").notNull(),      // 1-5
+  motivation: int("motivation").notNull(), // 1-5
+  anxiety: int("anxiety").notNull(),    // 1-5
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type MentalHealthCheckin = typeof mentalHealthCheckins.$inferSelect;
+
+// ─── Study Rooms ──────────────────────────────────────────────────────────────
+export const studyRooms = mysqlTable("study_rooms", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 128 }).notNull(),
+  hostUserId: int("hostUserId").notNull(),
+  status: mysqlEnum("status", ["active", "closed"]).default("active").notNull(),
+  pomodoroMinutes: int("pomodoroMinutes").default(25).notNull(),
+  startedAt: timestamp("startedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type StudyRoom = typeof studyRooms.$inferSelect;
+
+export const studyRoomMembers = mysqlTable("study_room_members", {
+  id: int("id").autoincrement().primaryKey(),
+  roomId: int("roomId").notNull(),
+  userId: int("userId").notNull(),
+  xpAtJoin: int("xpAtJoin").default(0).notNull(),
+  joinedAt: timestamp("joinedAt").defaultNow().notNull(),
+});
+export type StudyRoomMember = typeof studyRoomMembers.$inferSelect;
+
+// ─── Feynman Attempts ─────────────────────────────────────────────────────────
+export const feynmanAttempts = mysqlTable("feynman_attempts", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  topicId: int("topicId").notNull(),
+  response: text("response").notNull(),
+  aiScore: int("aiScore"),       // 0-100
+  aiFeedback: text("aiFeedback"),
+  xpAwarded: int("xpAwarded").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type FeynmanAttempt = typeof feynmanAttempts.$inferSelect;

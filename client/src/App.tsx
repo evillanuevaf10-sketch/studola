@@ -32,10 +32,15 @@ import CustomDecksPage from "./pages/CustomDecksPage";
 import FlashcardSearchPage from "./pages/FlashcardSearchPage";
 import PracticeExamsPage from "./pages/PracticeExamsPage";
 import PracticeExamTakePage from "./pages/PracticeExamTakePage";
+import TestDayModePage from "./pages/TestDayModePage";
+import TestDayResultsPage from "./pages/TestDayResultsPage";
 import PracticeExamResultsPage from "./pages/PracticeExamResultsPage";
 import ExamComparisonPage from "./pages/ExamComparisonPage";
 import StudyPlanPage from "./pages/StudyPlanPage";
 import DailyChallengePage from "./pages/DailyChallengePage";
+import StudyRoomsPage from "./pages/StudyRoomsPage";
+import FeynmanPage from "./pages/FeynmanPage";
+import MyWhyPage from "./pages/MyWhyPage";
 import DueCardNotifier from "./components/DueCardNotifier";
 import OnboardingWizard from "./components/OnboardingWizard";
 import { useAuth } from "./_core/hooks/useAuth";
@@ -126,8 +131,13 @@ function Router() {
       <Route path="/practice-exams/:examId/take" component={PracticeExamTakePage} />
       <Route path="/practice-exams/:examId/results" component={PracticeExamResultsPage} />
       <Route path="/practice-exams/:examId/compare" component={ExamComparisonPage} />
+      <Route path="/test-day/:examId" component={TestDayModePage} />
+      <Route path="/test-day/results/:attemptId" component={TestDayResultsPage} />
       <Route path="/study-plan" component={StudyPlanPage} />
       <Route path="/daily-challenge" component={DailyChallengePage} />
+      <Route path="/study-rooms" component={StudyRoomsPage} />
+      <Route path="/feynman/:topicId" component={FeynmanPage} />
+      <Route path="/my-why" component={MyWhyPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

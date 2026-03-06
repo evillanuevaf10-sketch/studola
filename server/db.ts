@@ -58,6 +58,11 @@ import {
   xpShopItems,
   xpShopPurchases,
   studySessions,
+  restDays,
+  mentalHealthCheckins,
+  feynmanAttempts,
+  studyRooms,
+  studyRoomMembers,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -4749,4 +4754,189 @@ export async function getLeaderboardSeasonEnd(userId: number) {
   const nextLeague = league === "Bronze" ? "Silver" : league === "Silver" ? "Gold" : league === "Gold" ? "Diamond" : null;
   const promoted = rank <= 50; // simplified: top 50 promote
   return { rank, total: allUsers.length, league, nextLeague, promoted, topUsers, userXp: userRow?.xp ?? 0 };
+}
+
+// ── Rest Day & Mental Health ─────────────────────────────────────────────────
+export async function logRestDay(userId: number, date: string) {
+  const db = await getDb();
+  if (!db) return null;
+  // Check if already logged today
+  const existing = await db
+    .select()
+    .from(restDays)
+    .where(and(eq(restDays.userId, userId), eq(restDays.date, date)))
+    .limit(1);
+  if (existing.length > 0) return existing[0];
+  await db.insert(restDays).values({ userId, date });
+  const rows = await db
+    .select()
+    .from(restDays)
+    .where(and(eq(restDays.userId, userId), eq(restDays.date, date)))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function getRestDays(userId: number, limit = 30) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(restDays)
+    .where(eq(restDays.userId, userId))
+    .orderBy(desc(restDays.date))
+    .limit(limit);
+}
+
+export async function logMentalHealthCheckin(
+  userId: number,
+  energy: number,
+  motivation: number,
+  anxiety: number
+) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.insert(mentalHealthCheckins).values({ userId, energy, motivation, anxiety });
+  const rows = await db
+    .select()
+    .from(mentalHealthCheckins)
+    .where(eq(mentalHealthCheckins.userId, userId))
+    .orderBy(desc(mentalHealthCheckins.createdAt))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function getRecentCheckins(userId: number, limit = 7) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(mentalHealthCheckins)
+    .where(eq(mentalHealthCheckins.userId, userId))
+    .orderBy(desc(mentalHealthCheckins.createdAt))
+    .limit(limit);
+}
+
+export async function getTodayCheckin(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const rows = await db
+    .select()
+    .from(mentalHealthCheckins)
+    .where(and(
+      eq(mentalHealthCheckins.userId, userId),
+      gte(mentalHealthCheckins.createdAt, today)
+    ))
+    .orderBy(desc(mentalHealthCheckins.createdAt))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+// ── Study Rooms ──────────────────────────────────────────────────────────────
+export async function createStudyRoom(hostUserId: number, name: string, pomodoroMinutes: number) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.insert(studyRooms).values({ hostUserId, name, pomodoroMinutes, status: "active" });
+  const rows = await db
+    .select()
+    .from(studyRooms)
+    .where(eq(studyRooms.hostUserId, hostUserId))
+    .orderBy(desc(studyRooms.createdAt))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function getActiveStudyRooms() {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(studyRooms)
+    .where(eq(studyRooms.status, "active"))
+    .orderBy(desc(studyRooms.createdAt))
+    .limit(20);
+}
+
+export async function getStudyRoom(roomId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db.select().from(studyRooms).where(eq(studyRooms.id, roomId)).limit(1);
+  return rows[0] ?? null;
+}
+
+export async function joinStudyRoom(roomId: number, userId: number, xpAtJoin: number) {
+  const db = await getDb();
+  if (!db) return null;
+  // Check if already a member
+  const existing = await db
+    .select()
+    .from(studyRoomMembers)
+    .where(and(eq(studyRoomMembers.roomId, roomId), eq(studyRoomMembers.userId, userId)))
+    .limit(1);
+  if (existing.length > 0) return existing[0];
+  await db.insert(studyRoomMembers).values({ roomId, userId, xpAtJoin });
+  const rows = await db
+    .select()
+    .from(studyRoomMembers)
+    .where(and(eq(studyRoomMembers.roomId, roomId), eq(studyRoomMembers.userId, userId)))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function getRoomMembers(roomId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select({ member: studyRoomMembers, user: users })
+    .from(studyRoomMembers)
+    .leftJoin(users, eq(studyRoomMembers.userId, users.id))
+    .where(eq(studyRoomMembers.roomId, roomId));
+}
+
+export async function closeStudyRoom(roomId: number, hostUserId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.update(studyRooms).set({ status: "closed" }).where(and(eq(studyRooms.id, roomId), eq(studyRooms.hostUserId, hostUserId)));
+  return { ok: true };
+}
+
+export async function startStudyRoomPomodoro(roomId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const now = new Date();
+  await db.update(studyRooms).set({ startedAt: now }).where(eq(studyRooms.id, roomId));
+  return { startedAt: now };
+}
+
+// ── Feynman Attempts ─────────────────────────────────────────────────────────
+export async function saveFeynmanAttempt(
+  userId: number,
+  topicId: number,
+  response: string,
+  aiScore: number,
+  aiFeedback: string,
+  xpAwarded: number
+) {
+  const db = await getDb();
+  if (!db) return null;
+  await db.insert(feynmanAttempts).values({ userId, topicId, response, aiScore, aiFeedback, xpAwarded });
+  const rows = await db
+    .select()
+    .from(feynmanAttempts)
+    .where(eq(feynmanAttempts.userId, userId))
+    .orderBy(desc(feynmanAttempts.createdAt))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function getFeynmanHistory(userId: number, topicId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(feynmanAttempts)
+    .where(and(eq(feynmanAttempts.userId, userId), eq(feynmanAttempts.topicId, topicId)))
+    .orderBy(desc(feynmanAttempts.createdAt))
+    .limit(5);
 }

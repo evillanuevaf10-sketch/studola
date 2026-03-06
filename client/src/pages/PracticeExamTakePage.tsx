@@ -168,6 +168,8 @@ function SubmitConfirmScreen({
 export default function PracticeExamTakePage() {
   const { examId } = useParams<{ examId: string }>();
   const [, navigate] = useLocation();
+  // Detect testDayMode from URL query param
+  const isTestDayMode = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("testDayMode") === "true";
 
   const { data: examData, isLoading } = trpc.practiceExams.getExamData.useQuery(
     { examId: examId ?? "" },
@@ -194,6 +196,8 @@ export default function PracticeExamTakePage() {
   const [isStarted, setIsStarted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  // Track answer timestamps for Test Day Mode pressure report
+  const [answerTimestamps, setAnswerTimestamps] = useState<Array<{ questionId: string; answeredAt: number }>>([]);
   const pauseExam = trpc.practiceExamEnhanced.pause.useMutation();
   const resumeExam = trpc.practiceExamEnhanced.resume.useMutation();
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -292,6 +296,13 @@ export default function PracticeExamTakePage() {
   // ── Handlers ───────────────────────────────────────────────────────────────
   const handleAnswer = (questionId: string, choice: string) => {
     setAnswers(prev => ({ ...prev, [questionId]: choice }));
+    // Track timestamps for Test Day Mode pressure report
+    if (isTestDayMode) {
+      setAnswerTimestamps(prev => {
+        const filtered = prev.filter(t => t.questionId !== questionId);
+        return [...filtered, { questionId, answeredAt: Date.now() }];
+      });
+    }
   };
 
   const handleFlag = (questionId: string) => {
@@ -324,6 +335,8 @@ export default function PracticeExamTakePage() {
       const result = await completeExam.mutateAsync({
         examId: examId!,
         answers: answersRef.current,
+        testDayMode: isTestDayMode || undefined,
+        answerTimestamps: isTestDayMode ? answerTimestamps : undefined,
       });
       if (result.newBadge) {
         toast.success(`🏆 Badge Unlocked: ${result.newBadge.name}!`, { duration: 5000 });
@@ -331,7 +344,11 @@ export default function PracticeExamTakePage() {
       if (result.xpAwarded > 0) {
         toast.success(`+${result.xpAwarded} XP earned!`, { duration: 3000 });
       }
-      navigate(`/practice-exams/${examId}/results`);
+      if (isTestDayMode) {
+        navigate(`/test-day/results/${examId}`);
+      } else {
+        navigate(`/practice-exams/${examId}/results`);
+      }
     } catch {
       toast.error("Failed to submit exam. Please try again.");
       setIsSubmitting(false);
@@ -395,18 +412,23 @@ export default function PracticeExamTakePage() {
             Q{q.question_number} of {currentSection.total_questions}
           </div>
         </div>
-        <div className={`flex items-center gap-1.5 font-mono text-sm font-semibold ${isLowTime ? "text-red-400" : "text-teal-400"}`}>
+        <div className={`flex items-center gap-1.5 font-mono text-sm font-semibold ${
+          isLowTime ? "text-red-400 animate-pulse" : sectionTimeLeft < 600 ? "text-amber-400" : isTestDayMode ? "text-orange-400" : "text-teal-400"
+        }`}>
           <Clock className="w-4 h-4" />
           {formatTime(sectionTimeLeft)}
+          {isTestDayMode && <span className="text-[10px] ml-1 bg-red-500/20 text-red-400 px-1 rounded">TEST DAY</span>}
         </div>
-        <Button
-          size="sm"
-          variant="outline"
-          className="text-xs"
-          onClick={isPaused ? handleResume : handlePause}
-        >
-          {isPaused ? <><Play className="w-3 h-3 mr-1" />Resume</> : <><Pause className="w-3 h-3 mr-1" />Pause</>}
-        </Button>
+        {!isTestDayMode && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="text-xs"
+            onClick={isPaused ? handleResume : handlePause}
+          >
+            {isPaused ? <><Play className="w-3 h-3 mr-1" />Resume</> : <><Pause className="w-3 h-3 mr-1" />Pause</>}
+          </Button>
+        )}
         <Button
           size="sm"
           variant="outline"
@@ -423,10 +445,18 @@ export default function PracticeExamTakePage() {
         </Button>
       </div>
 
-      {/* ── Overall progress bar ── */}
-      <div className="h-1 bg-muted">
+      {/* ── Overall progress bar (color-shifts in Test Day Mode) ── */}
+      <div className="h-1.5 bg-muted">
         <div
-          className="h-full bg-teal-500 transition-all"
+          className={`h-full transition-all duration-500 ${
+            isTestDayMode
+              ? totalAnswered / totalQs > 0.75
+                ? "bg-red-500"
+                : totalAnswered / totalQs > 0.5
+                ? "bg-amber-500"
+                : "bg-green-500"
+              : "bg-teal-500"
+          }`}
           style={{ width: `${(totalAnswered / totalQs) * 100}%` }}
         />
       </div>

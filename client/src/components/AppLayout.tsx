@@ -6,7 +6,7 @@ import {
   Brain, BookOpen, LayoutDashboard, Trophy, User, MessageSquare,
   Flame, Star, LogOut, Menu, X, ChevronRight, ChevronDown,
   Swords, ShieldCheck, Users, Rss, Dices, HelpCircle, Sparkles,
-  CalendarDays, ClipboardList, Calendar
+  CalendarDays, ClipboardList, Calendar, Heart
 } from "lucide-react";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -35,6 +35,7 @@ const studyGroup: NavGroup = {
     { href: "/spin", icon: Dices, label: "Spin & Study" },
     { href: "/chat", icon: MessageSquare, label: "AI Tutor" },
     { href: "/daily-challenge", icon: CalendarDays, label: "Daily Challenge" },
+    { href: "/study-rooms", icon: Users, label: "Study Rooms" },
   ],
 };
 
@@ -55,6 +56,7 @@ const progressGroup: NavGroup = {
   icon: LayoutDashboard,
   items: [
     { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+    { href: "/my-why", icon: Heart, label: "My Why" },
     { href: "/wrapped", icon: Sparkles, label: "Wrapped" },
     { href: "/profile", icon: User, label: "Profile" },
   ],

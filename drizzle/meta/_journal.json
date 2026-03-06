@@ -197,6 +197,13 @@
       "when": 1772762606458,
       "tag": "0027_nappy_rumiko_fujikawa",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "5",
+      "when": 1772776344235,
+      "tag": "0028_cute_vampiro",
+      "breakpoints": true
     }
   ]
 }

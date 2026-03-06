@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, BookOpen, Brain, CheckCircle, Star, BarChart2, FileText, Lock, Trophy } from "lucide-react";
+import { ArrowLeft, BookOpen, Brain, CheckCircle, Star, BarChart2, FileText, Lock, Trophy, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -197,6 +197,27 @@ export default function TopicPage() {
                         : "Start Passages"}
                 </Button>
               </div>
+            </div>
+
+            {/* Feynman Mode CTA */}
+            <div className="rounded-xl border border-purple-500/20 bg-purple-950/10 p-5 mb-8 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+                  <Sparkles className="w-5 h-5 text-purple-400" />
+                </div>
+                <div>
+                  <p className="font-semibold text-foreground text-sm">Feynman Mode</p>
+                  <p className="text-xs text-muted-foreground">Teach it back to an AI — earn up to +40 XP</p>
+                </div>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-purple-500/30 text-purple-400 hover:bg-purple-500/10 flex-shrink-0"
+                onClick={() => navigate(`/feynman/${topicId}`)}
+              >
+                Try It
+              </Button>
             </div>
 
             {/* Topic Segment Leaderboard */}

@@ -773,3 +773,63 @@
 - [x] Seed 280 USMLE Step 2 CK flashcards (40 per topic x 7 topics)
 - [x] Seed 135 USMLE Step 2 CK quiz questions (15-30 per topic x 7 topics)
 - [x] Fix schema mismatch in seed scripts (optionA/B/C/D vs options[] array)
+
+## 8 Missing Features Build (Mar 2026)
+
+### Feature 3 - Test Day Mode
+- [x] Add testDayMode column to practice_exam_attempts schema + migration
+- [x] Create TestDayModePage.tsx
+- [x] Add testDayMode prop to PracticeExamTakePage
+- [x] Add pressureReport to completeExamAttempt
+- [x] Create TestDayResultsPage.tsx
+- [x] Register /test-day routes in App.tsx
+
+### Feature 6 - Explain This to Me
+- [x] Add conceptDeepDive tRPC procedure
+- [x] Add Why was I wrong button to QuizPage.tsx
+- [x] Build ConceptDeepDiveModal component
+- [x] Add Why was I wrong to SRSReviewPage and DailyChallengePage
+- [x] Add deepDiveCount stat to ProfilePage.tsx
+
+### Feature 7 - Rest Day + Mental Health
+- [x] Add rest_days and mental_health_checkins tables + migration
+- [x] Add restDay tRPC procedures
+- [x] Add mentalHealth tRPC procedures
+- [x] Add Rest Day button to Dashboard
+- [x] Add weekly Mental Health Check-In card to Dashboard
+
+### Feature 9 - High-Yield Filter
+- [x] Add yieldTier column to flashcards and quiz_questions + migration
+- [x] Write tag-high-yield-content.mjs script
+- [x] Add highYieldOnly param to flashcards, quiz, srs procedures
+- [x] Add High-Yield toggle to FlashcardsPage, QuizPage, SRSReviewPage
+- [x] Add yield badge to cards and reorder topic list
+
+### Feature 8 - Peer Study Rooms
+- [x] Add study_rooms and study_room_members tables + migration
+- [x] Add studyRooms tRPC procedures
+- [x] Create StudyRoomsPage.tsx
+- [x] Add Study Rooms link to AppLayout nav
+- [x] Register /study-rooms route in App.tsx
+
+### Feature 11 - Feynman Mode
+- [x] Add feynman_attempts table + migration
+- [x] Add feynman.submit + feynman.history tRPC procedures
+- [x] Create FeynmanPage.tsx with AI scoring
+- [x] Add Feynman Mode CTA to TopicPage.tsx
+
+### Feature 12 - My Why Anchor
+- [x] myWhy column already in users table
+- [x] Add myWhy.get + myWhy.set tRPC procedures
+- [x] Create MyWhyPage.tsx with motivational anchor UI
+- [x] Add My Why link to AppLayout Progress nav group
+
+### Feature 13 - Retake Prediction Alert
+- [x] Add retakePrediction.get tRPC procedure (gap, atRisk, daysToExam, weakestSection)
+- [x] Surface Retake Alert on MyWhyPage with goal gap and CTA
+- [x] Show score prediction summary on MyWhyPage
+
+### Final Steps
+- [x] Write vitest tests for all new procedures (16 new tests, 114 total passing)
+- [x] Mobile-responsive design on all new pages
+- [x] Save final checkpoint

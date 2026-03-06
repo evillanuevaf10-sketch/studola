@@ -15,6 +15,7 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceL
 import { useEffect, useMemo } from "react";
 import { playQuizCorrect, playQuizWrong } from "@/lib/sounds";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import MentalHealthWidget from "@/components/MentalHealthWidget";
 
 // ─── Daily Challenge Modal ────────────────────────────────────────────────────
 function DailyChallengeModal({ onClose }: { onClose: () => void }) {
@@ -935,6 +936,8 @@ export default function Dashboard() {
 
          {/* Today's Study Plan Tasks */}
         <TodayTasksWidget />
+        {/* Mental Health & Wellness Check-In */}
+        <MentalHealthWidget />
         {/* Weekly Study Hours Bar Chart */}
         <WeeklyStudyHoursWidget />
         {/* Daily Challenge + Quick Actions */}

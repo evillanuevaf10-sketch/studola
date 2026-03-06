@@ -259,6 +259,20 @@ import {
   adaptiveReschedulePlan,
   getTopicUrl,
   getLeaderboardSeasonEnd,
+  logRestDay,
+  getRestDays,
+  logMentalHealthCheckin,
+  getTodayCheckin,
+  getRecentCheckins,
+  createStudyRoom,
+  getActiveStudyRooms,
+  getStudyRoom,
+  joinStudyRoom,
+  getRoomMembers,
+  closeStudyRoom,
+  startStudyRoomPomodoro,
+  saveFeynmanAttempt,
+  getFeynmanHistory,
 } from "./db";
 import { storagePut } from "./storage";
 export const appRouter = router({
@@ -438,8 +452,13 @@ export const appRouter = router({
 
   // ─── Flashcards ─────────────────────────────────────────────────────────────
   flashcards: router({
-    byTopic: protectedProcedure.input(z.object({ topicId: z.number() })).query(async ({ input }) => {
-      return getFlashcardsByTopic(input.topicId);
+    byTopic: protectedProcedure.input(z.object({ topicId: z.number(), highYieldOnly: z.boolean().optional() })).query(async ({ input }) => {
+      const cards = await getFlashcardsByTopic(input.topicId);
+      if (input.highYieldOnly) {
+        const filtered = cards.filter((c: any) => c.yieldTier === 1);
+        return filtered.length > 0 ? filtered : cards; // fallback to all if none tagged
+      }
+      return cards;
     }),
     reviewCard: protectedProcedure
       .input(z.object({ flashcardId: z.number(), quality: z.number().min(0).max(5), topicId: z.number() }))
@@ -485,8 +504,13 @@ export const appRouter = router({
 
   // ─── Quiz ────────────────────────────────────────────────────────────────────
   quiz: router({
-    questions: protectedProcedure.input(z.object({ topicId: z.number() })).query(async ({ input }) => {
-      return getQuizQuestionsByTopic(input.topicId);
+    questions: protectedProcedure.input(z.object({ topicId: z.number(), highYieldOnly: z.boolean().optional() })).query(async ({ input }) => {
+      const questions = await getQuizQuestionsByTopic(input.topicId);
+      if (input.highYieldOnly) {
+        const filtered = questions.filter((q: any) => q.yieldTier === 1);
+        return filtered.length > 0 ? filtered : questions; // fallback to all if none tagged
+      }
+      return questions;
     }),
     submit: protectedProcedure
       .input(
@@ -2236,6 +2260,8 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       .input(z.object({
         examId: z.string(),
         answers: z.record(z.string(), z.string()),
+        testDayMode: z.boolean().optional(),
+        answerTimestamps: z.array(z.object({ questionId: z.string(), answeredAt: z.number() })).optional(),
       }))
       .mutation(async ({ input, ctx }) => {
         const me = await getUserByOpenId(ctx.user.openId);
@@ -2243,9 +2269,35 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const examData = loadExamData(input.examId);
         if (!examData) throw new TRPCError({ code: "NOT_FOUND", message: "Exam not found" });
         const result = await completeExamAttempt(me.id, input.examId, input.answers as Record<string, string>, examData);
-        // Award XP
+        // Compute pressure report if testDayMode
+        let pressureReport = null;
+        if (input.testDayMode && input.answerTimestamps && input.answerTimestamps.length > 0) {
+          const sorted = [...input.answerTimestamps].sort((a, b) => a.answeredAt - b.answeredAt);
+          const mid = Math.floor(sorted.length / 2);
+          const firstHalf = sorted.slice(0, mid).map(t => t.questionId);
+          const secondHalf = sorted.slice(mid).map(t => t.questionId);
+          const calcAcc = (qIds: string[]) => {
+            if (!qIds.length) return 0;
+            const correct = qIds.filter(qId => {
+              const ans = (input.answers as Record<string, string>)[qId];
+              // find correct answer from examData
+              for (const section of examData.sections) {
+                const q = section.questions.find((q: any) => String(q.id) === qId);
+                if (q) return ans === q.correctAnswer;
+              }
+              return false;
+            }).length;
+            return (correct / qIds.length) * 100;
+          };
+          const firstHalfAccuracy = calcAcc(firstHalf);
+          const secondHalfAccuracy = calcAcc(secondHalf);
+          const fatigueDropPct = Math.max(0, firstHalfAccuracy - secondHalfAccuracy);
+          pressureReport = { firstHalfAccuracy, secondHalfAccuracy, fatigueDropPct };
+        }
+        // Award XP (2x for test day mode)
+        const xpMultiplier = input.testDayMode ? 2 : 1;
         if (result.xpAwarded > 0) {
-          await updateUserXP(me.id, result.xpAwarded);
+          await updateUserXP(me.id, result.xpAwarded * xpMultiplier);
         }
         // Award badges based on completed count
         const badgeMap: Record<number, string> = { 1: "Test Day Ready", 5: "Exam Warrior", 15: "Exam Master" };
@@ -2263,7 +2315,7 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
             }
           }
         }
-        return { scoreReport: result.scoreReport, xpAwarded: result.xpAwarded, newBadge };
+        return { scoreReport: result.scoreReport, xpAwarded: result.xpAwarded * xpMultiplier, newBadge, pressureReport };
       }),
   }),
 
@@ -2519,6 +2571,223 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
       return getLeaderboardSeasonEnd(me.id);
     }),
+  }),
+  wellness: router({
+    logRestDay: protectedProcedure
+      .input(z.object({ date: z.string() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const result = await logRestDay(me.id, input.date);
+        return { ok: true, restDay: result };
+      }),
+    getRestDays: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getRestDays(me.id, 30);
+    }),
+    logCheckin: protectedProcedure
+      .input(z.object({
+        energy: z.number().min(1).max(5),
+        motivation: z.number().min(1).max(5),
+        anxiety: z.number().min(1).max(5),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const checkin = await logMentalHealthCheckin(me.id, input.energy, input.motivation, input.anxiety);
+        return { ok: true, checkin };
+      }),
+    getTodayCheckin: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getTodayCheckin(me.id);
+    }),
+    getRecentCheckins: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getRecentCheckins(me.id, 7);
+    }),
+  }),
+  studyRooms: router({
+    list: protectedProcedure.query(async () => {
+      return getActiveStudyRooms();
+    }),
+    get: protectedProcedure
+      .input(z.object({ roomId: z.number() }))
+      .query(async ({ input }) => {
+        const room = await getStudyRoom(input.roomId);
+        if (!room) throw new TRPCError({ code: "NOT_FOUND" });
+        const members = await getRoomMembers(input.roomId);
+        return { ...room, members };
+      }),
+    create: protectedProcedure
+      .input(z.object({
+        name: z.string().min(1).max(128),
+        pomodoroMinutes: z.number().min(5).max(90).default(25),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const room = await createStudyRoom(me.id, input.name, input.pomodoroMinutes);
+        if (!room) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        await joinStudyRoom(room.id, me.id, me.xp ?? 0);
+        return room;
+      }),
+    join: protectedProcedure
+      .input(z.object({ roomId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const room = await getStudyRoom(input.roomId);
+        if (!room || room.status === "closed") throw new TRPCError({ code: "NOT_FOUND", message: "Room not found or closed" });
+        const member = await joinStudyRoom(input.roomId, me.id, me.xp ?? 0);
+        return { ok: true, member };
+      }),
+    startPomodoro: protectedProcedure
+      .input(z.object({ roomId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const room = await getStudyRoom(input.roomId);
+        if (!room) throw new TRPCError({ code: "NOT_FOUND" });
+        if (room.hostUserId !== me.id) throw new TRPCError({ code: "FORBIDDEN", message: "Only the host can start the timer" });
+        const result = await startStudyRoomPomodoro(input.roomId);
+        return result;
+      }),
+    close: protectedProcedure
+      .input(z.object({ roomId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const result = await closeStudyRoom(input.roomId, me.id);
+        if (!result) throw new TRPCError({ code: "FORBIDDEN" });
+        // Award XP to all members for completing a session
+        const members = await getRoomMembers(input.roomId);
+        for (const { member } of members) {
+          if (member?.userId) {
+            await addXPWithCombo(member.userId, 25, true);
+          }
+        }
+        return { ok: true };
+      }),
+  }),
+  myWhy: router({
+    get: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return { myWhy: me.myWhy ?? null, examDate: me.examDate ?? null, goalScore: me.goalScore ?? null };
+    }),
+    set: protectedProcedure
+      .input(z.object({ myWhy: z.string().max(500) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const db = await import("./db").then(m => m.getDb());
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const { users: usersTable } = await import("../drizzle/schema");
+        const { eq } = await import("drizzle-orm");
+        await db.update(usersTable).set({ myWhy: input.myWhy }).where(eq(usersTable.id, me.id));
+        return { ok: true };
+      }),
+  }),
+  retakePrediction: router({
+    get: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const examDate = me.examDate ?? null;
+      const goalScore = me.goalScore ?? 511;
+      const prediction = await getScorePrediction(me.id, examDate);
+      if (!prediction?.hasEnoughData) return { hasData: false };
+      const currentComposite = prediction.composite;
+      const gap = goalScore - currentComposite;
+      const needsRetake = gap > 3; // More than 3 points below goal
+      const daysToExam = examDate
+        ? Math.max(0, Math.ceil((new Date(examDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+        : null;
+      const atRisk = needsRetake && daysToExam !== null && daysToExam < 30;
+      return {
+        hasData: true,
+        currentComposite,
+        goalScore,
+        gap,
+        needsRetake,
+        atRisk,
+        daysToExam,
+        sections: prediction.sections,
+        weakestSection: prediction.sections?.sort((a: any, b: any) => a.scaled - b.scaled)[0] ?? null,
+      };
+    }),
+  }),
+  feynman: router({
+    submit: protectedProcedure
+      .input(z.object({
+        topicId: z.number(),
+        response: z.string().min(20),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const topic = await getTopicById(input.topicId);
+        const topicName = topic?.name ?? `Topic ${input.topicId}`;
+        // AI scoring
+        const aiResult = await invokeLLM({
+          messages: [
+            {
+              role: "system",
+              content: `You are an MCAT tutor evaluating a student's Feynman technique explanation. Score the response 0-100 based on: accuracy (40%), clarity/simplicity (30%), completeness (30%). Return JSON only: {"score": number, "feedback": string, "gaps": string[]}`
+            },
+            {
+              role: "user",
+              content: `Topic: ${topicName}\n\nStudent explanation:\n${input.response}`
+            }
+          ],
+          response_format: { type: "json_schema", json_schema: { name: "feynman_score", strict: true, schema: { type: "object", properties: { score: { type: "integer" }, feedback: { type: "string" }, gaps: { type: "array", items: { type: "string" } } }, required: ["score", "feedback", "gaps"], additionalProperties: false } } }
+        });
+        let aiScore = 50;
+        let aiFeedback = "Good effort! Keep practicing.";
+        let gaps: string[] = [];
+        try {
+          const parsed = JSON.parse(aiResult.choices[0].message.content as string);
+          aiScore = Math.min(100, Math.max(0, parsed.score));
+          aiFeedback = parsed.feedback;
+          gaps = parsed.gaps ?? [];
+        } catch { /* use defaults */ }
+        // Award XP based on score
+        const xpAwarded = Math.round((aiScore / 100) * 40);
+        if (xpAwarded > 0) await addXPWithCombo(me.id, xpAwarded, aiScore >= 70);
+        const attempt = await saveFeynmanAttempt(me.id, input.topicId, input.response, aiScore, aiFeedback, xpAwarded);
+        return { attempt, aiScore, aiFeedback, gaps, xpAwarded };
+      }),
+    history: protectedProcedure
+      .input(z.object({ topicId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getFeynmanHistory(me.id, input.topicId);
+      }),
+  }),
+  ai: router({
+    explainConcept: protectedProcedure
+      .input(z.object({
+        question: z.string(),
+        correctAnswer: z.string(),
+        explanation: z.string().optional(),
+        topic: z.string().optional(),
+        userAnswer: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const systemPrompt = `You are an expert MCAT/USMLE tutor. Your job is to explain medical concepts clearly and memorably. Use analogies, mnemonics, and clinical context. Keep explanations concise but thorough (3-5 paragraphs max). Format with markdown.`;
+        const userMsg = `Question: ${input.question}\n\nCorrect Answer: ${input.correctAnswer}\n${input.explanation ? `Official Explanation: ${input.explanation}\n` : ""}${input.userAnswer ? `Student's Answer: ${input.userAnswer}\n` : ""}${input.topic ? `Topic: ${input.topic}\n` : ""}\n\nPlease explain this concept in depth. Include:\n1. Why the correct answer is right\n2. A memorable analogy or mnemonic\n3. Clinical context (when would a doctor see this?)\n4. Common traps or misconceptions`;
+        const response = await invokeLLM({
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userMsg },
+          ],
+        });
+        const content = response.choices?.[0]?.message?.content ?? "Unable to generate explanation.";
+        return { explanation: content };
+      }),
   }),
 });
 export type AppRouter = typeof appRouter;

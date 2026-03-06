@@ -362,15 +362,25 @@ export default function PracticeExamsPage() {
                       <ChevronRight className="w-3 h-3 ml-auto" />
                     </Button>
                   ) : (
-                    <Button
-                      size="sm"
-                      className="w-full bg-teal-600 hover:bg-teal-700 text-white text-xs"
-                      onClick={() => handleStartExam(exam.examId)}
-                    >
-                      <PlayCircle className="w-3 h-3 mr-1.5" />
-                      Start Exam
-                      <ChevronRight className="w-3 h-3 ml-auto" />
-                    </Button>
+                    <div className="space-y-1.5">
+                      <Button
+                        size="sm"
+                        className="w-full bg-teal-600 hover:bg-teal-700 text-white text-xs"
+                        onClick={() => handleStartExam(exam.examId)}
+                      >
+                        <PlayCircle className="w-3 h-3 mr-1.5" />
+                        Start Exam
+                        <ChevronRight className="w-3 h-3 ml-auto" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="w-full text-xs border-red-500/30 text-red-400 hover:bg-red-500/10 hover:border-red-500/50"
+                        onClick={() => navigate(`/test-day/${exam.examId}`)}
+                      >
+                        ⚠ Test Day Mode
+                      </Button>
+                    </div>
                   )}
                 </CardContent>
               </Card>

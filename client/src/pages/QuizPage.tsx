@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
 import { useState, useEffect, useCallback } from "react";
-import { ArrowLeft, CheckCircle, XCircle, Star, Trophy, RotateCcw, ChevronRight, ThumbsUp, ThumbsDown, Timer, Zap, BookOpen, Flag } from "lucide-react";
+import { ArrowLeft, CheckCircle, XCircle, Star, Trophy, RotateCcw, ChevronRight, ThumbsUp, ThumbsDown, Timer, Zap, BookOpen, Flag, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { playQuizCorrect, playQuizWrong, playDeckComplete } from "@/lib/sounds";
 import confetti from "canvas-confetti";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import ConceptDeepDiveModal from "@/components/ConceptDeepDiveModal";
 
 type Answer = { questionId: number; selected: string; correct: boolean };
 type QuizMode = "normal" | "timed" | "review";
@@ -37,9 +38,9 @@ function TimerBar({ seconds, total }: { seconds: number; total: number }) {
 export default function QuizPage() {
   const params = useParams<{ examSlug: string; subjectSlug: string; topicId: string }>();
   const [, navigate] = useLocation();
-  const topicId = parseInt(params.topicId);
-
-  const { data: questions, isLoading } = trpc.quiz.questions.useQuery({ topicId }, { staleTime: 10 * 60 * 1000 });
+   const topicId = parseInt(params.topicId);
+  const [highYieldOnly, setHighYieldOnly] = useState(false);
+  const { data: questions, isLoading } = trpc.quiz.questions.useQuery({ topicId, highYieldOnly }, { staleTime: 0 });
   const { data: topic } = trpc.topics.byId.useQuery({ topicId }, { staleTime: 10 * 60 * 1000 });
   const submitQuiz = trpc.quiz.submit.useMutation();
   const utils = trpc.useUtils();
@@ -67,8 +68,8 @@ export default function QuizPage() {
     weakAreaAlert?: { topicName: string; accuracy: number } | null;
     scoreMilestone?: number | null;
   } | null>(null);
-  const [answerAnim, setAnswerAnim] = useState<"correct" | "wrong" | null>(null);
-
+   const [answerAnim, setAnswerAnim] = useState<"correct" | "wrong" | null>(null);
+  const [showDeepDive, setShowDeepDive] = useState(false);
   // Timed mode state
   const [timeLeft, setTimeLeft] = useState(TIMED_SECONDS);
   const [timedOut, setTimedOut] = useState(false);
@@ -255,7 +256,20 @@ export default function QuizPage() {
             <ArrowLeft className="w-4 h-4 mr-1" />Back
           </Button>
           <h1 className="text-2xl font-bold mb-1">{topic?.name}</h1>
-          <p className="text-muted-foreground text-sm mb-8">{questions.length} questions · Choose your mode</p>
+          <div className="flex items-center justify-between mb-8">
+            <p className="text-muted-foreground text-sm">{questions.length} questions · Choose your mode</p>
+            <button
+              onClick={() => setHighYieldOnly(v => !v)}
+              className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-all ${
+                highYieldOnly
+                  ? "bg-amber-500/20 border-amber-500/50 text-amber-400 font-semibold"
+                  : "bg-muted/30 border-border/50 text-muted-foreground hover:border-amber-500/30"
+              }`}
+            >
+              <Zap className="w-3 h-3" />
+              High-Yield Only
+            </button>
+          </div>
           <div className="space-y-3">
             <button
               onClick={() => setMode("normal")}
@@ -484,7 +498,16 @@ export default function QuizPage() {
         {/* Explanation */}
         {showExplanation && currentQuestion?.explanation && (
           <div className="rounded-xl border border-blue-200 bg-blue-50 p-5 mb-5">
-            <p className="text-sm font-semibold text-blue-700 mb-2">Explanation</p>
+            <div className="flex items-start justify-between gap-3 mb-2">
+              <p className="text-sm font-semibold text-blue-700">Explanation</p>
+              <button
+                onClick={() => setShowDeepDive(true)}
+                className="flex items-center gap-1.5 text-xs text-purple-600 bg-purple-50 border border-purple-200 px-2.5 py-1 rounded-lg hover:bg-purple-100 transition-colors flex-shrink-0"
+              >
+                <Sparkles className="w-3 h-3" />
+                Explain This to Me
+              </button>
+            </div>
             <p className="text-sm text-foreground leading-relaxed">{currentQuestion.explanation}</p>
           </div>
         )}
@@ -537,6 +560,18 @@ export default function QuizPage() {
           </Button>
         )}
       </div>
+      {/* Explain This to Me modal */}
+      {currentQuestion && (
+        <ConceptDeepDiveModal
+          open={showDeepDive}
+          onClose={() => setShowDeepDive(false)}
+          question={currentQuestion.question}
+          correctAnswer={currentQuestion.correctOption}
+          explanation={currentQuestion.explanation ?? undefined}
+          topic={currentQuestion.topicId ? String(currentQuestion.topicId) : undefined}
+          userAnswer={selectedOption ?? undefined}
+        />
+      )}
     </AppLayout>
   );
 }
