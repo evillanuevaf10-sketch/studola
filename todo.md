@@ -989,3 +989,12 @@
 - [x] First-login detection: tourSeen column in users table (DB migration applied)
 - [x] Wire tour to fire once after onboarding wizard completes (or on first Dashboard load if no tour seen)
 - [x] Vitest tests for getNextAction procedure and markTourSeen (190 tests passing)
+
+## Full Dashboard & Nav Redesign (Desktop + Mobile)
+- [x] AppLayout: cleaner top nav with grouped dropdowns replaced by flat icon+label nav items
+- [x] AppLayout: mobile bottom nav with 5 clear labeled tabs (Home, Study, Community, Progress, Profile)
+- [x] Dashboard: two-column desktop layout (Today View hero + stat row left, secondary widgets right)
+- [x] Dashboard: mobile hero card full-width, horizontal scrollable stat strip, secondary widgets collapsed
+- [x] Dashboard: clear visual hierarchy — one obvious primary action at all times
+- [x] Inner pages: consistent spacing and card system
+- [x] 190 Vitest tests passing, zero TypeScript errors
