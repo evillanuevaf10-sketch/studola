@@ -267,6 +267,13 @@
       "when": 1772828250110,
       "tag": "0037_mysterious_piledriver",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "5",
+      "when": 1772835711439,
+      "tag": "0038_majestic_thena",
+      "breakpoints": true
     }
   ]
 }

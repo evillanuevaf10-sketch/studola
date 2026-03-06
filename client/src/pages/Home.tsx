@@ -1,9 +1,10 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
-import { BookOpen, Brain, CheckCircle, ChevronRight, Flame, Star, TrendingUp, Zap, Swords, ClipboardList, BarChart3 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { BookOpen, Brain, CheckCircle, ChevronRight, Flame, Star, TrendingUp, Zap, Swords, ClipboardList, BarChart3, Mail, Lock, User, Eye, EyeOff } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { toast } from "sonner";
 
 // ─── Intersection Observer hook for scroll animations ─────────────────────────
 function useFadeIn(threshold = 0.15) {
@@ -25,6 +26,147 @@ function useFadeIn(threshold = 0.15) {
     return () => observer.disconnect();
   }, [threshold]);
   return ref;
+}
+
+// ─── Email/Password Auth Form ─────────────────────────────────────────────────
+function EmailAuthForm() {
+  const [mode, setMode] = useState<"login" | "register">("login");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [, navigate] = useLocation();
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const endpoint = mode === "login" ? "/api/auth/login" : "/api/auth/register";
+      const body = mode === "login"
+        ? { email, password }
+        : { name, email, password };
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error ?? "Something went wrong");
+        return;
+      }
+      toast.success(mode === "login" ? `Welcome back, ${data.name}!` : `Account created! Welcome, ${data.name}!`);
+      // Small delay so cookie is set before navigation
+      setTimeout(() => navigate("/dashboard"), 200);
+    } catch {
+      toast.error("Network error — please try again");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="w-full max-w-sm mx-auto">
+      <div className="glass-card rounded-2xl p-6 shadow-lg border border-border">
+        {/* Tab toggle */}
+        <div className="flex rounded-xl bg-muted p-1 mb-5">
+          <button
+            type="button"
+            onClick={() => setMode("login")}
+            className={`flex-1 py-1.5 text-sm font-semibold rounded-lg transition-all ${mode === "login" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("register")}
+            className={`flex-1 py-1.5 text-sm font-semibold rounded-lg transition-all ${mode === "register" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            Create Account
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-3">
+          {mode === "register" && (
+            <div className="relative">
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder="Full name"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                required
+                className="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-teal-400 transition"
+              />
+            </div>
+          )}
+          <div className="relative">
+            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <input
+              type="email"
+              placeholder="Email address"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              required
+              className="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-teal-400 transition"
+            />
+          </div>
+          <div className="relative">
+            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <input
+              type={showPw ? "text" : "password"}
+              placeholder="Password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              required
+              minLength={8}
+              className="w-full pl-9 pr-10 py-2.5 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-teal-400 transition"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPw(v => !v)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              tabIndex={-1}
+            >
+              {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full btn-gradient py-2.5 text-sm font-semibold rounded-lg transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {loading ? "Please wait…" : mode === "login" ? "Sign In" : "Create Account"}
+          </button>
+        </form>
+
+        <div className="relative my-4">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-border" />
+          </div>
+          <div className="relative flex justify-center text-xs text-muted-foreground bg-white px-2 w-fit mx-auto">or</div>
+        </div>
+
+        <a
+          href={getLoginUrl()}
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg border border-border hover:border-teal-300 hover:bg-teal-50 transition-colors text-foreground"
+        >
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2z" fill="#4285F4"/>
+            <path d="M17.64 12.2c0-.38-.034-.74-.096-1.1H12v2.08h3.16c-.136.72-.55 1.33-1.17 1.74v1.44h1.9c1.1-1.02 1.74-2.52 1.74-4.16z" fill="#fff"/>
+            <path d="M12 18c1.58 0 2.9-.52 3.87-1.42l-1.9-1.44c-.52.35-1.18.56-1.97.56-1.52 0-2.8-1.02-3.26-2.4H6.76v1.48C7.74 16.52 9.74 18 12 18z" fill="#fff"/>
+            <path d="M8.74 13.3c-.12-.35-.18-.72-.18-1.1s.06-.75.18-1.1V9.62H6.76A5.98 5.98 0 0 0 6 12c0 .96.23 1.87.76 2.68l1.98-1.38z" fill="#fff"/>
+            <path d="M12 8.5c.86 0 1.62.3 2.22.88l1.66-1.66C14.9 6.72 13.58 6 12 6 9.74 6 7.74 7.48 6.76 9.62l1.98 1.48C9.2 9.52 10.48 8.5 12 8.5z" fill="#fff"/>
+          </svg>
+          Continue with Manus
+        </a>
+      </div>
+    </div>
+  );
 }
 
 export default function Home() {
@@ -162,36 +304,40 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* Hero */}
-      <section className="hero-gradient pt-20 pb-24 px-4">
-        <div className="container max-w-4xl mx-auto text-center animate-fade-in-up">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-700 text-sm font-semibold mb-6">
-            <Star className="w-3.5 h-3.5" />
-            MCAT &amp; USMLE Step 2 CK
-          </div>
+      {/* Hero — two-column: copy left, auth form right */}
+      <section className="hero-gradient pt-16 pb-20 px-4">
+        <div className="container max-w-5xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            {/* Left: copy */}
+            <div className="animate-fade-in-up">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-700 text-sm font-semibold mb-6">
+                <Star className="w-3.5 h-3.5" />
+                MCAT &amp; USMLE Step 2 CK
+              </div>
 
-          <h1 className="text-5xl md:text-6xl font-display font-800 text-foreground mb-6 leading-tight">
-            Study smarter.<br />
-            <span className="gradient-text">Pass with confidence.</span>
-          </h1>
+              <h1 className="text-4xl md:text-5xl font-display font-800 text-foreground mb-5 leading-tight">
+                Study smarter.<br />
+                <span className="gradient-text">Pass with confidence.</span>
+              </h1>
 
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-            MedPass combines active recall, spaced repetition, and mastery-gated progression to help you retain everything you need for exam day — not just the night before.
-          </p>
+              <p className="text-base text-muted-foreground mb-8 leading-relaxed">
+                MedPass combines active recall, spaced repetition, and mastery-gated progression to help you retain everything you need for exam day — not just the night before.
+              </p>
 
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <a
-              href={getLoginUrl()}
-              className="btn-gradient px-8 py-3.5 text-base font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-transform hover:scale-105 active:scale-95 shadow-lg"
-            >
-              Start Studying Free <ChevronRight className="w-4 h-4" />
-            </a>
-            <a
-              href="#how-it-works"
-              className="px-8 py-3.5 text-base font-semibold rounded-xl border border-border text-foreground hover:border-teal-300 hover:bg-teal-50 transition-colors inline-flex items-center justify-center gap-2"
-            >
-              See How It Works
-            </a>
+              <div className="flex flex-col gap-2 text-sm text-muted-foreground">
+                {["5,473 flashcards across all MCAT subjects", "5,304 board-style practice questions", "15 full-length timed practice exams", "AI tutor available 24/7"].map(item => (
+                  <div key={item} className="flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4 text-teal-500 shrink-0" />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right: auth form */}
+            <div className="animate-fade-in-up" style={{ animationDelay: "100ms" }}>
+              <EmailAuthForm />
+            </div>
           </div>
         </div>
       </section>
@@ -276,7 +422,7 @@ export default function Home() {
       <section className="py-20 px-4">
         <div
           ref={featuresRef}
-          className="container max-w-5xl mx-auto opacity-0 translate-y-6 transition-all duration-700"
+          className="container max-w-4xl mx-auto opacity-0 translate-y-6 transition-all duration-700"
         >
           <div className="text-center mb-12">
             <h2 className="text-3xl font-display font-700 text-foreground mb-3">Everything You Need to Pass</h2>
@@ -311,7 +457,8 @@ export default function Home() {
             Create a free account and begin your first topic today. No credit card required.
           </p>
           <a
-            href={getLoginUrl()}
+            href="#"
+            onClick={e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
             className="inline-flex items-center gap-2 bg-white text-teal-700 font-display font-700 px-8 py-3.5 rounded-xl hover:bg-teal-50 transition-all hover:scale-105 active:scale-95 shadow-lg"
           >
             Get Started Free <ChevronRight className="w-4 h-4" />

@@ -5896,3 +5896,37 @@ export async function addTopicTaskToPlan(
     .$returningId();
   return { taskId: inserted.id, created: true };
 }
+
+// ─── Email/Password Auth Helpers ─────────────────────────────────────────────
+export async function getUserByEmail(email: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createEmailUser(params: {
+  openId: string;
+  name: string;
+  email: string;
+  passwordHash: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  await db.insert(users).values({
+    openId: params.openId,
+    name: params.name,
+    email: params.email,
+    passwordHash: params.passwordHash,
+    loginMethod: "email",
+    role: "user",
+  });
+  const created = await db.select().from(users).where(eq(users.openId, params.openId)).limit(1);
+  return created[0];
+}
+
+export async function setUserPasswordHash(userId: number, passwordHash: string) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  await db.update(users).set({ passwordHash }).where(eq(users.id, userId));
+}

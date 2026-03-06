@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE users SET email = 'alex@test.com', passwordHash = '$2b$12$U/LhJfhgBrbCp7ejUK/lb.ZPHOKwlgFBipqU6eh9/exTdkWj8/Bn2', loginMethod = 'email', name = 'Alex Chen' WHERE openId = 'test-alex-chen-001';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute UPDATE users SET email = 'alex@test.com', passwordHash = '$2b$12$U/LhJfhgBrbCp7ejUK/lb.ZPHOKwlgFBipqU6eh9/exTdkWj8/Bn2', loginMethod = 'email', name = 'Alex Chen' WHERE openId = 'test-alex-chen-001';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 61
+}

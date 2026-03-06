@@ -1045,3 +1045,9 @@
 ## Test Account — Alex Chen
 - [x] Insert Alex Chen (Alex@test.com) test user into DB with openId=test-alex-chen-001
 - [x] Add /api/dev-login?openId=test-alex-chen-001 bypass endpoint (no OAuth required)
+
+## Email/Password Login
+- [x] Add passwordHash column to users table + DB migration
+- [x] Backend: /api/auth/login and /api/auth/register endpoints (bcrypt hashing)
+- [x] Add email/password login form to Home/login page alongside OAuth
+- [x] Seed alex@test.com / TestPass123! test account
