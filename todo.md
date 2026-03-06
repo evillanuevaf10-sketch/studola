@@ -904,3 +904,12 @@
 - [x] SRS and exam countdown notifications (toast on Dashboard mount)
 - [x] LLM auto-tagger for question difficulty in AdminPage
 - [x] vitest: server/four-new-features.test.ts (9 tests passing)
+
+## Feynman Master Badge
+- [x] Insert feynman-master badge row into DB (Brain icon, purple, slug: feynman-master)
+- [x] Add checkFeynmanMasterBadge helper to server/db.ts (checks avg score >=85 across 10+ attempts)
+- [x] Wire checkFeynmanMasterBadge into feynman.submit tRPC procedure
+- [x] Return feynmanBadgeEarned flag from feynman.submit
+- [x] Show badge unlock toast on FeynmanPage when feynmanBadgeEarned=true
+- [x] Add brain emoji (🧠) for feynman slug in ProfilePage getBadgeEmoji
+- [x] 3 new vitest tests for badge (12 total in four-new-features.test.ts, 157 total)

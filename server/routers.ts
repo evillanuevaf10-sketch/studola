@@ -277,6 +277,7 @@ import {
   saveFeynmanAttempt,
   getFeynmanHistory,
   getFeynmanLeaderboard,
+  checkFeynmanMasterBadge,
   checkSrsNotification,
   markSrsNotifSent,
   checkExamAlert,
@@ -2822,7 +2823,8 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const xpAwarded = Math.round((aiScore / 100) * 40);
         if (xpAwarded > 0) await addXPWithCombo(me.id, xpAwarded, aiScore >= 70);
         const attempt = await saveFeynmanAttempt(me.id, input.topicId, input.response, aiScore, aiFeedback, xpAwarded);
-        return { attempt, aiScore, aiFeedback, gaps, xpAwarded };
+        const feynmanBadgeEarned = await checkFeynmanMasterBadge(me.id);
+        return { attempt, aiScore, aiFeedback, gaps, xpAwarded, feynmanBadgeEarned };
       }),
     history: protectedProcedure
       .input(z.object({ topicId: z.number() }))

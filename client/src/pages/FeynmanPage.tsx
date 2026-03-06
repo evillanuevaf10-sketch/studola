@@ -47,6 +47,7 @@ export default function FeynmanPage() {
     aiFeedback: string;
     gaps: string[];
     xpAwarded: number;
+    feynmanBadgeEarned?: boolean;
   } | null>(null);
   const [showHistory, setShowHistory] = useState(false);
 
@@ -59,6 +60,9 @@ export default function FeynmanPage() {
       refetchHistory();
       if (data.xpAwarded > 0) {
         toast.success(`+${data.xpAwarded} XP earned!`);
+      }
+      if (data.feynmanBadgeEarned) {
+        toast.success("🧠 Badge unlocked: Feynman Master!", { duration: 5000 });
       }
     },
     onError: () => toast.error("Failed to submit. Please try again."),

@@ -104,3 +104,24 @@ describe("adminQuestions.autoTagDifficulty", () => {
     });
   });
 });
+
+// ─── Feynman Master Badge ─────────────────────────────────────────────────────
+describe("checkFeynmanMasterBadge", () => {
+  it("returns false when db is unavailable (no connection in test env)", async () => {
+    const { checkFeynmanMasterBadge } = await import("./db");
+    const result = await checkFeynmanMasterBadge(99999);
+    expect(result).toBe(false);
+  });
+  it("feynman.submit procedure requires authentication", async () => {
+    const { appRouter } = await import("./routers");
+    const makePublicCtx = () => ({ user: null as any });
+    const caller = appRouter.createCaller(makePublicCtx());
+    await expect(caller.feynman.submit({ topicId: 1, response: "test explanation here" })).rejects.toThrow();
+  });
+  it("feynman.history procedure requires authentication", async () => {
+    const { appRouter } = await import("./routers");
+    const makePublicCtx = () => ({ user: null as any });
+    const caller = appRouter.createCaller(makePublicCtx());
+    await expect(caller.feynman.history({ topicId: 1 })).rejects.toThrow();
+  });
+});

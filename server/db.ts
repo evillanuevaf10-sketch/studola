@@ -5028,6 +5028,22 @@ export async function saveFeynmanAttempt(
   return rows[0] ?? null;
 }
 
+export async function checkFeynmanMasterBadge(userId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  const rows = await db
+    .select({ attempts: sql<number>`COUNT(*)`, avgScore: sql<number>`AVG(${feynmanAttempts.aiScore})` })
+    .from(feynmanAttempts)
+    .where(eq(feynmanAttempts.userId, userId));
+  const { attempts, avgScore } = rows[0] ?? { attempts: 0, avgScore: 0 };
+  if (attempts >= 10 && avgScore >= 85) {
+    const wasNew = await awardBadge(userId, "feynman-master");
+    if (wasNew) await logActivity(userId, "badge_earned", { slug: "feynman-master", name: "Feynman Master" });
+    return wasNew;
+  }
+  return false;
+}
+
 export async function getFeynmanHistory(userId: number, topicId: number) {
   const db = await getDb();
   if (!db) return [];

@@ -18,6 +18,7 @@ function getBadgeEmoji(slug: string): string {
   if (slug.includes("boss")) return "⚔️";
   if (slug.includes("night")) return "🌙";
   if (slug.includes("speed")) return "⚡";
+  if (slug.includes("feynman")) return "🧠";
   if (slug.includes("master")) return "🏆";
   return "🏅";
 }

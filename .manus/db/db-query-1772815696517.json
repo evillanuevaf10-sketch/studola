@@ -1,0 +1,88 @@
+{
+  "query": "SELECT slug, name, description, icon FROM badges ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT slug, name, description, icon FROM badges ORDER BY id;",
+  "rows": [
+    {
+      "slug": "first-steps",
+      "name": "First Steps",
+      "description": "Complete your first flashcard session",
+      "icon": "BookOpen"
+    },
+    {
+      "slug": "quiz-starter",
+      "name": "Quiz Starter",
+      "description": "Pass your first quiz",
+      "icon": "CheckCircle"
+    },
+    {
+      "slug": "on-fire",
+      "name": "On Fire",
+      "description": "Achieve a 7-day study streak",
+      "icon": "Flame"
+    },
+    {
+      "slug": "scholar",
+      "name": "Scholar",
+      "description": "Earn 500 XP",
+      "icon": "Star"
+    },
+    {
+      "slug": "master",
+      "name": "Master",
+      "description": "Pass 10 topics",
+      "icon": "Trophy"
+    },
+    {
+      "slug": "dedicated",
+      "name": "Dedicated",
+      "description": "Achieve a 30-day study streak",
+      "icon": "Zap"
+    },
+    {
+      "slug": "mcat-champion",
+      "name": "MCAT Champion",
+      "description": "Pass all MCAT topics",
+      "icon": "Award"
+    },
+    {
+      "slug": "consistent",
+      "name": "Consistent",
+      "description": "Study 5 days in a row",
+      "icon": "Calendar"
+    },
+    {
+      "slug": "daily-devotion",
+      "name": "Daily Devotion",
+      "description": "Complete the Daily Challenge 7 days in a row",
+      "icon": "calendar-check"
+    },
+    {
+      "slug": "on_fire",
+      "name": "On Fire",
+      "description": "Win 3 Study Battles in a row",
+      "icon": "🔥"
+    },
+    {
+      "slug": "perfect_week",
+      "name": "Perfect Week",
+      "description": "Complete 7 consecutive daily challenges",
+      "icon": "🌟"
+    },
+    {
+      "slug": "night_owl",
+      "name": "Night Owl",
+      "description": "Study after midnight",
+      "icon": "🦉"
+    },
+    {
+      "slug": "early_bird",
+      "name": "Early Bird",
+      "description": "Study before 7am",
+      "icon": "🐦"
+    }
+  ],
+  "messages": [],
+  "stdout": "slug\tname\tdescription\ticon\nfirst-steps\tFirst Steps\tComplete your first flashcard session\tBookOpen\nquiz-starter\tQuiz Starter\tPass your first quiz\tCheckCircle\non-fire\tOn Fire\tAchieve a 7-day study streak\tFlame\nscholar\tScholar\tEarn 500 XP\tStar\nmaster\tMaster\tPass 10 topics\tTrophy\ndedicated\tDedicated\tAchieve a 30-day study streak\tZap\nmcat-champion\tMCAT Champion\tPass all MCAT topics\tAward\nconsistent\tConsistent\tStudy 5 days in a row\tCalendar\ndaily-devotion\tDaily Devotion\tComplete the Daily Challenge 7 days in a row\tcalendar-check\non_fire\tOn Fire\tWin 3 Study Battles in a row\t🔥\nperfect_week\tPerfect Week\tComplete 7 consecutive daily challenges\t🌟\nnight_owl\tNight Owl\tStudy after midnight\t🦉\nearly_bird\tEarly Bird\tStudy before 7am\t🐦\n",
+  "stderr": "",
+  "execution_time_ms": 93
+}
