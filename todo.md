@@ -960,3 +960,11 @@
 - [x] Topic weakness radar chart on ProfilePage
 - [x] Shared study plan templates (admin publish + user clone)
 - [ ] XP Shop streak_freeze item type + seed + use logic
+
+## Claude AI Study Hub (claude-3-5-sonnet-20241022)
+- [ ] Install @anthropic-ai/sdk and store ANTHROPIC_API_KEY
+- [ ] claudeService.ts with generateNotes, generateFlashcards, generateQuiz, chatWithTutor (prompt caching)
+- [ ] tRPC procedures: ai.generateNotes, ai.generateFlashcards, ai.generateQuiz, ai.chat
+- [ ] AI Study Hub page: upload/paste text, generate notes, flashcards, quiz, chat with tutor
+- [ ] Nav link under Study group
+- [ ] Vitest tests for all four procedures

@@ -2873,6 +2873,41 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const content = response.choices?.[0]?.message?.content ?? "Unable to generate explanation.";
         return { explanation: content };
       }),
+    generateNotes: protectedProcedure
+      .input(z.object({ rawText: z.string().min(1).max(50000) }))
+      .mutation(async ({ input }) => {
+        const { generateNotes } = await import("./claudeService");
+        const notes = await generateNotes(input.rawText);
+        return { notes };
+      }),
+    generateFlashcards: protectedProcedure
+      .input(z.object({ notesText: z.string().min(1).max(50000) }))
+      .mutation(async ({ input }) => {
+        const { generateFlashcards } = await import("./claudeService");
+        const flashcards = await generateFlashcards(input.notesText);
+        return { flashcards };
+      }),
+    generateQuiz: protectedProcedure
+      .input(z.object({ notesText: z.string().min(1).max(50000) }))
+      .mutation(async ({ input }) => {
+        const { generateQuiz } = await import("./claudeService");
+        const quizzes = await generateQuiz(input.notesText);
+        return { quizzes };
+      }),
+    chat: protectedProcedure
+      .input(z.object({
+        userMessage: z.string().min(1).max(4000),
+        notesContext: z.string().max(50000).default(""),
+        chatHistory: z.array(z.object({
+          role: z.enum(["user", "assistant"]),
+          content: z.string(),
+        })).default([]),
+      }))
+      .mutation(async ({ input }) => {
+        const { chatWithTutor } = await import("./claudeService");
+        const reply = await chatWithTutor(input.userMessage, input.notesContext, input.chatHistory);
+        return { reply };
+      }),
   }),
   // ─── Notifications ──────────────────────────────────────────────────────────
   notifications: router({
@@ -3053,5 +3088,6 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         return { planId };
       }),
   }),
+
 });
 export type AppRouter = typeof appRouter;

@@ -45,6 +45,7 @@ import ScorePredictorPage from "./pages/ScorePredictorPage";
 import FeynmanHomePage from "./pages/FeynmanHomePage";
 import MyWhyPage from "./pages/MyWhyPage";
 import CalendarPage from "./pages/CalendarPage";
+import AIStudyHubPage from "./pages/AIStudyHubPage";
 import DueCardNotifier from "./components/DueCardNotifier";
 import OnboardingWizard from "./components/OnboardingWizard";
 import { useAuth } from "./_core/hooks/useAuth";
@@ -146,6 +147,7 @@ function Router() {
       <Route path="/feynman-home" component={FeynmanHomePage} />
       <Route path="/my-why" component={MyWhyPage} />
       <Route path="/calendar" component={CalendarPage} />
+      <Route path="/ai-study-hub" component={AIStudyHubPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

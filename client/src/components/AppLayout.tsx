@@ -7,7 +7,7 @@ import {
   Flame, Star, LogOut, Menu, X, ChevronRight, ChevronDown,
   Swords, ShieldCheck, Users, Rss, Dices, HelpCircle, Sparkles,
   CalendarDays, ClipboardList, Calendar, Heart, TrendingUp, Lightbulb,
-  Moon, Sun
+  Moon, Sun, Zap
 } from "lucide-react";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -40,6 +40,7 @@ const studyGroup: NavGroup = {
     { href: "/daily-challenge", icon: CalendarDays, label: "Daily Challenge" },
     { href: "/study-rooms", icon: Users, label: "Study Rooms" },
     { href: "/feynman-home", icon: Lightbulb, label: "Feynman Mode" },
+    { href: "/ai-study-hub", icon: Zap, label: "AI Study Hub" },
   ],
 };
 
