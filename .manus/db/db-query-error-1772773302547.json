@@ -1,0 +1,8 @@
+{
+  "query": "\nSELECT t.name as topic_name, COUNT(p.id) as passage_count\nFROM passages p\nJOIN topics t ON p.topic_id = t.id\nJOIN subjects s ON t.subject_id = s.id\nJOIN exams e ON s.exam_id = e.id\nWHERE e.slug = 'mcat' AND s.slug LIKE '%cars%'\nGROUP BY t.id, t.name\nORDER BY t.name;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute \nSELECT t.name as topic_name, COUNT(p.id) as passage_count\nFROM passages p\nJOIN topics t ON p.topic_id = t.id\nJOIN subjects s ON t.subject_id = s.id\nJOIN exams e ON s.exam_id = e.id\nWHERE e.slug = 'mcat' AND s.slug LIKE '%cars%'\nGROUP BY t.id, t.name\nORDER BY t.name;\n",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 2: Unknown column 'p.topic_id' in 'on clause'"
+  ]
+}

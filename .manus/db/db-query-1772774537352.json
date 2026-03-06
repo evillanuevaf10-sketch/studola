@@ -1,0 +1,59 @@
+{
+  "query": "\nSELECT \n  s.name as subject_name,\n  t.name as topic_name,\n  t.id as topic_id,\n  (SELECT COUNT(*) FROM flashcards f WHERE f.topicId = t.id) as flashcard_count,\n  (SELECT COUNT(*) FROM quiz_questions q WHERE q.topicId = t.id) as question_count\nFROM topics t\nJOIN subjects s ON t.subjectId = s.id\nWHERE s.examId IN (\n  SELECT id FROM exams WHERE name LIKE '%USMLE%' OR name LIKE '%Step%'\n)\nORDER BY s.name, t.name;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute \nSELECT \n  s.name as subject_name,\n  t.name as topic_name,\n  t.id as topic_id,\n  (SELECT COUNT(*) FROM flashcards f WHERE f.topicId = t.id) as flashcard_count,\n  (SELECT COUNT(*) FROM quiz_questions q WHERE q.topicId = t.id) as question_count\nFROM topics t\nJOIN subjects s ON t.subjectId = s.id\nWHERE s.examId IN (\n  SELECT id FROM exams WHERE name LIKE '%USMLE%' OR name LIKE '%Step%'\n)\nORDER BY s.name, t.name;\n",
+  "rows": [
+    {
+      "subject_name": "Internal Medicine",
+      "topic_name": "Cardiology",
+      "topic_id": "30029",
+      "flashcard_count": "0",
+      "question_count": "0"
+    },
+    {
+      "subject_name": "Internal Medicine",
+      "topic_name": "Pulmonology",
+      "topic_id": "30030",
+      "flashcard_count": "0",
+      "question_count": "0"
+    },
+    {
+      "subject_name": "Neurology",
+      "topic_name": "Stroke & Seizures",
+      "topic_id": "30035",
+      "flashcard_count": "0",
+      "question_count": "0"
+    },
+    {
+      "subject_name": "Obstetrics & Gynecology",
+      "topic_name": "Obstetric Complications",
+      "topic_id": "30033",
+      "flashcard_count": "0",
+      "question_count": "0"
+    },
+    {
+      "subject_name": "Pediatrics",
+      "topic_name": "Pediatric Development",
+      "topic_id": "30032",
+      "flashcard_count": "0",
+      "question_count": "0"
+    },
+    {
+      "subject_name": "Psychiatry",
+      "topic_name": "Mood & Psychotic Disorders",
+      "topic_id": "30034",
+      "flashcard_count": "0",
+      "question_count": "0"
+    },
+    {
+      "subject_name": "Surgery",
+      "topic_name": "Acute Abdomen",
+      "topic_id": "30031",
+      "flashcard_count": "0",
+      "question_count": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "subject_name\ttopic_name\ttopic_id\tflashcard_count\tquestion_count\nInternal Medicine\tCardiology\t30029\t0\t0\nInternal Medicine\tPulmonology\t30030\t0\t0\nNeurology\tStroke & Seizures\t30035\t0\t0\nObstetrics & Gynecology\tObstetric Complications\t30033\t0\t0\nPediatrics\tPediatric Development\t30032\t0\t0\nPsychiatry\tMood & Psychotic Disorders\t30034\t0\t0\nSurgery\tAcute Abdomen\t30031\t0\t0\n",
+  "stderr": "",
+  "execution_time_ms": 83
+}

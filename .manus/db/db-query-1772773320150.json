@@ -1,0 +1,58 @@
+{
+  "query": "\nSELECT t.name as topic_name, t.id as topic_id, COUNT(p.id) as passage_count,\n       (SELECT COUNT(*) FROM passage_questions pq JOIN passages p2 ON pq.passageId = p2.id WHERE p2.topicId = t.id) as question_count\nFROM topics t\nJOIN subjects s ON t.subjectId = s.id\nJOIN exams e ON s.examId = e.id\nLEFT JOIN passages p ON p.topicId = t.id\nWHERE e.slug = 'mcat' AND s.slug LIKE '%cars%'\nGROUP BY t.id, t.name\nORDER BY t.name;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute \nSELECT t.name as topic_name, t.id as topic_id, COUNT(p.id) as passage_count,\n       (SELECT COUNT(*) FROM passage_questions pq JOIN passages p2 ON pq.passageId = p2.id WHERE p2.topicId = t.id) as question_count\nFROM topics t\nJOIN subjects s ON t.subjectId = s.id\nJOIN exams e ON s.examId = e.id\nLEFT JOIN passages p ON p.topicId = t.id\nWHERE e.slug = 'mcat' AND s.slug LIKE '%cars%'\nGROUP BY t.id, t.name\nORDER BY t.name;\n",
+  "rows": [
+    {
+      "topic_name": "Argument Analysis",
+      "topic_id": "30028",
+      "passage_count": "3",
+      "question_count": "21"
+    },
+    {
+      "topic_name": "CARS - Advanced Strategy and Timed Practice",
+      "topic_id": "60006",
+      "passage_count": "0",
+      "question_count": "0"
+    },
+    {
+      "topic_name": "CARS - Continued Timed Practice",
+      "topic_id": "30045",
+      "passage_count": "0",
+      "question_count": "0"
+    },
+    {
+      "topic_name": "CARS - Mid-Phase Review & Strategy",
+      "topic_id": "30044",
+      "passage_count": "3",
+      "question_count": "21"
+    },
+    {
+      "topic_name": "CARS - Timed Practice & Strategy",
+      "topic_id": "30041",
+      "passage_count": "0",
+      "question_count": "0"
+    },
+    {
+      "topic_name": "CARS: Passage Analysis & Argument Structure",
+      "topic_id": "60013",
+      "passage_count": "3",
+      "question_count": "21"
+    },
+    {
+      "topic_name": "Inference & Application",
+      "topic_id": "30027",
+      "passage_count": "3",
+      "question_count": "25"
+    },
+    {
+      "topic_name": "Main Idea & Author Tone",
+      "topic_id": "30026",
+      "passage_count": "2",
+      "question_count": "15"
+    }
+  ],
+  "messages": [],
+  "stdout": "topic_name\ttopic_id\tpassage_count\tquestion_count\nArgument Analysis\t30028\t3\t21\nCARS - Advanced Strategy and Timed Practice\t60006\t0\t0\nCARS - Continued Timed Practice\t30045\t0\t0\nCARS - Mid-Phase Review & Strategy\t30044\t3\t21\nCARS - Timed Practice & Strategy\t30041\t0\t0\nCARS: Passage Analysis & Argument Structure\t60013\t3\t21\nInference & Application\t30027\t3\t25\nMain Idea & Author Tone\t30026\t2\t15\n",
+  "stderr": "",
+  "execution_time_ms": 66
+}

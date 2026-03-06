@@ -1,0 +1,66 @@
+{
+  "query": "\nSELECT t.id, t.name, s.name as subject_name, \n       (SELECT COUNT(*) FROM passages p WHERE p.topicId = t.id) as passages,\n       (SELECT COUNT(*) FROM passage_questions pq JOIN passages p ON pq.passageId = p.id WHERE p.topicId = t.id) as questions\nFROM topics t\nJOIN subjects s ON t.subjectId = s.id\nJOIN exams e ON s.examId = e.id\nWHERE e.slug = 'mcat' AND (s.name LIKE '%CARS%' OR s.name LIKE '%Critical%' OR s.name LIKE '%Reasoning%')\nORDER BY t.id;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute \nSELECT t.id, t.name, s.name as subject_name, \n       (SELECT COUNT(*) FROM passages p WHERE p.topicId = t.id) as passages,\n       (SELECT COUNT(*) FROM passage_questions pq JOIN passages p ON pq.passageId = p.id WHERE p.topicId = t.id) as questions\nFROM topics t\nJOIN subjects s ON t.subjectId = s.id\nJOIN exams e ON s.examId = e.id\nWHERE e.slug = 'mcat' AND (s.name LIKE '%CARS%' OR s.name LIKE '%Critical%' OR s.name LIKE '%Reasoning%')\nORDER BY t.id;\n",
+  "rows": [
+    {
+      "id": "30026",
+      "name": "Main Idea & Author Tone",
+      "subject_name": "CARS",
+      "passages": "2",
+      "questions": "15"
+    },
+    {
+      "id": "30027",
+      "name": "Inference & Application",
+      "subject_name": "CARS",
+      "passages": "3",
+      "questions": "25"
+    },
+    {
+      "id": "30028",
+      "name": "Argument Analysis",
+      "subject_name": "CARS",
+      "passages": "3",
+      "questions": "21"
+    },
+    {
+      "id": "30041",
+      "name": "CARS - Timed Practice & Strategy",
+      "subject_name": "CARS",
+      "passages": "0",
+      "questions": "0"
+    },
+    {
+      "id": "30044",
+      "name": "CARS - Mid-Phase Review & Strategy",
+      "subject_name": "CARS",
+      "passages": "3",
+      "questions": "21"
+    },
+    {
+      "id": "30045",
+      "name": "CARS - Continued Timed Practice",
+      "subject_name": "CARS",
+      "passages": "0",
+      "questions": "0"
+    },
+    {
+      "id": "60006",
+      "name": "CARS - Advanced Strategy and Timed Practice",
+      "subject_name": "CARS",
+      "passages": "0",
+      "questions": "0"
+    },
+    {
+      "id": "60013",
+      "name": "CARS: Passage Analysis & Argument Structure",
+      "subject_name": "CARS",
+      "passages": "3",
+      "questions": "21"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tsubject_name\tpassages\tquestions\n30026\tMain Idea & Author Tone\tCARS\t2\t15\n30027\tInference & Application\tCARS\t3\t25\n30028\tArgument Analysis\tCARS\t3\t21\n30041\tCARS - Timed Practice & Strategy\tCARS\t0\t0\n30044\tCARS - Mid-Phase Review & Strategy\tCARS\t3\t21\n30045\tCARS - Continued Timed Practice\tCARS\t0\t0\n60006\tCARS - Advanced Strategy and Timed Practice\tCARS\t0\t0\n60013\tCARS: Passage Analysis & Argument Structure\tCARS\t3\t21\n",
+  "stderr": "",
+  "execution_time_ms": 65
+}

@@ -765,3 +765,11 @@
 - [x] Added staleTime: 0 to real-time queries (feed, messages, leaderboard, SRS due cards, spin wheel, today tasks)
 - [x] Added staleTime: 10min to slow-changing queries (exams, subjects, topics, flashcards, quiz questions, passages, badges)
 - [x] Reduced retry from 3 to 1 for faster error surfacing
+
+## Phase 7 — Content (Mar 2026)
+- [x] Audit CARS passages - found 8 topics with only 11 total passages
+- [x] Seed 43 new CARS passages across all 8 CARS topics (avg 5-6 per topic)
+- [x] Audit USMLE Step 2 CK - found 7 topics with 0 flashcards and 0 questions
+- [x] Seed 280 USMLE Step 2 CK flashcards (40 per topic x 7 topics)
+- [x] Seed 135 USMLE Step 2 CK quiz questions (15-30 per topic x 7 topics)
+- [x] Fix schema mismatch in seed scripts (optionA/B/C/D vs options[] array)
