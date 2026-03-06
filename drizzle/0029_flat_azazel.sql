@@ -1,0 +1,1 @@
+ALTER TABLE `study_plan_tasks` MODIFY COLUMN `taskType` enum('topic','practice_exam','review','feynman') NOT NULL;

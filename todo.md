@@ -833,3 +833,31 @@
 - [x] Write vitest tests for all new procedures (16 new tests, 114 total passing)
 - [x] Mobile-responsive design on all new pages
 - [x] Save final checkpoint
+
+## 3 New Features (Mar 2026 — Round 2)
+
+### Feature A — Feynman Task Type in Study Plan
+- [x] Add "feynman" as a valid taskType in study_plan_tasks schema + migration applied
+- [x] Update generateStudyPlan to schedule Feynman tasks for weak topics (diagnostic < 0.6)
+- [x] Add feynman task card to StudyPlanPage weekly calendar (violet, Sparkles icon)
+- [x] Clicking feynman task navigates to /feynman/:topicId
+- [x] markTaskComplete works for feynman task type
+
+### Feature B — Real-Time Peer Study Room Sync
+- [x] Add pomodoroEndsAt, currentPhase, breakMinutes, pomodoroRound columns to study_rooms + migration
+- [x] Add studyRooms.syncTimer procedure (returns pomodoroEndsAt, currentPhase, memberCount, members)
+- [x] Add studyRooms.startBreak procedure (host-only, starts break phase)
+- [x] StudyRoomsPage polls syncTimer every 3s when inside a room
+- [x] Pomodoro countdown derived from server pomodoroEndsAt (not local state)
+- [x] Phase transitions (work → break → idle) auto-advance on server, notified via polling
+- [x] Member list and count updates in real-time from syncTimer polling
+
+### Feature C — My Why in Onboarding Wizard
+- [x] Add Step 5 "What's Your Why?" screen to OnboardingWizard.tsx (before plan preview)
+- [x] Step 5: motivational prompt + textarea + 4 preset why chips + Skip option
+- [x] Save myWhy via trpc.myWhy.set mutation (non-blocking, skip allowed)
+- [x] totalSteps updated to 6 (progress bar shows correct fraction)
+
+### Final Steps
+- [x] Write vitest tests for all 3 new features (16 new tests, 130 total passing)
+- [x] Save checkpoint

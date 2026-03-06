@@ -728,7 +728,7 @@ export const studyPlanTasks = mysqlTable("study_plan_tasks", {
   id: int("id").autoincrement().primaryKey(),
   planId: int("planId").notNull(),
   scheduledDate: varchar("scheduledDate", { length: 10 }).notNull(), // YYYY-MM-DD
-  taskType: mysqlEnum("taskType", ["topic", "practice_exam", "review"]).notNull(),
+  taskType: mysqlEnum("taskType", ["topic", "practice_exam", "review", "feynman"]).notNull(),
   contentId: varchar("contentId", { length: 64 }).notNull(), // topicId (number as string) or examId (e.g. "exam_1")
   contentLabel: varchar("contentLabel", { length: 128 }), // human-readable label
   status: mysqlEnum("status", ["pending", "in_progress", "completed"]).default("pending").notNull(),
@@ -826,6 +826,10 @@ export const studyRooms = mysqlTable("study_rooms", {
   hostUserId: int("hostUserId").notNull(),
   status: mysqlEnum("status", ["active", "closed"]).default("active").notNull(),
   pomodoroMinutes: int("pomodoroMinutes").default(25).notNull(),
+  breakMinutes: int("breakMinutes").default(5).notNull(),
+  currentPhase: mysqlEnum("currentPhase", ["idle", "work", "break"]).default("idle").notNull(),
+  pomodoroEndsAt: int("pomodoroEndsAt"), // UTC seconds timestamp (Unix epoch)
+  pomodoroRound: int("pomodoroRound").default(0).notNull(),
   startedAt: timestamp("startedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });

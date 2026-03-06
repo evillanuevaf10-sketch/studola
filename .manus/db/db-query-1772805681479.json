@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE `study_rooms` ADD `breakMinutes` int DEFAULT 5 NOT NULL;\nALTER TABLE `study_rooms` ADD `currentPhase` enum('idle','work','break') DEFAULT 'idle' NOT NULL;\nALTER TABLE `study_rooms` ADD `pomodoroEndsAt` int;\nALTER TABLE `study_rooms` ADD `pomodoroRound` int DEFAULT 0 NOT NULL;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute ALTER TABLE `study_rooms` ADD `breakMinutes` int DEFAULT 5 NOT NULL;\nALTER TABLE `study_rooms` ADD `currentPhase` enum('idle','work','break') DEFAULT 'idle' NOT NULL;\nALTER TABLE `study_rooms` ADD `pomodoroEndsAt` int;\nALTER TABLE `study_rooms` ADD `pomodoroRound` int DEFAULT 0 NOT NULL;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 2553
+}

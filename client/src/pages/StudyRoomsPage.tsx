@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useLocation, useParams } from "wouter";
+import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import AppLayout from "@/components/AppLayout";
@@ -9,50 +9,53 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Users, Plus, Timer, Zap, Play, X, Crown, CheckCircle2 } from "lucide-react";
+import { Users, Plus, Timer, Zap, Play, X, Crown, CheckCircle2, Coffee } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
-function PomodoroTimer({ minutes, startedAt, onComplete }: { minutes: number; startedAt: Date | null; onComplete: () => void }) {
-  const [timeLeft, setTimeLeft] = useState<number | null>(null);
-  const completedRef = useRef(false);
+// ─── Server-synced Pomodoro Timer ─────────────────────────────────────────────
+function PomodoroTimer({
+  pomodoroEndsAt,
+  currentPhase,
+  pomodoroMinutes,
+  breakMinutes,
+  pomodoroRound,
+}: {
+  pomodoroEndsAt: number | null | undefined;
+  currentPhase: "idle" | "work" | "break";
+  pomodoroMinutes: number;
+  breakMinutes: number;
+  pomodoroRound: number;
+}) {
+  const [timeLeft, setTimeLeft] = useState<number>(pomodoroMinutes * 60);
 
   useEffect(() => {
-    if (!startedAt) {
-      setTimeLeft(minutes * 60);
-      return;
-    }
-    const elapsed = Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000);
-    const remaining = Math.max(0, minutes * 60 - elapsed);
-    setTimeLeft(remaining);
-    if (remaining === 0 && !completedRef.current) {
-      completedRef.current = true;
-      onComplete();
-      return;
-    }
-    const interval = setInterval(() => {
-      setTimeLeft(prev => {
-        if (prev === null || prev <= 1) {
-          clearInterval(interval);
-          if (!completedRef.current) {
-            completedRef.current = true;
-            onComplete();
-          }
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    const computeLeft = () => {
+      if (!pomodoroEndsAt || currentPhase === "idle") {
+        setTimeLeft(pomodoroMinutes * 60);
+        return;
+      }
+      const nowSec = Math.floor(Date.now() / 1000);
+      setTimeLeft(Math.max(0, pomodoroEndsAt - nowSec));
+    };
+    computeLeft();
+    const interval = setInterval(computeLeft, 1000);
     return () => clearInterval(interval);
-  }, [startedAt, minutes]);
+  }, [pomodoroEndsAt, currentPhase, pomodoroMinutes]);
 
-  if (timeLeft === null) return null;
-
-  const totalSeconds = minutes * 60;
-  const pct = ((totalSeconds - timeLeft) / totalSeconds) * 100;
+  const totalSeconds = currentPhase === "break" ? breakMinutes * 60 : pomodoroMinutes * 60;
+  const pct = totalSeconds > 0 ? ((totalSeconds - timeLeft) / totalSeconds) * 100 : 0;
   const mins = Math.floor(timeLeft / 60);
   const secs = timeLeft % 60;
-  const isLow = timeLeft < 60;
-  const isRunning = !!startedAt && timeLeft > 0;
+  const isLow = timeLeft < 60 && currentPhase !== "idle";
+  const isWork = currentPhase === "work";
+  const isBreak = currentPhase === "break";
+
+  const strokeColor = isLow ? "#ef4444" : isWork ? "#14b8a6" : isBreak ? "#f59e0b" : "#6b7280";
+  const phaseLabel = isWork
+    ? `Round ${pomodoroRound} · focus`
+    : isBreak
+    ? "break"
+    : "ready";
 
   return (
     <div className="flex flex-col items-center gap-3">
@@ -61,7 +64,7 @@ function PomodoroTimer({ minutes, startedAt, onComplete }: { minutes: number; st
           <circle cx="50" cy="50" r="45" fill="none" stroke="hsl(var(--muted))" strokeWidth="8" />
           <circle
             cx="50" cy="50" r="45" fill="none"
-            stroke={isLow ? "#ef4444" : isRunning ? "#14b8a6" : "#6b7280"}
+            stroke={strokeColor}
             strokeWidth="8"
             strokeDasharray={`${2 * Math.PI * 45}`}
             strokeDashoffset={`${2 * Math.PI * 45 * (1 - pct / 100)}`}
@@ -73,9 +76,15 @@ function PomodoroTimer({ minutes, startedAt, onComplete }: { minutes: number; st
           <span className={`text-2xl font-black font-mono ${isLow ? "text-red-400 animate-pulse" : "text-foreground"}`}>
             {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
           </span>
-          <span className="text-xs text-muted-foreground">{isRunning ? "focus" : "ready"}</span>
+          <span className={`text-xs ${isBreak ? "text-amber-400" : "text-muted-foreground"}`}>{phaseLabel}</span>
         </div>
       </div>
+      {isBreak && (
+        <div className="flex items-center gap-1.5 text-xs text-amber-400 font-medium">
+          <Coffee className="w-3.5 h-3.5" />
+          Break time!
+        </div>
+      )}
     </div>
   );
 }
@@ -88,13 +97,43 @@ export default function StudyRoomsPage() {
   const [roomName, setRoomName] = useState("");
   const [pomodoroMins, setPomodoroMins] = useState(25);
   const [activeRoomId, setActiveRoomId] = useState<number | null>(null);
+  const prevPhaseRef = useRef<string>("idle");
 
   const utils = trpc.useUtils();
-  const { data: rooms, isLoading } = trpc.studyRooms.list.useQuery(undefined, { refetchInterval: 10000 });
+
+  // Room list — refresh every 10s
+  const { data: rooms, isLoading } = trpc.studyRooms.list.useQuery(undefined, {
+    refetchInterval: 10000,
+  });
+
+  // Active room basic info — refresh every 5s
   const { data: activeRoom } = trpc.studyRooms.get.useQuery(
     { roomId: activeRoomId! },
     { enabled: !!activeRoomId, refetchInterval: 5000 }
   );
+
+  // Server-side timer state — polls every 3s for real-time sync across all members
+  const { data: timerState } = trpc.studyRooms.syncTimer.useQuery(
+    { roomId: activeRoomId! },
+    {
+      enabled: !!activeRoomId,
+      refetchInterval: 3000,
+      refetchIntervalInBackground: true,
+    }
+  );
+
+  // Notify when phase changes (work→break, break→idle)
+  useEffect(() => {
+    if (!timerState) return;
+    const prev = prevPhaseRef.current;
+    const curr = timerState.currentPhase;
+    if (prev === "work" && curr === "break") {
+      toast.success("🍅 Pomodoro complete! Take a break.", { duration: 8000 });
+    } else if (prev === "break" && curr === "idle") {
+      toast.success("☕ Break over! Ready for the next round.", { duration: 6000 });
+    }
+    prevPhaseRef.current = curr;
+  }, [timerState?.currentPhase]);
 
   const createRoom = trpc.studyRooms.create.useMutation({
     onSuccess: (room) => {
@@ -117,8 +156,16 @@ export default function StudyRoomsPage() {
 
   const startPomodoro = trpc.studyRooms.startPomodoro.useMutation({
     onSuccess: () => {
-      utils.studyRooms.get.invalidate({ roomId: activeRoomId! });
+      utils.studyRooms.syncTimer.invalidate({ roomId: activeRoomId! });
       toast.success("Pomodoro started! Focus time 🍅");
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const startBreak = trpc.studyRooms.startBreak.useMutation({
+    onSuccess: () => {
+      utils.studyRooms.syncTimer.invalidate({ roomId: activeRoomId! });
+      toast.success("Break started! ☕");
     },
     onError: (e) => toast.error(e.message),
   });
@@ -132,9 +179,8 @@ export default function StudyRoomsPage() {
     onError: () => toast.error("Failed to close room"),
   });
 
-  const handlePomodoroComplete = () => {
-    toast.success("🍅 Pomodoro complete! Take a 5-minute break.", { duration: 8000 });
-  };
+  const isHost = activeRoom && user && (activeRoom as any).hostUserId === (user as any).id;
+  const phase = timerState?.currentPhase ?? "idle";
 
   if (isLoading) {
     return (
@@ -178,14 +224,26 @@ export default function StudyRoomsPage() {
               <div className="flex items-center justify-between">
                 <CardTitle className="text-base flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                  {activeRoom.name}
-                  <Badge className="bg-teal-500/20 text-teal-400 border-teal-500/30 text-xs">You're in this room</Badge>
+                  {(activeRoom as any).name}
+                  <Badge className="bg-teal-500/20 text-teal-400 border-teal-500/30 text-xs">
+                    You're in this room
+                  </Badge>
+                  {timerState && (
+                    <Badge className={`text-xs ${
+                      phase === "work" ? "bg-teal-500/20 text-teal-400 border-teal-500/30" :
+                      phase === "break" ? "bg-amber-500/20 text-amber-400 border-amber-500/30" :
+                      "bg-gray-500/20 text-gray-400 border-gray-500/30"
+                    }`}>
+                      {phase === "work" ? `🍅 Round ${timerState.pomodoroRound}` :
+                       phase === "break" ? "☕ Break" : "⏸ Idle"}
+                    </Badge>
+                  )}
                 </CardTitle>
                 <Button
                   size="sm"
                   variant="outline"
                   className="text-xs border-red-500/30 text-red-400 hover:bg-red-500/10"
-                  onClick={() => closeRoom.mutate({ roomId: activeRoom.id })}
+                  onClick={() => closeRoom.mutate({ roomId: (activeRoom as any).id })}
                   disabled={closeRoom.isPending}
                 >
                   <X className="w-3 h-3 mr-1" />
@@ -198,42 +256,72 @@ export default function StudyRoomsPage() {
                 {/* Pomodoro timer */}
                 <div className="flex flex-col items-center gap-3">
                   <PomodoroTimer
-                    minutes={activeRoom.pomodoroMinutes}
-                    startedAt={activeRoom.startedAt}
-                    onComplete={handlePomodoroComplete}
+                    pomodoroEndsAt={timerState?.pomodoroEndsAt}
+                    currentPhase={phase as "idle" | "work" | "break"}
+                    pomodoroMinutes={timerState?.pomodoroMinutes ?? (activeRoom as any).pomodoroMinutes ?? 25}
+                    breakMinutes={timerState?.breakMinutes ?? 5}
+                    pomodoroRound={timerState?.pomodoroRound ?? 0}
                   />
-                  {!activeRoom.startedAt && (
-                    <Button
-                      size="sm"
-                      className="bg-teal-600 hover:bg-teal-700 text-white gap-1.5"
-                      onClick={() => startPomodoro.mutate({ roomId: activeRoom.id })}
-                      disabled={startPomodoro.isPending}
-                    >
-                      <Play className="w-3.5 h-3.5" />
-                      Start Timer
-                    </Button>
+
+                  {/* Timer controls — host only */}
+                  {isHost && (
+                    <div className="flex gap-2">
+                      {phase === "idle" && (
+                        <Button
+                          size="sm"
+                          className="bg-teal-600 hover:bg-teal-700 text-white gap-1.5"
+                          onClick={() => startPomodoro.mutate({ roomId: (activeRoom as any).id })}
+                          disabled={startPomodoro.isPending}
+                        >
+                          <Play className="w-3.5 h-3.5" />
+                          Start Timer
+                        </Button>
+                      )}
+                      {phase === "work" && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-xs border-amber-500/30 text-amber-400 hover:bg-amber-500/10 gap-1.5"
+                          onClick={() => startBreak.mutate({ roomId: (activeRoom as any).id })}
+                          disabled={startBreak.isPending}
+                        >
+                          <Coffee className="w-3.5 h-3.5" />
+                          Start Break
+                        </Button>
+                      )}
+                      {phase === "break" && (
+                        <Button
+                          size="sm"
+                          className="bg-teal-600 hover:bg-teal-700 text-white gap-1.5"
+                          onClick={() => startPomodoro.mutate({ roomId: (activeRoom as any).id })}
+                          disabled={startPomodoro.isPending}
+                        >
+                          <Play className="w-3.5 h-3.5" />
+                          Next Round
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                  {!isHost && phase === "idle" && (
+                    <p className="text-xs text-muted-foreground">Waiting for host to start…</p>
                   )}
                 </div>
 
                 {/* Members */}
                 <div className="flex-1">
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-                    {activeRoom.members?.length ?? 0} members studying
+                    {timerState?.memberCount ?? (activeRoom as any).members?.length ?? 0} members studying
                   </p>
                   <div className="space-y-2">
-                    {activeRoom.members?.map((m: any) => (
-                      <div key={m.member?.id} className="flex items-center gap-2">
+                    {(timerState?.members ?? (activeRoom as any).members ?? []).map((m: any) => (
+                      <div key={m.id ?? m.member?.id} className="flex items-center gap-2">
                         <div className="w-7 h-7 rounded-full bg-teal-500/20 border border-teal-500/30 flex items-center justify-center text-xs font-bold text-teal-400">
-                          {(m.user?.name ?? "?")[0].toUpperCase()}
+                          {((m.name ?? m.user?.name ?? "?")[0]).toUpperCase()}
                         </div>
-                        <span className="text-sm text-foreground">{m.user?.name ?? "Unknown"}</span>
-                        {m.member?.userId === activeRoom.hostUserId && (
+                        <span className="text-sm text-foreground">{m.name ?? m.user?.name ?? "Unknown"}</span>
+                        {(m.id ?? m.member?.userId) === (activeRoom as any).hostUserId && (
                           <Crown className="w-3.5 h-3.5 text-amber-400" />
                         )}
-                        <span className="ml-auto text-xs text-muted-foreground flex items-center gap-1">
-                          <Zap className="w-3 h-3 text-amber-400" />
-                          {m.member?.xpAtJoin ?? 0} XP
-                        </span>
                       </div>
                     ))}
                   </div>

@@ -4100,7 +4100,7 @@ export async function generateStudyPlan(
   // 4. Build daily schedule
   const tasks: Array<{
     scheduledDate: string;
-    taskType: "topic" | "practice_exam" | "review";
+    taskType: "topic" | "practice_exam" | "review" | "feynman";
     contentId: string;
     contentLabel: string;
     sortOrder: number;
@@ -4147,6 +4147,13 @@ export async function generateStudyPlan(
 
   // Fill remaining dates with topics
   let topicIdx = 0;
+  // Identify weak sections for Feynman scheduling (diagnostic score < 0.6 = needs Feynman)
+  const weakSections = new Set<string>(
+    Object.entries(diagnosticResults)
+      .filter(([, score]) => score < 0.6)
+      .map(([section]) => section)
+  );
+  const feynmanTopicIds = new Set<string>(); // track which topics already have feynman tasks
   for (let i = 0; i < allStudyDates.length && topicIdx < topicsToSchedule.length; i++) {
     const dateStr = allStudyDates[i];
     if (!examDates.has(dateStr)) {
@@ -4158,6 +4165,27 @@ export async function generateStudyPlan(
         contentLabel: topic.name,
         sortOrder: topicIdx,
       });
+      // Schedule a Feynman task 2 days after the topic session for weak sections
+      const isWeak = weakSections.has(topic.section);
+      const topicIdStr = String(topic.id);
+      if (isWeak && !feynmanTopicIds.has(topicIdStr)) {
+        feynmanTopicIds.add(topicIdStr);
+        // Find the next available study date 2+ days after this topic
+        const topicDate = new Date(dateStr);
+        const feynmanCursor = new Date(topicDate);
+        feynmanCursor.setDate(feynmanCursor.getDate() + 2);
+        const feynmanDateStr = feynmanCursor.toISOString().split("T")[0];
+        // Only add if before exam date
+        if (feynmanDateStr < exam.toISOString().split("T")[0]) {
+          tasks.push({
+            scheduledDate: feynmanDateStr,
+            taskType: "feynman",
+            contentId: topicIdStr,
+            contentLabel: `Teach: ${topic.name}`,
+            sortOrder: topicIdx + 50,
+          });
+        }
+      }
     }
   }
 
@@ -4904,9 +4932,65 @@ export async function closeStudyRoom(roomId: number, hostUserId: number) {
 export async function startStudyRoomPomodoro(roomId: number) {
   const db = await getDb();
   if (!db) return null;
-  const now = new Date();
-  await db.update(studyRooms).set({ startedAt: now }).where(eq(studyRooms.id, roomId));
-  return { startedAt: now };
+  const room = await getStudyRoom(roomId);
+  if (!room) return null;
+  const nowSec = Math.floor(Date.now() / 1000);
+  const endsAt = nowSec + (room.pomodoroMinutes ?? 25) * 60;
+  const nextRound = (room.pomodoroRound ?? 0) + 1;
+  await db.update(studyRooms).set({
+    startedAt: new Date(),
+    currentPhase: "work",
+    pomodoroEndsAt: endsAt,
+    pomodoroRound: nextRound,
+  }).where(eq(studyRooms.id, roomId));
+  return { pomodoroEndsAt: endsAt, currentPhase: "work" as const, pomodoroRound: nextRound };
+}
+export async function startBreakPhase(roomId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const room = await getStudyRoom(roomId);
+  if (!room) return null;
+  const nowSec = Math.floor(Date.now() / 1000);
+  const endsAt = nowSec + (room.breakMinutes ?? 5) * 60;
+  await db.update(studyRooms).set({
+    currentPhase: "break",
+    pomodoroEndsAt: endsAt,
+  }).where(eq(studyRooms.id, roomId));
+  return { pomodoroEndsAt: endsAt, currentPhase: "break" as const };
+}
+export async function getRoomTimerState(roomId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const room = await getStudyRoom(roomId);
+  if (!room) return null;
+  const members = await getRoomMembers(roomId);
+  const nowSec = Math.floor(Date.now() / 1000);
+  const secondsLeft = room.pomodoroEndsAt ? Math.max(0, room.pomodoroEndsAt - nowSec) : null;
+  // Auto-advance phase on server if timer expired
+  let currentPhase = room.currentPhase ?? "idle";
+  if (room.pomodoroEndsAt && nowSec >= room.pomodoroEndsAt) {
+    if (currentPhase === "work") {
+      // Transition to break
+      const breakEndsAt = nowSec + (room.breakMinutes ?? 5) * 60;
+      await db.update(studyRooms).set({ currentPhase: "break", pomodoroEndsAt: breakEndsAt }).where(eq(studyRooms.id, roomId));
+      currentPhase = "break";
+    } else if (currentPhase === "break") {
+      // Transition back to idle
+      await db.update(studyRooms).set({ currentPhase: "idle", pomodoroEndsAt: null }).where(eq(studyRooms.id, roomId));
+      currentPhase = "idle";
+    }
+  }
+  return {
+    roomId,
+    currentPhase,
+    pomodoroEndsAt: room.pomodoroEndsAt,
+    pomodoroRound: room.pomodoroRound ?? 0,
+    pomodoroMinutes: room.pomodoroMinutes ?? 25,
+    breakMinutes: room.breakMinutes ?? 5,
+    secondsLeft,
+    memberCount: members.length,
+    members: members.map(({ user }) => ({ id: user?.id, name: user?.name, avatarUrl: user?.avatarUrl })),
+  };
 }
 
 // ── Feynman Attempts ─────────────────────────────────────────────────────────

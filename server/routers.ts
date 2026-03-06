@@ -271,6 +271,8 @@ import {
   getRoomMembers,
   closeStudyRoom,
   startStudyRoomPomodoro,
+  startBreakPhase,
+  getRoomTimerState,
   saveFeynmanAttempt,
   getFeynmanHistory,
 } from "./db";
@@ -2670,6 +2672,24 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
           }
         }
         return { ok: true };
+      }),
+    syncTimer: protectedProcedure
+      .input(z.object({ roomId: z.number() }))
+      .query(async ({ input }) => {
+        const state = await getRoomTimerState(input.roomId);
+        if (!state) throw new TRPCError({ code: "NOT_FOUND" });
+        return state;
+      }),
+    startBreak: protectedProcedure
+      .input(z.object({ roomId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const room = await getStudyRoom(input.roomId);
+        if (!room) throw new TRPCError({ code: "NOT_FOUND" });
+        if (room.hostUserId !== me.id) throw new TRPCError({ code: "FORBIDDEN", message: "Only the host can control the timer" });
+        const result = await startBreakPhase(input.roomId);
+        return result;
       }),
   }),
   myWhy: router({

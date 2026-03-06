@@ -44,7 +44,10 @@ const SCORE_MILESTONES = [
 
 export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
   const [step, setStep] = useState(1);
-  const totalSteps = 5;
+  const totalSteps = 6;
+
+  // Step 5: My Why
+  const [myWhy, setMyWhy] = useState("");
 
   // Step 1: Exam date
   const [examDate, setExamDate] = useState<Date | undefined>();
@@ -129,6 +132,8 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
     );
   }
 
+  const setMyWhyMutation = trpc.myWhy.set.useMutation();
+
   async function handleGeneratePlan() {
     const dateStr = notScheduled
       ? "not_scheduled"
@@ -144,10 +149,21 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
         userAvailability: { hoursPerDay, days: studyDays },
       });
       setPlanPreview(result);
-      setStep(5);
+      setStep(5); // Go to My Why step
     } catch (e) {
       console.error(e);
     }
+  }
+
+  async function handleMyWhyNext() {
+    if (myWhy.trim()) {
+      try {
+        await setMyWhyMutation.mutateAsync({ myWhy: myWhy.trim() });
+      } catch {
+        // Non-blocking — proceed even if save fails
+      }
+    }
+    setStep(6);
   }
 
   function getSectionScore(sectionId: string) {
@@ -525,8 +541,73 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
           </div>
         )}
 
-        {/* Step 5: Plan Preview */}
+        {/* Step 5: My Why */}
         {step === 5 && (
+          <div className="px-8 pb-8">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center">
+                <span className="text-xl">💪</span>
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">What's Your Why?</h2>
+                <p className="text-sm text-gray-500">Your motivation will keep you going on tough days.</p>
+              </div>
+            </div>
+
+            <p className="text-sm text-gray-600 mb-4">
+              Write a sentence or two about <strong>why you're pursuing medicine</strong>. We'll surface this on your dashboard to keep you anchored when studying feels hard.
+            </p>
+
+            {/* Inspiration prompts */}
+            <div className="flex flex-wrap gap-2 mb-4">
+              {[
+                "I want to help underserved communities",
+                "I want to follow in my family's footsteps",
+                "I want to make a difference in people's lives",
+                "I want to solve complex medical puzzles",
+              ].map((prompt) => (
+                <button
+                  key={prompt}
+                  onClick={() => setMyWhy(prompt)}
+                  className="text-xs px-3 py-1.5 rounded-full border border-rose-200 text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors"
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+
+            <textarea
+              value={myWhy}
+              onChange={(e) => setMyWhy(e.target.value)}
+              placeholder="e.g. I want to become a doctor to give back to my community and honour my grandmother's memory…"
+              rows={4}
+              maxLength={500}
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-800 resize-none focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent"
+            />
+            <div className="text-right text-xs text-gray-400 mt-1">{myWhy.length}/500</div>
+
+            <div className="mt-6 flex justify-between">
+              <Button variant="ghost" onClick={() => setStep(4)}>
+                <ChevronLeft className="w-4 h-4 mr-1" /> Back
+              </Button>
+              <div className="flex gap-2">
+                <Button variant="ghost" className="text-gray-400" onClick={() => setStep(6)}>
+                  Skip
+                </Button>
+                <Button
+                  onClick={handleMyWhyNext}
+                  disabled={setMyWhyMutation.isPending}
+                  className="bg-teal-600 hover:bg-teal-700 text-white px-8"
+                >
+                  {setMyWhyMutation.isPending ? "Saving..." : "Save & Continue →"}
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Step 6: Plan Preview */}
+        {step === 6 && (
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center">

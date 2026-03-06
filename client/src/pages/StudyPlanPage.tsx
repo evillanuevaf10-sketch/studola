@@ -69,18 +69,20 @@ function isPast(dateStr: string): boolean {
   return dateStr < new Date().toISOString().split("T")[0];
 }
 
-type TaskType = "topic" | "practice_exam" | "review";
+type TaskType = "topic" | "practice_exam" | "review" | "feynman";
 
 const TASK_ICONS: Record<TaskType, React.ReactNode> = {
   topic: <BookOpen className="w-3.5 h-3.5" />,
   practice_exam: <ClipboardList className="w-3.5 h-3.5" />,
   review: <RotateCcw className="w-3.5 h-3.5" />,
+  feynman: <Sparkles className="w-3.5 h-3.5" />,
 };
 
 const TASK_COLORS: Record<TaskType, string> = {
   topic: "bg-blue-100 text-blue-700 border-blue-200",
   practice_exam: "bg-purple-100 text-purple-700 border-purple-200",
   review: "bg-orange-100 text-orange-700 border-orange-200",
+  feynman: "bg-violet-100 text-violet-700 border-violet-200",
 };
 
 // ─── Draggable Task Card ──────────────────────────────────────────────────────
@@ -448,6 +450,8 @@ export default function StudyPlanPage() {
   function handleTaskClick(task: any) {
     if (task.taskType === "practice_exam") {
       navigate(`/practice-exams/${task.contentId}/take`);
+    } else if (task.taskType === "feynman") {
+      navigate(`/feynman/${task.contentId}`);
     } else if ((task.taskType === "topic" || task.taskType === "review") && task.topicUrl) {
       navigate(task.topicUrl);
     } else {
