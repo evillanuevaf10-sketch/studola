@@ -9,6 +9,7 @@ import {
   float,
   json,
   date,
+  index,
 } from "drizzle-orm/mysql-core";
 
 // ─── Users ────────────────────────────────────────────────────────────────────
@@ -691,7 +692,7 @@ export type GroupStudyChallengeProgress = typeof groupStudyChallengeProgress.$in
 export const practiceExamAttempts = mysqlTable("practice_exam_attempts", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull(),
-  examId: varchar("examId", { length: 32 }).notNull(), // e.g. "exam_1"
+  examId: varchar("examId", { length: 32 }).notNull(), // e.g. "exam_1" // e.g. "exam_1"
   status: mysqlEnum("status", ["not_started", "in_progress", "completed"]).default("not_started").notNull(),
   currentSectionIndex: int("currentSectionIndex").default(0).notNull(),
   currentQuestionIndex: int("currentQuestionIndex").default(0).notNull(),
@@ -706,7 +707,10 @@ export const practiceExamAttempts = mysqlTable("practice_exam_attempts", {
   xpAwarded: int("xpAwarded").default(0).notNull(),
   testDayMode: boolean("testDayMode").default(false).notNull(),
   pressureReport: text("pressureReport"), // JSON: { firstHalfAccuracy, secondHalfAccuracy, fatigueDropPct }
-});
+}, (t) => ({
+  idxUserExam: index("idx_pea_user_exam").on(t.userId, t.examId),
+  idxUserStatus: index("idx_pea_user_status").on(t.userId, t.status),
+}));
 export type PracticeExamAttempt = typeof practiceExamAttempts.$inferSelect;
 
 // ─── Study Plans ──────────────────────────────────────────────────────────────
@@ -735,7 +739,10 @@ export const studyPlanTasks = mysqlTable("study_plan_tasks", {
   sortOrder: int("sortOrder").default(0).notNull(),
   completedAt: timestamp("completedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
-});
+}, (t) => ({
+  idxPlanDate: index("idx_spt_plan_date").on(t.planId, t.scheduledDate),
+  idxPlanStatus: index("idx_spt_plan_status").on(t.planId, t.status),
+}));
 export type StudyPlanTask = typeof studyPlanTasks.$inferSelect;
 
 // ─── Content Flags ────────────────────────────────────────────────────────────
@@ -749,7 +756,10 @@ export const contentFlags = mysqlTable("content_flags", {
   adminNote: text("adminNote"),
   resolvedAt: timestamp("resolvedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
-});
+}, (t) => ({
+  idxStatus: index("idx_cf_status").on(t.status),
+  idxUserContent: index("idx_cf_user_content").on(t.userId, t.contentType, t.contentId),
+}));
 export type ContentFlag = typeof contentFlags.$inferSelect;
 
 // ─── Referrals ────────────────────────────────────────────────────────────────

@@ -1,0 +1,9 @@
+{
+  "query": "CREATE INDEX `idx_cf_status` ON `content_flags` (`status`);\nCREATE INDEX `idx_cf_user_content` ON `content_flags` (`userId`,`contentType`,`contentId`);\nCREATE INDEX `idx_pea_user_exam` ON `practice_exam_attempts` (`userId`,`examId`);\nCREATE INDEX `idx_pea_user_status` ON `practice_exam_attempts` (`userId`,`status`);\nCREATE INDEX `idx_spt_plan_date` ON `study_plan_tasks` (`planId`,`scheduledDate`);\nCREATE INDEX `idx_spt_plan_status` ON `study_plan_tasks` (`planId`,`status`);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute CREATE INDEX `idx_cf_status` ON `content_flags` (`status`);\nCREATE INDEX `idx_cf_user_content` ON `content_flags` (`userId`,`contentType`,`contentId`);\nCREATE INDEX `idx_pea_user_exam` ON `practice_exam_attempts` (`userId`,`examId`);\nCREATE INDEX `idx_pea_user_status` ON `practice_exam_attempts` (`userId`,`status`);\nCREATE INDEX `idx_spt_plan_date` ON `study_plan_tasks` (`planId`,`scheduledDate`);\nCREATE INDEX `idx_spt_plan_status` ON `study_plan_tasks` (`planId`,`status`);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 2179
+}
