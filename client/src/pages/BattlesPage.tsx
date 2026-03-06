@@ -30,7 +30,7 @@ export default function BattlesPage() {
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Data fetching
-  const { data: allExams } = trpc.exams.list.useQuery();
+  const { data: allExams } = trpc.exams.list.useQuery(undefined, { staleTime: 10 * 60 * 1000 });
   const { data: myBattles, refetch: refetchMyBattles } = trpc.battles.myBattles.useQuery();
   const { data: openBattles, refetch: refetchOpen } = trpc.battles.openBattles.useQuery();
   const { data: battleState, refetch: refetchBattle } = trpc.battles.get.useQuery(
@@ -728,7 +728,7 @@ export default function BattlesPage() {
 
 // ─── Topic Picker Sub-component ───────────────────────────────────────────────
 function TopicPicker({ selectedTopicId, onSelect }: { selectedTopicId: number | null; onSelect: (id: number) => void }) {
-  const { data: exams } = trpc.exams.list.useQuery();
+  const { data: exams } = trpc.exams.list.useQuery(undefined, { staleTime: 10 * 60 * 1000 });
   const [selectedExamSlug, setSelectedExamSlug] = useState<string>("");
 
   useEffect(() => {

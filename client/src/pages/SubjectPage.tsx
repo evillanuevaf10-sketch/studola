@@ -10,8 +10,8 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 export default function SubjectPage() {
   const params = useParams<{ examSlug: string; subjectSlug: string }>();
   const [, navigate] = useLocation();
-  const { data: subject } = trpc.subjects.bySlug.useQuery({ slug: params.subjectSlug, examSlug: params.examSlug });
-  const { data: topics, isLoading } = trpc.topics.bySubject.useQuery({ subjectSlug: params.subjectSlug, examSlug: params.examSlug });
+  const { data: subject } = trpc.subjects.bySlug.useQuery({ slug: params.subjectSlug, examSlug: params.examSlug }, { staleTime: 10 * 60 * 1000 });
+  const { data: topics, isLoading } = trpc.topics.bySubject.useQuery({ subjectSlug: params.subjectSlug, examSlug: params.examSlug }, { staleTime: 10 * 60 * 1000 });
 
   const subjectId = subject?.id;
   const { data: passageCompletion } = trpc.passages.completionBySubject.useQuery(

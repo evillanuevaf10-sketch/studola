@@ -27,7 +27,7 @@ export default function SpinWheelPage() {
   const [answers, setAnswers] = useState<boolean[]>([]);
   const spinRef = useRef<HTMLDivElement>(null);
 
-  const { data: status, refetch: refetchStatus } = trpc.spinWheel.status.useQuery();
+  const { data: status, refetch: refetchStatus } = trpc.spinWheel.status.useQuery(undefined, { staleTime: 0 });
   const getQs = trpc.spinWheel.getQuestions.useQuery(
     { topicId: selectedTopic?.id ?? 0 },
     { enabled: false }

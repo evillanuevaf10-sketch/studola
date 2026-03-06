@@ -31,7 +31,7 @@ export default function PassageReaderPage() {
   const basePath = `/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}`;
 
   // Load passage list to get the actual passage ID from index
-  const { data: passageList } = trpc.passages.list.useQuery({ topicId });
+  const { data: passageList } = trpc.passages.list.useQuery({ topicId }, { staleTime: 10 * 60 * 1000 });
   const passageId = passageList?.[passageIndex]?.id;
 
   const { data: passage, isLoading } = trpc.passages.get.useQuery(

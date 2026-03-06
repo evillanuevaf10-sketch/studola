@@ -19,8 +19,8 @@ export default function PassagesListPage() {
   const [, navigate] = useLocation();
   const topicId = parseInt(params.topicId);
 
-  const { data: topicData, isLoading: topicLoading } = trpc.topics.byId.useQuery({ topicId });
-  const { data: passages, isLoading: passagesLoading } = trpc.passages.list.useQuery({ topicId });
+  const { data: topicData, isLoading: topicLoading } = trpc.topics.byId.useQuery({ topicId }, { staleTime: 10 * 60 * 1000 });
+  const { data: passages, isLoading: passagesLoading } = trpc.passages.list.useQuery({ topicId }, { staleTime: 10 * 60 * 1000 });
 
   // Collect all passage IDs to fetch community ratings
   const passageIds = passages?.map((p) => p.id) ?? [];

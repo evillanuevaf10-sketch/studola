@@ -12,12 +12,12 @@ export default function TopicPage() {
   const params = useParams<{ examSlug: string; subjectSlug: string; topicId: string }>();
   const [, navigate] = useLocation();
   const topicId = parseInt(params.topicId);
-  const { data: topicData, isLoading } = trpc.topics.byId.useQuery({ topicId });
-  const { data: flashcards } = trpc.flashcards.byTopic.useQuery({ topicId });
-  const { data: questions } = trpc.quiz.questions.useQuery({ topicId });
+  const { data: topicData, isLoading } = trpc.topics.byId.useQuery({ topicId }, { staleTime: 10 * 60 * 1000 });
+  const { data: flashcards } = trpc.flashcards.byTopic.useQuery({ topicId }, { staleTime: 10 * 60 * 1000 });
+  const { data: questions } = trpc.quiz.questions.useQuery({ topicId }, { staleTime: 10 * 60 * 1000 });
   const { data: classAvg } = trpc.quiz.classAverage.useQuery({ topicId });
   const { data: history } = trpc.quiz.history.useQuery({ topicId });
-  const { data: passageList } = trpc.passages.list.useQuery({ topicId });
+  const { data: passageList } = trpc.passages.list.useQuery({ topicId }, { staleTime: 10 * 60 * 1000 });
   const { data: segmentLb } = trpc.segments.leaderboard.useQuery({ topicId }, { enabled: !!topicId });
 
   const topic = topicData;

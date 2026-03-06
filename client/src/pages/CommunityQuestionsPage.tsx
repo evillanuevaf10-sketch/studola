@@ -22,7 +22,7 @@ const STATUS_BADGE: Record<string, { label: string; color: string; icon: React.R
 };
 
 function SubmitForm({ onSuccess }: { onSuccess: () => void }) {
-  const { data: exams } = trpc.exams.list.useQuery();
+  const { data: exams } = trpc.exams.list.useQuery(undefined, { staleTime: 10 * 60 * 1000 });
   const [examSlug, setExamSlug] = useState("");
   const [subjectSlug, setSubjectSlug] = useState("");
   const [topicId, setTopicId] = useState<number | null>(null);
@@ -31,8 +31,8 @@ function SubmitForm({ onSuccess }: { onSuccess: () => void }) {
     correctOption: "A" as CorrectOption, explanation: "",
   });
 
-  const { data: subjects } = trpc.subjects.byExam.useQuery({ examSlug }, { enabled: !!examSlug });
-  const { data: allTopics } = trpc.topics.listAll.useQuery();
+  const { data: subjects } = trpc.subjects.byExam.useQuery({ examSlug }, { staleTime: 10 * 60 * 1000, enabled: !!examSlug });
+  const { data: allTopics } = trpc.topics.listAll.useQuery(undefined, { staleTime: 10 * 60 * 1000 });
 
   const submit = trpc.communityQuestions.submit.useMutation({
     onSuccess: () => {

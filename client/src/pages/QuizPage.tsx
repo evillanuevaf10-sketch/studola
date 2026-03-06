@@ -39,8 +39,8 @@ export default function QuizPage() {
   const [, navigate] = useLocation();
   const topicId = parseInt(params.topicId);
 
-  const { data: questions, isLoading } = trpc.quiz.questions.useQuery({ topicId });
-  const { data: topic } = trpc.topics.byId.useQuery({ topicId });
+  const { data: questions, isLoading } = trpc.quiz.questions.useQuery({ topicId }, { staleTime: 10 * 60 * 1000 });
+  const { data: topic } = trpc.topics.byId.useQuery({ topicId }, { staleTime: 10 * 60 * 1000 });
   const submitQuiz = trpc.quiz.submit.useMutation();
   const utils = trpc.useUtils();
   const rateQuestion = trpc.questionRatings.rate.useMutation();

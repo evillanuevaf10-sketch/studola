@@ -26,7 +26,7 @@ export default function ProfilePage() {
   const { user } = useAuth();
   const utils = trpc.useUtils();
   const { data: stats } = trpc.gamification.stats.useQuery();
-  const { data: myBadges } = trpc.gamification.myBadges.useQuery();
+  const { data: myBadges } = trpc.gamification.myBadges.useQuery(undefined, { staleTime: 10 * 60 * 1000 });
   const { data: allBadges } = trpc.gamification.allBadges.useQuery();
   const { data: allProgress } = trpc.progress.all.useQuery();
   const { data: weakTopics } = trpc.gamification.weakTopics.useQuery();
@@ -34,7 +34,7 @@ export default function ProfilePage() {
   const { data: passageStats } = trpc.passages.stats.useQuery();
   const { data: emailPrefs } = trpc.emailPrefs.get.useQuery();
   const { data: heatmapData } = trpc.reviewHeatmap.get.useQuery();
-  const { data: pushSub, refetch: refetchPushSub } = trpc.pushNotifications.getSubscription.useQuery();
+  const { data: pushSub, refetch: refetchPushSub } = trpc.pushNotifications.getSubscription.useQuery(undefined, { staleTime: 0 });
   const savePushSub = trpc.pushNotifications.saveSubscription.useMutation({
     onSuccess: () => { refetchPushSub(); },
   });

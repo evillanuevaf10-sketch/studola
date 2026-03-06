@@ -34,8 +34,8 @@ const examConfig: Record<string, { label: string; gradient: string }> = {
 export default function ExamPage() {
   const params = useParams<{ examSlug: string }>();
   const [, navigate] = useLocation();
-  const { data: exam, isLoading: examLoading } = trpc.exams.bySlug.useQuery({ slug: params.examSlug });
-  const { data: subjects, isLoading: subjectsLoading } = trpc.subjects.byExam.useQuery({ examSlug: params.examSlug });
+  const { data: exam, isLoading: examLoading } = trpc.exams.bySlug.useQuery({ slug: params.examSlug }, { staleTime: 10 * 60 * 1000 });
+  const { data: subjects, isLoading: subjectsLoading } = trpc.subjects.byExam.useQuery({ examSlug: params.examSlug }, { staleTime: 10 * 60 * 1000 });
   const { data: subjectSummary } = trpc.progress.subjectSummary.useQuery({ examSlug: params.examSlug });
 
   const cfg = examConfig[params.examSlug] ?? examConfig["mcat"];

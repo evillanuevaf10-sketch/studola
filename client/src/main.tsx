@@ -8,7 +8,21 @@ import App from "./App";
 import { getLoginUrl } from "./const";
 import "./index.css";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Cache data for 2 minutes by default — avoids re-fetching on every page mount.
+      // Real-time queries (feed, messages, leaderboard) can override with staleTime: 0.
+      staleTime: 2 * 60 * 1000,
+      // Keep unused data in memory for 5 minutes after last subscriber unmounts.
+      gcTime: 5 * 60 * 1000,
+      // Don't refetch just because the user switched tabs.
+      refetchOnWindowFocus: false,
+      // Retry once on failure instead of 3 times.
+      retry: 1,
+    },
+  },
+});
 
 const redirectToLoginIfUnauthorized = (error: unknown) => {
   if (!(error instanceof TRPCClientError)) return;

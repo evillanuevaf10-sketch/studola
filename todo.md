@@ -759,3 +759,9 @@
 - [x] Added page titles to all 32 pages (Dashboard, Flashcards, Quiz, Practice Exams, etc.)
 - [x] Landing page uses raw title: "MedPass — Ace the MCAT"
 - [x] All other pages append " · MedPass" suffix automatically
+
+## Phase 6 — Performance Caching (Completed Mar 2026)
+- [x] Added global default staleTime: 2min, gcTime: 5min, refetchOnWindowFocus: false to QueryClient
+- [x] Added staleTime: 0 to real-time queries (feed, messages, leaderboard, SRS due cards, spin wheel, today tasks)
+- [x] Added staleTime: 10min to slow-changing queries (exams, subjects, topics, flashcards, quiz questions, passages, badges)
+- [x] Reduced retry from 3 to 1 for faster error surfacing

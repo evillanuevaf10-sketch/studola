@@ -600,9 +600,9 @@ export default function Dashboard() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
   const utils = trpc.useUtils();
-  const { data: exams } = trpc.exams.list.useQuery();
+  const { data: exams } = trpc.exams.list.useQuery(undefined, { staleTime: 10 * 60 * 1000 });
   const { data: stats } = trpc.gamification.stats.useQuery();
-  const { data: myBadges } = trpc.gamification.myBadges.useQuery();
+  const { data: myBadges } = trpc.gamification.myBadges.useQuery(undefined, { staleTime: 10 * 60 * 1000 });
   const { data: allProgress } = trpc.progress.all.useQuery();
   const { data: lastStudied } = trpc.progress.lastStudied.useQuery();
   const { data: examSummary } = trpc.progress.examSummary.useQuery();

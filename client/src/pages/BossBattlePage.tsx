@@ -31,7 +31,7 @@ export default function BossBattlePage() {
   const params = useParams<{ examSlug: string; subjectSlug: string }>();
   const [, navigate] = useLocation();
 
-  const { data: subject } = trpc.subjects.bySlug.useQuery({ slug: params.subjectSlug, examSlug: params.examSlug });
+  const { data: subject } = trpc.subjects.bySlug.useQuery({ slug: params.subjectSlug, examSlug: params.examSlug }, { staleTime: 10 * 60 * 1000 });
   const { data: battleStatus } = trpc.bossBattle.status.useQuery(
     { subjectId: subject?.id ?? 0 },
     { enabled: !!subject?.id }

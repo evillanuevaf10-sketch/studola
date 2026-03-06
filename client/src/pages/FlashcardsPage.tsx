@@ -67,8 +67,8 @@ export default function FlashcardsPage() {
   const [, navigate] = useLocation();
   const topicId = parseInt(params.topicId);
 
-  const { data: flashcards, isLoading } = trpc.flashcards.byTopic.useQuery({ topicId });
-  const { data: topic } = trpc.topics.byId.useQuery({ topicId });
+  const { data: flashcards, isLoading } = trpc.flashcards.byTopic.useQuery({ topicId }, { staleTime: 10 * 60 * 1000 });
+  const { data: topic } = trpc.topics.byId.useQuery({ topicId }, { staleTime: 10 * 60 * 1000 });
   const reviewCard = trpc.flashcards.reviewCard.useMutation();
   const markComplete = trpc.flashcards.markComplete.useMutation();
   const savePosition = trpc.flashcards.savePosition.useMutation();

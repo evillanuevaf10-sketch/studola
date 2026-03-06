@@ -31,12 +31,12 @@ export default function LeaderboardPage() {
     return () => { if (searchTimerRef.current) clearTimeout(searchTimerRef.current); };
   }, [searchInput]);
 
-  const { data: allTime, isLoading: loadingAll } = trpc.gamification.leaderboard.useQuery();
+  const { data: allTime, isLoading: loadingAll } = trpc.gamification.leaderboard.useQuery(undefined, { staleTime: 0 });
   const { data: groupsLb, isLoading: loadingGroups } = trpc.groupsLeaderboard.list.useQuery(
     undefined,
     { enabled: tab === "groups" }
   );
-  const { data: weekly, isLoading: loadingWeekly } = trpc.gamification.weeklyLeaderboard.useQuery();
+  const { data: weekly, isLoading: loadingWeekly } = trpc.gamification.weeklyLeaderboard.useQuery(undefined, { staleTime: 0 });
   const { data: friends, isLoading: loadingFriends } = trpc.gamification.friendsLeaderboard.useQuery(
     undefined,
     { enabled: !!user }
