@@ -4294,3 +4294,75 @@ export async function recalculatePlan(userId: number) {
     atRiskTopics: overdueTasks.slice(0, 3).map(t => t.contentLabel),
   };
 }
+
+export async function deactivatePlan(userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(studyPlans).set({ isActive: false }).where(eq(studyPlans.userId, userId));
+  // Reset onboardingCompleted so wizard re-runs
+  await db.update(users).set({ onboardingCompleted: false }).where(eq(users.id, userId));
+}
+
+export async function getPlanScoreTrend(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  // Get the active plan's diagnostic results and practice exam completions
+  const plans = await db.select().from(studyPlans)
+    .where(eq(studyPlans.userId, userId))
+    .orderBy(desc(studyPlans.createdAt))
+    .limit(1);
+  if (!plans[0]) return [];
+  const plan = plans[0];
+
+  // Parse diagnostic results
+  let diagnosticResults: Record<string, number> = {};
+  try {
+    diagnosticResults = JSON.parse(plan.diagnosticResults ?? "{}");
+  } catch { /* ignore */ }
+
+  // Compute initial composite from diagnostic (each section 0-1 → scale to 118-132 range per section)
+  const sections = ["CP", "CARS", "BB", "PS"];
+  const initialScores = sections.map(s => {
+    const raw = diagnosticResults[s] ?? 0.5;
+    return Math.round(118 + raw * 14); // 118 (0%) to 132 (100%)
+  });
+  const initialComposite = initialScores.reduce((a, b) => a + b, 0);
+
+  // Get completed practice exam tasks (ordered by completedAt)
+  const completedExams = await db.select().from(studyPlanTasks)
+    .where(and(
+      eq(studyPlanTasks.planId, plan.id),
+      eq(studyPlanTasks.taskType, "practice_exam"),
+      eq(studyPlanTasks.status, "completed")
+    ))
+    .orderBy(asc(studyPlanTasks.completedAt));
+
+  const trend: { date: string; score: number; label: string }[] = [
+    {
+      date: plan.createdAt.toISOString().split("T")[0],
+      score: initialComposite,
+      label: "Diagnostic",
+    },
+  ];
+
+  // For each completed practice exam, look up the actual score from exam_attempts
+  for (const exam of completedExams) {
+    // Try to find the score in exam_attempts
+    const attempts = await db.execute(
+      sql`SELECT composite_score, completed_at FROM exam_attempts 
+          WHERE user_id = ${userId} AND exam_id = ${exam.contentId} 
+          AND completed_at IS NOT NULL 
+          ORDER BY completed_at DESC LIMIT 1`
+    ) as any;
+    const row = attempts?.[0]?.[0];
+    if (row?.composite_score) {
+      trend.push({
+        date: (exam.completedAt ?? new Date()).toISOString().split("T")[0],
+        score: Number(row.composite_score),
+        label: exam.contentLabel ?? exam.contentId,
+      });
+    }
+  }
+
+  return trend;
+}

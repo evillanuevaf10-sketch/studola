@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { trpc } from "@/lib/trpc";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
-  Clock,
   BookOpen,
   ClipboardList,
   RotateCcw,
@@ -17,8 +16,30 @@ import {
   TrendingUp,
   Calendar,
   Sparkles,
+  RefreshCw,
+  X,
 } from "lucide-react";
 import { useLocation } from "wouter";
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragStartEvent,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import { useDroppable, useDraggable } from "@dnd-kit/core";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  ReferenceLine,
+} from "recharts";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -61,9 +82,266 @@ const TASK_COLORS: Record<TaskType, string> = {
   review: "bg-orange-100 text-orange-700 border-orange-200",
 };
 
+// ─── Draggable Task Card ──────────────────────────────────────────────────────
+function DraggableTask({
+  task,
+  onMarkComplete,
+  onTaskClick,
+  isDragging = false,
+}: {
+  task: any;
+  onMarkComplete: (id: number) => void;
+  onTaskClick: (task: any) => void;
+  isDragging?: boolean;
+}) {
+  const { attributes, listeners, setNodeRef, transform } = useDraggable({
+    id: task.id,
+    disabled: task.status === "completed",
+    data: { task },
+  });
+
+  const style = transform
+    ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`, zIndex: 50 }
+    : undefined;
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
+      className={`group relative rounded-lg border px-2 py-1.5 transition-all select-none ${
+        isDragging ? "opacity-40" : ""
+      } ${
+        task.status === "completed"
+          ? "bg-gray-100 border-gray-200 opacity-60 cursor-default"
+          : `${TASK_COLORS[task.taskType as TaskType]} cursor-grab active:cursor-grabbing`
+      }`}
+      onClick={() => task.status !== "completed" && onTaskClick(task)}
+    >
+      <div className="flex items-start gap-1">
+        <span className="mt-0.5 shrink-0">
+          {task.status === "completed"
+            ? <CheckCircle2 className="w-3.5 h-3.5 text-gray-400" />
+            : TASK_ICONS[task.taskType as TaskType]}
+        </span>
+        <span className={`text-xs leading-tight line-clamp-2 ${task.status === "completed" ? "line-through text-gray-400" : ""}`}>
+          {task.contentLabel}
+        </span>
+      </div>
+
+      {task.status !== "completed" && (
+        <button
+          className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity"
+          onClick={(e) => {
+            e.stopPropagation();
+            onMarkComplete(task.id);
+          }}
+          title="Mark complete"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ─── Droppable Day Column ─────────────────────────────────────────────────────
+function DroppableDay({
+  date,
+  dayIndex,
+  tasks,
+  onMarkComplete,
+  onTaskClick,
+  activeTaskId,
+}: {
+  date: string;
+  dayIndex: number;
+  tasks: any[];
+  onMarkComplete: (id: number) => void;
+  onTaskClick: (task: any) => void;
+  activeTaskId: number | null;
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id: date });
+  const isCurrentDay = isToday(date);
+  const isPastDay = isPast(date);
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={`rounded-xl border p-2 min-h-[140px] transition-colors ${
+        isOver
+          ? "border-teal-400 bg-teal-50 ring-2 ring-teal-300"
+          : isCurrentDay
+          ? "border-teal-400 bg-teal-50"
+          : isPastDay
+          ? "border-gray-200 bg-gray-50"
+          : "border-gray-200 bg-white"
+      }`}
+    >
+      {/* Day header */}
+      <div className="text-center mb-2">
+        <div className={`text-xs font-medium ${isCurrentDay ? "text-teal-700" : "text-gray-500"}`}>
+          {DAYS[dayIndex]}
+        </div>
+        <div
+          className={`text-sm font-bold w-7 h-7 rounded-full flex items-center justify-center mx-auto ${
+            isCurrentDay
+              ? "bg-teal-600 text-white"
+              : isPastDay
+              ? "text-gray-400"
+              : "text-gray-700"
+          }`}
+        >
+          {new Date(date + "T00:00:00").getDate()}
+        </div>
+      </div>
+
+      {/* Tasks */}
+      <div className="space-y-1">
+        {tasks.map((task: any) => (
+          <DraggableTask
+            key={task.id}
+            task={task}
+            onMarkComplete={onMarkComplete}
+            onTaskClick={onTaskClick}
+            isDragging={activeTaskId === task.id}
+          />
+        ))}
+
+        {tasks.length === 0 && (
+          <div className={`text-xs text-center py-3 rounded-lg border-2 border-dashed transition-colors ${
+            isOver ? "border-teal-300 text-teal-400" : "border-gray-200 text-gray-300"
+          }`}>
+            {isPastDay ? "—" : isOver ? "Drop here" : "Free"}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Score Trend Chart ────────────────────────────────────────────────────────
+function ScoreTrendChart({ targetScore }: { targetScore: number }) {
+  const { data: trend, isLoading } = trpc.studyPlan.getScoreTrend.useQuery(undefined, {
+    refetchOnWindowFocus: false,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="h-48 flex items-center justify-center text-gray-400 text-sm">
+        Loading score trend…
+      </div>
+    );
+  }
+
+  if (!trend || trend.length < 1) {
+    return (
+      <div className="h-48 flex flex-col items-center justify-center text-gray-400 text-sm gap-2">
+        <TrendingUp className="w-8 h-8 text-gray-300" />
+        <p>Complete practice exams to see your score trend here.</p>
+      </div>
+    );
+  }
+
+  const minScore = Math.max(472, Math.min(...trend.map((d: any) => d.score)) - 5);
+  const maxScore = Math.min(528, Math.max(...trend.map((d: any) => d.score), targetScore) + 5);
+
+  return (
+    <ResponsiveContainer width="100%" height={200}>
+      <LineChart data={trend} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+        <XAxis
+          dataKey="date"
+          tickFormatter={(v: string) => formatDate(v)}
+          tick={{ fontSize: 11, fill: "#9ca3af" }}
+          axisLine={false}
+          tickLine={false}
+        />
+        <YAxis
+          domain={[minScore, maxScore]}
+          tick={{ fontSize: 11, fill: "#9ca3af" }}
+          axisLine={false}
+          tickLine={false}
+          width={36}
+        />
+        <Tooltip
+          formatter={(value: number, _name: string, props: any) => [
+            `${value}`,
+            props.payload?.label ?? "Score",
+          ]}
+          labelFormatter={(label: string) => formatDate(label)}
+          contentStyle={{
+            borderRadius: "8px",
+            border: "1px solid #e5e7eb",
+            fontSize: "12px",
+          }}
+        />
+        <ReferenceLine
+          y={targetScore}
+          stroke="#0d9488"
+          strokeDasharray="6 3"
+          label={{ value: `Target ${targetScore}`, position: "right", fontSize: 11, fill: "#0d9488" }}
+        />
+        <Line
+          type="monotone"
+          dataKey="score"
+          stroke="#6366f1"
+          strokeWidth={2.5}
+          dot={{ fill: "#6366f1", r: 4, strokeWidth: 0 }}
+          activeDot={{ r: 6 }}
+        />
+      </LineChart>
+    </ResponsiveContainer>
+  );
+}
+
+// ─── Regenerate Confirmation Modal ────────────────────────────────────────────
+function RegenerateModal({ onConfirm, onCancel, isLoading }: {
+  onConfirm: () => void;
+  onCancel: () => void;
+  isLoading: boolean;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6">
+        <div className="flex items-start justify-between mb-4">
+          <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center">
+            <AlertTriangle className="w-5 h-5 text-amber-600" />
+          </div>
+          <button onClick={onCancel} className="text-gray-400 hover:text-gray-600">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        <h2 className="text-lg font-bold text-gray-900 mb-2">Regenerate Study Plan?</h2>
+        <p className="text-sm text-gray-600 mb-6">
+          This will deactivate your current plan and restart the onboarding wizard so you can create a fresh plan. Your completed sessions and exam scores are preserved.
+        </p>
+        <div className="flex gap-3">
+          <Button variant="outline" onClick={onCancel} className="flex-1" disabled={isLoading}>
+            Cancel
+          </Button>
+          <Button
+            onClick={onConfirm}
+            className="flex-1 bg-amber-600 hover:bg-amber-700 text-white"
+            disabled={isLoading}
+          >
+            {isLoading ? "Resetting…" : "Yes, Regenerate"}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Main Page ────────────────────────────────────────────────────────────────
 export default function StudyPlanPage() {
   const [weekOffset, setWeekOffset] = useState(0);
+  const [activeTaskId, setActiveTaskId] = useState<number | null>(null);
+  const [showRegenerateModal, setShowRegenerateModal] = useState(false);
   const [, navigate] = useLocation();
+  const utils = trpc.useUtils();
 
   const weekDates = getWeekDates(weekOffset);
 
@@ -72,31 +350,73 @@ export default function StudyPlanPage() {
     { refetchOnWindowFocus: false }
   );
 
-  const recalculate = trpc.studyPlan.recalculate.useMutation();
+  const { data: activePlan } = trpc.studyPlan.getActivePlan.useQuery(undefined, {
+    refetchOnWindowFocus: false,
+  });
 
   const markComplete = trpc.studyPlan.markTaskComplete.useMutation({
     onSuccess: () => {
       refetchWeek();
-      toast.success("Task completed! Great work — keep the momentum going.");
+      utils.studyPlan.getActivePlan.invalidate();
+      toast.success("Session complete! Keep going 🎉");
     },
   });
 
   const moveTask = trpc.studyPlan.moveTask.useMutation({
-    onSuccess: () => refetchWeek(),
+    onSuccess: () => {
+      refetchWeek();
+      toast.success("Session rescheduled.");
+    },
+    onError: () => {
+      toast.error("Failed to reschedule. Please try again.");
+    },
   });
 
-  const { data: activePlan } = trpc.studyPlan.getActivePlan.useQuery(undefined, {
-    refetchOnWindowFocus: false,
+  const regeneratePlan = trpc.studyPlan.regeneratePlan.useMutation({
+    onSuccess: () => {
+      toast.success("Plan reset. Redirecting to onboarding…");
+      setTimeout(() => {
+        utils.auth.me.invalidate();
+        navigate("/dashboard");
+      }, 1200);
+    },
+    onError: () => toast.error("Failed to reset plan. Please try again."),
   });
+
+  // dnd-kit sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
+  );
+
+  const handleDragStart = useCallback((event: DragStartEvent) => {
+    setActiveTaskId(Number(event.active.id));
+  }, []);
+
+  const handleDragEnd = useCallback((event: DragEndEvent) => {
+    setActiveTaskId(null);
+    const { active, over } = event;
+    if (!over) return;
+    const taskId = Number(active.id);
+    const newDate = String(over.id);
+    // Find the task's current date
+    const task = weekData?.tasks?.find((t: any) => t.id === taskId);
+    if (!task || task.scheduledDate === newDate) return;
+    moveTask.mutate({ taskId, newDate });
+  }, [weekData, moveTask]);
 
   // Group tasks by date
   const tasksByDate: Record<string, any[]> = {};
   for (const d of weekDates) tasksByDate[d] = [];
   for (const task of weekData?.tasks ?? []) {
-    if (tasksByDate[task.scheduledDate]) {
+    if (tasksByDate[task.scheduledDate] !== undefined) {
       tasksByDate[task.scheduledDate].push(task);
     }
   }
+
+  // Active dragging task (for overlay)
+  const activeTask = activeTaskId
+    ? weekData?.tasks?.find((t: any) => t.id === activeTaskId)
+    : null;
 
   // Compute plan progress
   const allTasks = activePlan?.tasks ?? [];
@@ -113,9 +433,7 @@ export default function StudyPlanPage() {
   function handleTaskClick(task: any) {
     if (task.taskType === "practice_exam") {
       navigate(`/practice-exams/${task.contentId}/take`);
-    } else if (task.taskType === "topic") {
-      // Navigate to the topic — we need to find the right URL
-      // For now, navigate to practice exams or dashboard
+    } else {
       toast.info(task.contentLabel);
     }
   }
@@ -148,6 +466,14 @@ export default function StudyPlanPage() {
 
   return (
     <AppLayout>
+      {showRegenerateModal && (
+        <RegenerateModal
+          onConfirm={() => regeneratePlan.mutate()}
+          onCancel={() => setShowRegenerateModal(false)}
+          isLoading={regeneratePlan.isPending}
+        />
+      )}
+
       <div className="max-w-5xl mx-auto px-4 py-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -163,14 +489,27 @@ export default function StudyPlanPage() {
             </p>
           </div>
 
-          {/* Progress */}
-          <div className="bg-white border border-gray-200 rounded-xl px-4 py-3 min-w-[200px]">
-            <div className="flex justify-between items-center mb-1">
-              <span className="text-xs text-gray-500">Overall Progress</span>
-              <span className="text-xs font-bold text-teal-600">{progressPct}%</span>
+          <div className="flex items-center gap-3">
+            {/* Progress */}
+            <div className="bg-white border border-gray-200 rounded-xl px-4 py-3 min-w-[180px]">
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-xs text-gray-500">Overall Progress</span>
+                <span className="text-xs font-bold text-teal-600">{progressPct}%</span>
+              </div>
+              <Progress value={progressPct} className="h-2" />
+              <p className="text-xs text-gray-400 mt-1">{completedCount} of {totalCount} sessions</p>
             </div>
-            <Progress value={progressPct} className="h-2" />
-            <p className="text-xs text-gray-400 mt-1">{completedCount} of {totalCount} sessions</p>
+
+            {/* Regenerate button */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowRegenerateModal(true)}
+              className="flex items-center gap-1.5 text-amber-600 border-amber-300 hover:bg-amber-50 shrink-0"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Regenerate
+            </Button>
           </div>
         </div>
 
@@ -191,11 +530,11 @@ export default function StudyPlanPage() {
         )}
 
         {/* Week navigation */}
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-3">
           <Button variant="outline" size="sm" onClick={() => setWeekOffset(w => w - 1)}>
             <ChevronLeft className="w-4 h-4" />
           </Button>
-          <div className="text-sm font-medium text-gray-700">
+          <div className="text-sm font-medium text-gray-700 text-center">
             {weekOffset === 0 ? "This Week" : weekOffset === 1 ? "Next Week" : weekOffset === -1 ? "Last Week" : `Week ${weekOffset > 0 ? "+" : ""}${weekOffset}`}
             <span className="text-gray-400 ml-2 text-xs">
               {formatDate(weekDates[0])} – {formatDate(weekDates[6])}
@@ -206,94 +545,46 @@ export default function StudyPlanPage() {
           </Button>
         </div>
 
-        {/* Weekly calendar grid */}
-        <div className="grid grid-cols-7 gap-2">
-          {weekDates.map((date, i) => {
-            const tasks = tasksByDate[date] ?? [];
-            const isCurrentDay = isToday(date);
-            const isPastDay = isPast(date);
+        {/* Drag hint */}
+        <p className="text-xs text-gray-400 text-center mb-3">
+          Drag tasks between days to reschedule · Hover to mark complete
+        </p>
 
-            return (
-              <div
+        {/* Weekly calendar grid with DnD */}
+        <DndContext
+          sensors={sensors}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+        >
+          <div className="grid grid-cols-7 gap-2">
+            {weekDates.map((date, i) => (
+              <DroppableDay
                 key={date}
-                className={`rounded-xl border p-2 min-h-[120px] transition-colors ${
-                  isCurrentDay
-                    ? "border-teal-400 bg-teal-50"
-                    : isPastDay
-                    ? "border-gray-200 bg-gray-50"
-                    : "border-gray-200 bg-white"
-                }`}
-              >
-                {/* Day header */}
-                <div className="text-center mb-2">
-                  <div className={`text-xs font-medium ${isCurrentDay ? "text-teal-700" : "text-gray-500"}`}>
-                    {DAYS[i]}
-                  </div>
-                  <div
-                    className={`text-sm font-bold w-7 h-7 rounded-full flex items-center justify-center mx-auto ${
-                      isCurrentDay
-                        ? "bg-teal-600 text-white"
-                        : isPastDay
-                        ? "text-gray-400"
-                        : "text-gray-700"
-                    }`}
-                  >
-                    {new Date(date + "T00:00:00").getDate()}
-                  </div>
-                </div>
+                date={date}
+                dayIndex={i}
+                tasks={tasksByDate[date] ?? []}
+                onMarkComplete={(id) => markComplete.mutate({ taskId: id })}
+                onTaskClick={handleTaskClick}
+                activeTaskId={activeTaskId}
+              />
+            ))}
+          </div>
 
-                {/* Tasks */}
-                <div className="space-y-1">
-                  {tasks.map((task: any) => (
-                    <div
-                      key={task.id}
-                      className={`group relative rounded-lg border px-2 py-1.5 cursor-pointer transition-all ${
-                        task.status === "completed"
-                          ? "bg-gray-100 border-gray-200 opacity-60"
-                          : TASK_COLORS[task.taskType as TaskType]
-                      }`}
-                      onClick={() => task.status !== "completed" && handleTaskClick(task)}
-                    >
-                      <div className="flex items-start gap-1">
-                        <span className="mt-0.5 shrink-0">
-                          {task.status === "completed"
-                            ? <CheckCircle2 className="w-3.5 h-3.5 text-gray-400" />
-                            : TASK_ICONS[task.taskType as TaskType]}
-                        </span>
-                        <span className={`text-xs leading-tight line-clamp-2 ${task.status === "completed" ? "line-through text-gray-400" : ""}`}>
-                          {task.contentLabel}
-                        </span>
-                      </div>
-
-                      {/* Mark complete button on hover */}
-                      {task.status !== "completed" && (
-                        <button
-                          className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            markComplete.mutate({ taskId: task.id });
-                          }}
-                          title="Mark complete"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-
-                  {tasks.length === 0 && (
-                    <div className="text-xs text-gray-300 text-center py-2">
-                      {isPastDay ? "—" : "Free"}
-                    </div>
-                  )}
+          {/* Drag overlay — renders the floating card while dragging */}
+          <DragOverlay>
+            {activeTask ? (
+              <div className={`rounded-lg border px-2 py-1.5 shadow-lg ${TASK_COLORS[activeTask.taskType as TaskType]} opacity-95 cursor-grabbing`}>
+                <div className="flex items-start gap-1">
+                  <span className="mt-0.5 shrink-0">{TASK_ICONS[activeTask.taskType as TaskType]}</span>
+                  <span className="text-xs leading-tight line-clamp-2">{activeTask.contentLabel}</span>
                 </div>
               </div>
-            );
-          })}
-        </div>
+            ) : null}
+          </DragOverlay>
+        </DndContext>
 
         {/* Legend */}
-        <div className="flex items-center gap-4 mt-4 text-xs text-gray-500">
+        <div className="flex items-center gap-4 mt-3 text-xs text-gray-500 flex-wrap">
           <div className="flex items-center gap-1">
             <div className="w-3 h-3 rounded bg-blue-200" />
             <span>Topic Study</span>
@@ -306,15 +597,24 @@ export default function StudyPlanPage() {
             <div className="w-3 h-3 rounded bg-orange-200" />
             <span>Review</span>
           </div>
-          <div className="flex items-center gap-1 ml-auto">
-            <span className="text-gray-400">Hover a task to mark complete</span>
-          </div>
+        </div>
+
+        {/* Score Trend Chart */}
+        <div className="mt-8 bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+          <h2 className="text-base font-semibold text-gray-900 mb-1 flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-indigo-600" />
+            Score Progression
+          </h2>
+          <p className="text-xs text-gray-500 mb-4">
+            Tracks your composite MCAT score from the diagnostic through each completed practice exam.
+          </p>
+          <ScoreTrendChart targetScore={plan.targetScore} />
         </div>
 
         {/* Upcoming practice exams */}
-        <div className="mt-8">
+        <div className="mt-6">
           <h2 className="text-base font-semibold text-gray-900 mb-3 flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-purple-600" />
+            <ClipboardList className="w-4 h-4 text-purple-600" />
             Upcoming Practice Exams
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

@@ -234,6 +234,8 @@ import {
   movePlanTask,
   getWeeklyPlanView,
   recalculatePlan,
+  deactivatePlan,
+  getPlanScoreTrend,
 } from "./db";
 import { storagePut } from "./storage";
 export const appRouter = router({
@@ -2319,6 +2321,17 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       const me = ctx.user;
       if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
       return recalculatePlan(me.id);
+    }),
+    regeneratePlan: protectedProcedure.mutation(async ({ ctx }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      await deactivatePlan(me.id);
+      return { success: true };
+    }),
+    getScoreTrend: protectedProcedure.query(async ({ ctx }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getPlanScoreTrend(me.id);
     }),
   }),
 });

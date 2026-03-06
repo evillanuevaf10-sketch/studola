@@ -296,4 +296,16 @@ describe("studyPlan protected routes", () => {
       caller.studyPlan.moveTask({ taskId: 1, newDate: "2026-04-01" })
     ).rejects.toThrow();
   });
+
+  it("throws UNAUTHORIZED on regeneratePlan without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.studyPlan.regeneratePlan()).rejects.toThrow();
+  });
+
+  it("throws UNAUTHORIZED on getScoreTrend without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.studyPlan.getScoreTrend()).rejects.toThrow();
+  });
 });

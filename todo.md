@@ -605,3 +605,8 @@
 ### Dashboard Integration
 - [ ] Today Tasks widget showing today scheduled tasks from plan
 - [ ] Mark task as done button on each task card
+
+## Study Plan Enhancements
+- [x] Drag-and-drop rescheduling on weekly calendar view
+- [x] Score trend chart (Recharts) on Study Plan page
+- [x] Regenerate Plan button with confirmation modal and backend support
