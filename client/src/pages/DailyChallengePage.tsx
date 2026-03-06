@@ -196,13 +196,47 @@ export default function DailyChallengePage() {
                   })}
                 </div>
                 {selected && (
-                  <Button
-                    onClick={handleNext}
-                    className="w-full bg-violet-500 hover:bg-violet-600"
-                    disabled={submitChallenge.isPending}
-                  >
-                    {currentQ + 1 >= totalQ ? "Submit Challenge" : "Next Question"}
-                  </Button>
+                  <div className="space-y-3">
+                    {/* Instant feedback panel */}
+                    <div className={cn(
+                      "rounded-2xl border-2 p-4 flex items-start gap-3 animate-fade-in-up",
+                      selected === question.correctOption
+                        ? "bg-teal-50 border-teal-300"
+                        : "bg-red-50 border-red-300"
+                    )}>
+                      <div className={cn(
+                        "w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5",
+                        selected === question.correctOption ? "bg-teal-500" : "bg-red-500"
+                      )}>
+                        {selected === question.correctOption
+                          ? <CheckCircle className="w-4 h-4 text-white" />
+                          : <X className="w-4 h-4 text-white" />}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className={cn(
+                          "text-sm font-bold mb-1",
+                          selected === question.correctOption ? "text-teal-800" : "text-red-800"
+                        )}>
+                          {selected === question.correctOption ? "Correct!" : `Incorrect — Correct answer: ${question.correctOption}`}
+                        </p>
+                        {question.explanation && (
+                          <p className={cn(
+                            "text-xs leading-relaxed",
+                            selected === question.correctOption ? "text-teal-700" : "text-red-700"
+                          )}>
+                            {question.explanation}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <Button
+                      onClick={handleNext}
+                      className="w-full bg-violet-500 hover:bg-violet-600"
+                      disabled={submitChallenge.isPending}
+                    >
+                      {currentQ + 1 >= totalQ ? "Submit Challenge" : "Next Question"}
+                    </Button>
+                  </div>
                 )}
               </div>
             )}

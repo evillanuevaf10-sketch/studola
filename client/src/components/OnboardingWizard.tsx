@@ -392,7 +392,11 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
             ) : diagnosticLoading && allQuestions.length === 0 ? (
               <div className="text-center py-8">
                 <div className="w-8 h-8 border-2 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-                <p className="text-sm text-gray-500">Loading questions...</p>
+                <p className="text-sm text-gray-500 mb-4">Loading questions...</p>
+                <p className="text-xs text-gray-400 mb-4">Taking too long? You can skip this step.</p>
+                <Button variant="outline" onClick={() => setStep(4)} className="text-gray-600 border-gray-300 hover:bg-gray-50">
+                  Skip Diagnostic →
+                </Button>
               </div>
             ) : currentQuestion ? (
               <div className="space-y-4">
