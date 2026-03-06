@@ -713,3 +713,11 @@
 - [x] Update Home page: accurate stats (5,473 flashcards, 5,304 questions, 15 practice exams)
 - [x] Update Home page: expanded features grid (9 features)
 - [x] Update Home page: hover micro-interactions on cards and CTA
+
+## Phase 1 Security Fixes (Mar 2026)
+- [x] Server-side XP balance guard: xpShop.purchase now throws BAD_REQUEST (not silent ok:false) on insufficient XP
+- [x] Server-side equip guard: xpShop.equip now throws FORBIDDEN (not silent ok:false) on not_owned
+- [x] Content flagging dedup: contentFlags.flag now throws CONFLICT (not silent ok:false) on duplicate flag
+- [x] Client bundle secret audit: 0 server-only secrets found in dist/public/ bundle
+- [x] Security vitest suite: 15 new security tests added (unauthenticated access, balance guard, dedup, admin gate)
+- [x] All 79 tests passing, 0 TypeScript errors

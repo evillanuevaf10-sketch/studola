@@ -2441,12 +2441,24 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
     purchase: protectedProcedure.input(z.object({ itemId: z.number() })).mutation(async ({ ctx, input }) => {
       const me = ctx.user;
       if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
-      return purchaseXpShopItem(me.id, input.itemId);
+      const result = await purchaseXpShopItem(me.id, input.itemId);
+      if (!result.ok) {
+        if (result.error === "insufficient_xp") throw new TRPCError({ code: "BAD_REQUEST", message: "Not enough XP to purchase this item." });
+        if (result.error === "already_owned") throw new TRPCError({ code: "CONFLICT", message: "You already own this item." });
+        if (result.error === "item_not_found") throw new TRPCError({ code: "NOT_FOUND", message: "Item not found or no longer available." });
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Purchase failed. Please try again." });
+      }
+      return result;
     }),
     equip: protectedProcedure.input(z.object({ itemId: z.number() })).mutation(async ({ ctx, input }) => {
       const me = ctx.user;
       if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
-      return equipXpShopItem(me.id, input.itemId);
+      const result = await equipXpShopItem(me.id, input.itemId);
+      if (!result.ok) {
+        if (result.error === "not_owned") throw new TRPCError({ code: "FORBIDDEN", message: "You do not own this item." });
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to equip item." });
+      }
+      return result;
     }),
     getEquipped: protectedProcedure.query(async ({ ctx }) => {
       const me = ctx.user;
@@ -2483,7 +2495,12 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
     })).mutation(async ({ ctx, input }) => {
       const me = ctx.user;
       if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
-      return flagContent(me.id, input.contentType, input.contentId, input.reason);
+      const result = await flagContent(me.id, input.contentType, input.contentId, input.reason);
+      if (!result.ok) {
+        if (result.error === "already_flagged") throw new TRPCError({ code: "CONFLICT", message: "You have already flagged this item. Our team will review it." });
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to submit flag. Please try again." });
+      }
+      return result;
     }),
     getOpen: adminProcedure.query(async () => getOpenFlags()),
     resolve: adminProcedure.input(z.object({
