@@ -9,6 +9,12 @@ function getClient() {
   return new Anthropic({ apiKey: ENV.anthropicApiKey });
 }
 
+// ─── Helper: strip markdown code fences from Claude JSON responses ────────────
+// Claude sometimes wraps JSON in ```json ... ``` even when told not to.
+function stripCodeFences(text: string): string {
+  return text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/i, "").trim();
+}
+
 // ─── 1. Generate Study Notes ─────────────────────────────────────────────────
 export async function generateNotes(rawText: string): Promise<string> {
   const client = getClient();
@@ -38,7 +44,7 @@ export async function generateFlashcards(
   });
   const block = response.content[0];
   if (block.type !== "text") throw new Error("Unexpected response type from Claude");
-  const parsed = JSON.parse(block.text) as { flashcards: { front: string; back: string }[] };
+  const parsed = JSON.parse(stripCodeFences(block.text)) as { flashcards: { front: string; back: string }[] };
   return parsed.flashcards;
 }
 
@@ -61,7 +67,7 @@ export async function generateQuiz(notesText: string): Promise<QuizQuestion[]> {
   });
   const block = response.content[0];
   if (block.type !== "text") throw new Error("Unexpected response type from Claude");
-  const parsed = JSON.parse(block.text) as { quizzes: QuizQuestion[] };
+  const parsed = JSON.parse(stripCodeFences(block.text)) as { quizzes: QuizQuestion[] };
   return parsed.quizzes;
 }
 
