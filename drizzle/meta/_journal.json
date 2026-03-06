@@ -190,6 +190,13 @@
       "when": 1772750525000,
       "tag": "0026_fair_ben_urich",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "5",
+      "when": 1772762606458,
+      "tag": "0027_nappy_rumiko_fujikawa",
+      "breakpoints": true
     }
   ]
 }

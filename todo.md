@@ -610,3 +610,29 @@
 - [x] Drag-and-drop rescheduling on weekly calendar view
 - [x] Score trend chart (Recharts) on Study Plan page
 - [x] Regenerate Plan button with confirmation modal and backend support
+
+## Master New Features (Mar 2026 — All Suggestions)
+
+### Practice Exam Enhancements
+- [x] Pause/resume mid-exam (timer persists, answers saved, resume button on dashboard)
+- [x] Section radar chart on exam results page (CP/CARS/BB/PS vs national average)
+- [x] Score trend line chart on Practice Exams landing page (composite score across all attempts)
+- [x] Exam comparison view on results page (side-by-side vs previous attempt: improved/regressed questions)
+
+### Study Plan Improvements
+- [x] Topic deep-link from calendar tasks (navigate to /exam/:slug/subject/:slug/topic/:id/flashcards)
+- [x] Adaptive overdue rescheduling in recalculatePlan (push overdue tasks to nearest future free day)
+- [x] Study plan milestone notifications at 25%, 50%, 75%, 100% completion
+
+### Dashboard Additions
+- [x] Weekly study hours bar chart (sessions tracked per day, displayed as bar chart on Dashboard)
+- [x] Study session tracking (log session start/end per topic/exam action for hours chart)
+
+### Gamification
+- [x] XP Shop: cosmetic profile themes and avatar frames purchasable with XP
+- [x] Referral badge system (unique badge when invited friend completes onboarding)
+- [x] Monthly leaderboard reset ceremony (animated season-end screen with rank + league promotion/demotion)
+
+### Content Tools
+- [x] Content flagging: students flag flashcards/questions as incorrect from study/quiz UI
+- [x] Admin flag review queue: admin sees flagged items, can dismiss or edit+resolve

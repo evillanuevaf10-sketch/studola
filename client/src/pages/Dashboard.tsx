@@ -551,6 +551,43 @@ function TodayTasksWidget() {
   );
 }
 
+// ─── Weekly Study Hours Widget ──────────────────────────────────────────────
+function WeeklyStudyHoursWidget() {
+  const { data: weeklyHours, isLoading } = trpc.studySessions.getWeeklyHours.useQuery(undefined, {
+    refetchOnWindowFocus: false,
+  });
+  if (isLoading || !weeklyHours || (weeklyHours as any[]).length === 0) return null;
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const maxHours = Math.max(...(weeklyHours as any[]).map((d: any) => d.hours), 0.1);
+  const totalHours = (weeklyHours as any[]).reduce((sum: number, d: any) => sum + d.hours, 0);
+  if (totalHours === 0) return null;
+  return (
+    <div className="mb-6 bg-white border border-blue-100 rounded-2xl p-5 shadow-sm">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
+            <BarChart3 className="w-4 h-4 text-blue-600" />
+          </div>
+          <div>
+            <p className="font-bold text-sm text-foreground">Study Hours This Week</p>
+            <p className="text-xs text-muted-foreground">{totalHours.toFixed(1)}h total · {(totalHours / 7).toFixed(1)}h/day avg</p>
+          </div>
+        </div>
+      </div>
+      <div className="flex items-end gap-1.5 h-20">
+        {(weeklyHours as any[]).map((d: any, i: number) => (
+          <div key={i} className="flex-1 flex flex-col items-center gap-1">
+            <div
+              className="w-full rounded-t-md bg-blue-400 transition-all"
+              style={{ height: `${Math.max((d.hours / maxHours) * 64, d.hours > 0 ? 4 : 0)}px` }}
+            />
+            <span className="text-[10px] text-muted-foreground">{days[i]}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 // ─── Dashboard ────────────────────────────────────────────────────────────────
 export default function Dashboard() {
   const { user } = useAuth();
@@ -854,9 +891,10 @@ export default function Dashboard() {
 
         {/* Exam Countdown Banner removed — now at top */}
 
-        {/* Today's Study Plan Tasks */}
+         {/* Today's Study Plan Tasks */}
         <TodayTasksWidget />
-
+        {/* Weekly Study Hours Bar Chart */}
+        <WeeklyStudyHoursWidget />
         {/* Daily Challenge + Quick Actions */}
         <div className="grid sm:grid-cols-2 gap-4 mb-6">
           {/* Daily Challenge */}

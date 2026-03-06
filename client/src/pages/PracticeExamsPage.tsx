@@ -7,6 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  ReferenceLine,
+} from "recharts";
+import {
   ClipboardList,
   Clock,
   PlayCircle,
@@ -17,6 +27,7 @@ import {
   ChevronRight,
   Trophy,
   BookOpen,
+  GitCompare,
 } from "lucide-react";
 
 const SECTION_COLORS: Record<string, string> = {
@@ -41,6 +52,9 @@ export default function PracticeExamsPage() {
   const { data: attempts, isLoading: attemptsLoading } = trpc.practiceExams.getAllAttempts.useQuery(undefined, {
     enabled: !!user,
   });
+  const { data: scoreTrend } = trpc.practiceExamEnhanced.getScoreTrend.useQuery(undefined, {
+    enabled: !!user,
+  });
 
   const isLoading = examsLoading || attemptsLoading;
 
@@ -53,6 +67,20 @@ export default function PracticeExamsPage() {
     }
   }
 
+  // Track which exams have multiple completed attempts (eligible for comparison)
+  const multiAttemptExams = new Set<string>();
+  if (attempts) {
+    const countMap: Record<string, number> = {};
+    for (const a of attempts) {
+      if (a.status === "completed") {
+        countMap[a.examId] = (countMap[a.examId] ?? 0) + 1;
+      }
+    }
+    for (const [examId, count] of Object.entries(countMap)) {
+      if (count >= 2) multiAttemptExams.add(examId);
+    }
+  }
+
   const attemptValues = Array.from(attemptMap.values());
   const completedCount = attemptValues.filter(a => a.status === "completed").length;
   const inProgressCount = attemptValues.filter(a => a.status === "in_progress").length;
@@ -60,9 +88,11 @@ export default function PracticeExamsPage() {
   const handleStartExam = (examId: string) => {
     navigate(`/practice-exams/${examId}/take`);
   };
-
   const handleViewResults = (examId: string) => {
     navigate(`/practice-exams/${examId}/results`);
+  };
+  const handleCompare = (examId: string) => {
+    navigate(`/practice-exams/${examId}/compare`);
   };
 
   if (isLoading) {
@@ -72,6 +102,15 @@ export default function PracticeExamsPage() {
       </div>
     );
   }
+
+  const trendChartData = scoreTrend?.map((t: any, i: number) => ({
+    attempt: `Exam ${i + 1}`,
+    composite: t.composite,
+    CP: t.CP,
+    CARS: t.CARS,
+    BB: t.BB,
+    PS: t.PS,
+  })) ?? [];
 
   return (
     <div className="min-h-screen bg-background">
@@ -107,6 +146,44 @@ export default function PracticeExamsPage() {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-8">
+        {/* Score trend chart */}
+        {user && trendChartData.length >= 2 && (
+          <div className="mb-8 rounded-xl bg-card/50 border border-border/50 p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-2">
+                <BarChart3 className="w-4 h-4" /> Score Progression
+              </h2>
+              <span className="text-xs text-muted-foreground">{trendChartData.length} completed attempts</span>
+            </div>
+            <div className="h-48">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={trendChartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="attempt" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
+                  <YAxis domain={[472, 528]} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
+                  <Tooltip
+                    contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }}
+                    labelStyle={{ color: "hsl(var(--foreground))" }}
+                  />
+                  <ReferenceLine y={510} stroke="#f59e0b" strokeDasharray="4 2" label={{ value: "510 target", fill: "#f59e0b", fontSize: 10 }} />
+                  <Line type="monotone" dataKey="composite" stroke="#14b8a6" strokeWidth={2.5} dot={{ fill: "#14b8a6", r: 4 }} name="Composite" />
+                  <Line type="monotone" dataKey="CP" stroke="#60a5fa" strokeWidth={1.5} dot={false} name="CP" />
+                  <Line type="monotone" dataKey="CARS" stroke="#a78bfa" strokeWidth={1.5} dot={false} name="CARS" />
+                  <Line type="monotone" dataKey="BB" stroke="#34d399" strokeWidth={1.5} dot={false} name="BB" />
+                  <Line type="monotone" dataKey="PS" stroke="#fbbf24" strokeWidth={1.5} dot={false} name="PS" />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground flex-wrap">
+              <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 rounded bg-teal-500 inline-block" /> Composite</span>
+              <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 rounded bg-blue-400 inline-block" /> CP</span>
+              <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 rounded bg-purple-400 inline-block" /> CARS</span>
+              <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 rounded bg-emerald-400 inline-block" /> BB</span>
+              <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 rounded bg-amber-400 inline-block" /> PS</span>
+            </div>
+          </div>
+        )}
+
         {/* Stats bar */}
         {user && completedCount > 0 && (
           <div className="mb-8 p-4 rounded-xl bg-card/50 border border-border/50 flex items-center gap-6">
@@ -133,6 +210,7 @@ export default function PracticeExamsPage() {
             const scoreReport = isCompleted && attempt?.scoreReport
               ? JSON.parse(attempt.scoreReport)
               : null;
+            const canCompare = multiAttemptExams.has(exam.examId);
 
             return (
               <Card
@@ -217,25 +295,38 @@ export default function PracticeExamsPage() {
                       Sign in to take exam
                     </Button>
                   ) : isCompleted ? (
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="flex-1 text-xs"
-                        onClick={() => handleViewResults(exam.examId)}
-                      >
-                        <BarChart3 className="w-3 h-3 mr-1.5" />
-                        Score Report
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="flex-1 text-xs"
-                        onClick={() => handleStartExam(exam.examId)}
-                      >
-                        <RotateCcw className="w-3 h-3 mr-1.5" />
-                        Retake
-                      </Button>
+                    <div className="space-y-2">
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="flex-1 text-xs"
+                          onClick={() => handleViewResults(exam.examId)}
+                        >
+                          <BarChart3 className="w-3 h-3 mr-1.5" />
+                          Score Report
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="flex-1 text-xs"
+                          onClick={() => handleStartExam(exam.examId)}
+                        >
+                          <RotateCcw className="w-3 h-3 mr-1.5" />
+                          Retake
+                        </Button>
+                      </div>
+                      {canCompare && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="w-full text-xs text-indigo-400 border-indigo-500/30 hover:bg-indigo-500/10"
+                          onClick={() => handleCompare(exam.examId)}
+                        >
+                          <GitCompare className="w-3 h-3 mr-1.5" />
+                          Compare Attempts
+                        </Button>
+                      )}
                     </div>
                   ) : isInProgress ? (
                     <Button

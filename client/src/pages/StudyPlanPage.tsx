@@ -355,10 +355,23 @@ export default function StudyPlanPage() {
   });
 
   const markComplete = trpc.studyPlan.markTaskComplete.useMutation({
-    onSuccess: () => {
+    onSuccess: (data) => {
       refetchWeek();
       utils.studyPlan.getActivePlan.invalidate();
       toast.success("Session complete! Keep going 🎉");
+      // Show milestone notifications
+      if (data?.milestones && data.milestones.length > 0) {
+        const pct = data.milestones[0];
+        const msgs: Record<number, string> = {
+          25: "🎯 25% of your study plan complete! You're building momentum.",
+          50: "🏆 Halfway there! 50% of your study plan done.",
+          75: "🔥 75% complete — the finish line is in sight!",
+          100: "🎉 Study plan complete! You're ready for exam day.",
+        };
+        if (msgs[pct]) {
+          setTimeout(() => toast.success(msgs[pct], { duration: 6000 }), 800);
+        }
+      }
     },
   });
 
@@ -433,8 +446,10 @@ export default function StudyPlanPage() {
   function handleTaskClick(task: any) {
     if (task.taskType === "practice_exam") {
       navigate(`/practice-exams/${task.contentId}/take`);
+    } else if ((task.taskType === "topic" || task.taskType === "review") && task.topicUrl) {
+      navigate(task.topicUrl);
     } else {
-      toast.info(task.contentLabel);
+      toast.info(`Opening: ${task.contentLabel}`);
     }
   }
 

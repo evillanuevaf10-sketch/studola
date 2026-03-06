@@ -33,6 +33,7 @@ import FlashcardSearchPage from "./pages/FlashcardSearchPage";
 import PracticeExamsPage from "./pages/PracticeExamsPage";
 import PracticeExamTakePage from "./pages/PracticeExamTakePage";
 import PracticeExamResultsPage from "./pages/PracticeExamResultsPage";
+import ExamComparisonPage from "./pages/ExamComparisonPage";
 import StudyPlanPage from "./pages/StudyPlanPage";
 import DueCardNotifier from "./components/DueCardNotifier";
 import OnboardingWizard from "./components/OnboardingWizard";
@@ -96,6 +97,7 @@ function Router() {
       <Route path="/practice-exams" component={PracticeExamsPage} />
       <Route path="/practice-exams/:examId/take" component={PracticeExamTakePage} />
       <Route path="/practice-exams/:examId/results" component={PracticeExamResultsPage} />
+      <Route path="/practice-exams/:examId/compare" component={ExamComparisonPage} />
       <Route path="/study-plan" component={StudyPlanPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />

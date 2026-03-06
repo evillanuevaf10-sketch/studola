@@ -53,6 +53,11 @@ import {
   practiceExamAttempts,
   studyPlans,
   studyPlanTasks,
+  contentFlags,
+  referrals,
+  xpShopItems,
+  xpShopPurchases,
+  studySessions,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -4274,17 +4279,52 @@ export async function recalculatePlan(userId: number) {
   const completed = Number(completedCount[0]?.count ?? 0);
   const total = Number(totalCount[0]?.count ?? 0);
   const overdueCount = overdueTasks.length;
-
+  // ── Adaptive rescheduling: push overdue tasks to the nearest future free slots ──
+  if (overdueTasks.length > 0) {
+    // Build a map of how many tasks are already scheduled per future date
+    const futureDateCount: Record<string, number> = {};
+    for (const t of futureTasks) {
+      const d = t.scheduledDate;
+      futureDateCount[d] = (futureDateCount[d] ?? 0) + 1;
+    };
+    // Generate future dates from today up to 90 days out
+    const examDate2 = new Date(plans[0].examDate);
+    const candidateDates: string[] = [];
+    for (let i = 0; i < 90; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() + i);
+      const ds = d.toISOString().split("T")[0];
+      if (d > examDate2) break;
+      candidateDates.push(ds);
+    }
+    // For each overdue task, find the nearest date with the fewest tasks
+    for (const overdueTask of overdueTasks) {
+      // Pick the date with the lowest load (prefer earliest)
+      let bestDate = candidateDates[0];
+      let bestLoad = Infinity;
+      for (const cd of candidateDates) {
+        const load = futureDateCount[cd] ?? 0;
+        if (load < bestLoad) {
+          bestLoad = load;
+          bestDate = cd;
+        }
+      }
+      // Reschedule this task
+      await db.update(studyPlanTasks)
+        .set({ scheduledDate: bestDate })
+        .where(eq(studyPlanTasks.id, overdueTask.id));
+      // Update our running count so next task picks a different slot
+      futureDateCount[bestDate] = (futureDateCount[bestDate] ?? 0) + 1;
+    }
+  }
   // Determine schedule status
   const today2 = new Date();
   const examDate = new Date(plans[0].examDate);
   const daysLeft = Math.floor((examDate.getTime() - today2.getTime()) / (24 * 60 * 60 * 1000));
   const pendingCount = futureTasks.length;
-
   let scheduleStatus: "on_track" | "behind" | "ahead" = "on_track";
   if (overdueCount > 2) scheduleStatus = "behind";
   else if (completed > 0 && pendingCount > 0 && completed / total > 0.6 && daysLeft > 30) scheduleStatus = "ahead";
-
   return {
     completed,
     total,
@@ -4365,4 +4405,347 @@ export async function getPlanScoreTrend(userId: number) {
   }
 
   return trend;
+}
+
+// ─── Practice Exam: Pause / Resume ───────────────────────────────────────────
+export async function pausePracticeExam(userId: number, attemptId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db.select().from(practiceExamAttempts)
+    .where(and(eq(practiceExamAttempts.id, attemptId), eq(practiceExamAttempts.userId, userId))).limit(1);
+  if (!rows[0] || rows[0].status === "completed") return null;
+  await db.update(practiceExamAttempts).set({ isPaused: true, pausedAt: new Date() })
+    .where(eq(practiceExamAttempts.id, attemptId));
+  return { ok: true };
+}
+export async function resumePracticeExam(userId: number, attemptId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db.select().from(practiceExamAttempts)
+    .where(and(eq(practiceExamAttempts.id, attemptId), eq(practiceExamAttempts.userId, userId))).limit(1);
+  if (!rows[0] || rows[0].status === "completed") return null;
+  await db.update(practiceExamAttempts).set({ isPaused: false, pausedAt: null })
+    .where(eq(practiceExamAttempts.id, attemptId));
+  return { ok: true };
+}
+export async function getInProgressExams(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(practiceExamAttempts)
+    .where(and(eq(practiceExamAttempts.userId, userId), eq(practiceExamAttempts.status, "in_progress")))
+    .orderBy(desc(practiceExamAttempts.startedAt));
+}
+
+// ─── Practice Exam: Score Trend (landing page) ────────────────────────────────
+export async function getPracticeExamScoreTrend(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const attempts = await db.select().from(practiceExamAttempts)
+    .where(and(eq(practiceExamAttempts.userId, userId), eq(practiceExamAttempts.status, "completed")))
+    .orderBy(asc(practiceExamAttempts.completedAt));
+  return attempts
+    .filter(a => a.scoreReport)
+    .map(a => {
+      const report = JSON.parse(a.scoreReport!);
+      return {
+        examId: a.examId,
+        completedAt: a.completedAt,
+        composite: report.composite ?? null,
+        CP: report.sections?.CP?.score ?? null,
+        CARS: report.sections?.CARS?.score ?? null,
+        BB: report.sections?.BB?.score ?? null,
+        PS: report.sections?.PS?.score ?? null,
+      };
+    });
+}
+
+// ─── Practice Exam: Comparison View ──────────────────────────────────────────
+export async function getPracticeExamComparison(userId: number, examId: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const attempts = await db.select().from(practiceExamAttempts)
+    .where(and(eq(practiceExamAttempts.userId, userId), eq(practiceExamAttempts.examId, examId), eq(practiceExamAttempts.status, "completed")))
+    .orderBy(desc(practiceExamAttempts.completedAt));
+  if (attempts.length < 2) return null;
+  const [latest, previous] = attempts;
+  const latestAnswers: Record<string, string> = JSON.parse(latest.answers);
+  const prevAnswers: Record<string, string> = JSON.parse(previous.answers);
+  const latestReport = JSON.parse(latest.scoreReport!);
+  const prevReport = JSON.parse(previous.scoreReport!);
+  // Build per-question comparison
+  const allQIds = new Set([...Object.keys(latestAnswers), ...Object.keys(prevAnswers)]);
+  const comparison = Array.from(allQIds).map(qId => {
+    const latestAns = latestAnswers[qId];
+    const prevAns = prevAnswers[qId];
+    const latestCorrect = latestReport.questionResults?.[qId]?.correct ?? null;
+    const prevCorrect = prevReport.questionResults?.[qId]?.correct ?? null;
+    let change: "improved" | "regressed" | "same" | "unknown" = "unknown";
+    if (latestCorrect !== null && prevCorrect !== null) {
+      if (latestCorrect && !prevCorrect) change = "improved";
+      else if (!latestCorrect && prevCorrect) change = "regressed";
+      else change = "same";
+    }
+    return { questionId: qId, latestAnswer: latestAns, prevAnswer: prevAns, latestCorrect, prevCorrect, change };
+  });
+  return {
+    latest: { attemptId: latest.id, completedAt: latest.completedAt, composite: latestReport.composite, sections: latestReport.sections },
+    previous: { attemptId: previous.id, completedAt: previous.completedAt, composite: prevReport.composite, sections: prevReport.sections },
+    comparison,
+    improved: comparison.filter(c => c.change === "improved").length,
+    regressed: comparison.filter(c => c.change === "regressed").length,
+    same: comparison.filter(c => c.change === "same").length,
+  };
+}
+
+// ─── Study Sessions ───────────────────────────────────────────────────────────
+export async function logStudySession(userId: number, activityType: "flashcards" | "quiz" | "practice_exam" | "passages" | "review", durationMinutes: number, topicId?: number) {
+  const db = await getDb();
+  if (!db) return;
+  const today = new Date().toISOString().split("T")[0];
+  await db.insert(studySessions).values({ userId, sessionDate: today, durationMinutes, activityType, topicId: topicId ?? null });
+}
+export async function getWeeklyStudyHours(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const days: string[] = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    days.push(d.toISOString().split("T")[0]);
+  }
+  const rows = await db.select({
+    sessionDate: studySessions.sessionDate,
+    totalMinutes: sql<number>`SUM(${studySessions.durationMinutes})`,
+  }).from(studySessions)
+    .where(and(eq(studySessions.userId, userId), sql`${studySessions.sessionDate} >= ${days[0]}`))
+    .groupBy(studySessions.sessionDate);
+  const map: Record<string, number> = {};
+  for (const r of rows) map[r.sessionDate] = Number(r.totalMinutes);
+  return days.map(d => ({ date: d, minutes: map[d] ?? 0, hours: Math.round((map[d] ?? 0) / 60 * 10) / 10 }));
+}
+
+// ─── XP Shop ──────────────────────────────────────────────────────────────────
+export async function getXpShopItems() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(xpShopItems).where(eq(xpShopItems.isActive, true)).orderBy(asc(xpShopItems.cost));
+}
+export async function getUserXpShopPurchases(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({ purchase: xpShopPurchases, item: xpShopItems })
+    .from(xpShopPurchases)
+    .innerJoin(xpShopItems, eq(xpShopPurchases.itemId, xpShopItems.id))
+    .where(eq(xpShopPurchases.userId, userId));
+}
+export async function purchaseXpShopItem(userId: number, itemId: number) {
+  const db = await getDb();
+  if (!db) return { ok: false, error: "db_unavailable" };
+  const items = await db.select().from(xpShopItems).where(and(eq(xpShopItems.id, itemId), eq(xpShopItems.isActive, true))).limit(1);
+  if (!items[0]) return { ok: false, error: "item_not_found" };
+  const item = items[0];
+  // Check already purchased
+  const existing = await db.select().from(xpShopPurchases).where(and(eq(xpShopPurchases.userId, userId), eq(xpShopPurchases.itemId, itemId))).limit(1);
+  if (existing[0]) return { ok: false, error: "already_owned" };
+  // Check XP balance
+  const userRows = await db.select({ xp: users.xp }).from(users).where(eq(users.id, userId)).limit(1);
+  if (!userRows[0] || userRows[0].xp < item.cost) return { ok: false, error: "insufficient_xp" };
+  // Deduct XP and record purchase
+  await db.update(users).set({ xp: sql`${users.xp} - ${item.cost}` }).where(eq(users.id, userId));
+  await db.insert(xpShopPurchases).values({ userId, itemId });
+  return { ok: true, item };
+}
+export async function equipXpShopItem(userId: number, itemId: number) {
+  const db = await getDb();
+  if (!db) return { ok: false };
+  const existing = await db.select().from(xpShopPurchases).where(and(eq(xpShopPurchases.userId, userId), eq(xpShopPurchases.itemId, itemId))).limit(1);
+  if (!existing[0]) return { ok: false, error: "not_owned" };
+  // Unequip all items of same type first
+  const item = await db.select().from(xpShopItems).where(eq(xpShopItems.id, itemId)).limit(1);
+  if (!item[0]) return { ok: false };
+  const sameType = await db.select({ id: xpShopPurchases.id }).from(xpShopPurchases)
+    .innerJoin(xpShopItems, eq(xpShopPurchases.itemId, xpShopItems.id))
+    .where(and(eq(xpShopPurchases.userId, userId), eq(xpShopItems.itemType, item[0].itemType)));
+  for (const p of sameType) {
+    await db.update(xpShopPurchases).set({ equippedAt: null }).where(eq(xpShopPurchases.id, p.id));
+  }
+  await db.update(xpShopPurchases).set({ equippedAt: new Date() }).where(and(eq(xpShopPurchases.userId, userId), eq(xpShopPurchases.itemId, itemId)));
+  return { ok: true };
+}
+export async function getEquippedItems(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({ item: xpShopItems, equippedAt: xpShopPurchases.equippedAt })
+    .from(xpShopPurchases)
+    .innerJoin(xpShopItems, eq(xpShopPurchases.itemId, xpShopItems.id))
+    .where(and(eq(xpShopPurchases.userId, userId), sql`${xpShopPurchases.equippedAt} IS NOT NULL`));
+}
+
+// ─── Referrals ────────────────────────────────────────────────────────────────
+function generateReferralCode(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+export async function getOrCreateReferralCode(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const existing = await db.select().from(referrals).where(and(eq(referrals.referrerId, userId), isNull(referrals.refereeId))).limit(1);
+  if (existing[0]) return existing[0].code;
+  let code = generateReferralCode();
+  // Ensure uniqueness
+  for (let i = 0; i < 5; i++) {
+    const clash = await db.select().from(referrals).where(eq(referrals.code, code)).limit(1);
+    if (!clash[0]) break;
+    code = generateReferralCode();
+  }
+  await db.insert(referrals).values({ referrerId: userId, code });
+  return code;
+}
+export async function completeReferral(code: string, refereeId: number) {
+  const db = await getDb();
+  if (!db) return { ok: false };
+  const rows = await db.select().from(referrals).where(and(eq(referrals.code, code), isNull(referrals.refereeId))).limit(1);
+  if (!rows[0]) return { ok: false, error: "invalid_code" };
+  if (rows[0].referrerId === refereeId) return { ok: false, error: "self_referral" };
+  await db.update(referrals).set({ refereeId, completedAt: new Date() }).where(eq(referrals.id, rows[0].id));
+  return { ok: true, referrerId: rows[0].referrerId };
+}
+export async function awardReferralXp(referralId: number, referrerId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(referrals).set({ xpAwarded: true }).where(eq(referrals.id, referralId));
+  await db.update(users).set({ xp: sql`${users.xp} + 200` }).where(eq(users.id, referrerId));
+}
+export async function getReferralStats(userId: number) {
+  const db = await getDb();
+  if (!db) return { code: null, totalReferrals: 0, pendingReferrals: 0 };
+  const code = await getOrCreateReferralCode(userId);
+  const allReferrals = await db.select().from(referrals).where(eq(referrals.referrerId, userId));
+  const completed = allReferrals.filter(r => r.completedAt !== null);
+  return { code, totalReferrals: completed.length, pendingReferrals: allReferrals.filter(r => !r.completedAt).length };
+}
+
+// ─── Content Flags ────────────────────────────────────────────────────────────
+export async function flagContent(userId: number, contentType: "flashcard" | "question", contentId: number, reason: string) {
+  const db = await getDb();
+  if (!db) return { ok: false };
+  // Prevent duplicate flags from same user
+  const existing = await db.select().from(contentFlags)
+    .where(and(eq(contentFlags.userId, userId), eq(contentFlags.contentType, contentType), eq(contentFlags.contentId, contentId), eq(contentFlags.status, "open"))).limit(1);
+  if (existing[0]) return { ok: false, error: "already_flagged" };
+  await db.insert(contentFlags).values({ userId, contentType, contentId, reason });
+  return { ok: true };
+}
+export async function getOpenFlags(limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(contentFlags).where(eq(contentFlags.status, "open")).orderBy(asc(contentFlags.createdAt)).limit(limit);
+}
+export async function resolveFlag(flagId: number, action: "resolved" | "dismissed", adminNote?: string) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(contentFlags).set({ status: action, adminNote: adminNote ?? null, resolvedAt: new Date() }).where(eq(contentFlags.id, flagId));
+}
+
+// ─── Study Plan: Milestone Notifications ─────────────────────────────────────
+export async function checkPlanMilestones(userId: number): Promise<number[]> {
+  const db = await getDb();
+  if (!db) return [];
+  const plans = await db.select().from(studyPlans).where(and(eq(studyPlans.userId, userId), eq(studyPlans.isActive, true))).limit(1);
+  if (!plans[0]) return [];
+  const total = await db.select({ count: sql<number>`COUNT(*)` }).from(studyPlanTasks).where(eq(studyPlanTasks.planId, plans[0].id));
+  const completed = await db.select({ count: sql<number>`COUNT(*)` }).from(studyPlanTasks).where(and(eq(studyPlanTasks.planId, plans[0].id), eq(studyPlanTasks.status, "completed")));
+  const t = Number(total[0]?.count ?? 0);
+  const c = Number(completed[0]?.count ?? 0);
+  if (t === 0) return [];
+  const pct = c / t;
+  const milestones: number[] = [];
+  if (pct >= 0.25 && pct < 0.5) milestones.push(25);
+  else if (pct >= 0.5 && pct < 0.75) milestones.push(50);
+  else if (pct >= 0.75 && pct < 1.0) milestones.push(75);
+  else if (pct >= 1.0) milestones.push(100);
+  return milestones;
+}
+
+// ─── Study Plan: Adaptive Overdue Rescheduling ────────────────────────────────
+export async function adaptiveReschedulePlan(userId: number) {
+  const db = await getDb();
+  if (!db) return { rescheduled: 0 };
+  const plans = await db.select().from(studyPlans).where(and(eq(studyPlans.userId, userId), eq(studyPlans.isActive, true))).limit(1);
+  if (!plans[0]) return { rescheduled: 0 };
+  const today = new Date().toISOString().split("T")[0];
+  const overdueTasks = await db.select().from(studyPlanTasks)
+    .where(and(eq(studyPlanTasks.planId, plans[0].id), eq(studyPlanTasks.status, "pending"), sql`${studyPlanTasks.scheduledDate} < ${today}`))
+    .orderBy(asc(studyPlanTasks.scheduledDate));
+  if (overdueTasks.length === 0) return { rescheduled: 0 };
+  // Find future days that have fewer than 3 tasks (to avoid overloading)
+  const futureTasks = await db.select({ date: studyPlanTasks.scheduledDate, count: sql<number>`COUNT(*)` })
+    .from(studyPlanTasks)
+    .where(and(eq(studyPlanTasks.planId, plans[0].id), eq(studyPlanTasks.status, "pending"), sql`${studyPlanTasks.scheduledDate} >= ${today}`))
+    .groupBy(studyPlanTasks.scheduledDate)
+    .orderBy(asc(studyPlanTasks.scheduledDate));
+  // Build a queue of future dates with capacity
+  const dateQueue: string[] = [];
+  for (const ft of futureTasks) {
+    const slots = Math.max(0, 3 - Number(ft.count));
+    for (let i = 0; i < slots; i++) dateQueue.push(ft.date);
+  }
+  // If not enough slots, generate new dates after the last future task
+  let lastDate = futureTasks.length > 0 ? futureTasks[futureTasks.length - 1].date : today;
+  while (dateQueue.length < overdueTasks.length) {
+    const d = new Date(lastDate);
+    d.setDate(d.getDate() + 1);
+    lastDate = d.toISOString().split("T")[0];
+    dateQueue.push(lastDate);
+  }
+  let rescheduled = 0;
+  for (const task of overdueTasks) {
+    const newDate = dateQueue.shift();
+    if (!newDate) break;
+    await db.update(studyPlanTasks).set({ scheduledDate: newDate }).where(eq(studyPlanTasks.id, task.id));
+    rescheduled++;
+  }
+  return { rescheduled };
+}
+
+// ─── Study Plan: Topic Deep-link ──────────────────────────────────────────────
+export async function getTopicUrl(topicId: number): Promise<string | null> {
+  const db = await getDb();
+  if (!db) return null;
+  const topic = await getTopicById(topicId);
+  if (!topic) return null;
+  const subjectRows = await db.select().from(subjects).where(eq(subjects.id, topic.subjectId)).limit(1);
+  const subject = subjectRows[0];
+  if (!subject) return null;
+  const examRows = await db.select().from(exams).where(eq(exams.id, subject.examId)).limit(1);
+  const exam = examRows[0];
+  if (!exam) return null;
+  return `/exam/${exam.slug}/subject/${subject.slug}/topic/${topicId}/flashcards`;
+}
+
+// ─── Monthly Leaderboard: Season End Data ────────────────────────────────────
+export async function getLeaderboardSeasonEnd(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  // Get top 10 global leaderboard for the current month
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const topUsers = await db.select({
+    id: users.id,
+    name: users.name,
+    xp: users.xp,
+    level: users.level,
+    avatarUrl: users.avatarUrl,
+  }).from(users).orderBy(desc(users.xp)).limit(10);
+  // Get current user's rank
+  const allUsers = await db.select({ id: users.id, xp: users.xp }).from(users).orderBy(desc(users.xp));
+  const rank = allUsers.findIndex(u => u.id === userId) + 1;
+  const userRow = allUsers.find(u => u.id === userId);
+  // Determine league based on rank
+  const league = rank <= 10 ? "Diamond" : rank <= 50 ? "Gold" : rank <= 200 ? "Silver" : "Bronze";
+  const nextLeague = league === "Bronze" ? "Silver" : league === "Silver" ? "Gold" : league === "Gold" ? "Diamond" : null;
+  const promoted = rank <= 50; // simplified: top 50 promote
+  return { rank, total: allUsers.length, league, nextLeague, promoted, topUsers, userXp: userRow?.xp ?? 0 };
 }

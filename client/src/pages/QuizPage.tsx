@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
 import { useState, useEffect, useCallback } from "react";
-import { ArrowLeft, CheckCircle, XCircle, Star, Trophy, RotateCcw, ChevronRight, ThumbsUp, ThumbsDown, Timer, Zap, BookOpen } from "lucide-react";
+import { ArrowLeft, CheckCircle, XCircle, Star, Trophy, RotateCcw, ChevronRight, ThumbsUp, ThumbsDown, Timer, Zap, BookOpen, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -43,6 +43,11 @@ export default function QuizPage() {
   const utils = trpc.useUtils();
   const rateQuestion = trpc.questionRatings.rate.useMutation();
   const [ratedQuestions, setRatedQuestions] = useState<Record<number, "up" | "down">>({});
+  const flagContent = trpc.contentFlags.flag.useMutation({
+    onSuccess: () => toast.success("Thanks for the report — our team will review it."),
+    onError: () => toast.error("Failed to submit flag"),
+  });
+  const [flaggedQuestions, setFlaggedQuestions] = useState<Set<number>>(new Set());
 
   // Mode selection
   const [mode, setMode] = useState<QuizMode | null>(null);
@@ -501,6 +506,21 @@ export default function QuizPage() {
               )}
             >
               <ThumbsDown className="w-3.5 h-3.5" /> Confusing
+            </button>
+            <button
+              onClick={() => {
+                if (!currentQuestion || flaggedQuestions.has(currentQuestion.id)) return;
+                const newSet = new Set(flaggedQuestions);
+                newSet.add(currentQuestion.id);
+                setFlaggedQuestions(newSet);
+                flagContent.mutate({ contentType: "question", contentId: currentQuestion.id, reason: "Incorrect or unclear content" });
+              }}
+              disabled={flaggedQuestions.has(currentQuestion.id)}
+              className={cn("flex items-center gap-1 px-2 py-1 rounded-lg border transition-colors ml-auto",
+                flaggedQuestions.has(currentQuestion.id) ? "bg-red-100 border-red-300 text-red-700" : "bg-white border-border hover:border-red-300 text-muted-foreground"
+              )}
+            >
+              <Flag className="w-3.5 h-3.5" /> {flaggedQuestions.has(currentQuestion.id) ? "Flagged" : "Flag"}
             </button>
           </div>
         )}

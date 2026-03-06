@@ -3,7 +3,7 @@ import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, Calendar, TrendingDown, CheckCircle, AlertTriangle, BookOpen, Zap, ShieldOff, Pencil, Trash2, ChevronDown, ChevronUp, X, Save, Plus, Upload, FileText, Image } from "lucide-react";
+import { RefreshCw, Calendar, TrendingDown, CheckCircle, AlertTriangle, BookOpen, Zap, ShieldOff, Pencil, Trash2, ChevronDown, ChevronUp, X, Save, Plus, Upload, FileText, Image, Flag } from "lucide-react";
 import { useState, useRef } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -37,8 +37,12 @@ export default function AdminPage() {
   const today = new Date().toISOString().split("T")[0];
 
   // ── Admin panel tabs ─────────────────────────────────────────────────────────
-  const [activeTab, setActiveTab] = useState<"system" | "questions" | "flashcards" | "csv">("system");
-
+  const [activeTab, setActiveTab] = useState<"system" | "questions" | "flashcards" | "csv" | "flags">("system");
+  const { data: openFlags, isLoading: flagsLoading } = trpc.contentFlags.getOpen.useQuery(undefined, { enabled: isAdmin && activeTab === "flags" });
+  const resolveFlag = trpc.contentFlags.resolve.useMutation({
+    onSuccess: () => { toast.success("Flag resolved!"); utils.contentFlags.getOpen.invalidate(); },
+    onError: (err) => toast.error(err.message),
+  });
   // ── Question Editor ──────────────────────────────────────────────────────────
   const [qTopicFilter, setQTopicFilter] = useState("");
   const [editingQuestion, setEditingQuestion] = useState<{ id: number; question: string; optionA: string; optionB: string; optionC: string; optionD: string; correctOption: string; explanation: string | null } | null>(null);
@@ -203,12 +207,12 @@ export default function AdminPage() {
 
         {/* Tab navigation */}
         <div className="flex gap-1 bg-slate-100 rounded-2xl p-1">
-          {(["system", "questions", "flashcards", "csv"] as const).map(tab => (
-            <button key={tab} onClick={() => setActiveTab(tab)}
+          {(["system", "questions", "flashcards", "csv", "flags"] as const).map(tab => (
+            <button key={tab} onClick={() => setActiveTab(tab as typeof activeTab)}
               className={cn("flex-1 text-sm font-semibold py-2 rounded-xl transition-all capitalize",
                 activeTab === tab ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
               )}>
-              {tab === "csv" ? "CSV Import" : tab === "questions" ? "Questions" : tab === "flashcards" ? "Flashcards" : "System"}
+              {tab === "csv" ? "CSV" : tab === "questions" ? "Questions" : tab === "flashcards" ? "Flashcards" : tab === "flags" ? "Flags" : "System"}
             </button>
           ))}
         </div>
@@ -632,6 +636,66 @@ export default function AdminPage() {
                   <Upload className="w-4 h-4" />
                   {importCSV.isPending ? "Importing…" : "Import All Rows"}
                 </Button>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* ── FLAGS TAB ── */}
+        {activeTab === "flags" && (
+          <div className="space-y-4">
+            <Card className="border-2">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Flag className="w-5 h-5 text-red-500" />
+                  Flagged Content
+                  {openFlags && openFlags.length > 0 && (
+                    <span className="ml-2 px-2 py-0.5 text-xs font-bold bg-red-100 text-red-700 border border-red-200 rounded-full">
+                      {openFlags.length} open
+                    </span>
+                  )}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {flagsLoading ? (
+                  <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-red-400 border-t-transparent rounded-full animate-spin" /></div>
+                ) : !openFlags || openFlags.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground">
+                    <CheckCircle className="w-10 h-10 mx-auto mb-3 text-green-400" />
+                    <p className="font-semibold">No open flags</p>
+                    <p className="text-sm mt-1">All content has been reviewed.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {(openFlags as Array<{ id: number; contentType: string; contentId: number; reason: string; createdAt: Date | number; reporterName?: string | null }>).map((flag) => (
+                      <div key={flag.id} className="flex items-start gap-4 p-4 bg-red-50 border border-red-200 rounded-xl">
+                        <div className="w-9 h-9 rounded-full bg-red-100 border border-red-300 flex items-center justify-center flex-shrink-0">
+                          <Flag className="w-4 h-4 text-red-500" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full border",
+                              flag.contentType === "flashcard" ? "bg-teal-100 text-teal-700 border-teal-200" : "bg-violet-100 text-violet-700 border-violet-200"
+                            )}>{flag.contentType}</span>
+                            <span className="text-xs text-muted-foreground">ID #{flag.contentId}</span>
+                            <span className="text-xs text-muted-foreground ml-auto">{new Date(flag.createdAt as number).toLocaleDateString()}</span>
+                          </div>
+                          <p className="text-sm text-foreground font-medium">{flag.reason}</p>
+                          {flag.reporterName && <p className="text-xs text-muted-foreground mt-0.5">Reported by {flag.reporterName}</p>}
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => resolveFlag.mutate({ flagId: flag.id, action: "resolved" })}
+                          disabled={resolveFlag.isPending}
+                          className="flex-shrink-0 border-green-300 text-green-700 hover:bg-green-50"
+                        >
+                          <CheckCircle className="w-3.5 h-3.5 mr-1" /> Resolve
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>

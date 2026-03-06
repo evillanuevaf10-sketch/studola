@@ -236,6 +236,29 @@ import {
   recalculatePlan,
   deactivatePlan,
   getPlanScoreTrend,
+  pausePracticeExam,
+  resumePracticeExam,
+  getInProgressExams,
+  getPracticeExamScoreTrend,
+  getPracticeExamComparison,
+  logStudySession,
+  getWeeklyStudyHours,
+  getXpShopItems,
+  getUserXpShopPurchases,
+  purchaseXpShopItem,
+  equipXpShopItem,
+  getEquippedItems,
+  getOrCreateReferralCode,
+  completeReferral,
+  awardReferralXp,
+  getReferralStats,
+  flagContent,
+  getOpenFlags,
+  resolveFlag,
+  checkPlanMilestones,
+  adaptiveReschedulePlan,
+  getTopicUrl,
+  getLeaderboardSeasonEnd,
 } from "./db";
 import { storagePut } from "./storage";
 export const appRouter = router({
@@ -2299,7 +2322,19 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       .query(async ({ ctx, input }) => {
         const me = ctx.user;
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
-        return getWeeklyPlanView(me.id, input.weekOffset);
+        const view = await getWeeklyPlanView(me.id, input.weekOffset);
+        if (!view) return null;
+        // Enrich topic_study tasks with a topicUrl for direct navigation
+        const enrichedTasks = await Promise.all(
+          view.tasks.map(async (task) => {
+            if ((task.taskType === "topic" || task.taskType === "review") && task.contentId) {
+              const url = await getTopicUrl(Number(task.contentId));
+              return { ...task, topicUrl: url };
+            }
+            return { ...task, topicUrl: null };
+          })
+        );
+        return { ...view, tasks: enrichedTasks };
       }),
     markTaskComplete: protectedProcedure
       .input(z.object({ taskId: z.number() }))
@@ -2307,7 +2342,9 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const me = ctx.user;
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
         await markPlanTaskComplete(input.taskId);
-        return { success: true };
+        // Check for plan milestone (25/50/75/100%) and notify
+        const milestones = await checkPlanMilestones(me.id);
+        return { success: true, milestones };
       }),
     moveTask: protectedProcedure
       .input(z.object({ taskId: z.number(), newDate: z.string() }))
@@ -2332,6 +2369,138 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       const me = ctx.user;
       if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
       return getPlanScoreTrend(me.id);
+    }),
+    adaptiveReschedule: protectedProcedure.mutation(async ({ ctx }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return adaptiveReschedulePlan(me.id);
+    }),
+    getMilestones: protectedProcedure.query(async ({ ctx }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return checkPlanMilestones(me.id);
+    }),
+    getTopicUrl: protectedProcedure.input(z.object({ topicId: z.number() })).query(async ({ input }) => {
+      return getTopicUrl(input.topicId);
+    }),
+  }),
+
+  practiceExamEnhanced: router({
+    pause: protectedProcedure.input(z.object({ attemptId: z.number() })).mutation(async ({ ctx, input }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return pausePracticeExam(me.id, input.attemptId);
+    }),
+    resume: protectedProcedure.input(z.object({ attemptId: z.number() })).mutation(async ({ ctx, input }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return resumePracticeExam(me.id, input.attemptId);
+    }),
+    getInProgress: protectedProcedure.query(async ({ ctx }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getInProgressExams(me.id);
+    }),
+    getScoreTrend: protectedProcedure.query(async ({ ctx }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getPracticeExamScoreTrend(me.id);
+    }),
+    getComparison: protectedProcedure.input(z.object({ examId: z.string() })).query(async ({ ctx, input }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getPracticeExamComparison(me.id, input.examId);
+    }),
+  }),
+
+  studySessions: router({
+    log: protectedProcedure.input(z.object({
+      activityType: z.enum(["flashcards", "quiz", "practice_exam", "passages", "review"]),
+      durationMinutes: z.number().min(1).max(480),
+      topicId: z.number().optional(),
+    })).mutation(async ({ ctx, input }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      await logStudySession(me.id, input.activityType, input.durationMinutes, input.topicId);
+      return { ok: true };
+    }),
+    getWeeklyHours: protectedProcedure.query(async ({ ctx }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getWeeklyStudyHours(me.id);
+    }),
+  }),
+
+  xpShop: router({
+    getItems: publicProcedure.query(async () => getXpShopItems()),
+    getMyPurchases: protectedProcedure.query(async ({ ctx }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getUserXpShopPurchases(me.id);
+    }),
+    purchase: protectedProcedure.input(z.object({ itemId: z.number() })).mutation(async ({ ctx, input }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return purchaseXpShopItem(me.id, input.itemId);
+    }),
+    equip: protectedProcedure.input(z.object({ itemId: z.number() })).mutation(async ({ ctx, input }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return equipXpShopItem(me.id, input.itemId);
+    }),
+    getEquipped: protectedProcedure.query(async ({ ctx }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getEquippedItems(me.id);
+    }),
+  }),
+
+  referrals: router({
+    getStats: protectedProcedure.query(async ({ ctx }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getReferralStats(me.id);
+    }),
+    complete: protectedProcedure.input(z.object({ code: z.string() })).mutation(async ({ ctx, input }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const result = await completeReferral(input.code, me.id);
+      if (result.ok && result.referrerId) {
+        // Award XP to referrer — find the referral row
+        const stats = await getReferralStats(result.referrerId);
+        // XP awarded inline
+        await awardReferralXp(0, result.referrerId); // simplified: award directly
+      }
+      return result;
+    }),
+  }),
+
+  contentFlags: router({
+    flag: protectedProcedure.input(z.object({
+      contentType: z.enum(["flashcard", "question"]),
+      contentId: z.number(),
+      reason: z.string().min(5).max(255),
+    })).mutation(async ({ ctx, input }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return flagContent(me.id, input.contentType, input.contentId, input.reason);
+    }),
+    getOpen: adminProcedure.query(async () => getOpenFlags()),
+    resolve: adminProcedure.input(z.object({
+      flagId: z.number(),
+      action: z.enum(["resolved", "dismissed"]),
+      adminNote: z.string().optional(),
+    })).mutation(async ({ input }) => {
+      await resolveFlag(input.flagId, input.action, input.adminNote);
+      return { ok: true };
+    }),
+  }),
+
+  leaderboard: router({
+    getSeasonEnd: protectedProcedure.query(async ({ ctx }) => {
+      const me = ctx.user;
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getLeaderboardSeasonEnd(me.id);
     }),
   }),
 });

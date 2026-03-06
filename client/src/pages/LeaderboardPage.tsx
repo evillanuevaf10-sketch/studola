@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Trophy, Flame, Star, Medal, Zap, Swords, Search, X } from "lucide-react";
+import { Trophy, Flame, Star, Medal, Zap, Swords, Search, X, PartyPopper, Crown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
@@ -50,6 +50,21 @@ export default function LeaderboardPage() {
     { enabled: !!user && tab === "friends" }
   );
 
+  const { data: seasonEnd } = trpc.leaderboard.getSeasonEnd.useQuery(undefined, { refetchOnWindowFocus: false });
+  const [showCeremony, setShowCeremony] = useState(false);
+  useEffect(() => {
+    if (!seasonEnd) return;
+    const s = seasonEnd as any;
+    if (s.daysLeft <= 2 && s.daysLeft >= 0) {
+      const key = `ceremony-dismissed-${s.resetDate}`;
+      if (!sessionStorage.getItem(key)) setShowCeremony(true);
+    }
+  }, [seasonEnd]);
+  const dismissCeremony = () => {
+    if (seasonEnd) sessionStorage.setItem(`ceremony-dismissed-${(seasonEnd as any).resetDate}`, "1");
+    setShowCeremony(false);
+  };
+
   const isSearching = searchQuery.length >= 1;
   const isLoading = isSearching ? loadingSearch : (tab === "weekly" ? loadingWeekly : tab === "friends" ? loadingFriends : loadingAll);
   const leaderboard = isSearching ? searchResults : (tab === "weekly" ? weekly : tab === "friends" ? friends : allTime);
@@ -63,6 +78,39 @@ export default function LeaderboardPage() {
 
   return (
     <AppLayout>
+      {/* Monthly Ceremony Modal */}
+      {showCeremony && seasonEnd && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
+            <div className="bg-gradient-to-br from-amber-400 to-orange-500 p-8 text-center">
+              <PartyPopper className="w-16 h-16 text-white mx-auto mb-3" />
+              <h2 className="text-2xl font-display font-black text-white mb-1">Season Ending Soon!</h2>
+              <p className="text-white/80 text-sm">
+                {(seasonEnd as any).daysLeft === 0 ? "Today is the last day!" : `${(seasonEnd as any).daysLeft} day${(seasonEnd as any).daysLeft !== 1 ? "s" : ""} left`}
+              </p>
+            </div>
+            <div className="p-6">
+              <p className="text-sm text-muted-foreground text-center mb-4">
+                The weekly leaderboard resets on <strong>{new Date((seasonEnd as any).resetDate).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</strong>. Push hard to lock in your rank!
+              </p>
+              {weekly && weekly.length > 0 && (
+                <div className="space-y-2 mb-4">
+                  {weekly.slice(0, 3).map((entry, i) => (
+                    <div key={entry.id} className="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                      <Crown className={cn("w-4 h-4", i === 0 ? "text-amber-500" : i === 1 ? "text-slate-400" : "text-orange-600")} />
+                      <span className="flex-1 text-sm font-semibold text-foreground truncate">{entry.name}</span>
+                      <span className="text-xs font-bold text-amber-600">{((entry as any).weeklyXp ?? 0).toLocaleString()} XP</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <button onClick={dismissCeremony} className="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl transition-colors">
+                Let's go! 🚀
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="container py-8 max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8 text-center">

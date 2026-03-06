@@ -5,6 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  Radar,
+  ResponsiveContainer,
+  Tooltip,
+} from "recharts";
+import {
   BarChart2,
   BookOpen,
   CheckCircle2,
@@ -224,6 +232,36 @@ export default function PracticeExamResultsPage() {
                 <Progress value={s.pctCorrect} className="h-1 mt-2" />
               </button>
             ))}
+          </div>
+        </div>
+
+        {/* ── Section radar chart ── */}
+        <div className="rounded-xl border border-border/50 bg-card/50 p-6">
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4 flex items-center gap-2">
+            <Target className="w-4 h-4" /> Section Performance vs. National Average
+          </h2>
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <RadarChart data={sections.map((s: any) => ({
+                section: s.sectionCode,
+                score: s.scaledScore,
+                average: 125,
+                fullMark: 132,
+              }))}>
+                <PolarGrid stroke="hsl(var(--border))" />
+                <PolarAngleAxis dataKey="section" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
+                <Radar name="Your Score" dataKey="score" stroke="#14b8a6" fill="#14b8a6" fillOpacity={0.3} />
+                <Radar name="National Avg" dataKey="average" stroke="#6366f1" fill="#6366f1" fillOpacity={0.15} strokeDasharray="4 2" />
+                <Tooltip
+                  contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }}
+                  labelStyle={{ color: "hsl(var(--foreground))" }}
+                />
+              </RadarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="flex items-center justify-center gap-6 mt-2 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1.5"><span className="w-3 h-1 rounded bg-teal-500 inline-block" /> Your Score</span>
+            <span className="flex items-center gap-1.5"><span className="w-3 h-1 rounded bg-indigo-500 inline-block" /> National Avg (125)</span>
           </div>
         </div>
 

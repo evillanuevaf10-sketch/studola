@@ -16,6 +16,8 @@ import {
   Coffee,
   CheckCircle2,
   BookOpen,
+  Pause,
+  Play,
 } from "lucide-react";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -189,6 +191,9 @@ export default function PracticeExamTakePage() {
   const [showNav, setShowNav] = useState(false);
   const [isStarted, setIsStarted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const pauseExam = trpc.practiceExamEnhanced.pause.useMutation();
+  const resumeExam = trpc.practiceExamEnhanced.resume.useMutation();
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const autoSaveRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const answersRef = useRef(answers);
@@ -233,9 +238,23 @@ export default function PracticeExamTakePage() {
     }
   }, [examData, existingAttempt, isStarted, examId]);
 
+  // ── Pause / Resume ─────────────────────────────────────────────────────────
+  const handlePause = async () => {
+    if (!existingAttempt?.id) return;
+    clearInterval(timerRef.current!);
+    setIsPaused(true);
+    await pauseExam.mutateAsync({ attemptId: existingAttempt.id });
+    toast.info("Exam paused. Your progress is saved.");
+  };
+  const handleResume = async () => {
+    if (!existingAttempt?.id) return;
+    setIsPaused(false);
+    await resumeExam.mutateAsync({ attemptId: existingAttempt.id });
+  };
+
   // ── Timer ──────────────────────────────────────────────────────────────────
   useEffect(() => {
-    if (!isStarted || showBreak || showSubmitConfirm || timeRemaining.length === 0) return;
+    if (!isStarted || showBreak || showSubmitConfirm || timeRemaining.length === 0 || isPaused) return;
     timerRef.current = setInterval(() => {
       setTimeRemaining(prev => {
         const next = [...prev];
@@ -250,7 +269,7 @@ export default function PracticeExamTakePage() {
       });
     }, 1000);
     return () => clearInterval(timerRef.current!);
-  }, [isStarted, currentSectionIdx, showBreak, showSubmitConfirm]);
+  }, [isStarted, currentSectionIdx, showBreak, showSubmitConfirm, isPaused]);
 
   // ── Auto-save every 30 seconds ─────────────────────────────────────────────
   useEffect(() => {
@@ -378,6 +397,14 @@ export default function PracticeExamTakePage() {
           <Clock className="w-4 h-4" />
           {formatTime(sectionTimeLeft)}
         </div>
+        <Button
+          size="sm"
+          variant="outline"
+          className="text-xs"
+          onClick={isPaused ? handleResume : handlePause}
+        >
+          {isPaused ? <><Play className="w-3 h-3 mr-1" />Resume</> : <><Pause className="w-3 h-3 mr-1" />Pause</>}
+        </Button>
         <Button
           size="sm"
           variant="outline"

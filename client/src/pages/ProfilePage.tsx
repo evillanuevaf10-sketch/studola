@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Flame, Star, Trophy, Zap, CheckCircle, Lock, AlertTriangle, Target, Swords, FileText, ExternalLink, Pencil, X, Check } from "lucide-react";
+import { Flame, Star, Trophy, Zap, CheckCircle, Lock, AlertTriangle, Target, Swords, FileText, ExternalLink, Pencil, X, Check, ShoppingBag, Gift, Copy, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useState } from "react";
@@ -157,6 +157,29 @@ export default function ProfilePage() {
     { userId: meId! },
     { enabled: !!meId }
   );
+
+  // XP Shop
+  const { data: shopItems } = trpc.xpShop.getItems.useQuery();
+  const { data: myPurchases } = trpc.xpShop.getMyPurchases.useQuery();
+  const { data: equippedItems } = trpc.xpShop.getEquipped.useQuery();
+  const purchaseItem = trpc.xpShop.purchase.useMutation({
+    onSuccess: () => { toast.success("Item purchased!"); utils.xpShop.getMyPurchases.invalidate(); utils.gamification.stats.invalidate(); },
+    onError: (err) => toast.error(err.message),
+  });
+  const equipItem = trpc.xpShop.equip.useMutation({
+    onSuccess: () => { toast.success("Item equipped!"); utils.xpShop.getEquipped.invalidate(); },
+    onError: (err) => toast.error(err.message),
+  });
+  const purchasedIds = new Set((myPurchases ?? []).map((p: any) => p.itemId));
+  const equippedIds = new Set((equippedItems ?? []).map((e: any) => e.itemId));
+
+  // Referrals
+  const { data: referralStats } = trpc.referrals.getStats.useQuery();
+  const handleCopyReferral = () => {
+    if (!(referralStats as any)?.code) return;
+    navigator.clipboard.writeText(`${window.location.origin}?ref=${(referralStats as any).code}`);
+    toast.success("Referral link copied!");
+  };
 
   const earnedBadgeIds = new Set(myBadges?.map((b) => b.badge.id) || []);
   const weeklyXp = stats?.weeklyXp ?? 0;
@@ -997,6 +1020,90 @@ export default function ProfilePage() {
             </div>
           )}
         </div>
+
+        {/* XP Shop */}
+        <div className="mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-display font-bold text-foreground flex items-center gap-2">
+              <ShoppingBag className="w-5 h-5 text-violet-500" /> XP Shop
+            </h2>
+            <span className="text-sm text-muted-foreground">{stats?.xp ?? 0} XP available</span>
+          </div>
+          {!shopItems || shopItems.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground bg-white border border-dashed border-border rounded-2xl">
+              <ShoppingBag className="w-10 h-10 mx-auto mb-2 text-slate-300" />
+              <p className="text-sm">Shop items coming soon!</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {(shopItems as any[]).map((item: any) => {
+                const owned = purchasedIds.has(item.id);
+                const equipped = equippedIds.has(item.id);
+                const canAfford = (stats?.xp ?? 0) >= item.price;
+                return (
+                  <div key={item.id} className={cn(
+                    "bg-white rounded-2xl border p-4 text-center shadow-sm transition-all",
+                    equipped ? "border-violet-400 ring-2 ring-violet-200" : owned ? "border-teal-200" : "border-border"
+                  )}>
+                    <div className="text-3xl mb-2">{(item as any).icon ?? "🎨"}</div>
+                    <p className="font-semibold text-sm text-foreground mb-1">{item.name}</p>
+                    <p className="text-xs text-muted-foreground mb-3">{item.description}</p>
+                    {equipped ? (
+                      <span className="text-xs font-bold text-violet-600 bg-violet-50 px-2 py-1 rounded-full">Equipped</span>
+                    ) : owned ? (
+                      <Button size="sm" variant="outline" className="w-full text-xs" onClick={() => equipItem.mutate({ itemId: item.id })}>
+                        Equip
+                      </Button>
+                    ) : (
+                      <Button size="sm" className="w-full text-xs" disabled={!canAfford || purchaseItem.isPending}
+                        onClick={() => purchaseItem.mutate({ itemId: item.id })}>
+                        {canAfford ? `${item.price} XP` : `Need ${item.price - (stats?.xp ?? 0)} more XP`}
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Referral Program */}
+        <div className="mb-6 bg-white border border-green-200 rounded-2xl p-6 shadow-sm">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
+              <Gift className="w-5 h-5 text-green-600" />
+            </div>
+            <div>
+              <h2 className="text-lg font-display font-bold text-foreground">Refer a Friend</h2>
+              <p className="text-xs text-muted-foreground">Earn 200 XP for each friend who joins</p>
+            </div>
+          </div>
+          {referralStats && (
+            <>
+              <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-xl px-4 py-3 mb-4">
+                <code className="flex-1 text-sm font-mono text-green-800 truncate">
+                  {window.location.origin}?ref={(referralStats as any).code}
+                </code>
+                <button onClick={handleCopyReferral} className="shrink-0 text-green-600 hover:text-green-700">
+                  <Copy className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2 text-sm">
+                  <Users className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-foreground font-semibold">{(referralStats as any).totalReferrals}</span>
+                  <span className="text-muted-foreground">friends joined</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <Zap className="w-4 h-4 text-amber-500" />
+                  <span className="text-foreground font-semibold">{(referralStats as any).xpEarned}</span>
+                  <span className="text-muted-foreground">XP earned from referrals</span>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
       </div>
     </AppLayout>
   );

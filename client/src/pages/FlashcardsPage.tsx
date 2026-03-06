@@ -2,11 +2,12 @@ import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
 import { useState, useCallback, useEffect, useRef } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, RotateCcw, CheckCircle, Zap, ArrowRight, Bookmark, BookmarkCheck, StickyNote, X, BookOpen, Share2, Check } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, RotateCcw, CheckCircle, Zap, ArrowRight, Bookmark, BookmarkCheck, StickyNote, X, BookOpen, Share2, Check, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { playGotIt, playStillLearning, playDeckComplete, playCardFlip } from "@/lib/sounds";
+import { toast } from "sonner";
 
 // ─── Confetti Burst ──────────────────────────────────────────────────────────
 const CONFETTI_COLORS = [
@@ -97,6 +98,11 @@ export default function FlashcardsPage() {
   const [shareCopied, setShareCopied] = useState(false);
   const [shareLoading, setShareLoading] = useState(false);
   const createSharedDeck = trpc.sharedDecks.create.useMutation();
+  const flagContent = trpc.contentFlags.flag.useMutation({
+    onSuccess: () => { toast.success("Thanks for the report — our team will review it."); },
+    onError: () => toast.error("Failed to submit flag"),
+  });
+  const [flaggedCards, setFlaggedCards] = useState<Set<number>>(new Set());
   const handleShareDeck = useCallback(async () => {
     if (shareLink) {
       await navigator.clipboard.writeText(shareLink);
@@ -392,6 +398,20 @@ export default function FlashcardsPage() {
                   {shareCopied
                     ? <Check className="w-4 h-4 text-teal-500" />
                     : <Share2 className="w-4 h-4 text-muted-foreground" />}
+                </button>
+                <button
+                  onClick={() => {
+                    if (!currentCard || flaggedCards.has(currentCard.id)) return;
+                    const newSet = new Set(flaggedCards);
+                    newSet.add(currentCard.id);
+                    setFlaggedCards(newSet);
+                    flagContent.mutate({ contentType: "flashcard", contentId: currentCard.id, reason: "Incorrect or unclear content" });
+                  }}
+                  disabled={flaggedCards.has(currentCard?.id ?? 0)}
+                  className="p-1.5 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-40"
+                  title="Flag as incorrect"
+                >
+                  <Flag className={cn("w-4 h-4", flaggedCards.has(currentCard?.id ?? 0) ? "text-red-500" : "text-muted-foreground")} />
                 </button>
               </>
             )}

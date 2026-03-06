@@ -731,3 +731,64 @@ export const studyPlanTasks = mysqlTable("study_plan_tasks", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 export type StudyPlanTask = typeof studyPlanTasks.$inferSelect;
+
+// ─── Content Flags ────────────────────────────────────────────────────────────
+export const contentFlags = mysqlTable("content_flags", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  contentType: mysqlEnum("contentType", ["flashcard", "question"]).notNull(),
+  contentId: int("contentId").notNull(),
+  reason: varchar("reason", { length: 255 }).notNull(),
+  status: mysqlEnum("status", ["open", "resolved", "dismissed"]).default("open").notNull(),
+  adminNote: text("adminNote"),
+  resolvedAt: timestamp("resolvedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type ContentFlag = typeof contentFlags.$inferSelect;
+
+// ─── Referrals ────────────────────────────────────────────────────────────────
+export const referrals = mysqlTable("referrals", {
+  id: int("id").autoincrement().primaryKey(),
+  referrerId: int("referrerId").notNull(),
+  refereeId: int("refereeId"),
+  code: varchar("code", { length: 16 }).notNull().unique(),
+  completedAt: timestamp("completedAt"),
+  xpAwarded: boolean("xpAwarded").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type Referral = typeof referrals.$inferSelect;
+
+// ─── XP Shop ──────────────────────────────────────────────────────────────────
+export const xpShopItems = mysqlTable("xp_shop_items", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 64 }).notNull(),
+  description: text("description"),
+  itemType: mysqlEnum("itemType", ["profile_theme", "avatar_frame", "badge_frame"]).notNull(),
+  cost: int("cost").notNull(),
+  value: varchar("value", { length: 128 }).notNull(), // CSS class name or theme key
+  previewColor: varchar("previewColor", { length: 32 }),
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type XpShopItem = typeof xpShopItems.$inferSelect;
+
+export const xpShopPurchases = mysqlTable("xp_shop_purchases", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  itemId: int("itemId").notNull(),
+  equippedAt: timestamp("equippedAt"),
+  purchasedAt: timestamp("purchasedAt").defaultNow().notNull(),
+});
+export type XpShopPurchase = typeof xpShopPurchases.$inferSelect;
+
+// ─── Study Sessions ───────────────────────────────────────────────────────────
+export const studySessions = mysqlTable("study_sessions", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  sessionDate: varchar("sessionDate", { length: 10 }).notNull(), // YYYY-MM-DD
+  durationMinutes: int("durationMinutes").default(0).notNull(),
+  activityType: mysqlEnum("activityType", ["flashcards", "quiz", "practice_exam", "passages", "review"]).notNull(),
+  topicId: int("topicId"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type StudySession = typeof studySessions.$inferSelect;
