@@ -1,0 +1,80 @@
+{
+  "query": "SELECT id, name, itemType, cost, description FROM xp_shop_items LIMIT 20;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT id, name, itemType, cost, description FROM xp_shop_items LIMIT 20;",
+  "rows": [
+    {
+      "id": "1",
+      "name": "Midnight Blue Theme",
+      "itemType": "profile_theme",
+      "cost": "500",
+      "description": "Deep navy profile theme with cool blue accents"
+    },
+    {
+      "id": "2",
+      "name": "Forest Green Theme",
+      "itemType": "profile_theme",
+      "cost": "500",
+      "description": "Rich forest green with emerald highlights"
+    },
+    {
+      "id": "3",
+      "name": "Crimson Scholar Theme",
+      "itemType": "profile_theme",
+      "cost": "750",
+      "description": "Bold crimson and gold — the classic academic palette"
+    },
+    {
+      "id": "4",
+      "name": "Cosmic Purple Theme",
+      "itemType": "profile_theme",
+      "cost": "750",
+      "description": "Deep space purple with violet gradients"
+    },
+    {
+      "id": "5",
+      "name": "Golden Hour Theme",
+      "itemType": "profile_theme",
+      "cost": "1000",
+      "description": "Warm amber and gold tones for top performers"
+    },
+    {
+      "id": "6",
+      "name": "Gold Frame",
+      "itemType": "avatar_frame",
+      "cost": "300",
+      "description": "Shimmering gold border around your avatar"
+    },
+    {
+      "id": "7",
+      "name": "Platinum Frame",
+      "itemType": "avatar_frame",
+      "cost": "600",
+      "description": "Sleek platinum ring for elite students"
+    },
+    {
+      "id": "8",
+      "name": "Diamond Frame",
+      "itemType": "avatar_frame",
+      "cost": "1200",
+      "description": "Prismatic diamond frame — ultra rare"
+    },
+    {
+      "id": "9",
+      "name": "Fire Frame",
+      "itemType": "avatar_frame",
+      "cost": "800",
+      "description": "Animated flame border for the most dedicated"
+    },
+    {
+      "id": "10",
+      "name": "Scholar Laurel",
+      "itemType": "badge_frame",
+      "cost": "400",
+      "description": "Classic laurel wreath badge frame"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\titemType\tcost\tdescription\n1\tMidnight Blue Theme\tprofile_theme\t500\tDeep navy profile theme with cool blue accents\n2\tForest Green Theme\tprofile_theme\t500\tRich forest green with emerald highlights\n3\tCrimson Scholar Theme\tprofile_theme\t750\tBold crimson and gold — the classic academic palette\n4\tCosmic Purple Theme\tprofile_theme\t750\tDeep space purple with violet gradients\n5\tGolden Hour Theme\tprofile_theme\t1000\tWarm amber and gold tones for top performers\n6\tGold Frame\tavatar_frame\t300\tShimmering gold border around your avatar\n7\tPlatinum Frame\tavatar_frame\t600\tSleek platinum ring for elite students\n8\tDiamond Frame\tavatar_frame\t1200\tPrismatic diamond frame — ultra rare\n9\tFire Frame\tavatar_frame\t800\tAnimated flame border for the most dedicated\n10\tScholar Laurel\tbadge_frame\t400\tClassic laurel wreath badge frame\n",
+  "stderr": "",
+  "execution_time_ms": 56
+}

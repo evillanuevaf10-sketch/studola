@@ -1039,7 +1039,7 @@ export default function ProfilePage() {
               {(shopItems as any[]).map((item: any) => {
                 const owned = purchasedIds.has(item.id);
                 const equipped = equippedIds.has(item.id);
-                const canAfford = (stats?.xp ?? 0) >= item.price;
+                const canAfford = (stats?.xp ?? 0) >= (item.cost ?? 0);
                 return (
                   <div key={item.id} className={cn(
                     "bg-white rounded-2xl border p-4 text-center shadow-sm transition-all",
@@ -1057,7 +1057,7 @@ export default function ProfilePage() {
                     ) : (
                       <Button size="sm" className="w-full text-xs" disabled={!canAfford || purchaseItem.isPending}
                         onClick={() => purchaseItem.mutate({ itemId: item.id })}>
-                        {canAfford ? `${item.price} XP` : `Need ${item.price - (stats?.xp ?? 0)} more XP`}
+                        {canAfford ? `${item.cost ?? 0} XP` : `Need ${(item.cost ?? 0) - (stats?.xp ?? 0)} more XP`}
                       </Button>
                     )}
                   </div>

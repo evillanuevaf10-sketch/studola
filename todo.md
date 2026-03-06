@@ -697,3 +697,19 @@
 - [ ] 404 page exists with link back to dashboard
 - [ ] All placeholder toasts either implemented or labeled
 - [ ] pnpm build runs clean (no console errors)
+
+## Audit Fixes (Mar 2026 — Full App Audit)
+- [x] Fix __dirname ESM bug in db.ts (loadExamData/loadDiagnosticQuestions)
+- [x] Fix /daily-challenge nav link (was pointing to /review, now dedicated DailyChallengePage)
+- [x] Create dedicated DailyChallengePage at /daily-challenge route
+- [x] Fix "Start Studying" badge button (was navigating to /dashboard, now /exam/mcat)
+- [x] Fix XP shop price vs cost field name mismatch in ProfilePage
+- [x] Add referral ?ref= URL parameter handling in App.tsx
+- [x] Add sound effects to BattlesPage (correct/wrong on answer selection)
+- [x] Add sound effects to BossBattlePage (correct/wrong on answer selection)
+- [x] Add sound effects to DailyChallengePage (correct/wrong on answer selection)
+- [x] Add sound effects to Dashboard DailyChallengeModal (correct/wrong on answer selection)
+- [x] Update Home page: scroll-triggered fade-in animations on all 5 sections
+- [x] Update Home page: accurate stats (5,473 flashcards, 5,304 questions, 15 practice exams)
+- [x] Update Home page: expanded features grid (9 features)
+- [x] Update Home page: hover micro-interactions on cards and CTA

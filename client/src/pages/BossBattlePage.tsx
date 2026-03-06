@@ -2,6 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useParams, useLocation } from "wouter";
 import { useState, useEffect, useRef } from "react";
+import { playQuizCorrect, playQuizWrong } from "@/lib/sounds";
 import { Swords, ChevronLeft, Trophy, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -62,6 +63,10 @@ export default function BossBattlePage() {
   const handleSelect = (opt: string) => {
     if (selected) return;
     setSelected(opt);
+    if (question) {
+      if (opt === question.correctOption) playQuizCorrect();
+      else playQuizWrong();
+    }
   };
   // Per-question countdown timer — resets on question change, auto-selects on timeout
   useEffect(() => {

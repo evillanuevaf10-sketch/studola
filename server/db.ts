@@ -3781,19 +3781,20 @@ export async function bulkImportFromCSV(rows: {
 // ─────────────────────────────────────────────
 // Practice Exam Helpers
 // ─────────────────────────────────────────────
-
 import * as fs from "fs";
 import * as path from "path";
-
+import { fileURLToPath } from "url";
+const _dbFilename = fileURLToPath(import.meta.url);
+const _dbDirname = path.dirname(_dbFilename);
 export function loadExamData(examId: string) {
-  const filePath = path.join(__dirname, "data/exams", `medpass_${examId}.json`);
+  const filePath = path.join(_dbDirname, "data/exams", `medpass_${examId}.json`);
   if (!fs.existsSync(filePath)) return null;
   const raw = fs.readFileSync(filePath, "utf-8");
   return JSON.parse(raw);
 }
 
 export function loadAllExamMeta() {
-  const examsDir = path.join(__dirname, "data/exams");
+  const examsDir = path.join(_dbDirname, "data/exams");
   const files = fs.readdirSync(examsDir).filter(f => f.endsWith(".json")).sort();
   return files.map(f => {
     const raw = JSON.parse(fs.readFileSync(path.join(examsDir, f), "utf-8"));
@@ -4031,7 +4032,7 @@ export async function completeExamAttempt(
 
 // ─── Diagnostic Questions ─────────────────────────────────────────────────────
 export function loadDiagnosticQuestions() {
-  const filePath = path.join(__dirname, "data/diagnostic_questions.json");
+  const filePath = path.join(_dbDirname, "data/diagnostic_questions.json");
   if (!fs.existsSync(filePath)) return null;
   const raw = fs.readFileSync(filePath, "utf-8");
   return JSON.parse(raw);

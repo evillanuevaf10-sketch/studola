@@ -1,0 +1,80 @@
+{
+  "query": "SELECT id, name, itemType, cost, isActive FROM xp_shop_items;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT id, name, itemType, cost, isActive FROM xp_shop_items;",
+  "rows": [
+    {
+      "id": "1",
+      "name": "Midnight Blue Theme",
+      "itemType": "profile_theme",
+      "cost": "500",
+      "isActive": "1"
+    },
+    {
+      "id": "2",
+      "name": "Forest Green Theme",
+      "itemType": "profile_theme",
+      "cost": "500",
+      "isActive": "1"
+    },
+    {
+      "id": "3",
+      "name": "Crimson Scholar Theme",
+      "itemType": "profile_theme",
+      "cost": "750",
+      "isActive": "1"
+    },
+    {
+      "id": "4",
+      "name": "Cosmic Purple Theme",
+      "itemType": "profile_theme",
+      "cost": "750",
+      "isActive": "1"
+    },
+    {
+      "id": "5",
+      "name": "Golden Hour Theme",
+      "itemType": "profile_theme",
+      "cost": "1000",
+      "isActive": "1"
+    },
+    {
+      "id": "6",
+      "name": "Gold Frame",
+      "itemType": "avatar_frame",
+      "cost": "300",
+      "isActive": "1"
+    },
+    {
+      "id": "7",
+      "name": "Platinum Frame",
+      "itemType": "avatar_frame",
+      "cost": "600",
+      "isActive": "1"
+    },
+    {
+      "id": "8",
+      "name": "Diamond Frame",
+      "itemType": "avatar_frame",
+      "cost": "1200",
+      "isActive": "1"
+    },
+    {
+      "id": "9",
+      "name": "Fire Frame",
+      "itemType": "avatar_frame",
+      "cost": "800",
+      "isActive": "1"
+    },
+    {
+      "id": "10",
+      "name": "Scholar Laurel",
+      "itemType": "badge_frame",
+      "cost": "400",
+      "isActive": "1"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\titemType\tcost\tisActive\n1\tMidnight Blue Theme\tprofile_theme\t500\t1\n2\tForest Green Theme\tprofile_theme\t500\t1\n3\tCrimson Scholar Theme\tprofile_theme\t750\t1\n4\tCosmic Purple Theme\tprofile_theme\t750\t1\n5\tGolden Hour Theme\tprofile_theme\t1000\t1\n6\tGold Frame\tavatar_frame\t300\t1\n7\tPlatinum Frame\tavatar_frame\t600\t1\n8\tDiamond Frame\tavatar_frame\t1200\t1\n9\tFire Frame\tavatar_frame\t800\t1\n10\tScholar Laurel\tbadge_frame\t400\t1\n",
+  "stderr": "",
+  "execution_time_ms": 58
+}

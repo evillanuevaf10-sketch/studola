@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { playQuizCorrect, playQuizWrong } from "@/lib/sounds";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -140,6 +141,11 @@ export default function BattlesPage() {
     if (timerRef.current) clearInterval(timerRef.current);
     const actualOption = option === "__timeout__" ? "A" : option; // treat timeout as wrong answer
     setSelectedAnswer(option === "__timeout__" ? "TIMEOUT" : option);
+    // Sound feedback
+    if (option !== "__timeout__" && q) {
+      if (option === q.correctOption) playQuizCorrect();
+      else playQuizWrong();
+    }
     try {
       await submitAnswer.mutateAsync({ battleId, questionId: q.id, selected: actualOption });
       setAnsweredIds((prev) => { const next = new Set(prev); next.add(q.id); return next; });

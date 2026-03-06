@@ -35,10 +35,38 @@ import PracticeExamTakePage from "./pages/PracticeExamTakePage";
 import PracticeExamResultsPage from "./pages/PracticeExamResultsPage";
 import ExamComparisonPage from "./pages/ExamComparisonPage";
 import StudyPlanPage from "./pages/StudyPlanPage";
+import DailyChallengePage from "./pages/DailyChallengePage";
 import DueCardNotifier from "./components/DueCardNotifier";
 import OnboardingWizard from "./components/OnboardingWizard";
 import { useAuth } from "./_core/hooks/useAuth";
 import { trpc } from "./lib/trpc";
+
+function ReferralHandler() {
+  const { user, loading } = useAuth();
+  const completeReferral = trpc.referrals.complete.useMutation();
+
+  React.useEffect(() => {
+    // Capture ?ref= from URL and store it
+    const params = new URLSearchParams(window.location.search);
+    const refCode = params.get("ref");
+    if (refCode) {
+      localStorage.setItem("pendingReferralCode", refCode);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    // Once user is logged in, process any pending referral
+    if (!loading && user) {
+      const pendingCode = localStorage.getItem("pendingReferralCode");
+      if (pendingCode) {
+        localStorage.removeItem("pendingReferralCode");
+        completeReferral.mutate({ code: pendingCode });
+      }
+    }
+  }, [user, loading]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return null;
+}
 
 function OnboardingGate({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -99,6 +127,7 @@ function Router() {
       <Route path="/practice-exams/:examId/results" component={PracticeExamResultsPage} />
       <Route path="/practice-exams/:examId/compare" component={ExamComparisonPage} />
       <Route path="/study-plan" component={StudyPlanPage} />
+      <Route path="/daily-challenge" component={DailyChallengePage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
@@ -112,6 +141,7 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <DueCardNotifier />
+          <ReferralHandler />
           <OnboardingGate>
             <Router />
           </OnboardingGate>

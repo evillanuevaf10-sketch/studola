@@ -1,8 +1,30 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
-import { BookOpen, Brain, CheckCircle, ChevronRight, Flame, Star, TrendingUp, Zap } from "lucide-react";
-import { useEffect } from "react";
+import { BookOpen, Brain, CheckCircle, ChevronRight, Flame, Star, TrendingUp, Zap, Swords, ClipboardList, BarChart3 } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
+
+// ─── Intersection Observer hook for scroll animations ─────────────────────────
+function useFadeIn(threshold = 0.15) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          el.classList.add("opacity-100", "translate-y-0");
+          el.classList.remove("opacity-0", "translate-y-6");
+          observer.disconnect();
+        }
+      },
+      { threshold }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [threshold]);
+  return ref;
+}
 
 export default function Home() {
   const { user, isAuthenticated, loading } = useAuth();
@@ -33,11 +55,35 @@ export default function Home() {
     },
     {
       icon: <TrendingUp className="w-6 h-6" />,
-      title: "Spaced Repetition",
+      title: "Spaced Repetition (SRS)",
       desc: "The SM-2 algorithm tracks your weak spots and resurfaces them at the right intervals for long-term retention.",
       color: "text-emerald-600",
       bg: "bg-emerald-50",
       border: "border-emerald-100",
+    },
+    {
+      icon: <ClipboardList className="w-6 h-6" />,
+      title: "Full-Length Practice Exams",
+      desc: "15 timed full-length practice exams with 230 questions each — section-by-section, just like the real thing.",
+      color: "text-indigo-600",
+      bg: "bg-indigo-50",
+      border: "border-indigo-100",
+    },
+    {
+      icon: <BarChart3 className="w-6 h-6" />,
+      title: "Score Predictor",
+      desc: "Real-time composite score prediction based on your performance. Know where you stand before exam day.",
+      color: "text-purple-600",
+      bg: "bg-purple-50",
+      border: "border-purple-100",
+    },
+    {
+      icon: <Swords className="w-6 h-6" />,
+      title: "Study Battles & Groups",
+      desc: "Challenge friends to real-time quiz battles. Join study groups to stay accountable and motivated.",
+      color: "text-rose-600",
+      bg: "bg-rose-50",
+      border: "border-rose-100",
     },
     {
       icon: <Zap className="w-6 h-6" />,
@@ -49,8 +95,8 @@ export default function Home() {
     },
     {
       icon: <Flame className="w-6 h-6" />,
-      title: "Daily Streaks",
-      desc: "Build a consistent study habit with streak tracking. Miss a day and the chain breaks — stay sharp.",
+      title: "Daily Streaks & Challenges",
+      desc: "Build a consistent study habit with streak tracking and daily 10-question challenges with 1.5× XP bonus.",
       color: "text-orange-600",
       bg: "bg-orange-50",
       border: "border-orange-100",
@@ -66,10 +112,10 @@ export default function Home() {
   ];
 
   const stats = [
-    { value: "500+", label: "Flashcards" },
-    { value: "300+", label: "Practice Questions" },
-    { value: "2", label: "Exams Covered" },
-    { value: "80%", label: "Pass Threshold" },
+    { value: "5,473", label: "Flashcards" },
+    { value: "5,304", label: "Practice Questions" },
+    { value: "15", label: "Full Practice Exams" },
+    { value: "80%", label: "Mastery Threshold" },
   ];
 
   const exams = [
@@ -87,6 +133,13 @@ export default function Home() {
     },
   ];
 
+  // Refs for scroll animations
+  const statsRef = useFadeIn();
+  const examsRef = useFadeIn();
+  const howRef = useFadeIn();
+  const featuresRef = useFadeIn();
+  const ctaRef = useFadeIn();
+
   return (
     <div className="min-h-screen bg-background">
       {/* Nav */}
@@ -100,7 +153,7 @@ export default function Home() {
           </div>
           <a
             href={getLoginUrl()}
-            className="btn-gradient px-5 py-2 text-sm font-semibold rounded-lg inline-flex items-center gap-1.5"
+            className="btn-gradient px-5 py-2 text-sm font-semibold rounded-lg inline-flex items-center gap-1.5 transition-transform hover:scale-105 active:scale-95"
           >
             Get Started <ChevronRight className="w-4 h-4" />
           </a>
@@ -109,7 +162,7 @@ export default function Home() {
 
       {/* Hero */}
       <section className="hero-gradient pt-20 pb-24 px-4">
-        <div className="container max-w-4xl mx-auto text-center">
+        <div className="container max-w-4xl mx-auto text-center animate-fade-in-up">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-700 text-sm font-semibold mb-6">
             <Star className="w-3.5 h-3.5" />
             MCAT &amp; USMLE Step 2 CK
@@ -127,7 +180,7 @@ export default function Home() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a
               href={getLoginUrl()}
-              className="btn-gradient px-8 py-3.5 text-base font-semibold rounded-xl inline-flex items-center justify-center gap-2"
+              className="btn-gradient px-8 py-3.5 text-base font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-transform hover:scale-105 active:scale-95 shadow-lg"
             >
               Start Studying Free <ChevronRight className="w-4 h-4" />
             </a>
@@ -143,7 +196,10 @@ export default function Home() {
 
       {/* Stats Bar */}
       <section className="border-y border-border bg-white py-8">
-        <div className="container">
+        <div
+          ref={statsRef}
+          className="container opacity-0 translate-y-6 transition-all duration-700"
+        >
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             {stats.map((s) => (
               <div key={s.label}>
@@ -157,14 +213,17 @@ export default function Home() {
 
       {/* Exams */}
       <section className="py-20 px-4">
-        <div className="container max-w-4xl mx-auto">
+        <div
+          ref={examsRef}
+          className="container max-w-4xl mx-auto opacity-0 translate-y-6 transition-all duration-700"
+        >
           <div className="text-center mb-12">
             <h2 className="text-3xl font-display font-700 text-foreground mb-3">Exams Covered</h2>
             <p className="text-muted-foreground">Structured content for the two most critical pre-clinical milestones.</p>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
             {exams.map((exam) => (
-              <div key={exam.name} className="glass-card p-6 rounded-2xl overflow-hidden relative">
+              <div key={exam.name} className="glass-card p-6 rounded-2xl overflow-hidden relative hover:shadow-md transition-shadow">
                 <div className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${exam.color}`} />
                 <div className={`inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br ${exam.color} mb-4`}>
                   <BookOpen className="w-6 h-6 text-white" />
@@ -183,7 +242,10 @@ export default function Home() {
 
       {/* How It Works */}
       <section id="how-it-works" className="py-20 px-4 bg-slate-50/60">
-        <div className="container max-w-4xl mx-auto">
+        <div
+          ref={howRef}
+          className="container max-w-4xl mx-auto opacity-0 translate-y-6 transition-all duration-700"
+        >
           <div className="text-center mb-12">
             <h2 className="text-3xl font-display font-700 text-foreground mb-3">How It Works</h2>
             <p className="text-muted-foreground">A simple three-step loop designed around how memory actually works.</p>
@@ -193,8 +255,12 @@ export default function Home() {
               { step: "01", title: "Learn with Flashcards", desc: "Work through high-yield cards for each topic. Flip to reveal the answer and rate your confidence." },
               { step: "02", title: "Prove It with a Quiz", desc: "Take a board-style quiz. Score 80% or higher to pass and unlock the next topic in the sequence." },
               { step: "03", title: "Review What You Miss", desc: "The spaced repetition engine resurfaces weak cards automatically so nothing slips through the cracks." },
-            ].map((item) => (
-              <div key={item.step} className="glass-card p-6 rounded-2xl text-center">
+            ].map((item, i) => (
+              <div
+                key={item.step}
+                className="glass-card p-6 rounded-2xl text-center hover:shadow-md transition-all hover:-translate-y-1"
+                style={{ transitionDelay: `${i * 100}ms` }}
+              >
                 <div className="text-4xl font-display font-900 gradient-text mb-4">{item.step}</div>
                 <h3 className="font-display font-700 text-foreground mb-2">{item.title}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
@@ -206,14 +272,21 @@ export default function Home() {
 
       {/* Features */}
       <section className="py-20 px-4">
-        <div className="container max-w-5xl mx-auto">
+        <div
+          ref={featuresRef}
+          className="container max-w-5xl mx-auto opacity-0 translate-y-6 transition-all duration-700"
+        >
           <div className="text-center mb-12">
             <h2 className="text-3xl font-display font-700 text-foreground mb-3">Everything You Need to Pass</h2>
             <p className="text-muted-foreground">Built around the study techniques that actually work.</p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {features.map((f) => (
-              <div key={f.title} className={`glass-card p-5 rounded-2xl border ${f.border}`}>
+            {features.map((f, i) => (
+              <div
+                key={f.title}
+                className={`glass-card p-5 rounded-2xl border ${f.border} hover:shadow-md transition-all hover:-translate-y-0.5`}
+                style={{ transitionDelay: `${(i % 3) * 60}ms` }}
+              >
                 <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl ${f.bg} ${f.color} mb-4`}>
                   {f.icon}
                 </div>
@@ -227,14 +300,17 @@ export default function Home() {
 
       {/* CTA */}
       <section className="py-20 px-4 bg-gradient-to-br from-teal-500 to-cyan-600">
-        <div className="container max-w-2xl mx-auto text-center">
+        <div
+          ref={ctaRef}
+          className="container max-w-2xl mx-auto text-center opacity-0 translate-y-6 transition-all duration-700"
+        >
           <h2 className="text-3xl font-display font-800 text-white mb-4">Ready to start?</h2>
           <p className="text-teal-100 mb-8 leading-relaxed">
             Create a free account and begin your first topic today. No credit card required.
           </p>
           <a
             href={getLoginUrl()}
-            className="inline-flex items-center gap-2 bg-white text-teal-700 font-display font-700 px-8 py-3.5 rounded-xl hover:bg-teal-50 transition-colors shadow-lg"
+            className="inline-flex items-center gap-2 bg-white text-teal-700 font-display font-700 px-8 py-3.5 rounded-xl hover:bg-teal-50 transition-all hover:scale-105 active:scale-95 shadow-lg"
           >
             Get Started Free <ChevronRight className="w-4 h-4" />
           </a>

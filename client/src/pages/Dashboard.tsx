@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, Area, AreaChart } from "recharts";
 import { useEffect, useMemo } from "react";
+import { playQuizCorrect, playQuizWrong } from "@/lib/sounds";
 
 // ─── Daily Challenge Modal ────────────────────────────────────────────────────
 function DailyChallengeModal({ onClose }: { onClose: () => void }) {
@@ -33,6 +34,10 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
   const handleSelect = (opt: string) => {
     if (selected) return;
     setSelected(opt);
+    if (question) {
+      if (opt === question.correctOption) playQuizCorrect();
+      else playQuizWrong();
+    }
   };
 
   const handleNext = async () => {
@@ -1091,7 +1096,7 @@ export default function Dashboard() {
                   <Trophy className="w-6 h-6 text-amber-500" />
                 </div>
                 <p className="text-sm text-muted-foreground mb-4">Complete quizzes to earn your first badge!</p>
-                <button onClick={() => navigate("/dashboard")} className="btn-gradient px-5 py-2 text-sm font-bold text-white rounded-full inline-flex items-center gap-2">
+                <button onClick={() => navigate("/exam/mcat")} className="btn-gradient px-5 py-2 text-sm font-bold text-white rounded-full inline-flex items-center gap-2">
                   <BookOpen className="w-4 h-4" /> Start Studying
                 </button>
               </div>

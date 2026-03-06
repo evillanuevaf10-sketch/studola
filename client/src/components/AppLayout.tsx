@@ -29,7 +29,7 @@ const studyGroup: NavGroup = {
   label: "Study",
   icon: BookOpen,
   items: [
-    { href: "/study", icon: BookOpen, label: "Flashcards & Quizzes", badge: true },
+    { href: "/exam/mcat", icon: BookOpen, label: "Flashcards & Quizzes", badge: true },
     { href: "/practice-exams", icon: ClipboardList, label: "Practice Exams" },
     { href: "/study-plan", icon: Calendar, label: "Study Plan" },
     { href: "/spin", icon: Dices, label: "Spin & Study" },
