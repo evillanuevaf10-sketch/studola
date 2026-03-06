@@ -71,7 +71,20 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   const [planPreview, setPlanPreview] = useState<any>(null);
 
   // Data
-  const { data: diagnosticData } = trpc.onboarding.getDiagnosticQuestions.useQuery();
+  const { data: diagnosticData, isLoading: diagnosticLoading, isError: diagnosticError } = trpc.onboarding.getDiagnosticQuestions.useQuery(
+    undefined,
+    { retry: 1, retryDelay: 1000 }
+  );
+
+  // Auto-skip diagnostic if it fails to load after 8 seconds
+  const [diagnosticTimedOut, setDiagnosticTimedOut] = React.useState(false);
+  useEffect(() => {
+    if (step !== 3) return;
+    const timer = setTimeout(() => {
+      if (!diagnosticData) setDiagnosticTimedOut(true);
+    }, 8000);
+    return () => clearTimeout(timer);
+  }, [step, diagnosticData]);
   const completeOnboarding = trpc.onboarding.completeOnboarding.useMutation();
 
   // Flatten all questions from all sections (5 per section = 20 total)
@@ -365,7 +378,23 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               })}
             </div>
 
-            {currentQuestion ? (
+            {(diagnosticError || diagnosticTimedOut) ? (
+              <div className="text-center py-8">
+                <div className="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center mx-auto mb-4">
+                  <ClipboardList className="w-6 h-6 text-orange-500" />
+                </div>
+                <p className="text-gray-700 font-semibold mb-2">Couldn't load diagnostic questions</p>
+                <p className="text-sm text-gray-500 mb-6">No worries — you can skip this and start studying right away. We'll calibrate your plan as you go.</p>
+                <Button onClick={() => setStep(4)} className="bg-teal-600 hover:bg-teal-700 text-white px-8">
+                  Continue Without Diagnostic →
+                </Button>
+              </div>
+            ) : diagnosticLoading && allQuestions.length === 0 ? (
+              <div className="text-center py-8">
+                <div className="w-8 h-8 border-2 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                <p className="text-sm text-gray-500">Loading questions...</p>
+              </div>
+            ) : currentQuestion ? (
               <div className="space-y-4">
                 {/* Passage (if present) */}
                 {currentQuestion.passage_text && (
