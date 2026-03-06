@@ -1041,3 +1041,7 @@
 - [x] Admin Feedback tab: view all beta feedback, update status (new/reviewed/resolved), add admin notes
 - [x] Admin Changelog tab: view all changelog entries, create new entries with type/title/body
 - [x] Seed 8 initial changelog entries for beta users to see in What's New modal
+
+## Test Account — Alex Chen
+- [x] Insert Alex Chen (Alex@test.com) test user into DB with openId=test-alex-chen-001
+- [x] Add /api/dev-login?openId=test-alex-chen-001 bypass endpoint (no OAuth required)

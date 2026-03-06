@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO users (openId, name, email, loginMethod, role, xp, level, streakDays, weeklyXp, comboCount)\nVALUES ('test-alex-chen-001', 'Alex Chen', 'Alex@test.com', 'dev-bypass', 'user', 0, 1, 0, 0, 0)\nON DUPLICATE KEY UPDATE name='Alex Chen', email='Alex@test.com';\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute INSERT INTO users (openId, name, email, loginMethod, role, xp, level, streakDays, weeklyXp, comboCount)\nVALUES ('test-alex-chen-001', 'Alex Chen', 'Alex@test.com', 'dev-bypass', 'user', 0, 1, 0, 0, 0)\nON DUPLICATE KEY UPDATE name='Alex Chen', email='Alex@test.com';\n",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 130
+}

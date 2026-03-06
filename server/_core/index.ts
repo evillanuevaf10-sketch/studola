@@ -4,6 +4,10 @@ import { createServer } from "http";
 import net from "net";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
+import { sdk } from "./sdk";
+import * as db from "../db";
+import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
+import { getSessionCookieOptions } from "./cookies";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
@@ -36,6 +40,29 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
+
+  // Dev-login bypass (test accounts only — no OAuth required)
+  const ALLOWED_TEST_IDS: Record<string, string> = {
+    "test-alex-chen-001": "test-alex-chen-001",
+  };
+  app.get("/api/dev-login", async (req, res) => {
+    const openId = typeof req.query.openId === "string" ? req.query.openId : null;
+    if (!openId || !ALLOWED_TEST_IDS[openId]) {
+      res.status(403).json({ error: "Not a recognised test account" });
+      return;
+    }
+    try {
+      const user = await db.getUserByOpenId(openId);
+      if (!user) { res.status(404).json({ error: "Test user not found in DB" }); return; }
+      const sessionToken = await sdk.createSessionToken(openId, { name: user.name ?? "", expiresInMs: ONE_YEAR_MS });
+      const cookieOptions = getSessionCookieOptions(req);
+      res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
+      res.redirect(302, "/dashboard");
+    } catch (err) {
+      console.error("[dev-login] failed", err);
+      res.status(500).json({ error: "Dev login failed" });
+    }
+  });
 
   // Voice upload endpoint (base64 audio → S3 URL)
   app.post("/api/upload-voice", async (req, res) => {
