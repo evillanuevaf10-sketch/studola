@@ -308,6 +308,14 @@ import {
   joinCohort,
   leaveCohort,
   getMyCohort,
+  submitBetaFeedback,
+  getAllBetaFeedback,
+  updateFeedbackStatus,
+  createChangelogEntry,
+  getChangelog,
+  getUnreadChangelogCount,
+  markChangelogRead,
+  addTopicTaskToPlan,
 } from "./db";
 import { storagePut } from "./storage";
 export const appRouter = router({
@@ -2499,6 +2507,19 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
     getTopicUrl: protectedProcedure.input(z.object({ topicId: z.number() })).query(async ({ input }) => {
       return getTopicUrl(input.topicId);
     }),
+    addTopicTask: protectedProcedure
+      .input(
+        z.object({
+          topicId: z.number(),
+          topicLabel: z.string(),
+          scheduledDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        }),
+      )
+      .mutation(async ({ ctx, input }) => {
+        const me = ctx.user;
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return addTopicTaskToPlan(me.id, input.topicId, input.topicLabel, input.scheduledDate);
+      }),
   }),
 
   practiceExamEnhanced: router({
@@ -3279,6 +3300,65 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
     }),
   }),
 
+  feedback: router({
+    submit: publicProcedure
+      .input(z.object({
+        rating: z.number().int().min(1).max(5),
+        category: z.string().default("general"),
+        message: z.string().min(1).max(2000),
+        page: z.string().nullable().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const user = ctx.user ? await getUserByOpenId(ctx.user.openId) : null;
+        return submitBetaFeedback({
+          userId: user?.id ?? null,
+          rating: input.rating,
+          category: input.category,
+          message: input.message,
+          page: input.page ?? null,
+        });
+      }),
+    list: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user || user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+      return getAllBetaFeedback();
+    }),
+    updateStatus: protectedProcedure
+      .input(z.object({
+        id: z.number().int(),
+        status: z.enum(["new", "reviewed", "resolved"]),
+        adminNote: z.string().nullable().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user || user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        return updateFeedbackStatus(input.id, input.status, input.adminNote ?? null);
+      }),
+  }),
+  changelog: router({
+    list: publicProcedure.query(async () => getChangelog(30)),
+    unreadCount: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return 0;
+      return getUnreadChangelogCount(user.id);
+    }),
+    markRead: protectedProcedure.mutation(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return markChangelogRead(user.id);
+    }),
+    create: protectedProcedure
+      .input(z.object({
+        title: z.string().min(1).max(256),
+        body: z.string().min(1),
+        type: z.enum(["feature", "improvement", "fix", "announcement"]),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user || user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        return createChangelogEntry({ ...input, createdBy: user.id });
+      }),
+  }),
 });
 export type AppRouter = typeof appRouter;
 

@@ -3,7 +3,7 @@ import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, Calendar, TrendingDown, CheckCircle, AlertTriangle, BookOpen, Zap, ShieldOff, Pencil, Trash2, ChevronDown, ChevronUp, X, Save, Plus, Upload, FileText, Image, Flag } from "lucide-react";
+import { RefreshCw, Calendar, TrendingDown, CheckCircle, AlertTriangle, BookOpen, Zap, ShieldOff, Pencil, Trash2, ChevronDown, ChevronUp, X, Save, Plus, Upload, FileText, Image, Flag, MessageSquare, Bell, Trash } from "lucide-react";
 import { useState, useRef } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -38,7 +38,7 @@ export default function AdminPage() {
   const today = new Date().toISOString().split("T")[0];
 
   // ── Admin panel tabs ─────────────────────────────────────────────────────────
-  const [activeTab, setActiveTab] = useState<"system" | "questions" | "flashcards" | "csv" | "flags">("system");
+  const [activeTab, setActiveTab] = useState<"system" | "questions" | "flashcards" | "csv" | "flags" | "feedback" | "changelog">("system");
   const { data: openFlags, isLoading: flagsLoading } = trpc.contentFlags.getOpen.useQuery(undefined, { enabled: isAdmin && activeTab === "flags" });
   const resolveFlag = trpc.contentFlags.resolve.useMutation({
     onSuccess: () => { toast.success("Flag resolved!"); utils.contentFlags.getOpen.invalidate(); },
@@ -220,12 +220,12 @@ export default function AdminPage() {
         {/* Tab navigation */}
         <div className="overflow-x-auto -mx-4 px-4">
           <div className="flex gap-1 bg-slate-100 rounded-2xl p-1 min-w-[420px]">
-            {(["system", "questions", "flashcards", "csv", "flags"] as const).map(tab => (
+            {(["system", "questions", "flashcards", "csv", "flags", "feedback", "changelog"] as const).map(tab => (
               <button key={tab} onClick={() => setActiveTab(tab as typeof activeTab)}
                 className={cn("flex-1 text-xs sm:text-sm font-semibold py-2 rounded-xl transition-all capitalize whitespace-nowrap",
                   activeTab === tab ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
                 )}>
-                {tab === "csv" ? "CSV" : tab === "questions" ? "Questions" : tab === "flashcards" ? "Flashcards" : tab === "flags" ? "Flags" : "System"}
+                {tab === "csv" ? "CSV" : tab === "questions" ? "Questions" : tab === "flashcards" ? "Flashcards" : tab === "flags" ? "Flags" : tab === "feedback" ? "Feedback" : tab === "changelog" ? "Changelog" : "System"}
               </button>
             ))}
           </div>
@@ -727,7 +727,240 @@ export default function AdminPage() {
             </Card>
           </div>
         )}
+
+        {/* ── FEEDBACK TAB ── */}
+        {activeTab === "feedback" && (
+          <FeedbackAdminTab isAdmin={isAdmin} />
+        )}
+
+        {/* ── CHANGELOG TAB ── */}
+        {activeTab === "changelog" && (
+          <ChangelogAdminTab isAdmin={isAdmin} />
+        )}
       </div>
     </AppLayout>
+  );
+}
+
+// ── Feedback Admin Tab ────────────────────────────────────────────────────────
+function FeedbackAdminTab({ isAdmin }: { isAdmin: boolean }) {
+  const utils = trpc.useUtils();
+  const { data: feedbackList, isLoading } = trpc.feedback.list.useQuery(undefined, { enabled: isAdmin });
+  const updateStatus = trpc.feedback.updateStatus.useMutation({
+    onSuccess: () => { toast.success("Status updated!"); utils.feedback.list.invalidate(); },
+    onError: (err) => toast.error(err.message),
+  });
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [noteMap, setNoteMap] = useState<Record<number, string>>({});
+
+  const ratingEmoji = (r: number) => ["😡", "😞", "😐", "😊", "🤩"][r - 1] ?? "";
+  const statusColor = (s: string) =>
+    s === "new" ? "bg-blue-100 text-blue-700 border-blue-200" :
+    s === "reviewed" ? "bg-yellow-100 text-yellow-700 border-yellow-200" :
+    "bg-green-100 text-green-700 border-green-200";
+
+  return (
+    <div className="space-y-4">
+      <Card className="border-2">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <MessageSquare className="w-5 h-5 text-violet-500" />
+            Beta Feedback
+            {feedbackList && feedbackList.length > 0 && (
+              <span className="ml-2 px-2 py-0.5 text-xs font-bold bg-violet-100 text-violet-700 border border-violet-200 rounded-full">
+                {feedbackList.filter((f: { status: string }) => f.status === "new").length} new
+              </span>
+            )}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-violet-400 border-t-transparent rounded-full animate-spin" /></div>
+          ) : !feedbackList || feedbackList.length === 0 ? (
+            <div className="text-center py-12 text-muted-foreground">
+              <MessageSquare className="w-10 h-10 mx-auto mb-3 text-violet-300" />
+              <p className="font-semibold">No feedback yet</p>
+              <p className="text-sm mt-1">Beta users haven't submitted any feedback.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {(feedbackList as Array<{ id: number; rating: number; category: string; message: string; page: string | null; status: string; adminNote: string | null; createdAt: Date | number; userName?: string | null }>).map((fb) => (
+                <div key={fb.id} className="border border-border rounded-xl overflow-hidden">
+                  <div
+                    className="flex items-center gap-3 p-3 cursor-pointer hover:bg-muted/50 transition-colors"
+                    onClick={() => setExpandedId(expandedId === fb.id ? null : fb.id)}
+                  >
+                    <span className="text-xl">{ratingEmoji(fb.rating)}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full border", statusColor(fb.status))}>{fb.status}</span>
+                        <span className="text-xs text-muted-foreground capitalize">{fb.category}</span>
+                        {fb.page && <span className="text-xs text-muted-foreground">on {fb.page}</span>}
+                        <span className="text-xs text-muted-foreground ml-auto">{new Date(fb.createdAt as number).toLocaleDateString()}</span>
+                      </div>
+                      <p className="text-sm text-foreground mt-1 truncate">{fb.message}</p>
+                    </div>
+                    {expandedId === fb.id ? <ChevronUp className="w-4 h-4 text-muted-foreground flex-shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground flex-shrink-0" />}
+                  </div>
+                  {expandedId === fb.id && (
+                    <div className="border-t border-border p-4 bg-muted/30 space-y-3">
+                      <p className="text-sm text-foreground whitespace-pre-wrap">{fb.message}</p>
+                      {fb.userName && <p className="text-xs text-muted-foreground">From: {fb.userName}</p>}
+                      <div>
+                        <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Admin Note</label>
+                        <textarea
+                          className="mt-1 w-full px-3 py-2 rounded-xl border border-border bg-background text-sm text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
+                          rows={2}
+                          placeholder="Internal note…"
+                          value={noteMap[fb.id] ?? (fb.adminNote ?? "")}
+                          onChange={(e) => setNoteMap((m) => ({ ...m, [fb.id]: e.target.value }))}
+                        />
+                      </div>
+                      <div className="flex gap-2 flex-wrap">
+                        {(["new", "reviewed", "resolved"] as const).map((s) => (
+                          <Button
+                            key={s}
+                            size="sm"
+                            variant={fb.status === s ? "default" : "outline"}
+                            onClick={() => updateStatus.mutate({ id: fb.id, status: s, adminNote: noteMap[fb.id] ?? fb.adminNote })}
+                            disabled={updateStatus.isPending}
+                            className="capitalize"
+                          >
+                            {s}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// ── Changelog Admin Tab ───────────────────────────────────────────────────────
+function ChangelogAdminTab({ isAdmin }: { isAdmin: boolean }) {
+  const utils = trpc.useUtils();
+  const { data: entries, isLoading } = trpc.changelog.list.useQuery(undefined, { enabled: isAdmin });
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState({ title: "", body: "", type: "feature" as "feature" | "improvement" | "fix" | "announcement" });
+
+  const createEntry = trpc.changelog.create.useMutation({
+    onSuccess: () => {
+      toast.success("Changelog entry published!");
+      utils.changelog.list.invalidate();
+      setShowForm(false);
+      setForm({ title: "", body: "", type: "feature" });
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const typeColor = (t: string) =>
+    t === "feature" ? "bg-blue-100 text-blue-700 border-blue-200" :
+    t === "improvement" ? "bg-teal-100 text-teal-700 border-teal-200" :
+    t === "fix" ? "bg-orange-100 text-orange-700 border-orange-200" :
+    "bg-violet-100 text-violet-700 border-violet-200";
+
+  return (
+    <div className="space-y-4">
+      <Card className="border-2">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Bell className="w-5 h-5 text-blue-500" />
+              Changelog Entries
+            </CardTitle>
+            <Button size="sm" onClick={() => setShowForm(!showForm)} className="gap-1.5">
+              <Plus className="w-4 h-4" />
+              New Entry
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {/* Create form */}
+          {showForm && (
+            <div className="border border-border rounded-xl p-4 bg-muted/30 space-y-3">
+              <h3 className="text-sm font-bold text-foreground">New Changelog Entry</h3>
+              <div>
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Type</label>
+                <div className="flex gap-2 mt-1 flex-wrap">
+                  {(["feature", "improvement", "fix", "announcement"] as const).map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => setForm((f) => ({ ...f, type: t }))}
+                      className={cn(
+                        "px-3 py-1 rounded-full text-xs font-semibold border capitalize transition-all",
+                        form.type === t ? typeColor(t) : "bg-muted text-muted-foreground border-border"
+                      )}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Title</label>
+                <input
+                  className="mt-1 w-full px-3 py-2 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  placeholder="What changed?"
+                  value={form.title}
+                  onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Description</label>
+                <textarea
+                  className="mt-1 w-full px-3 py-2 rounded-xl border border-border bg-background text-sm text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  rows={3}
+                  placeholder="Describe the change in detail…"
+                  value={form.body}
+                  onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => setShowForm(false)}>Cancel</Button>
+                <Button
+                  size="sm"
+                  onClick={() => createEntry.mutate(form)}
+                  disabled={createEntry.isPending || !form.title.trim() || !form.body.trim()}
+                >
+                  {createEntry.isPending ? "Publishing…" : "Publish"}
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Entry list */}
+          {isLoading ? (
+            <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" /></div>
+          ) : !entries || entries.length === 0 ? (
+            <div className="text-center py-12 text-muted-foreground">
+              <Bell className="w-10 h-10 mx-auto mb-3 text-blue-300" />
+              <p className="font-semibold">No changelog entries yet</p>
+              <p className="text-sm mt-1">Click "New Entry" to publish your first update.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {(entries as Array<{ id: number; title: string; body: string; type: string; publishedAt: Date | number }>).map((entry) => (
+                <div key={entry.id} className="border border-border rounded-xl p-4">
+                  <div className="flex items-start gap-3">
+                    <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full border capitalize flex-shrink-0 mt-0.5", typeColor(entry.type))}>{entry.type}</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold text-foreground">{entry.title}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{new Date(entry.publishedAt as number).toLocaleDateString()}</p>
+                      <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{entry.body}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }

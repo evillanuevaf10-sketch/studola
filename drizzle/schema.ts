@@ -916,3 +916,35 @@ export const studyPlanTemplateTasks = mysqlTable("study_plan_template_tasks", {
   sortOrder: int("sortOrder").default(0).notNull(),
 });
 export type StudyPlanTemplateTask = typeof studyPlanTemplateTasks.$inferSelect;
+
+// ─── Beta Feedback ────────────────────────────────────────────────────────────
+export const betaFeedback = mysqlTable("beta_feedback", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId"),           // null = anonymous (not logged in)
+  rating: int("rating").notNull(), // 1-5 stars
+  category: varchar("category", { length: 64 }).notNull().default("general"),
+  message: text("message").notNull(),
+  page: varchar("page", { length: 256 }),  // current URL path when submitted
+  status: mysqlEnum("status", ["new", "reviewed", "resolved"]).default("new").notNull(),
+  adminNote: text("adminNote"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type BetaFeedback = typeof betaFeedback.$inferSelect;
+
+// ─── Changelog ────────────────────────────────────────────────────────────────
+export const changelog = mysqlTable("changelog", {
+  id: int("id").autoincrement().primaryKey(),
+  title: varchar("title", { length: 256 }).notNull(),
+  body: text("body").notNull(),
+  type: mysqlEnum("type", ["feature", "improvement", "fix", "announcement"]).default("feature").notNull(),
+  publishedAt: timestamp("publishedAt").defaultNow().notNull(),
+  createdBy: int("createdBy").notNull(),
+});
+export type Changelog = typeof changelog.$inferSelect;
+
+export const changelogReads = mysqlTable("changelog_reads", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  lastReadAt: timestamp("lastReadAt").defaultNow().notNull(),
+});
+export type ChangelogRead = typeof changelogReads.$inferSelect;

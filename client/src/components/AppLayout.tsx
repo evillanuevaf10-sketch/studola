@@ -12,6 +12,8 @@ import {
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/contexts/ThemeContext";
+import { FeedbackWidget } from "@/components/FeedbackWidget";
+import { ChangelogModal } from "@/components/ChangelogModal";
 
 // ─── Route definitions ────────────────────────────────────────────────────────
 
@@ -313,6 +315,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <span className="text-xs font-bold text-orange-600">{streak}</span>
               </div>
             )}
+            {/* Changelog bell */}
+            <ChangelogModal />
             {/* Theme toggle — desktop only */}
             <button
               onClick={() => toggleTheme?.()}
@@ -370,6 +374,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <main className="flex-1 pt-[62px] pb-[72px] md:pb-0">
         {children}
       </main>
+
+      {/* ── Feedback Widget ── */}
+      <FeedbackWidget />
 
       {/* ── Mobile Bottom Tab Bar ── */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-border safe-area-bottom">

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, isNotNull, lte, ne, or, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNotNull, lte, ne, or, isNull, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
   InsertUser,
@@ -5757,4 +5757,142 @@ export async function getMyCohort(userId: number) {
   if (!user?.cohortCode) return null;
   const [cohort] = await db.select().from(cohorts).where(eq(cohorts.code, user.cohortCode)).limit(1);
   return cohort ?? null;
+}
+
+// ─── Beta Feedback ─────────────────────────────────────────────────────────────
+export async function submitBetaFeedback(data: {
+  userId: number | null;
+  rating: number;
+  category: string;
+  message: string;
+  page: string | null;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const { betaFeedback } = await import("../drizzle/schema");
+  const [row] = await db.insert(betaFeedback).values({
+    userId: data.userId ?? undefined,
+    rating: data.rating,
+    category: data.category,
+    message: data.message,
+    page: data.page ?? undefined,
+  }).$returningId();
+  return row;
+}
+
+export async function getAllBetaFeedback() {
+  const db = await getDb();
+  if (!db) return [];
+  const { betaFeedback } = await import("../drizzle/schema");
+  return db.select().from(betaFeedback).orderBy(desc(betaFeedback.createdAt));
+}
+
+export async function updateFeedbackStatus(id: number, status: "new" | "reviewed" | "resolved", adminNote: string | null) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const { betaFeedback } = await import("../drizzle/schema");
+  await db.update(betaFeedback).set({ status, adminNote: adminNote ?? undefined }).where(eq(betaFeedback.id, id));
+  return { ok: true };
+}
+
+// ─── Changelog ────────────────────────────────────────────────────────────────
+export async function createChangelogEntry(data: {
+  title: string;
+  body: string;
+  type: "feature" | "improvement" | "fix" | "announcement";
+  createdBy: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const { changelog } = await import("../drizzle/schema");
+  const [row] = await db.insert(changelog).values(data).$returningId();
+  return row;
+}
+
+export async function getChangelog(limit = 20) {
+  const db = await getDb();
+  if (!db) return [];
+  const { changelog } = await import("../drizzle/schema");
+  return db.select().from(changelog).orderBy(desc(changelog.publishedAt)).limit(limit);
+}
+
+export async function getUnreadChangelogCount(userId: number) {
+  const db = await getDb();
+  if (!db) return 0;
+  const { changelog, changelogReads } = await import("../drizzle/schema");
+  const [readRow] = await db.select().from(changelogReads).where(eq(changelogReads.userId, userId)).limit(1);
+  if (!readRow) {
+    const [{ count }] = await db.select({ count: sql<number>`count(*)` }).from(changelog);
+    return Number(count);
+  }
+  const [{ count }] = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(changelog)
+    .where(gt(changelog.publishedAt, readRow.lastReadAt));
+  return Number(count);
+}
+
+export async function markChangelogRead(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const { changelogReads } = await import("../drizzle/schema");
+  const [existing] = await db.select().from(changelogReads).where(eq(changelogReads.userId, userId)).limit(1);
+  if (existing) {
+    await db.update(changelogReads).set({ lastReadAt: new Date() }).where(eq(changelogReads.userId, userId));
+  } else {
+    await db.insert(changelogReads).values({ userId, lastReadAt: new Date() });
+  }
+  return { ok: true };
+}
+
+// ─── Heatmap → Study Plan Integration ────────────────────────────────────────
+export async function addTopicTaskToPlan(
+  userId: number,
+  topicId: number,
+  topicLabel: string,
+  scheduledDate: string, // YYYY-MM-DD
+): Promise<{ taskId: number; created: boolean }> {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const plans = await db
+    .select()
+    .from(studyPlans)
+    .where(and(eq(studyPlans.userId, userId), eq(studyPlans.isActive, true)))
+    .limit(1);
+  if (!plans[0]) throw new Error("No active study plan found");
+  const planId = plans[0].id;
+  // Avoid duplicate tasks for same topic on same day
+  const existing = await db
+    .select()
+    .from(studyPlanTasks)
+    .where(
+      and(
+        eq(studyPlanTasks.planId, planId),
+        eq(studyPlanTasks.scheduledDate, scheduledDate),
+        eq(studyPlanTasks.contentId, String(topicId)),
+      ),
+    )
+    .limit(1);
+  if (existing[0]) {
+    return { taskId: existing[0].id, created: false };
+  }
+  // Get current max sortOrder for that day
+  const maxRows = await db
+    .select({ maxSort: sql<number>`coalesce(max(sort_order), 0)` })
+    .from(studyPlanTasks)
+    .where(and(eq(studyPlanTasks.planId, planId), eq(studyPlanTasks.scheduledDate, scheduledDate)));
+  const nextSort = Number(maxRows[0]?.maxSort ?? 0) + 1;
+  const [inserted] = await db
+    .insert(studyPlanTasks)
+    .values({
+      planId,
+      scheduledDate,
+      taskType: "topic",
+      contentId: String(topicId),
+      contentLabel: topicLabel,
+      status: "pending",
+      sortOrder: nextSort,
+    })
+    .$returningId();
+  return { taskId: inserted.id, created: true };
 }

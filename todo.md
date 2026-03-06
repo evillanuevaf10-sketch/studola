@@ -1033,3 +1033,11 @@
 ### Infrastructure
 - [x] Offline / PWA mode (service worker + manifest for offline flashcard review)
 - [x] Cohort / institutional mode (school creates cohort, enrolls students, sees aggregate analytics)
+
+## Three New Features (Feedback, Changelog, Heatmap→Plan)
+- [x] Beta feedback widget: floating button on every page, rating + comment form, DB table, admin panel tab
+- [x] What's New changelog modal: bell icon in nav with unread badge, admin posts updates, users see history
+- [x] Mastery Heatmap → Study Plan: clicking a red topic offers to add it to the current week's study plan
+- [x] Admin Feedback tab: view all beta feedback, update status (new/reviewed/resolved), add admin notes
+- [x] Admin Changelog tab: view all changelog entries, create new entries with type/title/body
+- [x] Seed 8 initial changelog entries for beta users to see in What's New modal
