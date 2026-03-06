@@ -721,3 +721,17 @@
 - [x] Client bundle secret audit: 0 server-only secrets found in dist/public/ bundle
 - [x] Security vitest suite: 15 new security tests added (unauthenticated access, balance guard, dedup, admin gate)
 - [x] All 79 tests passing, 0 TypeScript errors
+
+## Phase 2 Missing Tests (Mar 2026)
+- [x] computeScoreReport: 5 tests (structure, 0% correct range, 100% correct ≥524, section bounds, topic accuracy)
+- [x] practiceExamEnhanced pause/resume: 7 tests (auth gates, graceful null on missing attempt, getInProgress, getScoreTrend)
+- [x] XP shop full flow: 6 tests (cost field not price, sorted by cost, getMyPurchases, getEquipped, NOT_FOUND on bad itemId, FORBIDDEN on unowned equip)
+- [x] loadExamData: all 15 exams load test
+- [x] Total tests: 98 passing, 0 TypeScript errors
+
+## Phase 2 Missing Tests (Mar 2026)
+- [x] computeScoreReport: 5 tests (structure, 0% range, 100% perfect score, section bounds, topic accuracy)
+- [x] practiceExamEnhanced pause/resume: 7 tests (auth gates, graceful null, getInProgress, getScoreTrend)
+- [x] XP shop full flow: 6 tests (cost field, sorted, getMyPurchases, getEquipped, NOT_FOUND, FORBIDDEN)
+- [x] loadExamData: all 15 exams load test
+- [x] Total: 98 tests passing, 0 TypeScript errors

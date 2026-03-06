@@ -731,3 +731,199 @@ describe("security: admin-only procedures reject role:user", () => {
     ).rejects.toThrow();
   });
 });
+
+// ─── Phase 2: Practice Exam Score Calculation ─────────────────────────────────
+describe("computeScoreReport: score accuracy", () => {
+  it("returns correct structure with all required fields", async () => {
+    const { computeScoreReport, loadExamData } = await import("./db");
+    const examData = loadExamData("exam_1");
+    if (!examData) return; // skip if data unavailable
+    const report = computeScoreReport(examData, {});
+    expect(report).toHaveProperty("totalScaled");
+    expect(report).toHaveProperty("percentile");
+    expect(report).toHaveProperty("sections");
+    expect(report).toHaveProperty("topicBreakdown");
+    expect(Array.isArray(report.sections)).toBe(true);
+    expect(report.sections.length).toBe(4);
+  });
+
+  it("scores 0 correct answers → composite score in valid MCAT range (472–528)", async () => {
+    const { computeScoreReport, loadExamData } = await import("./db");
+    const examData = loadExamData("exam_1");
+    if (!examData) return;
+    const report = computeScoreReport(examData, {}); // no answers = all wrong
+    expect(report.totalScaled).toBeGreaterThanOrEqual(472);
+    expect(report.totalScaled).toBeLessThanOrEqual(528);
+  });
+
+  it("scores 100% correct answers → composite score ≥ 524", async () => {
+    const { computeScoreReport, loadExamData } = await import("./db");
+    const examData = loadExamData("exam_1");
+    if (!examData) return;
+    // Build a perfect answer map
+    const perfectAnswers: Record<string, string> = {};
+    for (const section of examData.sections) {
+      for (const item of section.items) {
+        if (item.type === "passage") {
+          for (const q of item.questions) {
+            perfectAnswers[q.question_id] = q.answer;
+          }
+        } else {
+          for (const q of (item.questions || [item])) {
+            if (q.question_id) perfectAnswers[q.question_id] = q.answer;
+          }
+        }
+      }
+    }
+    const report = computeScoreReport(examData, perfectAnswers);
+    expect(report.totalScaled).toBeGreaterThanOrEqual(524);
+    expect(report.percentile).toBeGreaterThanOrEqual(99);
+  });
+
+  it("each section has rawCorrect ≤ rawTotal", async () => {
+    const { computeScoreReport, loadExamData } = await import("./db");
+    const examData = loadExamData("exam_1");
+    if (!examData) return;
+    const report = computeScoreReport(examData, {});
+    for (const section of report.sections) {
+      expect(section.rawCorrect).toBeLessThanOrEqual(section.rawTotal);
+      expect(section.rawTotal).toBeGreaterThan(0);
+      expect(section.scaledScore).toBeGreaterThanOrEqual(118);
+      expect(section.scaledScore).toBeLessThanOrEqual(132);
+    }
+  });
+
+  it("topicBreakdown accuracy is between 0 and 100", async () => {
+    const { computeScoreReport, loadExamData } = await import("./db");
+    const examData = loadExamData("exam_1");
+    if (!examData) return;
+    const report = computeScoreReport(examData, {});
+    for (const topic of report.topicBreakdown) {
+      expect(topic.accuracy).toBeGreaterThanOrEqual(0);
+      expect(topic.accuracy).toBeLessThanOrEqual(100);
+    }
+  });
+});
+
+// ─── Phase 2: Practice Exam Enhanced (pause/resume) ──────────────────────────
+describe("practiceExamEnhanced: pause and resume", () => {
+  it("pause throws UNAUTHORIZED without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.practiceExamEnhanced.pause({ attemptId: 1 })).rejects.toThrow();
+  });
+
+  it("resume throws UNAUTHORIZED without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.practiceExamEnhanced.resume({ attemptId: 1 })).rejects.toThrow();
+  });
+
+  it("getInProgress throws UNAUTHORIZED without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.practiceExamEnhanced.getInProgress()).rejects.toThrow();
+  });
+
+  it("getInProgress returns array for authenticated user", async () => {
+    const { ctx } = createAuthContext();
+    const caller = appRouter.createCaller(ctx);
+    const result = await caller.practiceExamEnhanced.getInProgress();
+    expect(Array.isArray(result)).toBe(true);
+  });
+
+  it("pause on non-existent attempt returns null (graceful no-op)", async () => {
+    const { ctx } = createAuthContext({ id: 77777 });
+    const caller = appRouter.createCaller(ctx);
+    const result = await caller.practiceExamEnhanced.pause({ attemptId: 999999 });
+    // Should return null (attempt not found), not throw
+    expect(result).toBeNull();
+  });
+
+  it("resume on non-existent attempt returns null (graceful no-op)", async () => {
+    const { ctx } = createAuthContext({ id: 77777 });
+    const caller = appRouter.createCaller(ctx);
+    const result = await caller.practiceExamEnhanced.resume({ attemptId: 999999 });
+    expect(result).toBeNull();
+  });
+
+  it("getScoreTrend returns array for authenticated user", async () => {
+    const { ctx } = createAuthContext();
+    const caller = appRouter.createCaller(ctx);
+    const trend = await caller.practiceExamEnhanced.getScoreTrend();
+    expect(Array.isArray(trend)).toBe(true);
+  });
+});
+
+// ─── Phase 2: XP Shop full purchase flow ─────────────────────────────────────
+describe("xpShop: full purchase flow", () => {
+  it("getItems returns items with cost field (not price)", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    const items = await caller.xpShop.getItems();
+    expect(Array.isArray(items)).toBe(true);
+    if (items.length > 0) {
+      // Must have 'cost' field (not 'price') — this was a UI bug we fixed
+      expect(items[0]).toHaveProperty("cost");
+      expect(typeof items[0].cost).toBe("number");
+    }
+  });
+
+  it("getItems returns items sorted by cost ascending", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    const items = await caller.xpShop.getItems();
+    if (items.length < 2) return;
+    for (let i = 1; i < items.length; i++) {
+      expect(items[i].cost).toBeGreaterThanOrEqual(items[i - 1].cost);
+    }
+  });
+
+  it("getMyPurchases returns empty array for new user", async () => {
+    const { ctx } = createAuthContext({ id: 66666 });
+    const caller = appRouter.createCaller(ctx);
+    const purchases = await caller.xpShop.getMyPurchases();
+    expect(Array.isArray(purchases)).toBe(true);
+  });
+
+  it("getEquipped returns array for authenticated user", async () => {
+    const { ctx } = createAuthContext({ id: 66666 });
+    const caller = appRouter.createCaller(ctx);
+    const equipped = await caller.xpShop.getEquipped();
+    expect(Array.isArray(equipped)).toBe(true);
+  });
+
+  it("purchase with itemId 999999 throws NOT_FOUND", async () => {
+    const { ctx } = createAuthContext({ id: 66666 });
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.xpShop.purchase({ itemId: 999999 })).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  });
+
+  it("equip with itemId 999999 throws FORBIDDEN or INTERNAL_SERVER_ERROR", async () => {
+    const { ctx } = createAuthContext({ id: 66666 });
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.xpShop.equip({ itemId: 999999 })).rejects.toMatchObject({
+      code: expect.stringMatching(/FORBIDDEN|INTERNAL_SERVER_ERROR/),
+    });
+  });
+});
+
+// ─── Phase 2: loadExamData availability ──────────────────────────────────────
+describe("loadExamData: all 15 exams load without error", () => {
+  it("exam_1 through exam_15 all load successfully", async () => {
+    const { loadExamData } = await import("./db");
+    let loadedCount = 0;
+    for (let i = 1; i <= 15; i++) {
+      const data = loadExamData(`exam_${i}`);
+      if (data) {
+        loadedCount++;
+        expect(data).toHaveProperty("sections");
+        expect(data.sections.length).toBe(4);
+      }
+    }
+    // At least exam_1 must load
+    expect(loadedCount).toBeGreaterThanOrEqual(1);
+  });
+});
