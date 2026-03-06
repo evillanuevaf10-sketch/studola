@@ -40,6 +40,8 @@ import StudyPlanPage from "./pages/StudyPlanPage";
 import DailyChallengePage from "./pages/DailyChallengePage";
 import StudyRoomsPage from "./pages/StudyRoomsPage";
 import FeynmanPage from "./pages/FeynmanPage";
+import ScorePredictorPage from "./pages/ScorePredictorPage";
+import FeynmanHomePage from "./pages/FeynmanHomePage";
 import MyWhyPage from "./pages/MyWhyPage";
 import DueCardNotifier from "./components/DueCardNotifier";
 import OnboardingWizard from "./components/OnboardingWizard";
@@ -137,6 +139,8 @@ function Router() {
       <Route path="/daily-challenge" component={DailyChallengePage} />
       <Route path="/study-rooms" component={StudyRoomsPage} />
       <Route path="/feynman/:topicId" component={FeynmanPage} />
+      <Route path="/score-predictor" component={ScorePredictorPage} />
+      <Route path="/feynman-home" component={FeynmanHomePage} />
       <Route path="/my-why" component={MyWhyPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />

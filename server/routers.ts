@@ -267,6 +267,7 @@ import {
   createStudyRoom,
   getActiveStudyRooms,
   getStudyRoom,
+  getRoomByInviteCode,
   joinStudyRoom,
   getRoomMembers,
   closeStudyRoom,
@@ -2690,6 +2691,16 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         if (room.hostUserId !== me.id) throw new TRPCError({ code: "FORBIDDEN", message: "Only the host can control the timer" });
         const result = await startBreakPhase(input.roomId);
         return result;
+      }),
+    joinByCode: protectedProcedure
+      .input(z.object({ code: z.string().min(4).max(12) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const room = await getRoomByInviteCode(input.code);
+        if (!room) throw new TRPCError({ code: "NOT_FOUND", message: "Room not found or invite code expired" });
+        await joinStudyRoom(room.id, me.id, me.xp ?? 0);
+        return { roomId: room.id, roomName: room.name };
       }),
   }),
   myWhy: router({

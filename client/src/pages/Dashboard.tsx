@@ -617,6 +617,7 @@ export default function Dashboard() {
   const { data: weakAreaStats } = trpc.weakArea.stats.useQuery();
   const { data: scorePrediction } = trpc.scorePrediction.get.useQuery();
   const { data: scoreHistory } = trpc.scorePrediction.history.useQuery();
+  const { data: myWhyData } = trpc.myWhy.get.useQuery();
 
   const [showChallenge, setShowChallenge] = useState(false);
   const [showDrill, setShowDrill] = useState(false);
@@ -749,7 +750,13 @@ export default function Dashboard() {
           <h1 className="text-2xl sm:text-3xl font-display font-800 text-foreground">
             Welcome back, <span className="gradient-text">{user?.name?.split(" ")[0] || "Student"}</span>
           </h1>
-          <p className="text-muted-foreground mt-1 text-sm">Keep the momentum going. Every card counts.</p>
+          {myWhyData?.myWhy ? (
+            <p className="text-muted-foreground mt-1 text-sm">
+              “<span className="text-teal-600 font-medium">{myWhyData.myWhy}</span>”
+            </p>
+          ) : (
+            <p className="text-muted-foreground mt-1 text-sm">Keep the momentum going. Every card counts.</p>
+          )}
         </div>
 
         {/* Continue Banner */}

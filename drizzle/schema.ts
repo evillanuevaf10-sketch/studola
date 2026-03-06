@@ -840,6 +840,7 @@ export const studyRooms = mysqlTable("study_rooms", {
   currentPhase: mysqlEnum("currentPhase", ["idle", "work", "break"]).default("idle").notNull(),
   pomodoroEndsAt: int("pomodoroEndsAt"), // UTC seconds timestamp (Unix epoch)
   pomodoroRound: int("pomodoroRound").default(0).notNull(),
+  inviteCode: varchar("inviteCode", { length: 12 }),
   startedAt: timestamp("startedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });

@@ -6,7 +6,7 @@ import {
   Brain, BookOpen, LayoutDashboard, Trophy, User, MessageSquare,
   Flame, Star, LogOut, Menu, X, ChevronRight, ChevronDown,
   Swords, ShieldCheck, Users, Rss, Dices, HelpCircle, Sparkles,
-  CalendarDays, ClipboardList, Calendar, Heart
+  CalendarDays, ClipboardList, Calendar, Heart, TrendingUp, Lightbulb
 } from "lucide-react";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -36,6 +36,7 @@ const studyGroup: NavGroup = {
     { href: "/chat", icon: MessageSquare, label: "AI Tutor" },
     { href: "/daily-challenge", icon: CalendarDays, label: "Daily Challenge" },
     { href: "/study-rooms", icon: Users, label: "Study Rooms" },
+    { href: "/feynman-home", icon: Lightbulb, label: "Feynman Mode" },
   ],
 };
 
@@ -56,6 +57,7 @@ const progressGroup: NavGroup = {
   icon: LayoutDashboard,
   items: [
     { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+    { href: "/score-predictor", icon: TrendingUp, label: "Score Predictor" },
     { href: "/my-why", icon: Heart, label: "My Why" },
     { href: "/wrapped", icon: Sparkles, label: "Wrapped" },
     { href: "/profile", icon: User, label: "Profile" },

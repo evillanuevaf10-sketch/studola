@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Users, Plus, Timer, Zap, Play, X, Crown, CheckCircle2, Coffee } from "lucide-react";
+import { Users, Plus, Timer, Zap, Play, X, Crown, CheckCircle2, Coffee, Copy, Link } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 // ─── Server-synced Pomodoro Timer ─────────────────────────────────────────────
@@ -97,6 +97,7 @@ export default function StudyRoomsPage() {
   const [roomName, setRoomName] = useState("");
   const [pomodoroMins, setPomodoroMins] = useState(25);
   const [activeRoomId, setActiveRoomId] = useState<number | null>(null);
+  const [joinCode, setJoinCode] = useState("");
   const prevPhaseRef = useRef<string>("idle");
 
   const utils = trpc.useUtils();
@@ -170,6 +171,15 @@ export default function StudyRoomsPage() {
     onError: (e) => toast.error(e.message),
   });
 
+  const joinByCode = trpc.studyRooms.joinByCode.useMutation({
+    onSuccess: (data) => {
+      utils.studyRooms.list.invalidate();
+      setActiveRoomId(data.roomId);
+      setJoinCode("");
+      toast.success(`Joined "${data.roomName}"!`);
+    },
+    onError: (e) => toast.error(e.message || "Invalid invite code"),
+  });
   const closeRoom = trpc.studyRooms.close.useMutation({
     onSuccess: () => {
       utils.studyRooms.list.invalidate();
@@ -207,13 +217,34 @@ export default function StudyRoomsPage() {
             </p>
           </div>
           {user && (
-            <Button
-              className="bg-teal-600 hover:bg-teal-700 text-white gap-2"
-              onClick={() => setShowCreate(true)}
-            >
-              <Plus className="w-4 h-4" />
-              Create Room
-            </Button>
+            <div className="flex items-center gap-2 flex-wrap justify-end">
+              <div className="flex items-center gap-1.5">
+                <Input
+                  placeholder="Room code"
+                  value={joinCode}
+                  onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                  className="w-28 h-9 text-sm bg-muted/30 uppercase tracking-widest font-mono"
+                  maxLength={8}
+                />
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-9 border-teal-500/40 text-teal-400 hover:bg-teal-500/10"
+                  onClick={() => joinByCode.mutate({ code: joinCode })}
+                  disabled={joinCode.length < 4 || joinByCode.isPending}
+                >
+                  <Link className="w-3.5 h-3.5 mr-1" />
+                  Join
+                </Button>
+              </div>
+              <Button
+                className="bg-teal-600 hover:bg-teal-700 text-white gap-2"
+                onClick={() => setShowCreate(true)}
+              >
+                <Plus className="w-4 h-4" />
+                Create Room
+              </Button>
+            </div>
           )}
         </div>
 
@@ -263,7 +294,26 @@ export default function StudyRoomsPage() {
                     pomodoroRound={timerState?.pomodoroRound ?? 0}
                   />
 
-                  {/* Timer controls — host only */}
+                  {/* Invite code */}
+                {(activeRoom as any).inviteCode && (
+                  <div className="flex flex-col items-center gap-1">
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-wide font-medium">Invite Code</p>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText((activeRoom as any).inviteCode);
+                        toast.success("Invite code copied!");
+                      }}
+                      className="flex items-center gap-2 bg-muted/30 border border-border/50 rounded-lg px-3 py-2 hover:bg-muted/50 transition-colors"
+                    >
+                      <span className="font-mono font-bold text-xl tracking-[0.25em] text-teal-400">
+                        {(activeRoom as any).inviteCode}
+                      </span>
+                      <Copy className="w-3.5 h-3.5 text-muted-foreground" />
+                    </button>
+                    <p className="text-[10px] text-muted-foreground">Share to invite friends</p>
+                  </div>
+                )}
+                {/* Timer controls — host only */}
                   {isHost && (
                     <div className="flex gap-2">
                       {phase === "idle" && (

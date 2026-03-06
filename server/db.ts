@@ -4862,10 +4862,15 @@ export async function getTodayCheckin(userId: number) {
 }
 
 // ── Study Rooms ──────────────────────────────────────────────────────────────
+function generateInviteCode(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+}
 export async function createStudyRoom(hostUserId: number, name: string, pomodoroMinutes: number) {
   const db = await getDb();
   if (!db) return null;
-  await db.insert(studyRooms).values({ hostUserId, name, pomodoroMinutes, status: "active" });
+  const inviteCode = generateInviteCode();
+  await db.insert(studyRooms).values({ hostUserId, name, pomodoroMinutes, status: "active", inviteCode });
   const rows = await db
     .select()
     .from(studyRooms)
@@ -4892,7 +4897,14 @@ export async function getStudyRoom(roomId: number) {
   const rows = await db.select().from(studyRooms).where(eq(studyRooms.id, roomId)).limit(1);
   return rows[0] ?? null;
 }
-
+export async function getRoomByInviteCode(code: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db.select().from(studyRooms)
+    .where(and(eq(studyRooms.inviteCode, code.toUpperCase()), eq(studyRooms.status, "active")))
+    .limit(1);
+  return rows[0] ?? null;
+}
 export async function joinStudyRoom(roomId: number, userId: number, xpAtJoin: number) {
   const db = await getDb();
   if (!db) return null;

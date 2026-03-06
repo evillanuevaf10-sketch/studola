@@ -861,3 +861,39 @@
 ### Final Steps
 - [x] Write vitest tests for all 3 new features (16 new tests, 130 total passing)
 - [x] Save checkpoint
+
+## 6 High-Impact Improvements (Mar 2026)
+
+### 1 — Score Predictor Dedicated Page
+- [x] Create /score-predictor route and ScorePredictorPage.tsx
+- [x] Section breakdown: 4 cards (CP, CARS, BB, PS) with predicted score range per section
+- [x] History line chart using recharts LineChart + ResponsiveContainer
+- [x] Section drill CTA: "Practice [Section]" button per card
+- [x] Add "Score Predictor" link to Progress nav group in AppLayout
+- [x] Register route in App.tsx
+
+### 2 — Feynman Mode Nav Link
+- [x] Add "Feynman Mode" entry to Study nav group in AppLayout (links to /feynman)
+- [x] Create FeynmanHomePage.tsx listing topics sorted by lowest avg Feynman score
+
+### 3 — My Why Quote on Dashboard
+- [x] Fetch myWhy via trpc.myWhy.get on Dashboard
+- [x] Show motivational quote beneath the daily greeting card (italic, teal accent, only if set)
+- [x] Add "Edit" link that navigates to /my-why
+
+### 4 — Study Room Invite Links
+- [x] Add inviteCode column to study_rooms table + migration applied
+- [x] createStudyRoom generates a random 6-char alphanumeric inviteCode
+- [x] Add studyRooms.joinByCode tRPC procedure
+- [x] Show invite code in active room panel with copy-to-clipboard button
+- [x] Add "Enter code" input + Join button to StudyRoomsPage header
+
+### 5 — Weekly Email Digest Polish
+- [x] Digest already includes score prediction, streak, weak topics, due cards, exam countdown
+- [x] Transport is Manus notification (plain text only) — content is well-structured with emoji sections
+- [x] No further changes needed — digest is as rich as the transport allows
+
+### 6 — Score Predictor History Graph
+- [x] LineChart added to ScorePredictorPage using recharts
+- [x] X-axis: date, Y-axis: predicted composite score
+- [x] Shows empty state when < 2 data points with CTA to take a practice exam
