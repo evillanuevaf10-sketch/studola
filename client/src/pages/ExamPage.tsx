@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { ChevronRight, ArrowLeft, BookOpen, FlaskConical, Atom, Microscope, Zap, Brain, FileText } from "lucide-react";
+import { ChevronRight, ArrowLeft, BookOpen, FlaskConical, Atom, Microscope, Zap, Brain, FileText, Grid3X3 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
@@ -80,12 +80,12 @@ export default function ExamPage() {
   return (
     <AppLayout>
       <div className="container py-8">
-        <button
-          onClick={() => navigate("/dashboard")}
-          className="mb-6 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors font-semibold"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to Dashboard
-        </button>
+        {/* Breadcrumb */}
+        <nav className="mb-5 flex items-center gap-1.5 text-sm text-muted-foreground">
+          <button onClick={() => navigate("/dashboard")} className="hover:text-foreground transition-colors font-medium">Dashboard</button>
+          <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
+          <span className="text-foreground font-semibold">{exam?.name ?? params.examSlug.toUpperCase()}</span>
+        </nav>
 
         {examLoading ? (
           <div className="space-y-4 mb-8">
@@ -125,7 +125,16 @@ export default function ExamPage() {
           </div>
         )}
 
-        <h2 className="text-xl font-bold text-foreground mb-4">Subjects</h2>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-bold text-foreground">Subjects</h2>
+          <button
+            onClick={() => navigate(`/exam/${params.examSlug}/heatmap`)}
+            className="flex items-center gap-1.5 text-sm font-semibold text-teal-600 hover:text-teal-700 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-xl transition-colors"
+          >
+            <Grid3X3 className="w-4 h-4" />
+            Mastery Heatmap
+          </button>
+        </div>
         {subjectsLoading ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[...Array(7)].map((_, i) => (

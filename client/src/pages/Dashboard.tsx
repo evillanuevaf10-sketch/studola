@@ -816,6 +816,48 @@ export default function Dashboard() {
               );
             })()}
 
+            {/* Day 1 Checklist — shown for first 7 days until all 3 tasks done */}
+            {(() => {
+              const userAny = user as any;
+              const createdAt = userAny?.createdAt ? new Date(userAny.createdAt) : null;
+              const isNewUser = createdAt ? (Date.now() - createdAt.getTime()) < 7 * 24 * 60 * 60 * 1000 : false;
+              const hasExamDate = !!examDateData?.examDate;
+              const hasStudied = (allProgress?.filter((p) => p.status === "passed").length ?? 0) > 0;
+              const hasDoneChallenge = challenge?.alreadyCompleted === true;
+              const allDone = hasExamDate && hasStudied && hasDoneChallenge;
+              if (!isNewUser || allDone) return null;
+              return (
+                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm">
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-xl">🎯</span>
+                    <div>
+                      <h3 className="text-sm font-bold text-amber-900">Getting Started Checklist</h3>
+                      <p className="text-xs text-amber-700">Complete these 3 steps to unlock your full study experience</p>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    {[
+                      { done: hasExamDate, label: "Set your exam date", action: () => navigate("/profile"), cta: "Set date" },
+                      { done: hasStudied, label: "Complete your first flashcard deck", action: () => navigate("/exam/mcat"), cta: "Start studying" },
+                      { done: hasDoneChallenge, label: "Take today's Daily Challenge", action: () => setShowChallenge(true), cta: "Take challenge" },
+                    ].map((item, i) => (
+                      <div key={i} className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <div className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${item.done ? "bg-emerald-500" : "bg-amber-200"}`}>
+                            {item.done ? <span className="text-white text-xs">✓</span> : <span className="text-amber-600 text-xs font-bold">{i + 1}</span>}
+                          </div>
+                          <span className={`text-sm ${item.done ? "line-through text-muted-foreground" : "text-amber-900 font-medium"}`}>{item.label}</span>
+                        </div>
+                        {!item.done && (
+                          <button onClick={item.action} className="text-xs font-semibold text-amber-700 hover:text-amber-900 bg-amber-100 hover:bg-amber-200 px-2.5 py-1 rounded-lg transition-colors flex-shrink-0">{item.cta}</button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+
             {/* Continue Banner */}
             {lastStudied && (
               <button

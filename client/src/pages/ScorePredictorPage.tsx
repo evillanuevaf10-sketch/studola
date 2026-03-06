@@ -9,8 +9,9 @@ import { Progress } from "@/components/ui/progress";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine,
 } from "recharts";
-import { TrendingUp, Target, BookOpen, AlertCircle, ChevronRight, Loader2 } from "lucide-react";
+import { TrendingUp, Target, BookOpen, AlertCircle, ChevronRight, Loader2, CalendarCheck, CheckCircle2, Clock } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 const SECTION_META: Record<string, { label: string; color: string; description: string }> = {
   cp: { label: "Chem/Phys", color: "#0ea5e9", description: "General Chemistry, Organic Chemistry, Physics" },
@@ -19,9 +20,38 @@ const SECTION_META: Record<string, { label: string; color: string; description: 
   ps: { label: "Psych/Soc", color: "#f59e0b", description: "Psychology, Sociology, Biology" },
 };
 
+function estimateReadinessDate(
+  history: Array<{ snapshotDate: string; composite: number | null }>,
+  currentScore: number,
+  targetScore: number
+): { date: string | null; daysNeeded: number | null; onTrack: boolean } {
+  const points = history
+    .filter((h) => h.composite != null)
+    .sort((a, b) => a.snapshotDate.localeCompare(b.snapshotDate))
+    .map((h) => ({ t: new Date(h.snapshotDate).getTime(), score: h.composite as number }));
+  if (points.length < 2) return { date: null, daysNeeded: null, onTrack: false };
+  const n = points.length;
+  const sumX = points.reduce((s, p) => s + p.t, 0);
+  const sumY = points.reduce((s, p) => s + p.score, 0);
+  const sumXY = points.reduce((s, p) => s + p.t * p.score, 0);
+  const sumX2 = points.reduce((s, p) => s + p.t * p.t, 0);
+  const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+  const slopePerDay = slope * 86400000;
+  if (slopePerDay <= 0) return { date: null, daysNeeded: null, onTrack: false };
+  const pointsNeeded = targetScore - currentScore;
+  if (pointsNeeded <= 0) return { date: new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }), daysNeeded: 0, onTrack: true };
+  const daysNeeded = Math.ceil(pointsNeeded / slopePerDay);
+  return {
+    date: new Date(Date.now() + daysNeeded * 86400000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
+    daysNeeded,
+    onTrack: daysNeeded <= 120,
+  };
+}
+
 export default function ScorePredictorPage() {
   usePageTitle("Score Predictor");
   const [, navigate] = useLocation();
+  const { user } = useAuth();
   const [drillSection, setDrillSection] = useState<string | null>(null);
   const [drillAnswers, setDrillAnswers] = useState<Record<number, number>>({});
   const [drillSubmitted, setDrillSubmitted] = useState(false);
@@ -246,6 +276,43 @@ export default function ScorePredictorPage() {
                 })}
               </div>
             </div>
+
+            {/* Predicted Readiness Date */}
+            {history && history.length >= 2 && prediction && (() => {
+              const targetScore = (user as any)?.goalScore ?? 510;
+              const readiness = estimateReadinessDate(history, prediction.composite, targetScore);
+              return (
+                <Card className={readiness.onTrack ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}>
+                  <CardContent className="py-5 flex items-center gap-4">
+                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 ${readiness.onTrack ? "bg-emerald-100" : "bg-amber-100"}`}>
+                      {readiness.daysNeeded === 0
+                        ? <CheckCircle2 className="w-6 h-6 text-emerald-500" />
+                        : readiness.onTrack
+                        ? <CalendarCheck className="w-6 h-6 text-emerald-500" />
+                        : <Clock className="w-6 h-6 text-amber-500" />}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className={`text-xs font-bold uppercase tracking-wide mb-0.5 ${readiness.onTrack ? "text-emerald-700" : "text-amber-700"}`}>
+                        Predicted Readiness Date
+                      </p>
+                      {readiness.daysNeeded === 0 ? (
+                        <p className="text-lg font-bold text-emerald-700">You've reached your goal score of {targetScore}! 🎉</p>
+                      ) : readiness.date ? (
+                        <>
+                          <p className="text-lg font-bold text-foreground">{readiness.date}</p>
+                          <p className={`text-xs mt-0.5 ${readiness.onTrack ? "text-emerald-600" : "text-amber-600"}`}>
+                            {readiness.daysNeeded} days at your current pace to reach {targetScore}
+                            {readiness.onTrack ? " — you're on track! 🚀" : " — consider increasing your daily study time"}
+                          </p>
+                        </>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">Keep studying to unlock your readiness prediction</p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })()}
 
             {/* Score history chart */}
             <div>

@@ -46,6 +46,9 @@ import FeynmanHomePage from "./pages/FeynmanHomePage";
 import MyWhyPage from "./pages/MyWhyPage";
 import CalendarPage from "./pages/CalendarPage";
 import AIStudyHubPage from "./pages/AIStudyHubPage";
+import InterleavedStudyPage from "./pages/InterleavedStudyPage";
+import MasteryHeatmapPage from "./pages/MasteryHeatmapPage";
+import CohortPage from "./pages/CohortPage";
 import DueCardNotifier from "./components/DueCardNotifier";
 import OnboardingWizard from "./components/OnboardingWizard";
 import { useAuth } from "./_core/hooks/useAuth";
@@ -148,6 +151,9 @@ function Router() {
       <Route path="/my-why" component={MyWhyPage} />
       <Route path="/calendar" component={CalendarPage} />
       <Route path="/ai-study-hub" component={AIStudyHubPage} />
+      <Route path="/exam/:examSlug/subject/:subjectSlug/interleaved" component={InterleavedStudyPage} />
+      <Route path="/exam/:examSlug/heatmap" component={MasteryHeatmapPage} />
+      <Route path="/cohort" component={CohortPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

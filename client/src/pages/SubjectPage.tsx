@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, Lock, CheckCircle, PlayCircle, Star, Swords, Trophy, Crown, TrendingUp, Flame } from "lucide-react";
+import { ArrowLeft, Lock, CheckCircle, PlayCircle, Star, Swords, Trophy, Crown, TrendingUp, Flame, ChevronRight, Shuffle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -40,13 +40,14 @@ export default function SubjectPage() {
   return (
     <AppLayout>
       <div className="container py-8 max-w-3xl mx-auto">
-        <button
-          onClick={() => navigate(`/exam/${params.examSlug}`)}
-          className="mb-6 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors font-semibold"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to {params.examSlug.toUpperCase()}
-        </button>
+        {/* Breadcrumb */}
+        <nav className="mb-5 flex items-center gap-1.5 text-sm text-muted-foreground flex-wrap">
+          <button onClick={() => navigate("/dashboard")} className="hover:text-foreground transition-colors font-medium">Dashboard</button>
+          <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
+          <button onClick={() => navigate(`/exam/${params.examSlug}`)} className="hover:text-foreground transition-colors font-medium">{params.examSlug.toUpperCase()}</button>
+          <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
+          <span className="text-foreground font-semibold">{subject?.name ?? params.subjectSlug}</span>
+        </nav>
 
         {/* Subject header */}
         <div className="mb-8">
@@ -105,7 +106,24 @@ export default function SubjectPage() {
           )}
         </div>
 
-        {/* Boss Battle Global Leaderboard */}
+          {/* Interleaved Study CTA */}
+          {subject && (
+            <button
+              onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/interleaved`)}
+              className="mt-3 w-full rounded-2xl p-4 text-left border border-violet-200 bg-gradient-to-r from-violet-50 to-indigo-50 hover:from-violet-100 hover:to-indigo-100 transition-all shadow-sm flex items-center gap-4"
+            >
+              <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
+                <Shuffle className="w-5 h-5 text-violet-600" />
+              </div>
+              <div className="flex-1">
+                <p className="font-bold text-violet-900 text-sm">Interleaved Study</p>
+                <p className="text-xs text-violet-600">Mix cards from all unlocked topics in one shuffled session</p>
+              </div>
+              <ChevronRight className="w-4 h-4 text-violet-400" />
+            </button>
+          )}
+
+          {/* Boss Battle Global Leaderboard */}
         {bossBattleLb && bossBattleLb.length > 0 && (
           <div className="mb-8">
             <h2 className="text-lg font-display font-700 text-foreground mb-3 flex items-center gap-2">

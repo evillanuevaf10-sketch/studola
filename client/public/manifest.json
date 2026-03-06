@@ -1,0 +1,19 @@
+{
+  "name": "MedPass",
+  "short_name": "MedPass",
+  "description": "MCAT & USMLE Step 2 CK study platform with AI-powered flashcards, quizzes, and personalized study plans.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0d9488",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ],
+  "categories": ["education", "medical"],
+  "lang": "en-US"
+}

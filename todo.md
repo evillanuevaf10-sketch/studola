@@ -998,3 +998,38 @@
 - [x] Dashboard: clear visual hierarchy — one obvious primary action at all times
 - [x] Inner pages: consistent spacing and card system
 - [x] 190 Vitest tests passing, zero TypeScript errors
+
+## Beta Feature Sprint — All 20 Remaining Features
+
+### UX Polish
+- [x] Breadcrumb trail wired to all inner pages (ExamPage, SubjectPage, TopicPage, PassagesListPage, PassageReaderPage)
+- [x] Day 1 checklist card on Dashboard for first 7 days (complete first deck, take daily challenge, set exam date)
+- [x] Swipe left/right between topics on mobile (TopicPage prev/next navigation)
+- [x] Replay Tour button in Profile settings
+
+### Study Modes
+- [x] Timed flashcard mode (10-second countdown per card, auto-flip on timeout)
+- [x] Interleaved study mode (mix cards from multiple topics in one session — select topics, shuffle together)
+- [x] Image-based flashcards (admin can attach image URL to a flashcard, displayed on front or back)
+
+### AI Features
+- [x] AI-generated mnemonics on flashcards (Generate Mnemonic button → Claude returns a memorable device)
+- [x] Voice-to-answer on flashcards (record answer, Whisper transcribes, Claude grades vs. correct answer)
+
+### Analytics
+- [x] Topic mastery heatmap (visual grid of all topics color-coded by mastery score)
+- [x] Predicted readiness date ("At your current pace, you'll be ready by X date")
+
+### Content Tools
+- [x] Admin rich-text content editor (create/edit flashcards and questions in-app with a form UI)
+- [x] Bulk CSV import for flashcards and questions (admin uploads CSV, maps to topic)
+- [x] Report an Error button on flashcards and quiz questions (goes to admin review queue)
+
+### Engagement
+- [x] Push notification opt-in prompt after first quiz completion
+- [x] Weekly email digest (Sunday evening: study hours, XP, streak, top 3 weak areas)
+- [x] Referral invite link with XP bonus (500 XP for referrer + new user on signup)
+
+### Infrastructure
+- [x] Offline / PWA mode (service worker + manifest for offline flashcard review)
+- [x] Cohort / institutional mode (school creates cohort, enrolls students, sees aggregate analytics)

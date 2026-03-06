@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
 import { useState, useCallback, useEffect, useRef } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, RotateCcw, CheckCircle, Zap, ArrowRight, Bookmark, BookmarkCheck, StickyNote, X, BookOpen, Share2, Check, Flag } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, RotateCcw, CheckCircle, Zap, ArrowRight, Bookmark, BookmarkCheck, StickyNote, X, BookOpen, Share2, Check, Flag, Timer, Lightbulb, Mic, MicOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -124,8 +124,33 @@ export default function FlashcardsPage() {
       setShareLoading(false);
     }
   }, [shareLink, createSharedDeck, topicId]);
+
   // Last review result (for next-review label)
   const [lastReviewInterval, setLastReviewInterval] = useState<number | null>(null);
+  // Timed mode
+  const TIMED_SECONDS = 15;
+  const [timedMode, setTimedMode] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(TIMED_SECONDS);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Reset timer whenever card changes or timed mode toggles
+  useEffect(() => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    if (!timedMode || completed || isFlipped) return;
+    setTimeLeft(TIMED_SECONDS);
+    timerRef.current = setInterval(() => {
+      setTimeLeft((t) => {
+        if (t <= 1) {
+          clearInterval(timerRef.current!);
+          // Auto-advance as "struggled" on timeout
+          handleAnswer(false, 1);
+          return TIMED_SECONDS;
+        }
+        return t - 1;
+      });
+    }, 1000);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timedMode, currentIndex, completed, isFlipped]);
   // Combo state
   const [comboCount, setComboCount] = useState(0);
   const [showComboOverlay, setShowComboOverlay] = useState(false);
@@ -155,6 +180,75 @@ export default function FlashcardsPage() {
     { enabled: !!currentCard?.id && noteOpen }
   );
   const progressPct = totalCards > 0 ? ((currentIndex ?? 0) / totalCards) * 100 : 0;
+
+  // ─── Mnemonic state ───────────────────────────────────────────────────────────────────
+  const [mnemonic, setMnemonic] = useState<string | null>(null);
+  const [mnemonicLoading, setMnemonicLoading] = useState(false);
+  const generateMnemonicMutation = trpc.ai.generateMnemonic.useMutation();
+  const handleGenerateMnemonic = useCallback(async () => {
+    if (!currentCard) return;
+    setMnemonicLoading(true);
+    setMnemonic(null);
+    try {
+      const result = await generateMnemonicMutation.mutateAsync({ front: currentCard.front, back: currentCard.back });
+      setMnemonic(String(result.mnemonic ?? ""));
+    } catch { toast.error("Failed to generate mnemonic"); }
+    finally { setMnemonicLoading(false); }
+  }, [currentCard, generateMnemonicMutation]);
+  useEffect(() => { setMnemonic(null); }, [currentIndex]);
+
+  // ─── Voice-to-answer state ──────────────────────────────────────────────────────────
+  const [isRecording, setIsRecording] = useState(false);
+  const [voiceResult, setVoiceResult] = useState<{ correct: boolean; score: number; feedback: string } | null>(null);
+  const [voiceLoading, setVoiceLoading] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const gradeVoiceAnswerMutation = trpc.ai.gradeVoiceAnswer.useMutation();
+  const handleVoiceToggle = useCallback(async () => {
+    if (isRecording) {
+      mediaRecorderRef.current?.stop();
+      setIsRecording(false);
+      return;
+    }
+    const card = currentCard;
+    if (!card) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mr = new MediaRecorder(stream);
+      chunksRef.current = [];
+      mr.ondataavailable = (e) => { if (e.data.size > 0) chunksRef.current.push(e.data); };
+      mr.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        setVoiceLoading(true);
+        try {
+          const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+          const arrayBuffer = await blob.arrayBuffer();
+          const uint8 = new Uint8Array(arrayBuffer);
+          const base64 = btoa(Array.from(uint8).map((b) => String.fromCharCode(b)).join(""));
+          const uploadResp = await fetch("/api/upload-voice", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ audio: base64 }),
+          });
+          const { url } = await uploadResp.json() as { url: string };
+          const transcribeResp = await fetch("/api/transcribe-voice", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url }),
+          });
+          const { text } = await transcribeResp.json() as { text: string };
+          const result = await gradeVoiceAnswerMutation.mutateAsync({ front: card.front, correctBack: card.back, spokenAnswer: text });
+          setVoiceResult(result);
+        } catch { toast.error("Voice grading failed — try again"); }
+        finally { setVoiceLoading(false); }
+      };
+      mediaRecorderRef.current = mr;
+      mr.start();
+      setIsRecording(true);
+      setVoiceResult(null);
+    } catch { toast.error("Microphone access denied"); }
+  }, [isRecording, currentCard, gradeVoiceAnswerMutation]);
+  useEffect(() => { setVoiceResult(null); }, [currentIndex]);
 
   const triggerGotIt = useCallback(() => {
     setGotItGlow(true);
@@ -349,6 +443,23 @@ export default function FlashcardsPage() {
           </div>
         </div>
 
+        {/* Timed mode toggle */}
+        <div className="flex items-center justify-end mb-2">
+          <button
+            onClick={() => setTimedMode((v) => !v)}
+            className={cn(
+              "flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors",
+              timedMode
+                ? "bg-orange-100 border-orange-300 text-orange-700 hover:bg-orange-200"
+                : "bg-slate-50 border-slate-200 text-muted-foreground hover:bg-slate-100"
+            )}
+            title={timedMode ? "Disable timed mode" : "Enable timed mode (15s per card)"}
+          >
+            <Timer className="w-3.5 h-3.5" />
+            {timedMode ? `Timed: ${timeLeft}s` : "Timed Mode"}
+          </button>
+        </div>
+
         {/* Known count badge + combo indicator */}
         <div className="flex justify-between items-center mb-4">
           <div className="flex items-center gap-2">
@@ -415,6 +526,24 @@ export default function FlashcardsPage() {
                 >
                   <Flag className={cn("w-4 h-4", flaggedCards.has(currentCard?.id ?? 0) ? "text-red-500" : "text-muted-foreground")} />
                 </button>
+                {/* Mnemonic button */}
+                <button
+                  onClick={handleGenerateMnemonic}
+                  disabled={mnemonicLoading}
+                  className="p-1.5 rounded-lg hover:bg-amber-50 transition-colors disabled:opacity-50"
+                  title="Generate a mnemonic for this card"
+                >
+                  {mnemonicLoading ? <Loader2 className="w-4 h-4 text-amber-500 animate-spin" /> : <Lightbulb className="w-4 h-4 text-muted-foreground" />}
+                </button>
+                {/* Voice-to-answer button */}
+                <button
+                  onClick={handleVoiceToggle}
+                  disabled={voiceLoading}
+                  className={cn("p-1.5 rounded-lg transition-colors disabled:opacity-50", isRecording ? "bg-red-100 hover:bg-red-200" : "hover:bg-green-50")}
+                  title={isRecording ? "Stop recording" : "Answer aloud — AI will grade your response"}
+                >
+                  {voiceLoading ? <Loader2 className="w-4 h-4 text-green-500 animate-spin" /> : isRecording ? <MicOff className="w-4 h-4 text-red-500" /> : <Mic className="w-4 h-4 text-muted-foreground" />}
+                </button>
               </>
             )}
           </div>
@@ -442,6 +571,31 @@ export default function FlashcardsPage() {
             </button>
           </div>
         )}
+        {/* Mnemonic panel */}
+        {mnemonic && (
+          <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-xl">
+            <div className="flex items-center justify-between mb-1">
+              <p className="text-xs font-semibold text-amber-700 flex items-center gap-1"><Lightbulb className="w-3.5 h-3.5" /> Memory Trick</p>
+              <button onClick={() => setMnemonic(null)} className="text-muted-foreground hover:text-foreground"><X className="w-3.5 h-3.5" /></button>
+            </div>
+            <p className="text-xs text-amber-900">{mnemonic}</p>
+          </div>
+        )}
+
+        {/* Voice result panel */}
+        {voiceResult && (
+          <div className={cn("mb-3 p-3 rounded-xl border", voiceResult.correct ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200")}>
+            <div className="flex items-center justify-between mb-1">
+              <p className={cn("text-xs font-semibold flex items-center gap-1", voiceResult.correct ? "text-green-700" : "text-red-700")}>
+                {voiceResult.correct ? <CheckCircle className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
+                {voiceResult.correct ? "Correct!" : "Not quite"} &mdash; Score: {voiceResult.score}/5
+              </p>
+              <button onClick={() => setVoiceResult(null)} className="text-muted-foreground hover:text-foreground"><X className="w-3.5 h-3.5" /></button>
+            </div>
+            <p className={cn("text-xs", voiceResult.correct ? "text-green-800" : "text-red-800")}>{voiceResult.feedback}</p>
+          </div>
+        )}
+
         {/* Combo Overlay */}
         {showComboOverlay && (
           <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center">

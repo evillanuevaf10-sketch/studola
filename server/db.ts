@@ -5688,3 +5688,73 @@ export async function markTourSeen(userId: number) {
   if (!db) return;
   await db.update(users).set({ tourSeen: true }).where(eq(users.id, userId));
 }
+
+// ─── Cohort / Institutional Mode ─────────────────────────────────────────────
+export async function createCohort(adminId: number, name: string, institution: string | null) {
+  const db = await getDb();
+  if (!db) throw new Error("DB not available");
+  const { cohorts } = await import("../drizzle/schema");
+  const code = Math.random().toString(36).substring(2, 8).toUpperCase() + Math.random().toString(36).substring(2, 6).toUpperCase();
+  await db.insert(cohorts).values({ code, name, institution, adminId });
+  const [row] = await db.select().from(cohorts).where(eq(cohorts.code, code)).limit(1);
+  return row ?? null;
+}
+
+export async function getCohortByCode(code: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const { cohorts } = await import("../drizzle/schema");
+  const [row] = await db.select().from(cohorts).where(eq(cohorts.code, code)).limit(1);
+  return row ?? null;
+}
+
+export async function getCohortMembers(code: string) {
+  const db = await getDb();
+  if (!db) return [];
+  const { users: usersTable, cohorts } = await import("../drizzle/schema");
+  const cohortRow = await getCohortByCode(code);
+  if (!cohortRow) return [];
+  const members = await db
+    .select({
+      id: usersTable.id,
+      name: usersTable.name,
+      avatarUrl: usersTable.avatarUrl,
+      xp: usersTable.xp,
+      level: usersTable.level,
+      streakDays: usersTable.streakDays,
+      examDate: usersTable.examDate,
+      goalScore: usersTable.goalScore,
+      lastActiveAt: usersTable.lastActiveAt,
+    })
+    .from(usersTable)
+    .where(eq(usersTable.cohortCode, code));
+  return members;
+}
+
+export async function joinCohort(userId: number, code: string) {
+  const db = await getDb();
+  if (!db) throw new Error("DB not available");
+  const { users: usersTable } = await import("../drizzle/schema");
+  const cohort = await getCohortByCode(code);
+  if (!cohort) throw new Error("Cohort not found");
+  await db.update(usersTable).set({ cohortCode: code }).where(eq(usersTable.id, userId));
+  return cohort;
+}
+
+export async function leaveCohort(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("DB not available");
+  const { users: usersTable } = await import("../drizzle/schema");
+  await db.update(usersTable).set({ cohortCode: null }).where(eq(usersTable.id, userId));
+  return { ok: true };
+}
+
+export async function getMyCohort(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const { users: usersTable, cohorts } = await import("../drizzle/schema");
+  const [user] = await db.select({ cohortCode: usersTable.cohortCode }).from(usersTable).where(eq(usersTable.id, userId)).limit(1);
+  if (!user?.cohortCode) return null;
+  const [cohort] = await db.select().from(cohorts).where(eq(cohorts.code, user.cohortCode)).limit(1);
+  return cohort ?? null;
+}

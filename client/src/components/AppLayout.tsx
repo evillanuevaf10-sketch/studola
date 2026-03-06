@@ -7,7 +7,7 @@ import {
   Flame, Star, LogOut, X, ChevronDown,
   Swords, ShieldCheck, Users, Rss, Dices, HelpCircle, Sparkles,
   CalendarDays, ClipboardList, Calendar, Heart, TrendingUp, Lightbulb,
-  Moon, Sun, Zap, MoreHorizontal, Home, Menu
+  Moon, Sun, Zap, MoreHorizontal, Home, Menu, Building2
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -48,6 +48,7 @@ const MORE_ITEMS: MoreItem[] = [
   { href: "/battles",             icon: Swords,        label: "Battles",           group: "Community" },
   { href: "/groups",              icon: Users,         label: "Groups",            group: "Community" },
   { href: "/community-questions", icon: HelpCircle,    label: "Community Q&A",     group: "Community" },
+  { href: "/cohort",              icon: Building2,     label: "Cohort / School",   group: "Community" },
   { href: "/score-predictor",     icon: TrendingUp,    label: "Score Predictor",   group: "Progress" },
   { href: "/calendar",            icon: CalendarDays,  label: "Study Calendar",    group: "Progress" },
   { href: "/my-why",              icon: Heart,         label: "My Why",            group: "Progress" },

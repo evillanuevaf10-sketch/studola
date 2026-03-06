@@ -36,6 +36,38 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
+
+  // Voice upload endpoint (base64 audio → S3 URL)
+  app.post("/api/upload-voice", async (req, res) => {
+    try {
+      const { audio } = req.body as { audio: string };
+      if (!audio) { res.status(400).json({ error: "No audio" }); return; }
+      const buffer = Buffer.from(audio, "base64");
+      const { storagePut } = await import("../storage");
+      const key = `voice-answers/${Date.now()}-${Math.random().toString(36).slice(2)}.webm`;
+      const { url } = await storagePut(key, buffer, "audio/webm");
+      res.json({ url });
+    } catch (err) {
+      console.error("upload-voice error", err);
+      res.status(500).json({ error: "Upload failed" });
+    }
+  });
+
+  // Voice transcribe endpoint (S3 URL → text via Whisper)
+  app.post("/api/transcribe-voice", async (req, res) => {
+    try {
+      const { url } = req.body as { url: string };
+      if (!url) { res.status(400).json({ error: "No url" }); return; }
+      const { transcribeAudio } = await import("./voiceTranscription");
+      const result = await transcribeAudio({ audioUrl: url });
+      const text = "text" in result ? result.text : "";
+      res.json({ text });
+    } catch (err) {
+      console.error("transcribe-voice error", err);
+      res.status(500).json({ error: "Transcription failed" });
+    }
+  });
+
   // tRPC API
   app.use(
     "/api/trpc",

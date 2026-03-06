@@ -64,6 +64,8 @@ export const users = mysqlTable("users", {
   notifExamDaysThreshold: int("notifExamDaysThreshold").default(30).notNull(),
   // Streak freeze
   streakFreezes: int("streakFreezes").default(0).notNull(),
+  // Cohort / institutional mode
+  cohortCode: varchar("cohortCode", { length: 32 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -71,6 +73,17 @@ export const users = mysqlTable("users", {
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
+// ─── Cohorts ─────────────────────────────────────────────────────────────────
+export const cohorts = mysqlTable("cohorts", {
+  id: int("id").autoincrement().primaryKey(),
+  code: varchar("code", { length: 32 }).notNull().unique(),
+  name: varchar("name", { length: 128 }).notNull(),
+  institution: varchar("institution", { length: 256 }),
+  adminId: int("adminId").notNull(), // references users.id
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type Cohort = typeof cohorts.$inferSelect;
+
 // ─── User Follows ─────────────────────────────────────────────────────────────
 export const userFollows = mysqlTable("user_follows", {
   id: int("id").autoincrement().primaryKey(),

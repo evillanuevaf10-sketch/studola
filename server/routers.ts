@@ -302,6 +302,12 @@ import {
   cloneTemplateToUserPlan,
   getNextAction,
   markTourSeen,
+  createCohort,
+  getCohortByCode,
+  getCohortMembers,
+  joinCohort,
+  leaveCohort,
+  getMyCohort,
 } from "./db";
 import { storagePut } from "./storage";
 export const appRouter = router({
@@ -2985,6 +2991,51 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         }
         return { saved };
       }),
+    // Generate a mnemonic for a flashcard concept
+    generateMnemonic: protectedProcedure
+      .input(z.object({ front: z.string().min(1), back: z.string().min(1) }))
+      .mutation(async ({ input }) => {
+        const resp = await invokeLLM({
+          messages: [
+            { role: "system", content: "You are a medical memory expert. Create one short, vivid mnemonic or memory trick (max 2 sentences) to help a student remember the answer to the given flashcard. Be creative — use acronyms, rhymes, visual stories, or word associations. Output only the mnemonic, no preamble." },
+            { role: "user", content: `Concept: ${input.front}\nAnswer: ${input.back}` },
+          ],
+        });
+        const mnemonic = resp.choices?.[0]?.message?.content ?? "";
+        return { mnemonic };
+      }),
+    // Grade a voice answer against the correct flashcard back
+    gradeVoiceAnswer: protectedProcedure
+      .input(z.object({ front: z.string(), correctBack: z.string(), spokenAnswer: z.string() }))
+      .mutation(async ({ input }) => {
+        const resp = await invokeLLM({
+          messages: [
+            { role: "system", content: "You are a strict but fair medical exam grader. Compare the student's spoken answer to the correct answer and return a JSON object with: { correct: boolean, score: number (0-5), feedback: string (1 sentence) }. Be lenient on exact wording but strict on medical accuracy." },
+            { role: "user", content: `Question: ${input.front}\nCorrect Answer: ${input.correctBack}\nStudent Said: ${input.spokenAnswer}` },
+          ],
+          response_format: {
+            type: "json_schema",
+            json_schema: {
+              name: "grade_result",
+              strict: true,
+              schema: {
+                type: "object",
+                properties: {
+                  correct: { type: "boolean" },
+                  score: { type: "number" },
+                  feedback: { type: "string" },
+                },
+                required: ["correct", "score", "feedback"],
+                additionalProperties: false,
+              },
+            },
+          },
+        });
+        const rawContent = resp.choices?.[0]?.message?.content;
+        const raw = typeof rawContent === "string" ? rawContent : "{}";
+        const result = JSON.parse(raw) as { correct: boolean; score: number; feedback: string };
+        return result;
+      }),
   }),
   // ─── Notifications ──────────────────────────────────────────────────────────
   notifications: router({
@@ -3167,6 +3218,43 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
   }),
 
   // ─── Dashboard ───────────────────────────────────────────────────────────────
+  cohort: router({
+    create: protectedProcedure
+      .input(z.object({ name: z.string().min(2).max(128), institution: z.string().max(256).optional() }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return createCohort(user.id, input.name, input.institution ?? null);
+      }),
+    join: protectedProcedure
+      .input(z.object({ code: z.string().min(4).max(32) }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return joinCohort(user.id, input.code.toUpperCase());
+      }),
+    leave: protectedProcedure.mutation(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return leaveCohort(user.id);
+    }),
+    mine: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getMyCohort(user.id);
+    }),
+    members: protectedProcedure
+      .input(z.object({ code: z.string() }))
+      .query(async ({ input }) => {
+        return getCohortMembers(input.code);
+      }),
+    byCode: protectedProcedure
+      .input(z.object({ code: z.string() }))
+      .query(async ({ input }) => {
+        return getCohortByCode(input.code.toUpperCase());
+      }),
+  }),
+
   dashboard: router({
     nextAction: protectedProcedure.query(async ({ ctx }) => {
       const user = await getUserByOpenId(ctx.user.openId);
@@ -3177,6 +3265,16 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       const user = await getUserByOpenId(ctx.user.openId);
       if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
       await markTourSeen(user.id);
+      return { ok: true };
+    }),
+    resetTourSeen: protectedProcedure.mutation(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const { users: usersTable } = await import("../drizzle/schema");
+      const { eq: eqFn } = await import("drizzle-orm");
+      const dbClient = await (await import("./db")).getDb();
+      if (!dbClient) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      await dbClient.update(usersTable).set({ tourSeen: false }).where(eqFn(usersTable.id, user.id));
       return { ok: true };
     }),
   }),

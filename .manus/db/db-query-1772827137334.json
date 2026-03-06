@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE `cohorts` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`code` varchar(32) NOT NULL,\n\t`name` varchar(128) NOT NULL,\n\t`institution` varchar(256),\n\t`adminId` int NOT NULL,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `cohorts_id` PRIMARY KEY(`id`),\n\tCONSTRAINT `cohorts_code_unique` UNIQUE(`code`)\n);\nALTER TABLE `users` ADD `cohortCode` varchar(32);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute CREATE TABLE `cohorts` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`code` varchar(32) NOT NULL,\n\t`name` varchar(128) NOT NULL,\n\t`institution` varchar(256),\n\t`adminId` int NOT NULL,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `cohorts_id` PRIMARY KEY(`id`),\n\tCONSTRAINT `cohorts_code_unique` UNIQUE(`code`)\n);\nALTER TABLE `users` ADD `cohortCode` varchar(32);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 457
+}

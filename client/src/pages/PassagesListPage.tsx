@@ -39,14 +39,18 @@ export default function PassagesListPage() {
   return (
     <AppLayout>
       <div className="container py-8 max-w-3xl mx-auto">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate(basePath)}
-          className="mb-6 text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" /> Back to Topic
-        </Button>
+        {/* Breadcrumb */}
+        <nav className="mb-5 flex items-center gap-1.5 text-sm text-muted-foreground flex-wrap">
+          <button onClick={() => navigate("/dashboard")} className="hover:text-foreground transition-colors font-medium">Dashboard</button>
+          <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
+          <button onClick={() => navigate(`/exam/${params.examSlug}`)} className="hover:text-foreground transition-colors font-medium">{params.examSlug.toUpperCase()}</button>
+          <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
+          <button onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}`)} className="hover:text-foreground transition-colors font-medium">{params.subjectSlug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}</button>
+          <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
+          <button onClick={() => navigate(basePath)} className="hover:text-foreground transition-colors font-medium">{topicData?.name ?? "Topic"}</button>
+          <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
+          <span className="text-foreground font-semibold">Passages</span>
+        </nav>
 
         {isLoading ? (
           <div className="space-y-4">

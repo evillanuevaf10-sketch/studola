@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, BookOpen, Brain, CheckCircle, Star, BarChart2, FileText, Lock, Trophy, Sparkles } from "lucide-react";
+import { ArrowLeft, BookOpen, Brain, CheckCircle, Star, BarChart2, FileText, Lock, Trophy, Sparkles, ChevronRight, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -30,13 +30,47 @@ export default function TopicPage() {
 
   const basePath = `/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}`;
 
+  // Swipe navigation: get sibling topics for prev/next
+  const { data: allTopics } = trpc.topics.bySubject.useQuery({ subjectSlug: params.subjectSlug, examSlug: params.examSlug }, { staleTime: 10 * 60 * 1000 });
+  const topicIndex = allTopics?.findIndex((t) => t.id === topicId) ?? -1;
+  const prevTopic = topicIndex > 0 ? allTopics![topicIndex - 1] : null;
+  const nextTopic = allTopics && topicIndex >= 0 && topicIndex < allTopics.length - 1 ? allTopics[topicIndex + 1] : null;
+
   usePageTitle("Topic");
   return (
     <AppLayout>
       <div className="container py-8">
-        <Button variant="ghost" size="sm" onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}`)} className="mb-6 text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="w-4 h-4 mr-2" /> Back to Subject
-        </Button>
+        {/* Breadcrumb */}
+        <nav className="mb-5 flex items-center gap-1.5 text-sm text-muted-foreground flex-wrap">
+          <button onClick={() => navigate("/dashboard")} className="hover:text-foreground transition-colors font-medium">Dashboard</button>
+          <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
+          <button onClick={() => navigate(`/exam/${params.examSlug}`)} className="hover:text-foreground transition-colors font-medium">{params.examSlug.toUpperCase()}</button>
+          <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
+          <button onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}`)} className="hover:text-foreground transition-colors font-medium">{params.subjectSlug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}</button>
+          <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
+          <span className="text-foreground font-semibold">{topic?.name ?? "Topic"}</span>
+        </nav>
+
+        {/* Prev / Next topic navigation */}
+        {allTopics && allTopics.length > 1 && (
+          <div className="flex items-center justify-between mb-4">
+            <button
+              onClick={() => prevTopic && navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${prevTopic.id}`)}
+              disabled={!prevTopic}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-slate-100 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              <ChevronLeft className="w-4 h-4" /> {prevTopic?.name ?? "Previous"}
+            </button>
+            <span className="text-xs text-muted-foreground">{topicIndex + 1} of {allTopics.length}</span>
+            <button
+              onClick={() => nextTopic && navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${nextTopic.id}`)}
+              disabled={!nextTopic}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-slate-100 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              {nextTopic?.name ?? "Next"} <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
 
         {isLoading ? (
           <div className="space-y-4">

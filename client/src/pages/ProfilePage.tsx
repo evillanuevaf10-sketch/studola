@@ -1,7 +1,8 @@
 import AppLayout from "@/components/AppLayout";
+import SpotlightTour from "@/components/SpotlightTour";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Flame, Star, Trophy, Zap, CheckCircle, Lock, AlertTriangle, Target, Swords, FileText, ExternalLink, Pencil, X, Check, ShoppingBag, Gift, Copy, Users, Snowflake, BrainCircuit, Bell, ChevronDown, ChevronUp } from "lucide-react";
+import { Flame, Star, Trophy, Zap, CheckCircle, Lock, AlertTriangle, Target, Swords, FileText, ExternalLink, Pencil, X, Check, ShoppingBag, Gift, Copy, Users, Snowflake, BrainCircuit, Bell, ChevronDown, ChevronUp, RotateCcw } from "lucide-react";
 import { RadarChart, PolarGrid, PolarAngleAxis, Radar, ResponsiveContainer, Tooltip } from "recharts";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -61,6 +62,13 @@ export default function ProfilePage() {
       toast.error("Notification permission denied");
     }
   };
+  const [showTour, setShowTour] = useState(false);
+  const resetTourSeen = trpc.dashboard.resetTourSeen.useMutation();
+  const handleReplayTour = () => {
+    resetTourSeen.mutate();
+    setShowTour(true);
+  };
+
   const updateEmailOptIn = trpc.emailPrefs.update.useMutation({
     onSuccess: () => { toast.success("Email preference saved!"); utils.emailPrefs.get.invalidate(); },
     onError: () => toast.error("Failed to save preference"),
@@ -733,6 +741,27 @@ export default function ProfilePage() {
               Clear exam date
             </button>
           )}
+        </div>
+
+        {/* Replay Tour */}
+        <div className="bg-white rounded-2xl border border-border shadow-sm p-4 mb-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-teal-100 flex items-center justify-center flex-shrink-0">
+                <RotateCcw className="w-4 h-4 text-teal-600" />
+              </div>
+              <div>
+                <p className="font-bold text-sm text-foreground">Replay App Tour</p>
+                <p className="text-xs text-muted-foreground">Re-run the 5-stop spotlight tour to revisit key features</p>
+              </div>
+            </div>
+            <button
+              onClick={handleReplayTour}
+              className="text-xs font-semibold text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-1.5 rounded-lg transition-colors flex-shrink-0"
+            >
+              Replay Tour
+            </button>
+          </div>
         </div>
 
         {/* Email Notification Preferences */}
