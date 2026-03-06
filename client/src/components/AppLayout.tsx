@@ -34,6 +34,7 @@ const studyGroup: NavGroup = {
     { href: "/exam/mcat", icon: BookOpen, label: "Flashcards & Quizzes", badge: true },
     { href: "/practice-exams", icon: ClipboardList, label: "Practice Exams" },
     { href: "/study-plan", icon: Calendar, label: "Study Plan" },
+    { href: "/plan-templates", icon: ClipboardList, label: "Plan Templates" },
     { href: "/spin", icon: Dices, label: "Spin & Study" },
     { href: "/chat", icon: MessageSquare, label: "AI Tutor" },
     { href: "/daily-challenge", icon: CalendarDays, label: "Daily Challenge" },

@@ -239,6 +239,13 @@
       "when": 1772814985785,
       "tag": "0033_gifted_moonstone",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "5",
+      "when": 1772818487699,
+      "tag": "0034_brown_tyrannus",
+      "breakpoints": true
     }
   ]
 }

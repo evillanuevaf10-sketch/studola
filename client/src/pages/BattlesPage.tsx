@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Swords, Trophy, Clock, Zap, Copy, Users, ChevronRight, ArrowLeft, CheckCircle, XCircle, Timer, Share2 } from "lucide-react";
+import { Swords, Trophy, Clock, Zap, Copy, Users, ChevronRight, ArrowLeft, CheckCircle, XCircle, Timer, Share2, Shield, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
@@ -32,6 +32,8 @@ export default function BattlesPage() {
   // Data fetching
   const { data: allExams } = trpc.exams.list.useQuery(undefined, { staleTime: 10 * 60 * 1000 });
   const { data: myBattles, refetch: refetchMyBattles } = trpc.battles.myBattles.useQuery();
+  const { data: bossBattleHistory } = trpc.bossBattleHistory.mine.useQuery();
+  const [showBossHistory, setShowBossHistory] = useState(false);
   const { data: openBattles, refetch: refetchOpen } = trpc.battles.openBattles.useQuery();
   const { data: battleState, refetch: refetchBattle } = trpc.battles.get.useQuery(
     { battleId: battleId ?? 0 },
@@ -378,6 +380,43 @@ export default function BattlesPage() {
             </div>
           )}
 
+          {/* Boss Battle History */}
+          {bossBattleHistory && bossBattleHistory.length > 0 && (
+            <div>
+              <button
+                className="flex items-center gap-2 w-full text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3 hover:text-foreground transition-colors"
+                onClick={() => setShowBossHistory(v => !v)}
+              >
+                <Shield className="w-4 h-4 text-amber-400" />
+                Boss Battle History ({bossBattleHistory.length})
+                {showBossHistory ? <ChevronUp className="w-3.5 h-3.5 ml-auto" /> : <ChevronDown className="w-3.5 h-3.5 ml-auto" />}
+              </button>
+              {showBossHistory && (
+                <div className="space-y-2">
+                  {bossBattleHistory.map((b) => (
+                    <div key={b.id} className="flex items-center gap-3 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
+                      <div className={cn(
+                        "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0",
+                        b.passed ? "bg-amber-500/20 text-amber-400" : "bg-red-500/20 text-red-400"
+                      )}>
+                        {b.passed ? "✓" : "✗"}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-sm text-foreground truncate">{b.subjectName}</p>
+                        <p className="text-xs text-muted-foreground">{new Date(b.completedAt).toLocaleDateString()}</p>
+                      </div>
+                      <div className="text-right flex-shrink-0">
+                        <p className="text-sm font-bold text-foreground">{Math.round(b.score)}%</p>
+                        <p className={cn("text-xs font-medium", b.xpEarned > 0 ? "text-amber-400" : "text-muted-foreground")}>
+                          {b.xpEarned > 0 ? `+${b.xpEarned} XP` : "No XP"}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           {(!myBattles || myBattles.length === 0) && (!openBattles || openBattles.length === 0) && (
             <div className="text-center py-12 text-muted-foreground">
               <Swords className="w-12 h-12 mx-auto mb-3 opacity-20" />

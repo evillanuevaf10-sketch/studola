@@ -283,6 +283,23 @@ import {
   checkExamAlert,
   markExamAlertSent,
   getCalendarEvents,
+  getRestDaysForMonth,
+  getStudySessionsForMonth,
+  getUserBossBattleHistory,
+  getHardestPassages,
+  getUserSpinWheelHistory,
+  getUserFeynmanHistory,
+  getUserSubjectRadar,
+  updateNotifPrefs,
+  addStreakFreeze,
+  useStreakFreeze,
+  getPublishedTemplates,
+  getAllTemplates,
+  getTemplateWithTasks,
+  createTemplate,
+  publishTemplate,
+  addTemplateTask,
+  cloneTemplateToUserPlan,
 } from "./db";
 import { storagePut } from "./storage";
 export const appRouter = router({
@@ -2890,6 +2907,150 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const user = await getUserByOpenId(ctx.user.openId);
         if (!user) return { events: [], examDate: null, srsCountByDate: {} };
         return getCalendarEvents(user.id, input.year, input.month);
+      }),
+    restDays: protectedProcedure
+      .input(z.object({ year: z.number().int(), month: z.number().int() }))
+      .query(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) return [];
+        return getRestDaysForMonth(user.id, input.year, input.month);
+      }),
+    studySessions: protectedProcedure
+      .input(z.object({ year: z.number().int(), month: z.number().int() }))
+      .query(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) return [];
+        return getStudySessionsForMonth(user.id, input.year, input.month);
+      }),
+  }),
+  // ─── Boss Battle History ──────────────────────────────────────────────────
+  bossBattleHistory: router({
+    mine: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return [];
+      return getUserBossBattleHistory(user.id);
+    }),
+  }),
+  // ─── Passage Leaderboard ─────────────────────────────────────────────────
+  passageLeaderboard: router({
+    hardest: publicProcedure.query(() => getHardestPassages()),
+  }),
+  // ─── Spin Wheel History ───────────────────────────────────────────────────
+  spinHistory: router({
+    mine: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return [];
+      return getUserSpinWheelHistory(user.id);
+    }),
+  }),
+  // ─── Feynman Profile History ──────────────────────────────────────────────
+  feynmanHistory: router({
+    mine: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return [];
+      return getUserFeynmanHistory(user.id);
+    }),
+  }),
+  // ─── Topic Weakness Radar ─────────────────────────────────────────────────
+  radar: router({
+    subjects: protectedProcedure
+      .input(z.object({ examSlug: z.string() }))
+      .query(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) return [];
+        return getUserSubjectRadar(user.id, input.examSlug);
+      }),
+  }),
+  // ─── Notification Preferences ─────────────────────────────────────────────
+  notifPrefs: router({
+    update: protectedProcedure
+      .input(z.object({
+        notifSrsEnabled: z.boolean().optional(),
+        notifExamEnabled: z.boolean().optional(),
+        notifSrsThreshold: z.number().int().min(1).max(100).optional(),
+        notifExamDaysThreshold: z.number().int().min(1).max(365).optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) throw new Error("Not found");
+        await updateNotifPrefs(user.id, input);
+        return { success: true };
+      }),
+    get: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return null;
+      return {
+        notifSrsEnabled: user.notifSrsEnabled ?? true,
+        notifExamEnabled: user.notifExamEnabled ?? true,
+        notifSrsThreshold: user.notifSrsThreshold ?? 10,
+        notifExamDaysThreshold: user.notifExamDaysThreshold ?? 30,
+      };
+    }),
+  }),
+  // ─── Streak Freeze ────────────────────────────────────────────────────────
+  streakFreeze: router({
+    use: protectedProcedure.mutation(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) throw new Error("Not found");
+      const used = await useStreakFreeze(user.id);
+      return { success: used, remaining: (user.streakFreezes ?? 0) - (used ? 1 : 0) };
+    }),
+    status: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return { freezes: 0 };
+      return { freezes: user.streakFreezes ?? 0 };
+    }),
+  }),
+  // ─── Study Plan Templates ─────────────────────────────────────────────────
+  planTemplates: router({
+    list: publicProcedure.query(() => getPublishedTemplates()),
+    listAll: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user || user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+      return getAllTemplates();
+    }),
+    get: publicProcedure
+      .input(z.object({ id: z.number().int() }))
+      .query(({ input }) => getTemplateWithTasks(input.id)),
+    create: protectedProcedure
+      .input(z.object({ name: z.string().min(1).max(128), description: z.string().optional(), durationWeeks: z.number().int().min(1).max(52) }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user || user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        return createTemplate(user.id, input);
+      }),
+    publish: protectedProcedure
+      .input(z.object({ id: z.number().int(), publish: z.boolean() }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user || user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        await publishTemplate(input.id, input.publish);
+        return { success: true };
+      }),
+    addTask: protectedProcedure
+      .input(z.object({
+        templateId: z.number().int(),
+        dayOffset: z.number().int().min(0),
+        taskType: z.enum(["quiz","flashcards","practice_exam","passages","review","feynman","rest"]),
+        contentLabel: z.string().min(1).max(128),
+        topicId: z.number().int().optional(),
+        subjectId: z.number().int().optional(),
+        sortOrder: z.number().int().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user || user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        await addTemplateTask(input.templateId, input);
+        return { success: true };
+      }),
+    clone: protectedProcedure
+      .input(z.object({ templateId: z.number().int(), startDate: z.string() }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const planId = await cloneTemplateToUserPlan(user.id, input.templateId, input.startDate);
+        if (!planId) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to clone template" });
+        return { planId };
       }),
   }),
 });

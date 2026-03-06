@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { Heart, Zap, Brain, Coffee, CheckCircle2, Moon } from "lucide-react";
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
 const EMOJI_SCALE = ["😴", "😔", "😐", "🙂", "🤩"];
 const ANXIETY_SCALE = ["😌", "🙂", "😐", "😰", "😱"];
@@ -121,22 +122,40 @@ export default function MentalHealthWidget() {
           )}
         </div>
 
-        {/* 7-day mood trend */}
-        {recentCheckins && recentCheckins.length > 0 && (
-          <div className="mt-3 flex gap-1">
-            {recentCheckins.slice(0, 7).reverse().map((c: any, i: number) => {
-              const mood = Math.round((c.energy + c.motivation) / 2);
-              const colors = ["bg-red-400", "bg-orange-400", "bg-amber-400", "bg-teal-400", "bg-green-400"];
-              return (
-                <div
-                  key={i}
-                  className={`flex-1 h-1.5 rounded-full ${colors[mood - 1] ?? "bg-muted"}`}
-                  title={`Energy: ${c.energy}, Motivation: ${c.motivation}`}
-                />
-              );
-            })}
-          </div>
-        )}
+        {/* 7-day mood trend chart */}
+        {recentCheckins && recentCheckins.length > 0 && (() => {
+          const chartData = [...recentCheckins].reverse().slice(0, 7).map((c: any) => ({
+            day: new Date(c.createdAt).toLocaleDateString(undefined, { weekday: "short" }),
+            Energy: c.energy,
+            Motivation: c.motivation,
+            Anxiety: c.anxiety,
+          }));
+          return (
+            <div className="mt-3" onClick={e => e.stopPropagation()}>
+              <ResponsiveContainer width="100%" height={68}>
+                <LineChart data={chartData} margin={{ top: 4, right: 4, left: -28, bottom: 0 }}>
+                  <XAxis dataKey="day" tick={{ fontSize: 9, fill: "#94a3b8" }} tickLine={false} axisLine={false} />
+                  <YAxis domain={[1, 5]} ticks={[1, 3, 5]} tick={{ fontSize: 9, fill: "#94a3b8" }} tickLine={false} axisLine={false} />
+                  <Tooltip
+                    contentStyle={{ fontSize: 11, background: "#1e293b", border: "none", borderRadius: 8, color: "#e2e8f0" }}
+                    itemStyle={{ color: "#e2e8f0" }}
+                    labelStyle={{ color: "#94a3b8", marginBottom: 2 }}
+                  />
+                  <Line type="monotone" dataKey="Energy" stroke="#f59e0b" strokeWidth={1.5} dot={false} />
+                  <Line type="monotone" dataKey="Motivation" stroke="#a78bfa" strokeWidth={1.5} dot={false} />
+                  <Line type="monotone" dataKey="Anxiety" stroke="#60a5fa" strokeWidth={1.5} dot={false} strokeDasharray="3 2" />
+                </LineChart>
+              </ResponsiveContainer>
+              <div className="flex gap-3 mt-0.5 justify-center">
+                {([["#f59e0b","Energy"],["#a78bfa","Motivation"],["#60a5fa","Anxiety"]] as [string,string][]).map(([color, label]) => (
+                  <span key={label} className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                    <span className="inline-block w-3 h-0.5 rounded" style={{ background: color }} />{label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       <Dialog open={showModal} onOpenChange={setShowModal}>

@@ -1,7 +1,8 @@
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Flame, Star, Trophy, Zap, CheckCircle, Lock, AlertTriangle, Target, Swords, FileText, ExternalLink, Pencil, X, Check, ShoppingBag, Gift, Copy, Users } from "lucide-react";
+import { Flame, Star, Trophy, Zap, CheckCircle, Lock, AlertTriangle, Target, Swords, FileText, ExternalLink, Pencil, X, Check, ShoppingBag, Gift, Copy, Users, Snowflake, BrainCircuit, Bell, ChevronDown, ChevronUp } from "lucide-react";
+import { RadarChart, PolarGrid, PolarAngleAxis, Radar, ResponsiveContainer, Tooltip } from "recharts";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useState } from "react";
@@ -184,6 +185,24 @@ export default function ProfilePage() {
     navigator.clipboard.writeText(`${window.location.origin}?ref=${(referralStats as any).code}`);
     toast.success("Referral link copied!");
   };
+
+  // New feature queries
+  const { data: exams } = trpc.exams.list.useQuery(undefined, { staleTime: 10 * 60 * 1000 });
+  const primaryExamSlug = exams?.[0]?.slug ?? "";
+  const { data: radarData } = trpc.radar.subjects.useQuery(
+    { examSlug: primaryExamSlug },
+    { enabled: !!primaryExamSlug }
+  );
+  const { data: notifPrefs } = trpc.notifPrefs.get.useQuery();
+  const updateNotifPrefs = trpc.notifPrefs.update.useMutation({
+    onSuccess: () => { toast.success("Notification preferences saved!"); utils.notifPrefs.get.invalidate(); },
+    onError: () => toast.error("Failed to save preferences"),
+  });
+  const { data: freezeStatus } = trpc.streakFreeze.status.useQuery();
+  const { data: feynmanHistory } = trpc.feynmanHistory.mine.useQuery();
+  const [showFeynmanHistory, setShowFeynmanHistory] = useState(false);
+  const [srsThreshold, setSrsThreshold] = useState<number | null>(null);
+  const [examDaysThreshold, setExamDaysThreshold] = useState<number | null>(null);
 
   const earnedBadgeIds = new Set(myBadges?.map((b) => b.badge.id) || []);
   const weeklyXp = stats?.weeklyXp ?? 0;
@@ -1116,6 +1135,164 @@ export default function ProfilePage() {
           )}
         </div>
 
+        {/* Topic Weakness Radar Chart */}
+        {radarData && radarData.length > 0 && (
+          <div className="mb-6 bg-white border border-border rounded-2xl p-6 shadow-sm">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center">
+                <BrainCircuit className="w-5 h-5 text-teal-600" />
+              </div>
+              <div>
+                <h2 className="text-lg font-display font-bold text-foreground">Subject Mastery Radar</h2>
+                <p className="text-xs text-muted-foreground">% of topics passed per subject — {exams?.[0]?.name ?? ""}</p>
+              </div>
+            </div>
+            <ResponsiveContainer width="100%" height={280}>
+              <RadarChart data={radarData.map(s => ({ subject: s.subjectName.length > 14 ? s.subjectName.slice(0, 12) + "…" : s.subjectName, mastery: s.masteryPct }))}>
+                <PolarGrid stroke="hsl(var(--border))" />
+                <PolarAngleAxis dataKey="subject" tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
+                <Radar name="Mastery" dataKey="mastery" stroke="#14b8a6" fill="#14b8a6" fillOpacity={0.25} strokeWidth={2} />
+                <Tooltip formatter={(v: number) => [`${v}%`, "Mastery"]} />
+              </RadarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+        {/* Feynman History */}
+        {feynmanHistory && feynmanHistory.length > 0 && (
+          <div className="mb-6 bg-white border border-border rounded-2xl p-6 shadow-sm">
+            <button
+              className="flex items-center gap-3 w-full mb-3"
+              onClick={() => setShowFeynmanHistory(v => !v)}
+            >
+              <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center flex-shrink-0">
+                <span className="text-xl">🧠</span>
+              </div>
+              <div className="flex-1 text-left">
+                <h2 className="text-lg font-display font-bold text-foreground">Feynman Attempts</h2>
+                <p className="text-xs text-muted-foreground">{feynmanHistory.length} explanation{feynmanHistory.length !== 1 ? "s" : ""} recorded</p>
+              </div>
+              {showFeynmanHistory ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+            </button>
+            {showFeynmanHistory && (
+              <div className="space-y-2 mt-2">
+                {feynmanHistory.map((f) => {
+                  const score = f.aiScore ?? 0;
+                  return (
+                  <div key={f.id} className="flex items-center gap-3 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-sm text-foreground truncate">{f.topicName}</p>
+                      <p className="text-xs text-muted-foreground">{new Date(f.createdAt).toLocaleDateString()}</p>
+                    </div>
+                    <div className={cn(
+                      "text-sm font-bold px-2 py-1 rounded-lg",
+                      score >= 85 ? "bg-green-100 text-green-700" : score >= 60 ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700"
+                    )}>{score}/100</div>
+                  </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+        {/* SRS & Exam Notification Preferences */}
+        <div className="mb-6 bg-white border border-border rounded-2xl p-6 shadow-sm">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center">
+              <Bell className="w-5 h-5 text-indigo-600" />
+            </div>
+            <div>
+              <h2 className="text-lg font-display font-bold text-foreground">Study Alert Preferences</h2>
+              <p className="text-xs text-muted-foreground">Control when the app reminds you to review or study</p>
+            </div>
+          </div>
+          <div className="space-y-4">
+            {/* SRS toggle + threshold */}
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="font-semibold text-sm text-foreground">SRS Due-Card Alert</p>
+                <p className="text-xs text-muted-foreground">Notify when ≥ {notifPrefs?.notifSrsThreshold ?? 10} cards are due</p>
+              </div>
+              <button
+                onClick={() => updateNotifPrefs.mutate({ notifSrsEnabled: !(notifPrefs?.notifSrsEnabled ?? true) })}
+                disabled={updateNotifPrefs.isPending}
+                className={cn(
+                  "relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none flex-shrink-0",
+                  (notifPrefs?.notifSrsEnabled ?? true) ? "bg-teal-500" : "bg-slate-200"
+                )}
+              >
+                <span className={cn("inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform", (notifPrefs?.notifSrsEnabled ?? true) ? "translate-x-6" : "translate-x-1")} />
+              </button>
+            </div>
+            {(notifPrefs?.notifSrsEnabled ?? true) && (
+              <div className="flex items-center gap-3">
+                <label className="text-xs text-muted-foreground flex-shrink-0">Alert when ≥</label>
+                <input
+                  type="number" min={1} max={100}
+                  defaultValue={notifPrefs?.notifSrsThreshold ?? 10}
+                  onChange={e => setSrsThreshold(Number(e.target.value))}
+                  className="w-20 border border-border rounded-lg px-2 py-1 text-sm text-foreground bg-background"
+                />
+                <label className="text-xs text-muted-foreground">cards due</label>
+                <button
+                  onClick={() => { if (srsThreshold !== null) updateNotifPrefs.mutate({ notifSrsThreshold: srsThreshold }); }}
+                  className="text-xs text-teal-600 font-semibold hover:underline"
+                >Save</button>
+              </div>
+            )}
+            {/* Exam countdown toggle + threshold */}
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="font-semibold text-sm text-foreground">Exam Countdown Alert</p>
+                <p className="text-xs text-muted-foreground">Notify when ≤ {notifPrefs?.notifExamDaysThreshold ?? 30} days to exam</p>
+              </div>
+              <button
+                onClick={() => updateNotifPrefs.mutate({ notifExamEnabled: !(notifPrefs?.notifExamEnabled ?? true) })}
+                disabled={updateNotifPrefs.isPending}
+                className={cn(
+                  "relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none flex-shrink-0",
+                  (notifPrefs?.notifExamEnabled ?? true) ? "bg-teal-500" : "bg-slate-200"
+                )}
+              >
+                <span className={cn("inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform", (notifPrefs?.notifExamEnabled ?? true) ? "translate-x-6" : "translate-x-1")} />
+              </button>
+            </div>
+            {(notifPrefs?.notifExamEnabled ?? true) && (
+              <div className="flex items-center gap-3">
+                <label className="text-xs text-muted-foreground flex-shrink-0">Alert when ≤</label>
+                <input
+                  type="number" min={1} max={365}
+                  defaultValue={notifPrefs?.notifExamDaysThreshold ?? 30}
+                  onChange={e => setExamDaysThreshold(Number(e.target.value))}
+                  className="w-20 border border-border rounded-lg px-2 py-1 text-sm text-foreground bg-background"
+                />
+                <label className="text-xs text-muted-foreground">days to exam</label>
+                <button
+                  onClick={() => { if (examDaysThreshold !== null) updateNotifPrefs.mutate({ notifExamDaysThreshold: examDaysThreshold }); }}
+                  className="text-xs text-teal-600 font-semibold hover:underline"
+                >Save</button>
+              </div>
+            )}
+          </div>
+        </div>
+        {/* Streak Freeze */}
+        <div className="mb-6 bg-white border border-border rounded-2xl p-6 shadow-sm">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
+              <Snowflake className="w-5 h-5 text-blue-500" />
+            </div>
+            <div className="flex-1">
+              <h2 className="text-lg font-display font-bold text-foreground">Streak Freezes</h2>
+              <p className="text-xs text-muted-foreground">Protect your streak when you miss a day — purchase from the XP Shop</p>
+            </div>
+            <div className="text-right">
+              <p className="text-2xl font-black text-blue-500">{freezeStatus?.freezes ?? 0}</p>
+              <p className="text-xs text-muted-foreground">available</p>
+            </div>
+          </div>
+          {(freezeStatus?.freezes ?? 0) === 0 && (
+            <p className="text-xs text-muted-foreground mt-2 italic">Buy a Streak Freeze in the XP Shop above to protect your streak.</p>
+          )}
+        </div>
       </div>
     </AppLayout>
   );

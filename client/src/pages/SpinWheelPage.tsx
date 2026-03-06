@@ -4,7 +4,7 @@ import AppLayout from "@/components/AppLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Zap, CheckCircle, XCircle, Trophy, RotateCcw } from "lucide-react";
+import { Zap, CheckCircle, XCircle, Trophy, RotateCcw, History, ChevronDown, ChevronUp } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -28,6 +28,8 @@ export default function SpinWheelPage() {
   const spinRef = useRef<HTMLDivElement>(null);
 
   const { data: status, refetch: refetchStatus } = trpc.spinWheel.status.useQuery(undefined, { staleTime: 0 });
+  const { data: spinHistory } = trpc.spinHistory.mine.useQuery();
+  const [showHistory, setShowHistory] = useState(false);
   const getQs = trpc.spinWheel.getQuestions.useQuery(
     { topicId: selectedTopic?.id ?? 0 },
     { enabled: false }
@@ -272,6 +274,38 @@ export default function SpinWheelPage() {
               <RotateCcw className="w-4 h-4 mr-2" />
               Back (spin again tomorrow)
             </Button>
+          </div>
+        )}
+        {/* Spin History */}
+        {spinHistory && spinHistory.length > 0 && (
+          <div className="mt-8">
+            <button
+              className="flex items-center gap-2 w-full text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3 hover:text-foreground transition-colors"
+              onClick={() => setShowHistory(v => !v)}
+            >
+              <History className="w-4 h-4 text-purple-400" />
+              Spin History ({spinHistory.length})
+              {showHistory ? <ChevronUp className="w-3.5 h-3.5 ml-auto" /> : <ChevronDown className="w-3.5 h-3.5 ml-auto" />}
+            </button>
+            {showHistory && (
+              <div className="space-y-2">
+                {spinHistory.map((s: { id: number; topicName: string; completedAt: Date; score: number; total: number; xpEarned: number }) => (
+                  <div key={s.id} className="flex items-center gap-3 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
+                    <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
+                      <Zap className="w-4 h-4 text-purple-600" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-sm text-foreground truncate">{s.topicName}</p>
+                      <p className="text-xs text-muted-foreground">{new Date(s.completedAt).toLocaleDateString()}</p>
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <p className="text-sm font-bold text-foreground">{s.score}/{s.total}</p>
+                      <p className="text-xs text-amber-500 font-medium">+{s.xpEarned} XP</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>

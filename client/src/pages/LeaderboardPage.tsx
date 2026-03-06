@@ -7,7 +7,7 @@ import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
-type Tab = "weekly" | "alltime" | "friends" | "groups" | "feynman";
+type Tab = "weekly" | "alltime" | "friends" | "groups" | "feynman" | "passages";
 
 function getTier(xp: number): { name: string; color: string; bg: string; border: string } {
   if (xp >= 5000) return { name: "Diamond", color: "text-cyan-500", bg: "bg-cyan-50", border: "border-cyan-300" };
@@ -33,6 +33,7 @@ export default function LeaderboardPage() {
 
   const { data: allTime, isLoading: loadingAll } = trpc.gamification.leaderboard.useQuery(undefined, { staleTime: 0 });
   const { data: feynmanLb, isLoading: loadingFeynman } = trpc.gamification.feynmanLeaderboard.useQuery(undefined, { enabled: tab === "feynman" });
+  const { data: hardestPassages, isLoading: loadingPassages } = trpc.passageLeaderboard.hardest.useQuery(undefined, { enabled: tab === "passages" });
   const { data: groupsLb, isLoading: loadingGroups } = trpc.groupsLeaderboard.list.useQuery(
     undefined,
     { enabled: tab === "groups" }
@@ -219,7 +220,16 @@ export default function LeaderboardPage() {
             )}
           >
             <span className="inline mr-1 text-base leading-none">🧠</span>
-            Feynman
+            🧠 Feynman
+          </button>
+          <button
+            onClick={() => setTab("passages")}
+            className={cn(
+              "px-3 py-1.5 rounded-lg text-sm font-medium transition-all",
+              tab === "passages" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            📖 Passages
           </button>
         </div>
         )}
@@ -415,6 +425,48 @@ export default function LeaderboardPage() {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+        {/* Passage Difficulty Leaderboard Tab */}
+        {!isSearching && tab === "passages" && (
+          <div className="space-y-3">
+            <p className="text-xs text-muted-foreground text-center mb-4">Passages ranked hardest by community difficulty ratings</p>
+            {loadingPassages ? (
+              <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" /></div>
+            ) : (!hardestPassages || hardestPassages.length === 0) ? (
+              <div className="text-center py-16 text-muted-foreground bg-white border border-dashed border-border rounded-2xl">
+                <span className="text-5xl block mb-3">📖</span>
+                <p className="font-semibold text-foreground mb-1">No passage ratings yet</p>
+                <p className="text-sm">Rate passages after completing them to build this leaderboard.</p>
+              </div>
+            ) : hardestPassages.map((p, idx) => {
+              const total = Number(p.totalRatings);
+              const hardPct = total > 0 ? Math.round((Number(p.hardCount) / total) * 100) : 0;
+              return (
+                <div key={p.passageId} className="flex items-center gap-3 p-4 rounded-2xl border bg-white border-border">
+                  <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black flex-shrink-0",
+                    idx === 0 ? "bg-red-500 text-white" : idx === 1 ? "bg-orange-500 text-white" : idx === 2 ? "bg-amber-500 text-white" : "bg-slate-100 text-muted-foreground"
+                  )}>{idx + 1}</div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-bold text-sm text-foreground">Passage #{p.passageId}</p>
+                    <p className="text-xs text-muted-foreground">{p.topicName} · {total} rating{total !== 1 ? "s" : ""}</p>
+                    <div className="mt-1.5 flex gap-1 items-center">
+                      <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
+                        <div className="h-full bg-red-400 rounded-full" style={{ width: `${hardPct}%` }} />
+                      </div>
+                      <span className="text-[10px] text-red-400 font-semibold flex-shrink-0">{hardPct}% hard</span>
+                    </div>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <div className="flex gap-1 text-[10px] font-medium">
+                      <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-600">{p.hardCount}H</span>
+                      <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-600">{p.mediumCount}M</span>
+                      <span className="px-1.5 py-0.5 rounded bg-green-100 text-green-600">{p.easyCount}E</span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
         {/* Feynman Leaderboard Tab */}

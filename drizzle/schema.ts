@@ -56,6 +56,13 @@ export const users = mysqlTable("users", {
   // Notification tracking
   srsNotifSentAt: timestamp("srsNotifSentAt"),
   examAlertSentAt: timestamp("examAlertSentAt"),
+  // Notification preferences
+  notifSrsEnabled: boolean("notifSrsEnabled").default(true).notNull(),
+  notifExamEnabled: boolean("notifExamEnabled").default(true).notNull(),
+  notifSrsThreshold: int("notifSrsThreshold").default(10).notNull(),
+  notifExamDaysThreshold: int("notifExamDaysThreshold").default(30).notNull(),
+  // Streak freeze
+  streakFreezes: int("streakFreezes").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -782,7 +789,7 @@ export const xpShopItems = mysqlTable("xp_shop_items", {
   id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 64 }).notNull(),
   description: text("description"),
-  itemType: mysqlEnum("itemType", ["profile_theme", "avatar_frame", "badge_frame"]).notNull(),
+  itemType: mysqlEnum("itemType", ["profile_theme", "avatar_frame", "badge_frame", "streak_freeze"]).notNull(),
   cost: int("cost").notNull(),
   value: varchar("value", { length: 128 }).notNull(), // CSS class name or theme key
   previewColor: varchar("previewColor", { length: 32 }),
@@ -870,3 +877,28 @@ export const feynmanAttempts = mysqlTable("feynman_attempts", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 export type FeynmanAttempt = typeof feynmanAttempts.$inferSelect;
+
+// ─── Study Plan Templates ─────────────────────────────────────────────────────
+export const studyPlanTemplates = mysqlTable("study_plan_templates", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 128 }).notNull(),
+  description: text("description"),
+  durationWeeks: int("durationWeeks").notNull(),
+  createdBy: int("createdBy").notNull(), // admin userId
+  isPublished: boolean("isPublished").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type StudyPlanTemplate = typeof studyPlanTemplates.$inferSelect;
+
+export const studyPlanTemplateTasks = mysqlTable("study_plan_template_tasks", {
+  id: int("id").autoincrement().primaryKey(),
+  templateId: int("templateId").notNull(),
+  dayOffset: int("dayOffset").notNull(), // days from plan start
+  taskType: mysqlEnum("taskType", ["quiz", "flashcards", "practice_exam", "passages", "review", "feynman", "rest"]).notNull(),
+  contentLabel: varchar("contentLabel", { length: 128 }).notNull(),
+  topicId: int("topicId"),
+  subjectId: int("subjectId"),
+  sortOrder: int("sortOrder").default(0).notNull(),
+});
+export type StudyPlanTemplateTask = typeof studyPlanTemplateTasks.$inferSelect;

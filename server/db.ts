@@ -4580,14 +4580,22 @@ export async function purchaseXpShopItem(userId: number, itemId: number) {
   const items = await db.select().from(xpShopItems).where(and(eq(xpShopItems.id, itemId), eq(xpShopItems.isActive, true))).limit(1);
   if (!items[0]) return { ok: false, error: "item_not_found" };
   const item = items[0];
-  // Check already purchased
-  const existing = await db.select().from(xpShopPurchases).where(and(eq(xpShopPurchases.userId, userId), eq(xpShopPurchases.itemId, itemId))).limit(1);
-  if (existing[0]) return { ok: false, error: "already_owned" };
+  // Check already purchased (streak_freeze is consumable — allow re-purchase)
+  if (item.itemType !== "streak_freeze") {
+    const existing = await db.select().from(xpShopPurchases).where(and(eq(xpShopPurchases.userId, userId), eq(xpShopPurchases.itemId, itemId))).limit(1);
+    if (existing[0]) return { ok: false, error: "already_owned" };
+  }
   // Check XP balance
   const userRows = await db.select({ xp: users.xp }).from(users).where(eq(users.id, userId)).limit(1);
   if (!userRows[0] || userRows[0].xp < item.cost) return { ok: false, error: "insufficient_xp" };
   // Deduct XP and record purchase
   await db.update(users).set({ xp: sql`${users.xp} - ${item.cost}` }).where(eq(users.id, userId));
+  // For streak_freeze: grant a freeze instead of a cosmetic item (allow re-purchase)
+  if (item.itemType === "streak_freeze") {
+    await db.update(users).set({ streakFreezes: sql`${users.streakFreezes} + 1` }).where(eq(users.id, userId));
+    // Don't insert into xpShopPurchases so they can buy again
+    return { ok: true, item };
+  }
   await db.insert(xpShopPurchases).values({ userId, itemId });
   return { ok: true, item };
 }
@@ -5181,6 +5189,7 @@ export async function getCalendarEvents(userId: number, year: number, month: num
   // 6. Study plan tasks for this month
   const planRows = await db
     .select({
+      id: studyPlanTasks.id,
       scheduledDate: studyPlanTasks.scheduledDate,
       taskType: studyPlanTasks.taskType,
       contentLabel: studyPlanTasks.contentLabel,
@@ -5196,8 +5205,32 @@ export async function getCalendarEvents(userId: number, year: number, month: num
       lte(studyPlanTasks.scheduledDate, `${year}-${String(month).padStart(2, "0")}-${String(new Date(year, month, 0).getDate()).padStart(2, "0")}`)
     ));
 
+  // 7. Rest days this month
+  const restDayRows = await db
+    .select({ date: restDays.date })
+    .from(restDays)
+    .where(and(
+      eq(restDays.userId, userId),
+      gte(restDays.date, `${year}-${String(month).padStart(2, "0")}-01`),
+      lte(restDays.date, `${year}-${String(month).padStart(2, "0")}-${String(new Date(year, month, 0).getDate()).padStart(2, "0")}`)
+    ));
+
+  // 8. Study sessions this month
+  const sessionRows = await db
+    .select({
+      sessionDate: studySessions.sessionDate,
+      durationMinutes: studySessions.durationMinutes,
+      activityType: studySessions.activityType,
+    })
+    .from(studySessions)
+    .where(and(
+      eq(studySessions.userId, userId),
+      gte(studySessions.sessionDate, `${year}-${String(month).padStart(2, "0")}-01`),
+      lte(studySessions.sessionDate, `${year}-${String(month).padStart(2, "0")}-${String(new Date(year, month, 0).getDate()).padStart(2, "0")}`)
+    ));
+
   // Build events array
-  type CalEvent = { date: string; type: "quiz" | "challenge" | "srs_review" | "exam" | "plan_task"; label: string; meta?: Record<string, unknown> };
+  type CalEvent = { date: string; type: "quiz" | "challenge" | "srs_review" | "exam" | "plan_task" | "rest_day" | "study_session"; label: string; meta?: Record<string, unknown> };
   const events: CalEvent[] = [];
 
   for (const q of quizRows) {
@@ -5232,9 +5265,298 @@ export async function getCalendarEvents(userId: number, year: number, month: num
       date: t.scheduledDate,
       type: "plan_task",
       label: `${taskLabel}`,
-      meta: { taskType: t.taskType, status: statusMeta, completedAt: t.completedAt ?? null },
+      meta: { taskId: t.id, taskType: t.taskType, status: statusMeta, completedAt: t.completedAt ?? null },
+    });
+  }
+
+  // Rest days
+  for (const r of restDayRows) {
+    events.push({ date: r.date, type: "rest_day", label: "Rest Day" });
+  }
+
+  // Study sessions — aggregate by date
+  const sessionByDate: Record<string, { totalMinutes: number; types: Set<string> }> = {};
+  for (const s of sessionRows) {
+    if (!sessionByDate[s.sessionDate]) sessionByDate[s.sessionDate] = { totalMinutes: 0, types: new Set() };
+    sessionByDate[s.sessionDate].totalMinutes += s.durationMinutes;
+    sessionByDate[s.sessionDate].types.add(s.activityType);
+  }
+  for (const [date, { totalMinutes, types }] of Object.entries(sessionByDate)) {
+    events.push({
+      date,
+      type: "study_session",
+      label: `${totalMinutes} min studied (${Array.from(types).join(", ")})`,
+      meta: { totalMinutes, types: Array.from(types) },
     });
   }
 
   return { events, examDate, srsCountByDate };
+}
+
+// ─── Boss Battle Personal History ─────────────────────────────────────────────
+export async function getUserBossBattleHistory(userId: number, limit = 20) {
+  const db = await getDb();
+  if (!db) return [];
+  const { bossBattleAttempts, subjects } = await import("../drizzle/schema");
+  return db
+    .select({
+      id: bossBattleAttempts.id,
+      subjectId: bossBattleAttempts.subjectId,
+      subjectName: subjects.name,
+      score: bossBattleAttempts.score,
+      passed: bossBattleAttempts.passed,
+      xpEarned: bossBattleAttempts.xpEarned,
+      completedAt: bossBattleAttempts.completedAt,
+    })
+    .from(bossBattleAttempts)
+    .innerJoin(subjects, eq(bossBattleAttempts.subjectId, subjects.id))
+    .where(eq(bossBattleAttempts.userId, userId))
+    .orderBy(desc(bossBattleAttempts.completedAt))
+    .limit(limit);
+}
+
+// ─── Passage Difficulty Leaderboard ──────────────────────────────────────────
+export async function getHardestPassages(limit = 20) {
+  const db = await getDb();
+  if (!db) return [];
+  const { passageRatings, passages, topics } = await import("../drizzle/schema");
+  const rows = await db
+    .select({
+      passageId: passageRatings.passageId,
+      topicId: passages.topicId,
+      topicName: topics.name,
+      difficulty: passages.difficulty,
+      hardCount: sql<number>`SUM(CASE WHEN ${passageRatings.rating} = 'hard' THEN 1 ELSE 0 END)`,
+      mediumCount: sql<number>`SUM(CASE WHEN ${passageRatings.rating} = 'medium' THEN 1 ELSE 0 END)`,
+      easyCount: sql<number>`SUM(CASE WHEN ${passageRatings.rating} = 'easy' THEN 1 ELSE 0 END)`,
+      totalRatings: sql<number>`COUNT(*)`,
+    })
+    .from(passageRatings)
+    .innerJoin(passages, eq(passageRatings.passageId, passages.id))
+    .innerJoin(topics, eq(passages.topicId, topics.id))
+    .groupBy(passageRatings.passageId, passages.topicId, topics.name, passages.difficulty)
+    .having(sql`COUNT(*) >= 1`)
+    .orderBy(desc(sql`SUM(CASE WHEN ${passageRatings.rating} = 'hard' THEN 1 ELSE 0 END)`))
+    .limit(limit);
+  return rows.map(r => ({
+    ...r,
+    hardPct: r.totalRatings > 0 ? Math.round((r.hardCount / r.totalRatings) * 100) : 0,
+  }));
+}
+
+// ─── Spin Wheel History ───────────────────────────────────────────────────────
+export async function getUserSpinWheelHistory(userId: number, limit = 30) {
+  const db = await getDb();
+  if (!db) return [];
+  const { spinWheelAttempts, topics } = await import("../drizzle/schema");
+  return db
+    .select({
+      id: spinWheelAttempts.id,
+      topicId: spinWheelAttempts.topicId,
+      topicName: topics.name,
+      attemptDate: spinWheelAttempts.attemptDate,
+      score: spinWheelAttempts.score,
+      total: spinWheelAttempts.total,
+      xpEarned: spinWheelAttempts.xpEarned,
+      completedAt: spinWheelAttempts.completedAt,
+    })
+    .from(spinWheelAttempts)
+    .innerJoin(topics, eq(spinWheelAttempts.topicId, topics.id))
+    .where(eq(spinWheelAttempts.userId, userId))
+    .orderBy(desc(spinWheelAttempts.completedAt))
+    .limit(limit);
+}
+
+// ─── Feynman Profile History (cross-topic) ────────────────────────────────────
+export async function getUserFeynmanHistory(userId: number, limit = 20) {
+  const db = await getDb();
+  if (!db) return [];
+  const { feynmanAttempts, topics } = await import("../drizzle/schema");
+  return db
+    .select({
+      id: feynmanAttempts.id,
+      topicId: feynmanAttempts.topicId,
+      topicName: topics.name,
+      aiScore: feynmanAttempts.aiScore,
+      aiFeedback: feynmanAttempts.aiFeedback,
+      xpAwarded: feynmanAttempts.xpAwarded,
+      createdAt: feynmanAttempts.createdAt,
+    })
+    .from(feynmanAttempts)
+    .innerJoin(topics, eq(feynmanAttempts.topicId, topics.id))
+    .where(eq(feynmanAttempts.userId, userId))
+    .orderBy(desc(feynmanAttempts.createdAt))
+    .limit(limit);
+}
+
+// ─── Topic Weakness Radar (per-subject mastery %) ────────────────────────────
+export async function getUserSubjectRadar(userId: number, examSlug: string) {
+  const db = await getDb();
+  if (!db) return [];
+  const { exams, subjects, topics, userTopicProgress } = await import("../drizzle/schema");
+  const examRows = await db.select().from(exams).where(eq(exams.slug, examSlug)).limit(1);
+  const exam = examRows[0];
+  if (!exam) return [];
+  const examSubjects = await db.select().from(subjects).where(eq(subjects.examId, exam.id)).orderBy(asc(subjects.sortOrder));
+  const results = await Promise.all(
+    examSubjects.map(async (subject) => {
+      const subjectTopics = await db.select().from(topics).where(eq(topics.subjectId, subject.id));
+      const topicIds = subjectTopics.map((t) => t.id);
+      if (topicIds.length === 0) return { subjectId: subject.id, subjectName: subject.name, subjectSlug: subject.slug, totalTopics: 0, passedTopics: 0, masteryPct: 0 };
+      const progressRows = await db.select().from(userTopicProgress).where(eq(userTopicProgress.userId, userId));
+      const passedTopics = progressRows.filter((p) => topicIds.includes(p.topicId) && p.status === "passed").length;
+      const masteryPct = topicIds.length > 0 ? Math.round((passedTopics / topicIds.length) * 100) : 0;
+      return { subjectId: subject.id, subjectName: subject.name, subjectSlug: subject.slug, totalTopics: topicIds.length, passedTopics, masteryPct };
+    })
+  );
+  return results;
+}
+
+// ─── Notification Preferences Update ─────────────────────────────────────────
+export async function updateNotifPrefs(userId: number, prefs: {
+  notifSrsEnabled?: boolean;
+  notifExamEnabled?: boolean;
+  notifSrsThreshold?: number;
+  notifExamDaysThreshold?: number;
+}) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set(prefs).where(eq(users.id, userId));
+}
+
+// ─── Streak Freeze Purchase & Use ────────────────────────────────────────────
+export async function addStreakFreeze(userId: number, count = 1) {
+  const db = await getDb();
+  if (!db) return;
+  const user = await db.select({ streakFreezes: users.streakFreezes }).from(users).where(eq(users.id, userId)).limit(1);
+  const current = user[0]?.streakFreezes ?? 0;
+  await db.update(users).set({ streakFreezes: current + count }).where(eq(users.id, userId));
+}
+
+export async function useStreakFreeze(userId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  const user = await db.select({ streakFreezes: users.streakFreezes }).from(users).where(eq(users.id, userId)).limit(1);
+  const current = user[0]?.streakFreezes ?? 0;
+  if (current <= 0) return false;
+  await db.update(users).set({ streakFreezes: current - 1 }).where(eq(users.id, userId));
+  return true;
+}
+
+// ─── Study Plan Templates ─────────────────────────────────────────────────────
+export async function getPublishedTemplates() {
+  const db = await getDb();
+  if (!db) return [];
+  const { studyPlanTemplates } = await import("../drizzle/schema");
+  return db.select().from(studyPlanTemplates).where(eq(studyPlanTemplates.isPublished, true)).orderBy(asc(studyPlanTemplates.durationWeeks));
+}
+
+export async function getAllTemplates() {
+  const db = await getDb();
+  if (!db) return [];
+  const { studyPlanTemplates } = await import("../drizzle/schema");
+  return db.select().from(studyPlanTemplates).orderBy(asc(studyPlanTemplates.durationWeeks));
+}
+
+export async function getTemplateWithTasks(templateId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const { studyPlanTemplates, studyPlanTemplateTasks } = await import("../drizzle/schema");
+  const template = await db.select().from(studyPlanTemplates).where(eq(studyPlanTemplates.id, templateId)).limit(1);
+  if (!template[0]) return null;
+  const tasks = await db.select().from(studyPlanTemplateTasks).where(eq(studyPlanTemplateTasks.templateId, templateId)).orderBy(asc(studyPlanTemplateTasks.dayOffset), asc(studyPlanTemplateTasks.sortOrder));
+  return { ...template[0], tasks };
+}
+
+export async function createTemplate(adminUserId: number, data: { name: string; description?: string; durationWeeks: number }) {
+  const db = await getDb();
+  if (!db) return null;
+  const { studyPlanTemplates } = await import("../drizzle/schema");
+  const result = await db.insert(studyPlanTemplates).values({ ...data, createdBy: adminUserId, isPublished: false });
+  return result[0];
+}
+
+export async function publishTemplate(templateId: number, publish: boolean) {
+  const db = await getDb();
+  if (!db) return;
+  const { studyPlanTemplates } = await import("../drizzle/schema");
+  await db.update(studyPlanTemplates).set({ isPublished: publish }).where(eq(studyPlanTemplates.id, templateId));
+}
+
+export async function addTemplateTask(templateId: number, task: { dayOffset: number; taskType: string; contentLabel: string; topicId?: number; subjectId?: number; sortOrder?: number }) {
+  const db = await getDb();
+  if (!db) return;
+  const { studyPlanTemplateTasks } = await import("../drizzle/schema");
+  await db.insert(studyPlanTemplateTasks).values({ templateId, ...task } as typeof studyPlanTemplateTasks.$inferInsert);
+}
+
+export async function cloneTemplateToUserPlan(userId: number, templateId: number, startDate: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const templateData = await getTemplateWithTasks(templateId);
+  if (!templateData) return null;
+  const { studyPlans, studyPlanTasks } = await import("../drizzle/schema");
+  // Create a new plan — studyPlans requires examDate and targetScore
+  const endDate = (() => {
+    const d = new Date(startDate);
+    d.setDate(d.getDate() + templateData.durationWeeks * 7);
+    return d.toISOString().split("T")[0];
+  })();
+  const planResult = await db.insert(studyPlans).values({
+    userId,
+    examDate: endDate,
+    targetScore: 515,
+    diagnosticResults: "{}",
+    userAvailability: JSON.stringify({ hoursPerDay: 2, days: ["Mon","Tue","Wed","Thu","Fri"] }),
+    isActive: true,
+  });
+  const planId = (planResult as unknown as { insertId: number }).insertId;
+  if (!planId) return null;
+  // Create tasks from template
+  const start = new Date(startDate);
+  for (const task of templateData.tasks) {
+    const taskDate = new Date(start);
+    taskDate.setDate(taskDate.getDate() + task.dayOffset);
+    // Map template taskType to studyPlanTasks taskType enum
+    const mappedType = (["topic","practice_exam","review","feynman"] as const).includes(task.taskType as "topic"|"practice_exam"|"review"|"feynman")
+      ? (task.taskType as "topic"|"practice_exam"|"review"|"feynman")
+      : "topic";
+    await db.insert(studyPlanTasks).values({
+      planId,
+      scheduledDate: taskDate.toISOString().split("T")[0],
+      taskType: mappedType,
+      contentId: task.topicId ? String(task.topicId) : "template",
+      contentLabel: task.contentLabel,
+      status: "pending",
+    });
+  }
+  return planId;
+}
+
+// ─── Calendar: rest days + study sessions ────────────────────────────────────
+export async function getRestDaysForMonth(userId: number, year: number, month: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const { restDays } = await import("../drizzle/schema");
+  const prefix = `${year}-${String(month).padStart(2, "0")}`;
+  return db.select().from(restDays)
+    .where(and(eq(restDays.userId, userId), sql`${restDays.date} LIKE ${prefix + "-%"}`));
+}
+
+export async function getStudySessionsForMonth(userId: number, year: number, month: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const { studySessions, topics } = await import("../drizzle/schema");
+  const prefix = `${year}-${String(month).padStart(2, "0")}`;
+  return db
+    .select({
+      id: studySessions.id,
+      sessionDate: studySessions.sessionDate,
+      durationMinutes: studySessions.durationMinutes,
+      activityType: studySessions.activityType,
+      topicName: topics.name,
+    })
+    .from(studySessions)
+    .leftJoin(topics, eq(studySessions.topicId, topics.id))
+    .where(and(eq(studySessions.userId, userId), sql`${studySessions.sessionDate} LIKE ${prefix + "-%"}`));
 }

@@ -3,10 +3,11 @@ import { trpc } from "@/lib/trpc";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, CalendarDays, Brain, Zap, BookOpen, Trophy, Clock, ListChecks, CheckCircle2, AlertCircle, Circle } from "lucide-react";
+import { ChevronLeft, ChevronRight, CalendarDays, Brain, Zap, BookOpen, Trophy, Clock, ListChecks, CheckCircle2, AlertCircle, Circle, Moon, Timer } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLocation } from "wouter";
+import { toast } from "sonner";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = [
@@ -14,14 +15,16 @@ const MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-type EventType = "quiz" | "challenge" | "srs_review" | "exam" | "plan_task";
+type EventType = "quiz" | "challenge" | "srs_review" | "exam" | "plan_task" | "rest_day" | "study_session";
 
 const EVENT_CONFIG: Record<EventType, { color: string; bg: string; icon: React.ElementType; label: string }> = {
-  quiz:       { color: "text-blue-400",   bg: "bg-blue-500",   icon: BookOpen,     label: "Quiz" },
-  challenge:  { color: "text-amber-400",  bg: "bg-amber-500",  icon: Trophy,       label: "Daily Challenge" },
-  srs_review: { color: "text-purple-400", bg: "bg-purple-500", icon: Brain,        label: "SRS Review" },
-  exam:       { color: "text-red-400",    bg: "bg-red-500",    icon: CalendarDays, label: "Exam Day" },
-  plan_task:  { color: "text-green-400",  bg: "bg-green-500",  icon: ListChecks,   label: "Study Plan Task" },
+  quiz:          { color: "text-blue-400",   bg: "bg-blue-500",   icon: BookOpen,     label: "Quiz" },
+  challenge:     { color: "text-amber-400",  bg: "bg-amber-500",  icon: Trophy,       label: "Daily Challenge" },
+  srs_review:    { color: "text-purple-400", bg: "bg-purple-500", icon: Brain,        label: "SRS Review" },
+  exam:          { color: "text-red-400",    bg: "bg-red-500",    icon: CalendarDays, label: "Exam Day" },
+  plan_task:     { color: "text-green-400",  bg: "bg-green-500",  icon: ListChecks,   label: "Study Plan Task" },
+  rest_day:      { color: "text-slate-400",  bg: "bg-slate-500",  icon: Moon,         label: "Rest Day" },
+  study_session: { color: "text-cyan-400",   bg: "bg-cyan-500",   icon: Timer,        label: "Study Session" },
 };
 
 // Dot color for plan tasks varies by status
@@ -58,10 +61,18 @@ export default function CalendarPage() {
   const [month, setMonth] = useState(now.getMonth() + 1); // 1-indexed
   const [selectedDate, setSelectedDate] = useState<string | null>(todayStr());
 
+  const utils = trpc.useUtils();
   const { data, isLoading } = trpc.calendar.events.useQuery(
     { year, month },
     { staleTime: 5 * 60 * 1000 }
   );
+  const markTaskComplete = trpc.studyPlan.markTaskComplete.useMutation({
+    onSuccess: () => {
+      toast.success("Task marked as complete!");
+      utils.calendar.events.invalidate();
+    },
+    onError: () => toast.error("Failed to mark task"),
+  });
 
   // Build a map: date string → events[]
   const eventsByDate = useMemo(() => {
@@ -118,9 +129,10 @@ export default function CalendarPage() {
   const selectedEvents = selectedDate ? (eventsByDate[selectedDate] ?? []) : [];
   const selectedSrsDue = selectedDate ? (srsCountByDate[selectedDate] ?? 0) : 0;
 
-  // Separate plan tasks from activity events for the detail panel
   const selectedPlanTasks = selectedEvents.filter(e => e.type === "plan_task");
-  const selectedActivityEvents = selectedEvents.filter(e => e.type !== "plan_task");
+  const selectedActivityEvents = selectedEvents.filter(e => e.type !== "plan_task" && e.type !== "rest_day" && e.type !== "study_session");
+  const selectedRestDay = selectedEvents.some(e => e.type === "rest_day");
+  const selectedSessionEvents = selectedEvents.filter(e => e.type === "study_session");
 
   return (
     <AppLayout>
@@ -195,7 +207,9 @@ export default function CalendarPage() {
                     const isSelected = dateKey === selectedDate;
                     const hasActivity = events.length > 0 || srsDue > 0;
                     const planTasks = events.filter(e => e.type === "plan_task");
-                    const activityEvents = events.filter(e => e.type !== "plan_task");
+                    const activityEvents = events.filter(e => e.type !== "plan_task" && e.type !== "rest_day" && e.type !== "study_session");
+                    const isRestDay = events.some(e => e.type === "rest_day");
+                    const sessionEvent = events.find(e => e.type === "study_session");
 
                     return (
                       <button
@@ -208,14 +222,20 @@ export default function CalendarPage() {
                           isToday && !isSelected && "bg-muted/10"
                         )}
                       >
-                        <span className={cn(
-                          "text-xs font-semibold w-6 h-6 flex items-center justify-center rounded-full mb-1",
-                          isToday ? "bg-teal-500 text-white" :
-                          isExam ? "bg-red-500 text-white" :
-                          "text-foreground"
-                        )}>
-                          {day}
-                        </span>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className={cn(
+                            "text-xs font-semibold w-6 h-6 flex items-center justify-center rounded-full",
+                            isToday ? "bg-teal-500 text-white" :
+                            isExam ? "bg-red-500 text-white" :
+                            "text-foreground"
+                          )}>
+                            {day}
+                          </span>
+                          {isRestDay && <Moon className="w-2.5 h-2.5 text-slate-400" />}
+                        </div>
+                        {sessionEvent && (
+                          <div className="w-full h-0.5 rounded-full bg-cyan-500/50 mb-0.5" />
+                        )}
                         {/* Event dots — activity first, then plan tasks */}
                         <div className="flex flex-wrap gap-0.5">
                           {activityEvents.slice(0, 2).map((ev, i) => (
@@ -295,6 +315,20 @@ export default function CalendarPage() {
                     </div>
                   )}
 
+                  {/* Rest day banner */}
+                  {selectedRestDay && (
+                    <div className="rounded-lg bg-slate-500/10 border border-slate-500/20 px-3 py-2 flex items-center gap-2">
+                      <Moon className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                      <span className="text-sm text-slate-300">Rest Day — recharge!</span>
+                    </div>
+                  )}
+                  {/* Study sessions */}
+                  {selectedSessionEvents.map((ev, i) => (
+                    <div key={i} className="rounded-lg bg-cyan-500/10 border border-cyan-500/20 px-3 py-2 flex items-center gap-2">
+                      <Timer className="w-4 h-4 text-cyan-400 flex-shrink-0" />
+                      <span className="text-sm text-cyan-300">{ev.label}</span>
+                    </div>
+                  ))}
                   {/* Study plan tasks */}
                   {selectedPlanTasks.length > 0 && (
                     <div>
@@ -302,13 +336,29 @@ export default function CalendarPage() {
                         <ListChecks className="w-3.5 h-3.5" /> Study Plan
                       </p>
                       <div className="space-y-1.5">
-                        {selectedPlanTasks.map((ev, i) => (
-                          <div key={i} className="flex items-center gap-2 rounded-lg bg-muted/20 px-3 py-2">
-                            {planTaskStatusIcon(ev.meta?.status as string)}
-                            <span className="text-sm text-foreground flex-1 leading-snug">{ev.label}</span>
-                            {planTaskStatusBadge(ev.meta?.status as string)}
-                          </div>
-                        ))}
+                        {selectedPlanTasks.map((ev, i) => {
+                          const taskId = ev.meta?.taskId as number | undefined;
+                          const status = ev.meta?.status as string | undefined;
+                          const isDone = status === "completed";
+                          return (
+                            <div key={i} className="flex items-center gap-2 rounded-lg bg-muted/20 px-3 py-2">
+                              {planTaskStatusIcon(status)}
+                              <span className="text-sm text-foreground flex-1 leading-snug">{ev.label}</span>
+                              {planTaskStatusBadge(status)}
+                              {!isDone && taskId && (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 px-2 text-[10px] text-teal-400 hover:text-teal-300 hover:bg-teal-500/10 ml-1 flex-shrink-0"
+                                  disabled={markTaskComplete.isPending}
+                                  onClick={() => markTaskComplete.mutate({ taskId })}
+                                >
+                                  Done
+                                </Button>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   )}

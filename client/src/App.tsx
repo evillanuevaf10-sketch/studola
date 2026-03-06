@@ -37,6 +37,7 @@ import TestDayResultsPage from "./pages/TestDayResultsPage";
 import PracticeExamResultsPage from "./pages/PracticeExamResultsPage";
 import ExamComparisonPage from "./pages/ExamComparisonPage";
 import StudyPlanPage from "./pages/StudyPlanPage";
+import StudyPlanTemplatesPage from "./pages/StudyPlanTemplatesPage";
 import DailyChallengePage from "./pages/DailyChallengePage";
 import StudyRoomsPage from "./pages/StudyRoomsPage";
 import FeynmanPage from "./pages/FeynmanPage";
@@ -137,6 +138,7 @@ function Router() {
       <Route path="/test-day/:examId" component={TestDayModePage} />
       <Route path="/test-day/results/:attemptId" component={TestDayResultsPage} />
       <Route path="/study-plan" component={StudyPlanPage} />
+      <Route path="/plan-templates" component={StudyPlanTemplatesPage} />
       <Route path="/daily-challenge" component={DailyChallengePage} />
       <Route path="/study-rooms" component={StudyRoomsPage} />
       <Route path="/feynman/:topicId" component={FeynmanPage} />

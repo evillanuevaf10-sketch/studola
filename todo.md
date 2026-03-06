@@ -930,3 +930,33 @@
 - [x] Render plan task events in day detail panel with status badge
 - [x] Add "View Calendar" shortcut button on StudyPlanPage
 - [x] vitest tests for plan tasks in calendar
+
+## 13 Features Batch
+- [x] Rest day markers on calendar (grey "Rest" label on calendar cells)
+- [x] Mental health trend chart on Dashboard (sparkline for energy/motivation/anxiety)
+- [x] Boss Battle full history tab on Profile page
+- [x] Passage difficulty leaderboard tab on Leaderboard page
+- [ ] Study session heatmap on Calendar page (minutes per day from studySessions)
+- [ ] Mark plan tasks done directly from Calendar day detail panel
+- [ ] Feynman attempts history tab on Profile page
+- [x] Notification preferences page (toggle SRS/exam alerts, set thresholds)
+- [x] Spin Wheel history log page
+- [ ] XP Shop UI (browse items, purchase with XP)
+- [x] Streak freeze / grace day (spend XP to protect streak)
+- [x] Topic weakness radar chart on Profile page
+- [x] Shared study plan templates (admin publish, user clone)
+
+## Batch: 13 Remaining Features (Mar 2026)
+- [x] Rest day markers on calendar
+- [x] Mental health trend chart (proper line chart on Dashboard)
+- [x] Boss Battle full history tab on BattlesPage
+- [x] Passage difficulty leaderboard tab on LeaderboardPage
+- [x] Study session heatmap on calendar
+- [x] Spin Wheel history section on SpinWheelPage
+- [x] Mark plan tasks done from calendar detail panel
+- [ ] Feynman history on ProfilePage (cross-topic)
+- [x] Notification preferences (opt-out + threshold) in Profile
+- [x] Streak freeze (spend XP to freeze) mechanic + UI
+- [x] Topic weakness radar chart on ProfilePage
+- [x] Shared study plan templates (admin publish + user clone)
+- [ ] XP Shop streak_freeze item type + seed + use logic
