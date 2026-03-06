@@ -206,15 +206,17 @@ export default function AdminPage() {
         </div>
 
         {/* Tab navigation */}
-        <div className="flex gap-1 bg-slate-100 rounded-2xl p-1">
-          {(["system", "questions", "flashcards", "csv", "flags"] as const).map(tab => (
-            <button key={tab} onClick={() => setActiveTab(tab as typeof activeTab)}
-              className={cn("flex-1 text-sm font-semibold py-2 rounded-xl transition-all capitalize",
-                activeTab === tab ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
-              )}>
-              {tab === "csv" ? "CSV" : tab === "questions" ? "Questions" : tab === "flashcards" ? "Flashcards" : tab === "flags" ? "Flags" : "System"}
-            </button>
-          ))}
+        <div className="overflow-x-auto -mx-4 px-4">
+          <div className="flex gap-1 bg-slate-100 rounded-2xl p-1 min-w-[420px]">
+            {(["system", "questions", "flashcards", "csv", "flags"] as const).map(tab => (
+              <button key={tab} onClick={() => setActiveTab(tab as typeof activeTab)}
+                className={cn("flex-1 text-xs sm:text-sm font-semibold py-2 rounded-xl transition-all capitalize whitespace-nowrap",
+                  activeTab === tab ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
+                )}>
+                {tab === "csv" ? "CSV" : tab === "questions" ? "Questions" : tab === "flashcards" ? "Flashcards" : tab === "flags" ? "Flags" : "System"}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* ── SYSTEM TAB ── */}

@@ -493,7 +493,7 @@ export default function PracticeExamTakePage() {
       <div className="flex-1 flex flex-col lg:flex-row max-w-7xl mx-auto w-full">
         {/* Passage panel */}
         {passageText && (
-          <div className="lg:w-1/2 border-b lg:border-b-0 lg:border-r border-border/50 overflow-y-auto">
+          <div className="lg:w-1/2 border-b lg:border-b-0 lg:border-r border-border/50 overflow-y-auto max-h-[40vh] lg:max-h-none">
             <div className="p-4 lg:p-6">
               <div className="flex items-center gap-2 mb-3">
                 <BookOpen className="w-4 h-4 text-teal-400" />

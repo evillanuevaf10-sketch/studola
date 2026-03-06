@@ -593,7 +593,8 @@ export default function StudyPlanPage() {
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
         >
-          <div className="grid grid-cols-7 gap-2">
+          <div className="overflow-x-auto -mx-4 px-4 pb-2">
+          <div className="grid grid-cols-7 gap-2 min-w-[560px]">
             {weekDates.map((date, i) => (
               <DroppableDay
                 key={date}
@@ -604,10 +605,10 @@ export default function StudyPlanPage() {
                 onTaskClick={handleTaskClick}
                 activeTaskId={activeTaskId}
               />
-            ))}
+             ))}
           </div>
-
-          {/* Drag overlay — renders the floating card while dragging */}
+          </div>
+          {/* Drag overlay - renders the floating card while dragging */}
           <DragOverlay>
             {activeTask ? (
               <div className={`rounded-lg border px-2 py-1.5 shadow-lg ${TASK_COLORS[activeTask.taskType as TaskType]} opacity-95 cursor-grabbing`}>

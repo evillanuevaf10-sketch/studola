@@ -698,13 +698,13 @@ export default function Dashboard() {
               ? "linear-gradient(135deg, #dc2626 0%, #ea580c 100%)"
               : "linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0e7490 100%)"
           }}>
-            <div className="flex items-center justify-between px-6 py-5">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5">
               {/* Left: label + message */}
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/50 mb-1">
                   {countdown.total <= 0 ? "Exam Day" : "MCAT Exam"}
                 </p>
-                <p className="text-white font-display font-bold text-xl leading-tight">
+                <p className="text-white font-display font-bold text-lg sm:text-xl leading-tight truncate">
                   {countdown.total <= 0
                     ? "Good luck today 🍀"
                     : countdown.days === 1
@@ -723,9 +723,9 @@ export default function Dashboard() {
               </div>
 
               {/* Right: big day number + edit */}
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
                 <div className="text-center">
-                  <div className="text-6xl font-display font-black text-white tabular-nums leading-none" style={{ textShadow: "0 2px 20px rgba(0,0,0,0.3)" }}>
+                  <div className="text-4xl sm:text-6xl font-display font-black text-white tabular-nums leading-none" style={{ textShadow: "0 2px 20px rgba(0,0,0,0.3)" }}>
                     {countdown.total <= 0 ? "0" : String(countdown.days)}
                   </div>
                   <div className="text-[10px] font-bold uppercase tracking-widest text-white/40 mt-1">Days</div>
@@ -743,7 +743,7 @@ export default function Dashboard() {
 
         {/* Welcome */}
         <div className="mb-6">
-          <h1 className="text-3xl font-display font-800 text-foreground">
+          <h1 className="text-2xl sm:text-3xl font-display font-800 text-foreground">
             Welcome back, <span className="gradient-text">{user?.name?.split(" ")[0] || "Student"}</span>
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">Keep the momentum going. Every card counts.</p>
@@ -754,7 +754,7 @@ export default function Dashboard() {
           <div className="mb-6">
             <button
               onClick={() => navigate(`/exam/${lastStudied.examSlug}/subject/${lastStudied.subjectSlug}/topic/${lastStudied.topicId}/flashcards`)}
-              className="w-full bg-gradient-to-r from-teal-500 to-cyan-600 rounded-2xl p-5 text-left group hover:from-teal-600 hover:to-cyan-700 transition-all shadow-md hover:shadow-lg animate-banner-pulse"
+              className="w-full bg-gradient-to-r from-teal-500 to-cyan-600 rounded-2xl p-4 sm:p-5 text-left group hover:from-teal-600 hover:to-cyan-700 transition-all shadow-md hover:shadow-lg animate-banner-pulse"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -763,7 +763,7 @@ export default function Dashboard() {
                   </div>
                   <div>
                     <p className="text-xs font-bold text-white uppercase tracking-widest mb-1 opacity-90">▶ Continue where you left off</p>
-                    <h3 className="text-lg font-display font-700 text-white leading-tight">{lastStudied.topicName}</h3>
+                    <h3 className="text-base sm:text-lg font-display font-700 text-white leading-tight truncate max-w-[200px] sm:max-w-none">{lastStudied.topicName}</h3>
                     <p className="text-sm text-white/80 mt-0.5">
                       {lastStudied.subjectName} · {lastStudied.examName}
                       {lastStudied.lastCardIndex > 0 && <span className="ml-2 text-white/90 font-semibold">· Card {lastStudied.lastCardIndex + 1}</span>}

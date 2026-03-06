@@ -742,3 +742,14 @@
 - [x] StudyPlanPage: improved empty state with Refresh + Dashboard CTAs and 3 stat cards
 - [x] LeaderboardPage: improved empty states with Start Studying and Browse Groups CTAs
 - [x] ProfilePage: improved badges empty state with Start a Quiz CTA + navigate import added
+
+## Phase 4 — Mobile Responsiveness (Completed Mar 2026)
+- [x] Dashboard countdown banner - reduce font size and padding on mobile (text-4xl sm:text-6xl)
+- [x] Dashboard welcome heading - text-2xl sm:text-3xl
+- [x] Dashboard continue banner - reduced padding and truncated topic name on mobile
+- [x] PracticeExamTakePage passage panel - capped to max-h-[40vh] on mobile so question is visible
+- [x] StudyPlanPage weekly calendar - wrapped in overflow-x-auto with min-w-[560px] for horizontal scroll
+- [x] AdminPage tab bar - wrapped in overflow-x-auto with min-w-[420px] for horizontal scroll
+- [x] ProfilePage passages/battles grid-cols-3 - reduced padding and font size on mobile
+- [x] LeaderboardPage tier legend grid-cols-4 - changed to grid-cols-2 sm:grid-cols-4
+- [x] AppLayout mobile drawer - already has hamburger menu and full mobile nav

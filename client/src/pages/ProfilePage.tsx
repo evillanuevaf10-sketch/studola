@@ -864,9 +864,9 @@ export default function ProfilePage() {
               </h2>
               <span className="text-sm text-muted-foreground">{passageStats.totalCompleted} completed</span>
             </div>
-            <div className="grid grid-cols-3 gap-3 mb-4">
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center">
-                <p className="text-2xl font-bold text-amber-600">{passageStats.totalCompleted}</p>
+            <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-2 sm:p-3 text-center">
+                <p className="text-xl sm:text-2xl font-bold text-amber-600">{passageStats.totalCompleted}</p>
                 <p className="text-xs text-amber-700 font-medium mt-0.5">Completed</p>
               </div>
               <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-center">
@@ -894,9 +894,9 @@ export default function ProfilePage() {
               <span className="text-sm text-muted-foreground">{finishedBattles.length} battles</span>
             </div>
             {/* Win/Loss summary */}
-            <div className="grid grid-cols-3 gap-3 mb-4">
-              <div className="bg-green-50 border border-green-200 rounded-xl p-3 text-center">
-                <p className="text-2xl font-bold text-green-600">{wins}</p>
+            <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
+              <div className="bg-green-50 border border-green-200 rounded-xl p-2 sm:p-3 text-center">
+                <p className="text-xl sm:text-2xl font-bold text-green-600">{wins}</p>
                 <p className="text-xs text-green-700 font-medium mt-0.5">Wins</p>
               </div>
               <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-center">

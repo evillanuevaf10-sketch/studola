@@ -142,7 +142,7 @@ export default function LeaderboardPage() {
         </div>
 
         {/* League Tier Legend */}
-        <div className="grid grid-cols-4 gap-2 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
           {[
             { name: "Bronze", xp: "0–499 XP", color: "text-orange-700", bg: "bg-orange-50", border: "border-orange-200" },
             { name: "Silver", xp: "500–1999 XP", color: "text-slate-500", bg: "bg-slate-100", border: "border-slate-300" },
