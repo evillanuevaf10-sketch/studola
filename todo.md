@@ -735,3 +735,10 @@
 - [x] XP shop full flow: 6 tests (cost field, sorted, getMyPurchases, getEquipped, NOT_FOUND, FORBIDDEN)
 - [x] loadExamData: all 15 exams load test
 - [x] Total: 98 tests passing, 0 TypeScript errors
+
+## Phase 3 Empty States (Mar 2026)
+- [x] Dashboard: zero-data welcome banner with 3 CTAs (Start MCAT, Flashcards, Practice Exam)
+- [x] PracticeExamsPage: first-attempt encouragement banner with Start Exam 1 CTA
+- [x] StudyPlanPage: improved empty state with Refresh + Dashboard CTAs and 3 stat cards
+- [x] LeaderboardPage: improved empty states with Start Studying and Browse Groups CTAs
+- [x] ProfilePage: improved badges empty state with Start a Quiz CTA + navigate import added

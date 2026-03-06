@@ -353,7 +353,14 @@ export default function LeaderboardPage() {
             {(!leaderboard || leaderboard.length === 0) && tab !== "friends" && tab !== "groups" && (
               <div className="text-center py-16 text-muted-foreground bg-white border border-dashed border-border rounded-2xl">
                 <Trophy className="w-12 h-12 mx-auto mb-3 text-slate-300" />
-                <p>No rankings yet. Be the first to earn XP!</p>
+                <p className="font-semibold text-foreground mb-1">No rankings yet</p>
+                <p className="text-sm mb-4">Complete quizzes and flashcards to earn XP and appear here.</p>
+                <button
+                  onClick={() => navigate("/exam/mcat")}
+                  className="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors"
+                >
+                  Start Studying
+                </button>
               </div>
             )}
           </div>
@@ -368,7 +375,14 @@ export default function LeaderboardPage() {
             ) : (!groupsLb || groupsLb.length === 0) ? (
               <div className="text-center py-16 text-muted-foreground bg-white border border-dashed border-border rounded-2xl">
                 <Trophy className="w-12 h-12 mx-auto mb-3 text-slate-300" />
-                <p>No groups have earned XP yet.</p>
+                <p className="font-semibold text-foreground mb-1">No groups yet</p>
+                <p className="text-sm mb-4">Create or join a study group to compete together.</p>
+                <button
+                  onClick={() => navigate("/study-groups")}
+                  className="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors"
+                >
+                  Browse Study Groups
+                </button>
               </div>
             ) : groupsLb.map((g, idx) => (
               <div key={g.groupId} className={cn(

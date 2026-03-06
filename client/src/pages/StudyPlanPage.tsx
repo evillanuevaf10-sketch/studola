@@ -457,16 +457,38 @@ export default function StudyPlanPage() {
     return (
       <AppLayout>
         <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-          <div className="w-16 h-16 rounded-full bg-teal-100 flex items-center justify-center mx-auto mb-4">
-            <Calendar className="w-8 h-8 text-teal-600" />
+          <div className="w-20 h-20 rounded-2xl bg-teal-100 flex items-center justify-center mx-auto mb-5 text-4xl">
+            🗓️
           </div>
           <h1 className="text-2xl font-bold text-gray-900 mb-2">No Study Plan Yet</h1>
-          <p className="text-gray-500 mb-6">
-            Complete the onboarding to generate your personalized MCAT study plan.
+          <p className="text-gray-500 mb-2">
+            Your personalized MCAT study plan is generated during onboarding. It adapts to your exam date, availability, and diagnostic results.
           </p>
-          <Button onClick={() => navigate("/dashboard")} className="bg-teal-600 hover:bg-teal-700 text-white">
-            Go to Dashboard
-          </Button>
+          <p className="text-sm text-gray-400 mb-8">
+            If you already completed onboarding, your plan may still be generating — try refreshing in a moment.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Button onClick={() => navigate("/dashboard")} className="bg-teal-600 hover:bg-teal-700 text-white">
+              Go to Dashboard
+            </Button>
+            <Button variant="outline" onClick={() => window.location.reload()}>
+              Refresh Page
+            </Button>
+          </div>
+          <div className="mt-10 grid grid-cols-3 gap-4 text-center">
+            <div className="rounded-xl bg-teal-50 border border-teal-100 p-4">
+              <div className="text-2xl font-bold text-teal-700">26</div>
+              <div className="text-xs text-teal-600 mt-1">Weeks of content</div>
+            </div>
+            <div className="rounded-xl bg-teal-50 border border-teal-100 p-4">
+              <div className="text-2xl font-bold text-teal-700">15</div>
+              <div className="text-xs text-teal-600 mt-1">Practice exams</div>
+            </div>
+            <div className="rounded-xl bg-teal-50 border border-teal-100 p-4">
+              <div className="text-2xl font-bold text-teal-700">100%</div>
+              <div className="text-xs text-teal-600 mt-1">Personalized</div>
+            </div>
+          </div>
         </div>
       </AppLayout>
     );

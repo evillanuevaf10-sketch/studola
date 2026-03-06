@@ -896,6 +896,41 @@ export default function Dashboard() {
 
         {/* Exam Countdown Banner removed — now at top */}
 
+        {/* Zero-data welcome card for brand-new users */}
+        {xp === 0 && (!allProgress || allProgress.length === 0) && (
+          <div className="mb-6 rounded-2xl border border-teal-200 bg-gradient-to-br from-teal-50 to-cyan-50 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5 shadow-sm">
+            <div className="w-14 h-14 rounded-2xl bg-teal-100 flex items-center justify-center flex-shrink-0 text-3xl">
+              🎓
+            </div>
+            <div className="flex-1 min-w-0">
+              <h2 className="text-lg font-bold text-teal-900 mb-1">Welcome to MedPass!</h2>
+              <p className="text-sm text-teal-700 mb-3">
+                Your dashboard is empty right now — that’s normal. Pick a subject below to start your first study session and earn your first XP.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={() => navigate("/exam/mcat")}
+                  className="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors"
+                >
+                  Start Studying MCAT
+                </button>
+                <button
+                  onClick={() => navigate("/flashcards/mcat")}
+                  className="px-4 py-2 rounded-xl bg-white border border-teal-300 text-teal-700 text-sm font-semibold hover:bg-teal-50 transition-colors"
+                >
+                  Browse Flashcards
+                </button>
+                <button
+                  onClick={() => navigate("/practice-exams")}
+                  className="px-4 py-2 rounded-xl bg-white border border-teal-300 text-teal-700 text-sm font-semibold hover:bg-teal-50 transition-colors"
+                >
+                  Take a Practice Exam
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
          {/* Today's Study Plan Tasks */}
         <TodayTasksWidget />
         {/* Weekly Study Hours Bar Chart */}

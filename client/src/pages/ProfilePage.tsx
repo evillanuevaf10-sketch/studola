@@ -5,6 +5,7 @@ import { Flame, Star, Trophy, Zap, CheckCircle, Lock, AlertTriangle, Target, Swo
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 
 function getBadgeEmoji(slug: string): string {
@@ -174,6 +175,7 @@ export default function ProfilePage() {
   const equippedIds = new Set((equippedItems ?? []).map((e: any) => e.itemId));
 
   // Referrals
+  const [, navigate] = useLocation();
   const { data: referralStats } = trpc.referrals.getStats.useQuery();
   const handleCopyReferral = () => {
     if (!(referralStats as any)?.code) return;
@@ -984,8 +986,15 @@ export default function ProfilePage() {
 
           {(!allBadges || allBadges.length === 0) && (
             <div className="text-center py-12 text-muted-foreground bg-white border border-dashed border-border rounded-2xl">
-              <Trophy className="w-12 h-12 mx-auto mb-3 text-slate-300" />
-              <p>No badges defined yet. Complete quizzes to unlock achievements!</p>
+              <div className="text-4xl mb-3">🏅</div>
+              <p className="font-semibold text-foreground mb-1">No badges yet</p>
+              <p className="text-sm mb-4">Complete your first quiz or daily challenge to unlock your first badge.</p>
+              <button
+                onClick={() => navigate("/exam/mcat")}
+                className="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors"
+              >
+                Start a Quiz
+              </button>
             </div>
           )}
 
