@@ -978,3 +978,14 @@
 - [x] YouTube/video link ingestion (transcript extraction)
 - [x] Save generated flashcards to a custom deck
 - [x] Save generated quiz questions to the question bank
+
+## Today View Dashboard Redesign + Spotlight Tour
+- [x] Server: getNextAction procedure — computes single best study action (SRS due > daily challenge > continue topic > start plan task)
+- [x] Dashboard: Replace top section with full-width primary action card (computed by getNextAction)
+- [x] Dashboard: Slim stat row (streak, XP, exam countdown, due cards) beneath primary card
+- [x] Dashboard: Collapse secondary widgets (weak area, score predictor, mental health, study hours) into a "More" expandable section or move below the fold
+- [x] SpotlightTour component: dimmed overlay + highlighted element + tooltip + Next/Skip buttons
+- [x] SpotlightTour: 5 stops (primary action card, stat row, Daily Challenge, Weak-Area Diagnostic, AI Study Hub)
+- [x] First-login detection: tourSeen column in users table (DB migration applied)
+- [x] Wire tour to fire once after onboarding wizard completes (or on first Dashboard load if no tour seen)
+- [x] Vitest tests for getNextAction procedure and markTourSeen (190 tests passing)

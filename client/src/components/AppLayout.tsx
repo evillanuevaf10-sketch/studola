@@ -19,6 +19,7 @@ interface NavItem {
   icon: React.ElementType;
   label: string;
   badge?: boolean; // true = show dueCount badge
+  tourId?: string;
 }
 
 interface NavGroup {
@@ -40,7 +41,7 @@ const studyGroup: NavGroup = {
     { href: "/daily-challenge", icon: CalendarDays, label: "Daily Challenge" },
     { href: "/study-rooms", icon: Users, label: "Study Rooms" },
     { href: "/feynman-home", icon: Lightbulb, label: "Feynman Mode" },
-    { href: "/ai-study-hub", icon: Zap, label: "AI Study Hub" },
+    { href: "/ai-study-hub", icon: Zap, label: "AI Study Hub", tourId: "tour-ai-study-hub" },
   ],
 };
 
@@ -128,6 +129,7 @@ function NavDropdown({
             return (
               <button
                 key={item.href}
+                id={item.tourId}
                 onClick={() => { navigate(item.href); setOpen(false); }}
                 className={cn(
                   "w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium transition-colors",
@@ -190,6 +192,7 @@ function MobileGroup({
             return (
               <button
                 key={item.href}
+                id={item.tourId ? `${item.tourId}-mobile` : undefined}
                 onClick={() => { navigate(item.href); onNavigate(); }}
                 className={cn(
                   "w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold transition-all",

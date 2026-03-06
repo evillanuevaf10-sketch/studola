@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect as _useEffect } from "react";
 import {
   BookOpen, Flame, Star, Trophy, ChevronRight, CheckCircle, Zap, Brain,
   Sparkles, PlayCircle, ArrowRight, Lock, CalendarDays, Swords, X, ChevronLeft, Bookmark,
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, Area, AreaChart } from "recharts";
 import { useEffect, useMemo } from "react";
+import SpotlightTour from "@/components/SpotlightTour";
 import { playQuizCorrect, playQuizWrong } from "@/lib/sounds";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import MentalHealthWidget from "@/components/MentalHealthWidget";
@@ -618,6 +619,15 @@ export default function Dashboard() {
   const { data: scorePrediction } = trpc.scorePrediction.get.useQuery();
   const { data: scoreHistory } = trpc.scorePrediction.history.useQuery();
   const { data: myWhyData } = trpc.myWhy.get.useQuery();
+  const { data: nextAction } = trpc.dashboard.nextAction.useQuery();
+  // Spotlight tour — show once after onboarding completes
+  const [showTour, setShowTour] = useState(false);
+  useEffect(() => {
+    if (user && !(user as any).tourSeen && (user as any).onboardingCompleted) {
+      const t = setTimeout(() => setShowTour(true), 1200);
+      return () => clearTimeout(t);
+    }
+  }, [user]);
   const checkNotifications = trpc.notifications.checkAndSend.useMutation();
 
   useEffect(() => {
@@ -706,6 +716,7 @@ export default function Dashboard() {
 
   return (
     <AppLayout>
+      {showTour && <SpotlightTour onDone={() => setShowTour(false)} />}
       {showChallenge && <DailyChallengeModal onClose={() => setShowChallenge(false)} />}
       {showDrill && <WeakAreaDrillModal onClose={() => setShowDrill(false)} />}
       {activeSectionDrill && (
@@ -783,6 +794,43 @@ export default function Dashboard() {
           )}
         </div>
 
+        {/* ── Today View: Primary Action Card ─────────────────────────────── */}
+        {nextAction && (() => {
+          const colorMap: Record<string, { bg: string; border: string; btn: string; badge: string }> = {
+            teal:   { bg: "bg-teal-50",   border: "border-teal-200",   btn: "bg-teal-600 hover:bg-teal-700",   badge: "bg-teal-100 text-teal-700" },
+            indigo: { bg: "bg-indigo-50", border: "border-indigo-200", btn: "bg-indigo-600 hover:bg-indigo-700", badge: "bg-indigo-100 text-indigo-700" },
+            violet: { bg: "bg-violet-50", border: "border-violet-200", btn: "bg-violet-600 hover:bg-violet-700", badge: "bg-violet-100 text-violet-700" },
+            blue:   { bg: "bg-blue-50",   border: "border-blue-200",   btn: "bg-blue-600 hover:bg-blue-700",   badge: "bg-blue-100 text-blue-700" },
+            orange: { bg: "bg-orange-50", border: "border-orange-200", btn: "bg-orange-600 hover:bg-orange-700", badge: "bg-orange-100 text-orange-700" },
+            green:  { bg: "bg-green-50",  border: "border-green-200",  btn: "bg-green-600 hover:bg-green-700",  badge: "bg-green-100 text-green-700" },
+            purple: { bg: "bg-purple-50", border: "border-purple-200", btn: "bg-purple-600 hover:bg-purple-700", badge: "bg-purple-100 text-purple-700" },
+            slate:  { bg: "bg-slate-50",  border: "border-slate-200",  btn: "bg-slate-600 hover:bg-slate-700",  badge: "bg-slate-100 text-slate-700" },
+          };
+          const c = colorMap[nextAction.color] ?? colorMap.teal;
+          return (
+            <div id="tour-next-action" className={`mb-6 rounded-2xl border ${c.bg} ${c.border} p-5 shadow-sm`}>
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0 ${c.badge}`}>
+                    {nextAction.emoji}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-0.5">Up Next</p>
+                    <h2 className="text-base sm:text-lg font-display font-bold text-foreground leading-tight">{nextAction.label}</h2>
+                    <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{nextAction.sublabel}</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => navigate(nextAction.url)}
+                  className={`flex-shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-white text-sm font-bold transition-colors ${c.btn}`}
+                >
+                  Start <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          );
+        })()}
+
         {/* Continue Banner */}
         {lastStudied && (
           <div className="mb-6">
@@ -811,7 +859,7 @@ export default function Dashboard() {
         )}
 
         {/* Stat Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div id="tour-stat-row" className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           <div className="rounded-2xl p-5 border bg-amber-50 border-amber-200">
             <Star className="w-5 h-5 mb-3 text-amber-500" />
             <div className="text-2xl font-display font-bold text-foreground">{xp.toLocaleString()}</div>
@@ -975,6 +1023,7 @@ export default function Dashboard() {
         <div className="grid sm:grid-cols-2 gap-4 mb-6">
           {/* Daily Challenge */}
           <button
+            id="tour-daily-challenge"
             onClick={() => setShowChallenge(true)}
             className={cn(
               "rounded-2xl p-5 text-left border transition-all shadow-sm hover:shadow-md",
@@ -1044,7 +1093,7 @@ export default function Dashboard() {
 
         {/* Weak-Area Diagnostic Engine */}
         {weakAreaStats && weakAreaStats.length > 0 && (
-          <div className="mb-6 bg-white border border-border rounded-2xl p-5 shadow-sm">
+          <div id="tour-weak-area" className="mb-6 bg-white border border-border rounded-2xl p-5 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <div className="w-9 h-9 rounded-xl bg-orange-100 flex items-center justify-center">

@@ -5560,3 +5560,131 @@ export async function getStudySessionsForMonth(userId: number, year: number, mon
     .leftJoin(topics, eq(studySessions.topicId, topics.id))
     .where(and(eq(studySessions.userId, userId), sql`${studySessions.sessionDate} LIKE ${prefix + "-%"}`));
 }
+
+// ─── Next Action Engine ───────────────────────────────────────────────────────
+export type NextAction =
+  | { type: "srs_review"; dueCount: number; url: string; label: string; sublabel: string; emoji: string; color: string }
+  | { type: "daily_challenge"; topicName: string; url: string; label: string; sublabel: string; emoji: string; color: string }
+  | { type: "plan_task"; taskType: string; contentLabel: string; url: string; label: string; sublabel: string; emoji: string; color: string }
+  | { type: "continue_topic"; topicName: string; subjectName: string; url: string; label: string; sublabel: string; emoji: string; color: string }
+  | { type: "start_studying"; url: string; label: string; sublabel: string; emoji: string; color: string };
+
+export async function getNextAction(userId: number): Promise<NextAction> {
+  const db = await getDb();
+
+  // Priority 1: SRS cards due
+  if (db) {
+    const now = new Date();
+    const dueRows = await db
+      .select({ id: spacedRepetitionCards.id })
+      .from(spacedRepetitionCards)
+      .where(and(eq(spacedRepetitionCards.userId, userId), lte(spacedRepetitionCards.nextReviewAt, now)))
+      .limit(100);
+    if (dueRows.length > 0) {
+      return {
+        type: "srs_review",
+        dueCount: dueRows.length,
+        url: "/review",
+        label: `Review ${dueRows.length} due card${dueRows.length !== 1 ? "s" : ""}`,
+        sublabel: "Your spaced repetition queue is ready — review now to lock in your memory.",
+        emoji: "🧠",
+        color: "indigo",
+      };
+    }
+  }
+
+  // Priority 2: Daily challenge not yet completed today
+  if (db) {
+    const today = new Date().toISOString().split("T")[0];
+    const attempt = await getDailyChallengeAttempt(userId, today);
+    if (!attempt) {
+      const seed = await getTodaysDailyChallengeSeed();
+      const topicRow = seed ? await getTopicById(seed.topicId) : null;
+      const topicName = topicRow?.name ?? "Today's Topic";
+      return {
+        type: "daily_challenge",
+        topicName,
+        url: "/daily-challenge",
+        label: "Take today's Daily Challenge",
+        sublabel: `10 questions on ${topicName} · 1.5x XP bonus on every correct answer.`,
+        emoji: "⚡",
+        color: "violet",
+      };
+    }
+  }
+
+  // Priority 3: Pending study plan task for today
+  if (db) {
+    const plans = await db.select().from(studyPlans).where(and(eq(studyPlans.userId, userId), eq(studyPlans.isActive, true))).limit(1);
+    if (plans[0]) {
+      const today = new Date().toISOString().split("T")[0];
+      const pendingTasks = await db.select().from(studyPlanTasks)
+        .where(and(
+          eq(studyPlanTasks.planId, plans[0].id),
+          eq(studyPlanTasks.scheduledDate, today),
+          eq(studyPlanTasks.status, "pending")
+        ))
+        .orderBy(studyPlanTasks.sortOrder)
+        .limit(1);
+      if (pendingTasks[0]) {
+        const task = pendingTasks[0];
+        const typeMap: Record<string, { emoji: string; color: string }> = {
+          flashcards: { emoji: "📚", color: "teal" },
+          quiz: { emoji: "✏️", color: "blue" },
+          practice_exam: { emoji: "📝", color: "orange" },
+          passages: { emoji: "📖", color: "green" },
+          feynman: { emoji: "🎓", color: "purple" },
+          review: { emoji: "🔁", color: "slate" },
+          rest: { emoji: "😴", color: "slate" },
+        };
+        const meta = typeMap[task.taskType] ?? { emoji: "📋", color: "teal" };
+        const topicIdNum = parseInt(task.contentId, 10);
+        let url = "/study-plan";
+        if (task.taskType === "practice_exam") url = "/practice-exams";
+        const label = task.contentLabel ?? task.taskType;
+        return {
+          type: "plan_task",
+          taskType: task.taskType,
+          contentLabel: label,
+          url,
+          label: `Study Plan: ${label}`,
+          sublabel: `Today's scheduled study session — stay on track with your plan.`,
+          emoji: meta.emoji,
+          color: meta.color,
+        };
+      }
+    }
+  }
+
+  // Priority 4: Continue last studied topic
+  const lastTopic = await getLastStudiedTopic(userId);
+  if (lastTopic) {
+    const url = `/exam/${lastTopic.examSlug}/subject/${lastTopic.subjectSlug}/topic/${lastTopic.topicId}/flashcards`;
+    return {
+      type: "continue_topic",
+      topicName: lastTopic.topicName,
+      subjectName: lastTopic.subjectName,
+      url,
+      label: `Continue: ${lastTopic.topicName}`,
+      sublabel: `Pick up where you left off in ${lastTopic.subjectName}.`,
+      emoji: "▶️",
+      color: "teal",
+    };
+  }
+
+  // Fallback: Start studying
+  return {
+    type: "start_studying",
+    url: "/exam/mcat",
+    label: "Start your first study session",
+    sublabel: "Choose a subject and begin earning XP. Your journey starts here.",
+    emoji: "🚀",
+    color: "teal",
+  };
+}
+
+export async function markTourSeen(userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set({ tourSeen: true }).where(eq(users.id, userId));
+}

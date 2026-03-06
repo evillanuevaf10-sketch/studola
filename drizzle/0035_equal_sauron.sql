@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `tourSeen` boolean DEFAULT false NOT NULL;

@@ -300,6 +300,8 @@ import {
   publishTemplate,
   addTemplateTask,
   cloneTemplateToUserPlan,
+  getNextAction,
+  markTourSeen,
 } from "./db";
 import { storagePut } from "./storage";
 export const appRouter = router({
@@ -3164,5 +3166,21 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       }),
   }),
 
+  // ─── Dashboard ───────────────────────────────────────────────────────────────
+  dashboard: router({
+    nextAction: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getNextAction(user.id);
+    }),
+    markTourSeen: protectedProcedure.mutation(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) throw new TRPCError({ code: "UNAUTHORIZED" });
+      await markTourSeen(user.id);
+      return { ok: true };
+    }),
+  }),
+
 });
 export type AppRouter = typeof appRouter;
+

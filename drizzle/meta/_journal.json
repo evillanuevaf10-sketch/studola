@@ -246,6 +246,13 @@
       "when": 1772818487699,
       "tag": "0034_brown_tyrannus",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "5",
+      "when": 1772823378060,
+      "tag": "0035_equal_sauron",
+      "breakpoints": true
     }
   ]
 }
