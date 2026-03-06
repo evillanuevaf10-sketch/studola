@@ -195,9 +195,20 @@ export default function CommunityQuestionsPage() {
   const utils = trpc.useUtils();
   const [activeTab, setActiveTab] = useState("browse");
 
-  const { data: pendingQs = [] } = trpc.communityQuestions.list.useQuery({ status: "pending" });
+  const { data: pendingQs = [], isLoading } = trpc.communityQuestions.list.useQuery({ status: "pending" });
   const { data: approvedQs = [] } = trpc.communityQuestions.list.useQuery({ status: "approved" });
   const { data: mySubmissions = [] } = trpc.communityQuestions.mySubmissions.useQuery(undefined, { enabled: !!user });
+
+  if (isLoading) {
+    return (
+      <AppLayout>
+        <div className="max-w-2xl mx-auto px-4 py-8 space-y-4">
+          <div className="h-8 w-56 bg-muted animate-pulse rounded" />
+          {[1,2,3].map(i => <div key={i} className="h-32 bg-muted animate-pulse rounded-xl" />)}
+        </div>
+      </AppLayout>
+    );
+  }
 
   return (
     <AppLayout>

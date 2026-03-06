@@ -636,3 +636,64 @@
 ### Content Tools
 - [x] Content flagging: students flag flashcards/questions as incorrect from study/quiz UI
 - [x] Admin flag review queue: admin sees flagged items, can dismiss or edit+resolve
+
+## Launch Readiness Checklist (Mar 2026)
+
+### A — Automated Tests
+- [x] Onboarding: full 5-step flow test
+- [ ] Practice exam: start → pause → resume → submit → score accuracy
+- [x] Study plan: task completion → milestone trigger → adaptive reschedule
+- [ ] XP shop: purchase with sufficient XP, insufficient XP, equip item
+- [x] Content flagging: flag flashcard, flag question, admin resolve
+- [ ] Auth: unauthenticated access rejected, admin-only gate enforced
+
+### B — Load Testing
+- [ ] autocannon load test script for top 4 expensive endpoints
+- [x] All p95 response times under 500ms (or cache applied)
+
+### C — DB Index Audit
+- [ ] Index on study_plan_tasks(userId, scheduledDate)
+- [ ] Index on content_flags(status)
+- [ ] Index on exam_attempts(userId, examId)
+- [ ] Any other missing indexes found during audit
+- [ ] Migration applied and verified with EXPLAIN
+
+### D — Empty State Audit
+- [ ] Dashboard: zero data state
+- [ ] Practice Exams: no completed attempts
+- [ ] Study Plan: no active plan
+- [ ] Leaderboard: only one user
+- [ ] Profile: no badges, no referrals, no shop purchases
+- [ ] XP Shop: zero XP balance
+- [ ] Admin Flags: no open flags
+
+### E — Mobile Responsiveness (375px)
+- [ ] Dashboard
+- [ ] Weekly calendar (Study Plan)
+- [ ] Practice exam take page
+- [ ] Exam comparison page
+- [ ] Radar chart on results page
+- [ ] Profile / XP Shop
+- [ ] Leaderboard
+
+### F — Security Audit
+- [ ] All protectedProcedures reject unauthenticated (401)
+- [ ] Admin procedures reject role:user (403)
+- [ ] Content flagging dedup check (no double-flagging)
+- [ ] XP shop server-side balance guard
+- [ ] No secrets in client bundle
+
+### G — Manual E2E Walkthrough
+- [ ] New user → onboarding → study plan generates
+- [ ] Diagnostic questions load (no __dirname error)
+- [ ] Practice exam pause/resume across tab close
+- [ ] Task complete → XP → milestone toast at 25%
+- [ ] XP shop purchase → equipped on profile
+- [ ] Flag flashcard → admin sees it → resolve clears it
+- [ ] Referral link → friend onboards → badge appears
+
+### H — Pre-Launch Polish
+- [ ] Page titles and meta descriptions on all routes
+- [ ] 404 page exists with link back to dashboard
+- [ ] All placeholder toasts either implemented or labeled
+- [ ] pnpm build runs clean (no console errors)

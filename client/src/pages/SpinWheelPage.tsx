@@ -90,6 +90,18 @@ export default function SpinWheelPage() {
   const canSpin = status?.canSpin ?? false;
   const todayAttempt = status?.todayAttempt;
 
+  if (!status) {
+    return (
+      <AppLayout>
+        <div className="max-w-lg mx-auto px-4 py-8 space-y-6">
+          <div className="h-8 w-48 bg-muted animate-pulse rounded mx-auto" />
+          <div className="w-56 h-56 rounded-full bg-muted animate-pulse mx-auto" />
+          <div className="h-12 bg-muted animate-pulse rounded-xl" />
+        </div>
+      </AppLayout>
+    );
+  }
+
   return (
     <AppLayout>
       <div className="max-w-lg mx-auto px-4 py-8">

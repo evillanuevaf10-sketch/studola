@@ -120,6 +120,17 @@ export default function BossBattlePage() {
     }
   };
 
+  if (!subject || !battleStatus || !questions) {
+    return (
+      <AppLayout>
+        <div className="container py-8 max-w-2xl mx-auto space-y-4">
+          <div className="h-6 w-32 bg-muted animate-pulse rounded" />
+          <div className="h-48 bg-muted animate-pulse rounded-xl" />
+          <div className="h-64 bg-muted animate-pulse rounded-xl" />
+        </div>
+      </AppLayout>
+    );
+  }
   return (
     <AppLayout>
       <div className="container py-8 max-w-2xl mx-auto">

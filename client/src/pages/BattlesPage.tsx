@@ -172,6 +172,19 @@ export default function BattlesPage() {
       ]
     : [];
 
+  // ─── LOADING ──────────────────────────────────────────────────────────────────
+  if (!allExams || !myBattles || !openBattles) {
+    return (
+      <AppLayout>
+        <div className="max-w-3xl mx-auto px-4 py-8 space-y-4">
+          <div className="h-8 w-48 bg-muted animate-pulse rounded" />
+          <div className="h-32 bg-muted animate-pulse rounded-xl" />
+          <div className="h-32 bg-muted animate-pulse rounded-xl" />
+          <div className="h-32 bg-muted animate-pulse rounded-xl" />
+        </div>
+      </AppLayout>
+    );
+  }
   // ─── LOBBY ────────────────────────────────────────────────────────────────────
   if (view === "lobby") {
     return (

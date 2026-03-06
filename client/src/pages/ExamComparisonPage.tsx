@@ -67,7 +67,7 @@ export default function ExamComparisonPage() {
 
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
         {/* Score comparison hero */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="rounded-xl border border-border/50 bg-card/50 p-5 text-center">
             <div className="text-xs text-muted-foreground mb-2">Previous Attempt</div>
             <div className="text-5xl font-bold text-foreground tabular-nums">{comparison.previous.composite ?? "—"}</div>
@@ -135,7 +135,7 @@ export default function ExamComparisonPage() {
         {/* Question-level summary */}
         <div className="rounded-xl border border-border/50 bg-card/50 p-5">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4">Question Changes</h2>
-          <div className="grid grid-cols-3 gap-4 mb-6">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
             <div className="text-center">
               <div className="text-3xl font-bold text-emerald-400">{comparison.improved}</div>
               <div className="text-xs text-muted-foreground mt-1 flex items-center justify-center gap-1">

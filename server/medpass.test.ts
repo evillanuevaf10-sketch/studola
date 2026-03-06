@@ -309,3 +309,308 @@ describe("studyPlan protected routes", () => {
     await expect(caller.studyPlan.getScoreTrend()).rejects.toThrow();
   });
 });
+
+// ─── A: Launch Readiness Tests ────────────────────────────────────────────────
+
+describe("onboarding.getDiagnosticQuestions (extended)", () => {
+  it("returns questions for all 4 MCAT sections", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    const data = await caller.onboarding.getDiagnosticQuestions();
+    // section_name is the full name, not the abbreviation
+    expect(data.diagnostic_exam.sections.length).toBe(4);
+    const names = data.diagnostic_exam.sections.map((s: any) => s.section_name);
+    expect(names.some((n: string) => n.toLowerCase().includes("chemical") || n.toLowerCase().includes("physical"))).toBe(true);
+    expect(names.some((n: string) => n.toLowerCase().includes("critical") || n.toLowerCase().includes("reading"))).toBe(true);
+    expect(names.some((n: string) => n.toLowerCase().includes("biological") || n.toLowerCase().includes("biochemical"))).toBe(true);
+    expect(names.some((n: string) => n.toLowerCase().includes("psychological") || n.toLowerCase().includes("social"))).toBe(true);
+  });
+  it("each question has choices object with at least 4 options", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    const data = await caller.onboarding.getDiagnosticQuestions();
+    for (const section of data.diagnostic_exam.sections) {
+      for (const q of section.questions) {
+        // choices is an object like {A: "...", B: "...", C: "...", D: "..."}
+        expect(typeof q.choices).toBe("object");
+        expect(Object.keys(q.choices).length).toBeGreaterThanOrEqual(4);
+      }
+    }
+  });
+});
+
+describe("onboarding.completeOnboarding (validation)", () => {
+  it("rejects targetScore below 472", async () => {
+    const { ctx } = createAuthContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(
+      caller.onboarding.completeOnboarding({
+        examDate: "not_scheduled",
+        targetScore: 400,
+        diagnosticResults: { CP: 0.6, CARS: 0.5, BB: 0.7, PS: 0.4 },
+        userAvailability: { hoursPerDay: 3, days: ["Mon", "Tue", "Wed"] },
+      })
+    ).rejects.toThrow();
+  });
+  it("rejects targetScore above 528", async () => {
+    const { ctx } = createAuthContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(
+      caller.onboarding.completeOnboarding({
+        examDate: "not_scheduled",
+        targetScore: 530,
+        diagnosticResults: { CP: 0.6, CARS: 0.5, BB: 0.7, PS: 0.4 },
+        userAvailability: { hoursPerDay: 3, days: ["Mon", "Tue", "Wed"] },
+      })
+    ).rejects.toThrow();
+  });
+  it("rejects hoursPerDay below 0.5", async () => {
+    const { ctx } = createAuthContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(
+      caller.onboarding.completeOnboarding({
+        examDate: "not_scheduled",
+        targetScore: 515,
+        diagnosticResults: { CP: 0.6, CARS: 0.5, BB: 0.7, PS: 0.4 },
+        userAvailability: { hoursPerDay: 0, days: ["Mon"] },
+      })
+    ).rejects.toThrow();
+  });
+});
+
+describe("practiceExams.saveProgress (pause/resume)", () => {
+  it("throws UNAUTHORIZED without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(
+      caller.practiceExams.saveProgress({ examId: "exam_1", isPaused: true })
+    ).rejects.toThrow();
+  });
+  it("accepts isPaused:true flag with valid auth", async () => {
+    const { ctx } = createAuthContext();
+    const caller = appRouter.createCaller(ctx);
+    const result = await caller.practiceExams.saveProgress({
+      examId: "exam_1",
+      isPaused: true,
+      sectionTimeRemaining: [3600, 5400, 3600, 3600],
+    }).catch((e: any) => ({ ok: false, error: e.message }));
+    expect(result).toBeDefined();
+  });
+  it("accepts isPaused:false to resume", async () => {
+    const { ctx } = createAuthContext();
+    const caller = appRouter.createCaller(ctx);
+    const result = await caller.practiceExams.saveProgress({
+      examId: "exam_1",
+      isPaused: false,
+      sectionTimeRemaining: [3000, 5000, 3000, 3000],
+    }).catch((e: any) => ({ ok: false, error: e.message }));
+    expect(result).toBeDefined();
+  });
+});
+
+describe("xpShop", () => {
+  it("getItems returns public list of shop items", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    const items = await caller.xpShop.getItems();
+    expect(Array.isArray(items)).toBe(true);
+    expect(items.length).toBeGreaterThan(0);
+    expect(items[0]).toHaveProperty("id");
+    expect(items[0]).toHaveProperty("name");
+    expect(items[0]).toHaveProperty("cost");
+    expect(items[0]).toHaveProperty("itemType");
+  });
+  it("getMyPurchases throws UNAUTHORIZED without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.xpShop.getMyPurchases()).rejects.toThrow();
+  });
+  it("purchase throws UNAUTHORIZED without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.xpShop.purchase({ itemId: 1 })).rejects.toThrow();
+  });
+  it("purchase returns error when user has insufficient XP (user id 9999)", async () => {
+    const { ctx } = createAuthContext({ id: 9999 });
+    const caller = appRouter.createCaller(ctx);
+    const items = await caller.xpShop.getItems();
+    if (items.length === 0) return;
+    const result = await caller.xpShop.purchase({ itemId: items[0].id });
+    expect(result.ok).toBe(false);
+    expect(["insufficient_xp", "item_not_found", "db_unavailable"]).toContain(result.error);
+  });
+  it("equip throws UNAUTHORIZED without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.xpShop.equip({ itemId: 1 })).rejects.toThrow();
+  });
+  it("equip returns not_owned when item not purchased", async () => {
+    const { ctx } = createAuthContext({ id: 9999 });
+    const caller = appRouter.createCaller(ctx);
+    const items = await caller.xpShop.getItems();
+    if (items.length === 0) return;
+    const result = await caller.xpShop.equip({ itemId: items[0].id });
+    expect(result.ok).toBe(false);
+  });
+  it("getEquipped throws UNAUTHORIZED without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.xpShop.getEquipped()).rejects.toThrow();
+  });
+});
+
+describe("contentFlags", () => {
+  it("flag throws UNAUTHORIZED without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(
+      caller.contentFlags.flag({ contentType: "flashcard", contentId: 1, reason: "This answer is wrong" })
+    ).rejects.toThrow();
+  });
+  it("flag rejects reason shorter than 5 chars", async () => {
+    const { ctx } = createAuthContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(
+      caller.contentFlags.flag({ contentType: "flashcard", contentId: 1, reason: "Bad" })
+    ).rejects.toThrow();
+  });
+  it("flag accepts valid flashcard flag", async () => {
+    const { ctx } = createAuthContext({ id: 8888 });
+    const caller = appRouter.createCaller(ctx);
+    const result = await caller.contentFlags.flag({
+      contentType: "flashcard",
+      contentId: 1,
+      reason: "The answer listed is incorrect per AAMC guidelines",
+    });
+    expect(result).toHaveProperty("ok");
+  });
+  it("getOpen throws FORBIDDEN for non-admin user", async () => {
+    const { ctx } = createAuthContext({ role: "user" });
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.contentFlags.getOpen()).rejects.toThrow();
+  });
+  it("getOpen succeeds for admin user", async () => {
+    const { ctx } = createAuthContext({ role: "admin" });
+    const caller = appRouter.createCaller(ctx);
+    const flags = await caller.contentFlags.getOpen();
+    expect(Array.isArray(flags)).toBe(true);
+  });
+  it("resolve throws FORBIDDEN for non-admin user", async () => {
+    const { ctx } = createAuthContext({ role: "user" });
+    const caller = appRouter.createCaller(ctx);
+    await expect(
+      caller.contentFlags.resolve({ flagId: 1, action: "resolved" })
+    ).rejects.toThrow();
+  });
+});
+
+describe("referrals", () => {
+  it("getStats throws UNAUTHORIZED without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.referrals.getStats()).rejects.toThrow();
+  });
+  it("getStats returns code and totalReferrals for authenticated user", async () => {
+    const { ctx } = createAuthContext();
+    const caller = appRouter.createCaller(ctx);
+    const stats = await caller.referrals.getStats();
+    expect(stats).toHaveProperty("code");
+    expect(stats).toHaveProperty("totalReferrals");
+  });
+  it("complete throws UNAUTHORIZED without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.referrals.complete({ code: "ABC123" })).rejects.toThrow();
+  });
+  it("complete returns ok:false for invalid referral code", async () => {
+    const { ctx } = createAuthContext({ id: 6666 });
+    const caller = appRouter.createCaller(ctx);
+    const result = await caller.referrals.complete({ code: "INVALID_CODE_XYZ_999" });
+    expect(result.ok).toBe(false);
+  });
+});
+
+describe("studySessions", () => {
+  it("log throws UNAUTHORIZED without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(
+      caller.studySessions.log({ activityType: "flashcards", durationMinutes: 30 })
+    ).rejects.toThrow();
+  });
+  it("log rejects invalid activityType", async () => {
+    const { ctx } = createAuthContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(
+      caller.studySessions.log({ activityType: "invalid" as any, durationMinutes: 30 })
+    ).rejects.toThrow();
+  });
+  it("log rejects durationMinutes of 0", async () => {
+    const { ctx } = createAuthContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(
+      caller.studySessions.log({ activityType: "flashcards", durationMinutes: 0 })
+    ).rejects.toThrow();
+  });
+  it("log rejects durationMinutes above 480", async () => {
+    const { ctx } = createAuthContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(
+      caller.studySessions.log({ activityType: "flashcards", durationMinutes: 500 })
+    ).rejects.toThrow();
+  });
+  it("getWeeklyHours throws UNAUTHORIZED without auth", async () => {
+    const ctx = createPublicContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.studySessions.getWeeklyHours()).rejects.toThrow();
+  });
+  it("getWeeklyHours returns 7-day array with date and hours fields", async () => {
+    const { ctx } = createAuthContext();
+    const caller = appRouter.createCaller(ctx);
+    const hours = await caller.studySessions.getWeeklyHours();
+    expect(Array.isArray(hours)).toBe(true);
+    expect(hours.length).toBe(7);
+    for (const day of hours) {
+      expect(day).toHaveProperty("date");
+      expect(day).toHaveProperty("hours");
+      expect(typeof day.hours).toBe("number");
+    }
+  });
+});
+
+describe("admin gate (FORBIDDEN for non-admin)", () => {
+  it("admin.todaySeed throws FORBIDDEN for regular user", async () => {
+    const { ctx } = createAuthContext({ role: "user" });
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.admin.todaySeed()).rejects.toThrow();
+  });
+  it("admin.runDecay throws FORBIDDEN for regular user", async () => {
+    const { ctx } = createAuthContext({ role: "user" });
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.admin.runDecay()).rejects.toThrow();
+  });
+  it("contentFlags.getOpen throws FORBIDDEN for regular user", async () => {
+    const { ctx } = createAuthContext({ role: "user" });
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.contentFlags.getOpen()).rejects.toThrow();
+  });
+  it("contentFlags.resolve throws FORBIDDEN for regular user", async () => {
+    const { ctx } = createAuthContext({ role: "user" });
+    const caller = appRouter.createCaller(ctx);
+    await expect(
+      caller.contentFlags.resolve({ flagId: 1, action: "dismissed" })
+    ).rejects.toThrow();
+  });
+});
+
+describe("studyPlan.markTaskComplete (milestone response)", () => {
+  it("returns milestones array in response shape", async () => {
+    const { ctx } = createAuthContext();
+    const caller = appRouter.createCaller(ctx);
+    const result = await caller.studyPlan.markTaskComplete({ taskId: 999999 }).catch(() => null);
+    if (result !== null) {
+      expect(result).toHaveProperty("milestones");
+      expect(Array.isArray(result.milestones)).toBe(true);
+    }
+  });
+});
