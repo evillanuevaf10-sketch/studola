@@ -5178,8 +5178,26 @@ export async function getCalendarEvents(userId: number, year: number, month: num
     srsCountByDate[key] = (srsCountByDate[key] ?? 0) + 1;
   }
 
+  // 6. Study plan tasks for this month
+  const planRows = await db
+    .select({
+      scheduledDate: studyPlanTasks.scheduledDate,
+      taskType: studyPlanTasks.taskType,
+      contentLabel: studyPlanTasks.contentLabel,
+      status: studyPlanTasks.status,
+      completedAt: studyPlanTasks.completedAt,
+    })
+    .from(studyPlanTasks)
+    .innerJoin(studyPlans, eq(studyPlanTasks.planId, studyPlans.id))
+    .where(and(
+      eq(studyPlans.userId, userId),
+      eq(studyPlans.isActive, true),
+      gte(studyPlanTasks.scheduledDate, `${year}-${String(month).padStart(2, "0")}-01`),
+      lte(studyPlanTasks.scheduledDate, `${year}-${String(month).padStart(2, "0")}-${String(new Date(year, month, 0).getDate()).padStart(2, "0")}`)
+    ));
+
   // Build events array
-  type CalEvent = { date: string; type: "quiz" | "challenge" | "srs_review" | "exam"; label: string; meta?: Record<string, unknown> };
+  type CalEvent = { date: string; type: "quiz" | "challenge" | "srs_review" | "exam" | "plan_task"; label: string; meta?: Record<string, unknown> };
   const events: CalEvent[] = [];
 
   for (const q of quizRows) {
@@ -5202,6 +5220,20 @@ export async function getCalendarEvents(userId: number, year: number, month: num
   }
   for (const [date, count] of Object.entries(srsReviewByDate)) {
     events.push({ date, type: "srs_review", label: `${count} SRS card${count > 1 ? "s" : ""} reviewed` });
+  }
+
+  // Study plan tasks
+  const today = new Date().toISOString().slice(0, 10);
+  for (const t of planRows) {
+    const taskLabel = t.contentLabel ?? t.taskType;
+    const isOverdue = t.status === "pending" && t.scheduledDate < today;
+    const statusMeta = isOverdue ? "overdue" : t.status;
+    events.push({
+      date: t.scheduledDate,
+      type: "plan_task",
+      label: `${taskLabel}`,
+      meta: { taskType: t.taskType, status: statusMeta, completedAt: t.completedAt ?? null },
+    });
   }
 
   return { events, examDate, srsCountByDate };

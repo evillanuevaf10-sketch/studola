@@ -15,6 +15,7 @@ import {
   AlertTriangle,
   TrendingUp,
   Calendar,
+  CalendarDays,
   Sparkles,
   RefreshCw,
   X,
@@ -543,6 +544,16 @@ export default function StudyPlanPage() {
               <p className="text-xs text-gray-400 mt-1">{completedCount} of {totalCount} sessions</p>
             </div>
 
+            {/* View Calendar button */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate("/calendar")}
+              className="flex items-center gap-1.5 text-teal-600 border-teal-300 hover:bg-teal-50 shrink-0"
+            >
+              <CalendarDays className="w-3.5 h-3.5" />
+              Calendar
+            </Button>
             {/* Regenerate button */}
             <Button
               variant="outline"

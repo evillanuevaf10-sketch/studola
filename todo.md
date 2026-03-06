@@ -922,3 +922,11 @@
 - [x] Register /calendar route in App.tsx
 - [x] Add Calendar nav link in AppLayout
 - [x] vitest tests for calendar procedure
+
+## Study Plan → Calendar Integration
+- [x] Add studyPlanTasks query to getCalendarEvents (pending=green dot, completed=teal, overdue=orange)
+- [x] Add studyPlanTasks import to db.ts
+- [x] Update CalendarPage EVENT_CONFIG with plan_task type
+- [x] Render plan task events in day detail panel with status badge
+- [x] Add "View Calendar" shortcut button on StudyPlanPage
+- [x] vitest tests for plan tasks in calendar
