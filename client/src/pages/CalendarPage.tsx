@@ -1,0 +1,305 @@
+import { useState, useMemo } from "react";
+import { trpc } from "@/lib/trpc";
+import AppLayout from "@/components/AppLayout";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ChevronLeft, ChevronRight, CalendarDays, Brain, Zap, BookOpen, Trophy, Clock } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { usePageTitle } from "@/hooks/usePageTitle";
+
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+type EventType = "quiz" | "challenge" | "srs_review" | "exam";
+
+const EVENT_CONFIG: Record<EventType, { color: string; bg: string; icon: React.ElementType; label: string }> = {
+  quiz:       { color: "text-blue-400",   bg: "bg-blue-500",   icon: BookOpen,     label: "Quiz" },
+  challenge:  { color: "text-amber-400",  bg: "bg-amber-500",  icon: Trophy,       label: "Daily Challenge" },
+  srs_review: { color: "text-purple-400", bg: "bg-purple-500", icon: Brain,        label: "SRS Review" },
+  exam:       { color: "text-red-400",    bg: "bg-red-500",    icon: CalendarDays, label: "Exam Day" },
+};
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+export default function CalendarPage() {
+  usePageTitle("Study Calendar");
+  const now = new Date();
+  const [year, setYear] = useState(now.getFullYear());
+  const [month, setMonth] = useState(now.getMonth() + 1); // 1-indexed
+  const [selectedDate, setSelectedDate] = useState<string | null>(todayStr());
+
+  const { data, isLoading } = trpc.calendar.events.useQuery(
+    { year, month },
+    { staleTime: 5 * 60 * 1000 }
+  );
+
+  // Build a map: date string → events[]
+  const eventsByDate = useMemo(() => {
+    const map: Record<string, { type: EventType; label: string; meta?: Record<string, unknown> }[]> = {};
+    if (!data) return map;
+    for (const ev of data.events) {
+      if (!map[ev.date]) map[ev.date] = [];
+      map[ev.date].push({ type: ev.type as EventType, label: ev.label, meta: ev.meta });
+    }
+    // Add exam day marker
+    if (data.examDate) {
+      const [ey, em] = data.examDate.split("-").map(Number);
+      if (ey === year && em === month) {
+        if (!map[data.examDate]) map[data.examDate] = [];
+        map[data.examDate].unshift({ type: "exam", label: "Exam Day 🎓" });
+      }
+    }
+    return map;
+  }, [data, year, month]);
+
+  // SRS due counts by date
+  const srsCountByDate = data?.srsCountByDate ?? {};
+
+  // Build calendar grid
+  const firstDay = new Date(year, month - 1, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const cells: (number | null)[] = [
+    ...Array(firstDay).fill(null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+  // Pad to complete last row
+  while (cells.length % 7 !== 0) cells.push(null);
+
+  const prevMonth = () => {
+    if (month === 1) { setYear(y => y - 1); setMonth(12); }
+    else setMonth(m => m - 1);
+  };
+  const nextMonth = () => {
+    if (month === 12) { setYear(y => y + 1); setMonth(1); }
+    else setMonth(m => m + 1);
+  };
+
+  const formatDateKey = (day: number) =>
+    `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+  const today = todayStr();
+  const examDate = data?.examDate ?? null;
+
+  // Days left to exam
+  const daysToExam = useMemo(() => {
+    if (!examDate) return null;
+    const diff = new Date(examDate).getTime() - new Date(today).getTime();
+    return Math.ceil(diff / (1000 * 60 * 60 * 24));
+  }, [examDate, today]);
+
+  const selectedEvents = selectedDate ? (eventsByDate[selectedDate] ?? []) : [];
+  const selectedSrsDue = selectedDate ? (srsCountByDate[selectedDate] ?? 0) : 0;
+
+  return (
+    <AppLayout>
+      <div className="container py-8 max-w-5xl">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+              <CalendarDays className="w-6 h-6 text-teal-400" />
+              Study Calendar
+            </h1>
+            <p className="text-sm text-muted-foreground mt-0.5">Track your study activity, SRS reviews, and exam countdown</p>
+          </div>
+          {examDate && daysToExam !== null && (
+            <div className={cn(
+              "rounded-xl border px-4 py-2 text-center",
+              daysToExam <= 7 ? "border-red-500/40 bg-red-500/10" :
+              daysToExam <= 30 ? "border-amber-500/40 bg-amber-500/10" :
+              "border-teal-500/40 bg-teal-500/10"
+            )}>
+              <p className="text-xs text-muted-foreground">Exam in</p>
+              <p className={cn(
+                "text-2xl font-black",
+                daysToExam <= 7 ? "text-red-400" :
+                daysToExam <= 30 ? "text-amber-400" : "text-teal-400"
+              )}>{daysToExam}</p>
+              <p className="text-xs text-muted-foreground">days</p>
+            </div>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Calendar */}
+          <div className="lg:col-span-2">
+            <div className="rounded-2xl border border-border/50 bg-card/50 overflow-hidden">
+              {/* Month nav */}
+              <div className="flex items-center justify-between px-5 py-4 border-b border-border/30">
+                <Button variant="ghost" size="icon" onClick={prevMonth}>
+                  <ChevronLeft className="w-4 h-4" />
+                </Button>
+                <h2 className="font-semibold text-foreground">{MONTHS[month - 1]} {year}</h2>
+                <Button variant="ghost" size="icon" onClick={nextMonth}>
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+              </div>
+
+              {/* Day headers */}
+              <div className="grid grid-cols-7 border-b border-border/20">
+                {DAYS.map(d => (
+                  <div key={d} className="py-2 text-center text-xs font-medium text-muted-foreground">{d}</div>
+                ))}
+              </div>
+
+              {/* Grid */}
+              {isLoading ? (
+                <div className="h-64 flex items-center justify-center text-muted-foreground text-sm">Loading...</div>
+              ) : (
+                <div className="grid grid-cols-7">
+                  {cells.map((day, idx) => {
+                    if (!day) return <div key={`empty-${idx}`} className="min-h-[72px] border-b border-r border-border/10" />;
+                    const dateKey = formatDateKey(day);
+                    const events = eventsByDate[dateKey] ?? [];
+                    const srsDue = srsCountByDate[dateKey] ?? 0;
+                    const isToday = dateKey === today;
+                    const isExam = dateKey === examDate;
+                    const isSelected = dateKey === selectedDate;
+                    const hasActivity = events.length > 0 || srsDue > 0;
+
+                    return (
+                      <button
+                        key={dateKey}
+                        onClick={() => setSelectedDate(dateKey)}
+                        className={cn(
+                          "min-h-[72px] p-1.5 border-b border-r border-border/10 text-left transition-colors hover:bg-muted/20 flex flex-col",
+                          isSelected && "bg-teal-500/10 border-teal-500/30",
+                          isExam && "bg-red-500/10",
+                          isToday && !isSelected && "bg-muted/10"
+                        )}
+                      >
+                        <span className={cn(
+                          "text-xs font-semibold w-6 h-6 flex items-center justify-center rounded-full mb-1",
+                          isToday ? "bg-teal-500 text-white" :
+                          isExam ? "bg-red-500 text-white" :
+                          "text-foreground"
+                        )}>
+                          {day}
+                        </span>
+                        {/* Event dots */}
+                        <div className="flex flex-wrap gap-0.5">
+                          {events.slice(0, 3).map((ev, i) => (
+                            <span
+                              key={i}
+                              className={cn("w-1.5 h-1.5 rounded-full flex-shrink-0", EVENT_CONFIG[ev.type].bg)}
+                            />
+                          ))}
+                          {srsDue > 0 && !events.some(e => e.type === "srs_review") && (
+                            <span className="w-1.5 h-1.5 rounded-full flex-shrink-0 bg-purple-400 opacity-60" />
+                          )}
+                        </div>
+                        {/* SRS due count badge */}
+                        {srsDue > 0 && (
+                          <span className="mt-auto text-[9px] text-purple-400 font-medium leading-none">
+                            {srsDue} due
+                          </span>
+                        )}
+                        {!hasActivity && !isToday && !isExam && (
+                          <span className="mt-auto text-[9px] text-muted-foreground/30">—</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Legend */}
+            <div className="flex flex-wrap gap-4 mt-3 px-1">
+              {Object.entries(EVENT_CONFIG).map(([type, cfg]) => (
+                <div key={type} className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span className={cn("w-2 h-2 rounded-full", cfg.bg)} />
+                  {cfg.label}
+                </div>
+              ))}
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span className="w-2 h-2 rounded-full bg-purple-400 opacity-60" />
+                SRS Due (upcoming)
+              </div>
+            </div>
+          </div>
+
+          {/* Day detail panel */}
+          <div className="lg:col-span-1">
+            <div className="rounded-2xl border border-border/50 bg-card/50 p-5 sticky top-4">
+              <h3 className="font-semibold text-foreground mb-1 flex items-center gap-2">
+                <Clock className="w-4 h-4 text-teal-400" />
+                {selectedDate
+                  ? new Date(selectedDate + "T00:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })
+                  : "Select a day"}
+              </h3>
+
+              {selectedDate && (
+                <>
+                  {selectedSrsDue > 0 && (
+                    <div className="mb-3 rounded-lg bg-purple-500/10 border border-purple-500/20 px-3 py-2 flex items-center gap-2">
+                      <Brain className="w-4 h-4 text-purple-400 flex-shrink-0" />
+                      <span className="text-sm text-purple-300">
+                        <span className="font-semibold">{selectedSrsDue}</span> SRS card{selectedSrsDue > 1 ? "s" : ""} due
+                      </span>
+                    </div>
+                  )}
+
+                  {selectedEvents.length === 0 && selectedSrsDue === 0 ? (
+                    <p className="text-sm text-muted-foreground mt-3">No activity on this day.</p>
+                  ) : (
+                    <div className="space-y-2 mt-3">
+                      {selectedEvents.map((ev, i) => {
+                        const cfg = EVENT_CONFIG[ev.type];
+                        const Icon = cfg.icon;
+                        return (
+                          <div key={i} className="flex items-start gap-2.5 rounded-lg bg-muted/20 px-3 py-2.5">
+                            <div className={cn("w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0", `bg-${ev.type === "quiz" ? "blue" : ev.type === "challenge" ? "amber" : ev.type === "srs_review" ? "purple" : "red"}-500/20`)}>
+                              <Icon className={cn("w-3.5 h-3.5", cfg.color)} />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm text-foreground leading-snug">{ev.label}</p>
+                              {ev.meta && typeof ev.meta === "object" && "xpEarned" in ev.meta && (
+                                <p className="text-xs text-amber-400 flex items-center gap-1 mt-0.5">
+                                  <Zap className="w-3 h-3" />+{ev.meta.xpEarned as number} XP
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* Upcoming exam reminder */}
+              {examDate && (
+                <div className="mt-4 pt-4 border-t border-border/30">
+                  <p className="text-xs text-muted-foreground mb-1">Your exam</p>
+                  <div className="flex items-center gap-2">
+                    <CalendarDays className="w-4 h-4 text-red-400" />
+                    <span className="text-sm font-medium text-foreground">
+                      {new Date(examDate + "T00:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}
+                    </span>
+                  </div>
+                  {daysToExam !== null && (
+                    <Badge className={cn(
+                      "mt-2 text-xs",
+                      daysToExam <= 7 ? "bg-red-500/20 text-red-400 border-red-500/30" :
+                      daysToExam <= 30 ? "bg-amber-500/20 text-amber-400 border-amber-500/30" :
+                      "bg-teal-500/20 text-teal-400 border-teal-500/30"
+                    )}>
+                      {daysToExam > 0 ? `${daysToExam} days away` : daysToExam === 0 ? "Today!" : "Passed"}
+                    </Badge>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </AppLayout>
+  );
+}

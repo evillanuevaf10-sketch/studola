@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, lte, ne, or, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull, lte, ne, or, isNull, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
   InsertUser,
@@ -5116,4 +5116,93 @@ export async function markExamAlertSent(userId: number) {
   const db = await getDb();
   if (!db) return;
   await db.update(users).set({ examAlertSentAt: new Date() }).where(eq(users.id, userId));
+}
+
+// ─── Study Calendar ───────────────────────────────────────────────────────────
+export async function getCalendarEvents(userId: number, year: number, month: number) {
+  const db = await getDb();
+  if (!db) return { events: [], examDate: null, srsCountByDate: {} };
+
+  // Build date range for the month
+  const startDate = new Date(year, month - 1, 1);
+  const endDate = new Date(year, month, 0, 23, 59, 59);
+
+  // 1. Exam date from users table
+  const userRow = await db.select({ examDate: users.examDate }).from(users).where(eq(users.id, userId)).limit(1);
+  const examDate = userRow[0]?.examDate ?? null;
+
+  // 2. Quiz attempts this month
+  const quizRows = await db
+    .select({ completedAt: quizAttempts.completedAt, score: quizAttempts.score, passed: quizAttempts.passed, topicId: quizAttempts.topicId })
+    .from(quizAttempts)
+    .where(and(eq(quizAttempts.userId, userId), gte(quizAttempts.completedAt, startDate), lte(quizAttempts.completedAt, endDate)));
+
+  // 3. Daily challenge completions this month
+  const { dailyChallengeAttempts } = await import("../drizzle/schema");
+  const challengeRows = await db
+    .select({ challengeDate: dailyChallengeAttempts.challengeDate, score: dailyChallengeAttempts.score, xpEarned: dailyChallengeAttempts.xpEarned })
+    .from(dailyChallengeAttempts)
+    .where(and(
+      eq(dailyChallengeAttempts.userId, userId),
+      gte(dailyChallengeAttempts.completedAt, startDate),
+      lte(dailyChallengeAttempts.completedAt, endDate)
+    ));
+
+  // 4. SRS reviews this month (cards reviewed = lastReviewedAt in range)
+  const srsRows = await db
+    .select({ lastReviewedAt: spacedRepetitionCards.lastReviewedAt })
+    .from(spacedRepetitionCards)
+    .where(and(
+      eq(spacedRepetitionCards.userId, userId),
+      isNotNull(spacedRepetitionCards.lastReviewedAt),
+      gte(spacedRepetitionCards.lastReviewedAt, startDate),
+      lte(spacedRepetitionCards.lastReviewedAt, endDate)
+    ));
+
+  // 5. SRS cards due per future date (next 60 days, within month)
+  const srsUpcoming = await db
+    .select({ nextReviewAt: spacedRepetitionCards.nextReviewAt })
+    .from(spacedRepetitionCards)
+    .where(and(
+      eq(spacedRepetitionCards.userId, userId),
+      gte(spacedRepetitionCards.nextReviewAt, startDate),
+      lte(spacedRepetitionCards.nextReviewAt, endDate)
+    ));
+
+  // Aggregate SRS due count by date string YYYY-MM-DD
+  const srsCountByDate: Record<string, number> = {};
+  for (const row of srsUpcoming) {
+    if (!row.nextReviewAt) continue;
+    const d = new Date(row.nextReviewAt);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    srsCountByDate[key] = (srsCountByDate[key] ?? 0) + 1;
+  }
+
+  // Build events array
+  type CalEvent = { date: string; type: "quiz" | "challenge" | "srs_review" | "exam"; label: string; meta?: Record<string, unknown> };
+  const events: CalEvent[] = [];
+
+  for (const q of quizRows) {
+    const d = new Date(q.completedAt);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    events.push({ date: key, type: "quiz", label: `Quiz ${q.passed ? "passed" : "attempted"} (${Math.round(q.score)}%)`, meta: { score: q.score, passed: q.passed, topicId: q.topicId } });
+  }
+
+  for (const c of challengeRows) {
+    events.push({ date: c.challengeDate, type: "challenge", label: `Daily Challenge (${Math.round(c.score)}%)`, meta: { score: c.score, xpEarned: c.xpEarned } });
+  }
+
+  // SRS reviews — group by date
+  const srsReviewByDate: Record<string, number> = {};
+  for (const row of srsRows) {
+    if (!row.lastReviewedAt) continue;
+    const d = new Date(row.lastReviewedAt);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    srsReviewByDate[key] = (srsReviewByDate[key] ?? 0) + 1;
+  }
+  for (const [date, count] of Object.entries(srsReviewByDate)) {
+    events.push({ date, type: "srs_review", label: `${count} SRS card${count > 1 ? "s" : ""} reviewed` });
+  }
+
+  return { events, examDate, srsCountByDate };
 }

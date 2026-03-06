@@ -913,3 +913,12 @@
 - [x] Show badge unlock toast on FeynmanPage when feynmanBadgeEarned=true
 - [x] Add brain emoji (🧠) for feynman slug in ProfilePage getBadgeEmoji
 - [x] 3 new vitest tests for badge (12 total in four-new-features.test.ts, 157 total)
+
+## Study Calendar
+- [x] Backend: getCalendarEvents tRPC procedure (exam date, daily challenge completions, SRS due days, quiz/flashcard activity per day)
+- [x] CalendarPage: monthly grid with colored event dots per day
+- [x] CalendarPage: sidebar/panel showing events for selected day
+- [x] CalendarPage: exam date highlighted with countdown
+- [x] Register /calendar route in App.tsx
+- [x] Add Calendar nav link in AppLayout
+- [x] vitest tests for calendar procedure

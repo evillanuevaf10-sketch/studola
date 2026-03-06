@@ -59,6 +59,7 @@ const progressGroup: NavGroup = {
   icon: LayoutDashboard,
   items: [
     { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+    { href: "/calendar", icon: CalendarDays, label: "Study Calendar" },
     { href: "/score-predictor", icon: TrendingUp, label: "Score Predictor" },
     { href: "/my-why", icon: Heart, label: "My Why" },
     { href: "/wrapped", icon: Sparkles, label: "Wrapped" },

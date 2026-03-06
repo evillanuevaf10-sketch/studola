@@ -125,3 +125,27 @@ describe("checkFeynmanMasterBadge", () => {
     await expect(caller.feynman.history({ topicId: 1 })).rejects.toThrow();
   });
 });
+
+// ─── Study Calendar ───────────────────────────────────────────────────────────
+describe("calendar.events", () => {
+  it("requires authentication (protected procedure)", async () => {
+    const { appRouter } = await import("./routers");
+    const makePublicCtx = () => ({ user: null as any });
+    const caller = appRouter.createCaller(makePublicCtx());
+    await expect(caller.calendar.events({ year: 2026, month: 3 })).rejects.toThrow();
+  });
+  it("rejects invalid month values", async () => {
+    const { appRouter } = await import("./routers");
+    const makeCtx = (role = "user") => ({ user: { openId: "test-openid", role } as any });
+    const caller = appRouter.createCaller(makeCtx());
+    await expect(caller.calendar.events({ year: 2026, month: 13 })).rejects.toThrow();
+    await expect(caller.calendar.events({ year: 2026, month: 0 })).rejects.toThrow();
+  });
+  it("returns empty events when user not found in DB (no DB in test env)", async () => {
+    const { appRouter } = await import("./routers");
+    const makeCtx = (role = "user") => ({ user: { openId: "test-openid", role } as any });
+    const caller = appRouter.createCaller(makeCtx());
+    const result = await caller.calendar.events({ year: 2026, month: 3 });
+    expect(result).toMatchObject({ events: [], examDate: null, srsCountByDate: {} });
+  });
+});

@@ -282,6 +282,7 @@ import {
   markSrsNotifSent,
   checkExamAlert,
   markExamAlertSent,
+  getCalendarEvents,
 } from "./db";
 import { storagePut } from "./storage";
 export const appRouter = router({
@@ -2880,6 +2881,16 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       const [srs, exam] = await Promise.all([checkSrsNotification(user.id), checkExamAlert(user.id)]);
       return { dueCount: srs.dueCount, daysLeft: exam.daysLeft, examDate: exam.examDate };
     }),
+  }),
+  // ─── Study Calendar ────────────────────────────────────────────────────────
+  calendar: router({
+    events: protectedProcedure
+      .input(z.object({ year: z.number().int().min(2020).max(2040), month: z.number().int().min(1).max(12) }))
+      .query(async ({ input, ctx }) => {
+        const user = await getUserByOpenId(ctx.user.openId);
+        if (!user) return { events: [], examDate: null, srsCountByDate: {} };
+        return getCalendarEvents(user.id, input.year, input.month);
+      }),
   }),
 });
 export type AppRouter = typeof appRouter;
