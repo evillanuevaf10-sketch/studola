@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { BookOpen, Download, User, Calendar, ArrowLeft, CheckCircle, Lock, Layers } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { getLoginUrl } from "@/const";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 // ─── Topic Deck View (existing behaviour) ────────────────────────────────────
@@ -27,7 +26,7 @@ function TopicDeckView({ token }: { token: string }) {
   });
 
   const handleImport = () => {
-    if (!user) { window.location.href = getLoginUrl(); return; }
+    if (!user) { window.location.href = "/login"; return; }
     importDeck.mutate({ token });
   };
 
@@ -152,7 +151,7 @@ function CustomDeckView({ token }: { token: string }) {
   });
 
   const handleImport = () => {
-    if (!user) { window.location.href = getLoginUrl(); return; }
+    if (!user) { window.location.href = "/login"; return; }
     importDeck.mutate({ token });
   };
 

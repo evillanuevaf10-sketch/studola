@@ -52,6 +52,7 @@ import MasteryHeatmapPage from "./pages/MasteryHeatmapPage";
 import CohortPage from "./pages/CohortPage";
 import CustomPracticeTestPage from "./pages/CustomPracticeTestPage";
 import LiveArenaPage from "./pages/LiveArenaPage";
+import LoginPage from "./pages/LoginPage";
 import DueCardNotifier from "./components/DueCardNotifier";
 import OnboardingWizard from "./components/OnboardingWizard";
 import { useAuth } from "./_core/hooks/useAuth";
@@ -161,6 +162,7 @@ function Router() {
       <Route path="/exam/:examSlug/subject/:subjectSlug/interleaved" component={InterleavedStudyPage} />
       <Route path="/exam/:examSlug/heatmap" component={MasteryHeatmapPage} />
       <Route path="/cohort" component={CohortPage} />
+      <Route path="/login" component={LoginPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

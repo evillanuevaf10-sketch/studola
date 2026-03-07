@@ -323,8 +323,14 @@ import {
   getUnreadChangelogCount,
   markChangelogRead,
   addTopicTaskToPlan,
+  upsertUser,
+  getUserByEmail,
+  updatePasswordHash,
 } from "./db";
 import { storagePut } from "./storage";
+import { sdk } from "./_core/sdk";
+import bcrypt from "bcryptjs";
+import { ONE_YEAR_MS } from "@shared/const";
 export const appRouter = router({
   system: systemRouter,
 
@@ -335,6 +341,60 @@ export const appRouter = router({
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
       return { success: true } as const;
     }),
+    register: publicProcedure
+      .input(z.object({
+        name: z.string().min(2).max(64),
+        email: z.string().email().max(320),
+        password: z.string().min(6).max(128),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        // Check if email already in use
+        const existing = await getUserByEmail(input.email);
+        if (existing) {
+          throw new TRPCError({ code: "CONFLICT", message: "An account with this email already exists." });
+        }
+        const passwordHash = await bcrypt.hash(input.password, 12);
+        // Generate a unique openId for email-based users
+        const openId = `email:${input.email}`;
+        await upsertUser({
+          openId,
+          name: input.name,
+          email: input.email,
+          loginMethod: "email",
+          lastSignedIn: new Date(),
+        });
+        const user = await getUserByEmail(input.email);
+        if (!user) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to create user" });
+        await updatePasswordHash(user.id, passwordHash);
+        const sessionToken = await sdk.createSessionToken(openId, { name: input.name, expiresInMs: ONE_YEAR_MS });
+        const cookieOptions = getSessionCookieOptions(ctx.req);
+        ctx.res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
+        return { success: true };
+      }),
+    emailLogin: publicProcedure
+      .input(z.object({
+        email: z.string().email().max(320),
+        password: z.string().min(1).max(128),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const user = await getUserByEmail(input.email);
+        if (!user || !user.passwordHash) {
+          throw new TRPCError({ code: "UNAUTHORIZED", message: "Invalid email or password." });
+        }
+        const valid = await bcrypt.compare(input.password, user.passwordHash);
+        if (!valid) {
+          throw new TRPCError({ code: "UNAUTHORIZED", message: "Invalid email or password." });
+        }
+        // Update last signed in
+        await upsertUser({
+          openId: user.openId,
+          lastSignedIn: new Date(),
+        });
+        const sessionToken = await sdk.createSessionToken(user.openId, { name: user.name ?? "", expiresInMs: ONE_YEAR_MS });
+        const cookieOptions = getSessionCookieOptions(ctx.req);
+        ctx.res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
+        return { success: true };
+      }),
     updateInstagram: protectedProcedure
       .input(z.object({ handle: z.string().max(64).nullable() }))
       .mutation(async ({ input, ctx }) => {

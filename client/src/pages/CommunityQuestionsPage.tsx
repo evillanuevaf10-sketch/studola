@@ -204,9 +204,11 @@ export default function CommunityQuestionsPage() {
   if (isLoading) {
     return (
       <AppLayout>
+        <div className="min-h-screen bg-slate-900">
         <div className="max-w-2xl mx-auto px-4 py-8 space-y-4">
           <div className="h-8 w-56 bg-muted animate-pulse rounded" />
           {[1,2,3].map(i => <div key={i} className="h-32 bg-muted animate-pulse rounded-xl" />)}
+        </div>
         </div>
       </AppLayout>
     );
@@ -214,6 +216,7 @@ export default function CommunityQuestionsPage() {
 
   return (
     <AppLayout>
+      <div className="min-h-screen bg-slate-900">
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-white">Community Questions</h1>
@@ -297,6 +300,7 @@ export default function CommunityQuestionsPage() {
             </TabsContent>
           )}
         </Tabs>
+      </div>
       </div>
     </AppLayout>
   );

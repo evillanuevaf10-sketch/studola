@@ -96,10 +96,12 @@ export default function FeedPage() {
   if (isLoading) {
     return (
       <AppLayout>
-        <div className="max-w-xl mx-auto px-4 py-8 space-y-4">
+        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900">
+          <div className="max-w-xl mx-auto px-4 py-8 space-y-4">
           {[...Array(5)].map((_, i) => (
             <div key={i} className="h-28 rounded-xl bg-white/5 animate-pulse" />
           ))}
+          </div>
         </div>
       </AppLayout>
     );
@@ -107,6 +109,7 @@ export default function FeedPage() {
 
   return (
     <AppLayout>
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900">
       <div className="max-w-xl mx-auto px-4 py-8">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-white">Study Feed</h1>
@@ -196,6 +199,7 @@ export default function FeedPage() {
             );
           })}
         </div>
+      </div>
       </div>
     </AppLayout>
   );

@@ -1,5 +1,4 @@
 import { useAuth } from "@/_core/hooks/useAuth";
-import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
 import {
@@ -242,7 +241,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { data: stats } = trpc.gamification.stats.useQuery(undefined, { enabled: isAuthenticated });
 
   if (!isAuthenticated) {
-    window.location.href = getLoginUrl();
+    window.location.href = "/login";
     return null;
   }
 
