@@ -401,7 +401,7 @@ export default function LeaderboardPage() {
                 <p className="font-semibold text-foreground mb-1">No groups yet</p>
                 <p className="text-sm mb-4">Create or join a study group to compete together.</p>
                 <button
-                  onClick={() => navigate("/study-groups")}
+                  onClick={() => navigate("/groups")}
                   className="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors"
                 >
                   Browse Study Groups

@@ -1053,12 +1053,11 @@
 - [x] Add startup migration to fix missing topic descriptions for topics 30040-30045 (Sensation & Perception, CARS timed practice, Organ Systems II, etc.)
 - [x] Add updateTopicDescription function to db.ts
 - [x] Add admin.bulkUpdateTopicDescs procedure to routers.ts
-
-## Forgot Password Flow
-- [x] password_reset_tokens table in schema + DB migration
-- [x] Backend: POST /api/auth/forgot-password (generate token, notify owner with link)
-- [x] Backend: POST /api/auth/reset-password (validate token via Drizzle ORM, update hash)
-- [x] ForgotPasswordPage UI (/forgot-password)
-- [x] ResetPasswordPage UI (/reset-password?token=...)
-- [x] "Forgot password?" link on LoginPage
-- [x] Routes wired in App.tsx
+## Bug Fixes (Mar 7, 2026 — Round 2)
+- [x] Fix Feynman page Back button navigating to /feynman/-1 (enhanced topics.byId to return topicPageUrl)
+- [x] Fix practice exam data loading (search by exam_id field instead of filename pattern)
+- [x] Fix copy: '230 questions each' → '290-320 questions each' in Dashboard, Home, PracticeExamsPage
+- [x] Fix LeaderboardPage "Browse Study Groups" button navigating to /study-groups (non-existent route) → /groups
+- [x] Fix Dashboard TodayTasksWidget: "Start →" button now appears for ALL task types (topic, feynman, review), not just practice_exam
+- [x] Enrich getTodayTasks router to return topicUrl for topic/review/feynman tasks (enables Dashboard navigation)
+- [x] Add password to Alex Chen test account (Alex@test.com / MedPass2026!) via startup migration

@@ -554,7 +554,11 @@ export const appRouter = router({
       const topic = await getTopicById(input.topicId);
       if (!topic) return undefined;
       const progress = await getUserTopicProgress(ctx.user.id, input.topicId);
-      return { ...topic, progress };
+      // Also fetch topicUrl for back navigation (e.g. from Feynman page)
+      const rawUrl = await getTopicUrl(input.topicId);
+      // topicUrl from getTopicUrl ends with /flashcards — strip that to get the topic page URL
+      const topicPageUrl = rawUrl ? rawUrl.replace(/\/flashcards$/, "") : null;
+      return { ...topic, progress, topicPageUrl };
     }),
     mastery: protectedProcedure.input(z.object({ topicId: z.number() })).query(async ({ input, ctx }) => {
       return getTopicMastery(ctx.user.id, input.topicId);
@@ -2616,7 +2620,18 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
     getTodayTasks: protectedProcedure.query(async ({ ctx }) => {
       const me = ctx.user;
       if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
-      return getTodayTasks(me.id);
+      const tasks = await getTodayTasks(me.id);
+      // Enrich topic/review/feynman tasks with topicUrl for direct navigation
+      return Promise.all(
+        tasks.map(async (task) => {
+          if ((task.taskType === "topic" || task.taskType === "review" || task.taskType === "feynman") && task.contentId) {
+            const url = await getTopicUrl(Number(task.contentId));
+            const topicPageUrl = url ? url.replace(/\/flashcards$/, "") : null;
+            return { ...task, topicUrl: topicPageUrl };
+          }
+          return { ...task, topicUrl: null };
+        })
+      );
     }),
     getWeeklyView: protectedProcedure
       .input(z.object({ weekOffset: z.number().default(0) }))

@@ -154,8 +154,8 @@ function Router() {
       <Route path="/practice-exams/:examId/take" component={PracticeExamTakePage} />
       <Route path="/practice-exams/:examId/results" component={PracticeExamResultsPage} />
       <Route path="/practice-exams/:examId/compare" component={ExamComparisonPage} />
-      <Route path="/test-day/:examId" component={TestDayModePage} />
       <Route path="/test-day/results/:attemptId" component={TestDayResultsPage} />
+      <Route path="/test-day/:examId" component={TestDayModePage} />
       <Route path="/study-plan" component={StudyPlanPage} />
       <Route path="/plan-templates" component={StudyPlanTemplatesPage} />
       <Route path="/daily-challenge" component={DailyChallengePage} />

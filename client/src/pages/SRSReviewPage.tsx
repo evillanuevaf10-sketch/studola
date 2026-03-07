@@ -134,7 +134,7 @@ export default function SRSReviewPage() {
             <p className="font-semibold mb-1">How spaced repetition works</p>
             <p className="text-teal-600">When you rate a card as "Easy" or "Good," it won't reappear for days or weeks. Cards you find "Hard" or "Again" come back sooner. This optimizes your memory retention automatically.</p>
           </div>
-          <Button className="btn-gradient" onClick={() => navigate("/")}>
+          <Button className="btn-gradient" onClick={() => navigate("/dashboard")}>
             <BookOpen className="w-4 h-4 mr-2" /> Study New Cards
           </Button>
         </div>
@@ -169,7 +169,7 @@ export default function SRSReviewPage() {
               <div className="text-xs text-muted-foreground">Accuracy</div>
             </div>
           </div>
-          <Button className="btn-gradient w-full mb-3" onClick={() => navigate("/")}>
+          <Button className="btn-gradient w-full mb-3" onClick={() => navigate("/dashboard")}>
             Back to Dashboard
           </Button>
           <Button variant="outline" className="w-full" onClick={() => { setCurrentIndex(0); setCompleted(false); setCorrectCount(0); setTotalReviewed(0); }}>
@@ -191,7 +191,7 @@ export default function SRSReviewPage() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/dashboard")}
             className="text-muted-foreground hover:text-foreground shrink-0"
           >
             <ArrowLeft className="w-4 h-4 mr-1" /> Dashboard

@@ -129,7 +129,7 @@ export default function PracticeExamsPage() {
             </div>
             <div>
               <h1 className="text-lg font-semibold text-foreground">Full-Length Practice Exams</h1>
-              <p className="text-xs text-muted-foreground">15 MCAT-style exams · 250 questions each</p>
+              <p className="text-xs text-muted-foreground">15 MCAT-style exams · 290–320 questions each</p>
             </div>
           </div>
           {user && (

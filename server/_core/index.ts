@@ -1,4 +1,5 @@
 import "dotenv/config";
+import bcrypt from "bcryptjs";
 import express from "express";
 import { createServer } from "http";
 import net from "net";
@@ -244,6 +245,17 @@ async function startServer() {
 }
 
 async function runStartupMigrations() {
+  // Ensure Alex Chen test account has a password set for email/password login
+  try {
+    const alexUser = await db.getUserByOpenId('test-alex-chen-001');
+    if (alexUser && !alexUser.passwordHash) {
+      const hash = await bcrypt.hash('MedPass2026!', 12);
+      await db.updatePasswordHash(alexUser.id, hash);
+      console.log('[startup-migration] Alex Chen test account password set.');
+    }
+  } catch (err) {
+    console.error('[startup-migration] Failed to set Alex Chen password:', err);
+  }
   // Fix missing topic descriptions for topics seeded without descriptions
   const topicDescriptions: Array<{ id: number; description: string }> = [
     { id: 30040, description: 'Explore how the nervous system detects and interprets sensory information, including vision, hearing, taste, smell, and touch. Covers signal transduction, receptor types, and perceptual processing.' },

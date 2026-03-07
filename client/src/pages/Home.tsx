@@ -64,7 +64,7 @@ export default function Home() {
     {
       icon: <ClipboardList className="w-6 h-6" />,
       title: "Full-Length Practice Exams",
-      desc: "15 timed full-length practice exams with 230 questions each — section-by-section, just like the real thing.",
+      desc: "15 timed full-length practice exams with 290–320 questions each — section-by-section, just like the real thing.",
       color: "text-indigo-600",
       bg: "bg-indigo-50",
       border: "border-indigo-100",

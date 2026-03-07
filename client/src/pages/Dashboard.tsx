@@ -541,9 +541,13 @@ function TodayTasksWidget() {
             }`}>
               {task.contentLabel}
             </span>
-            {task.status !== "completed" && task.taskType === "practice_exam" && (
+            {task.status !== "completed" && (
               <button
-                onClick={() => navigate(`/practice-exams/${task.contentId}/take`)}
+                onClick={() => {
+                  if (task.taskType === "practice_exam") navigate(`/practice-exams/${task.contentId}/take`);
+                  else if (task.taskType === "feynman" && task.contentId) navigate(`/feynman/${task.contentId}`);
+                  else if ((task.taskType === "topic" || task.taskType === "review") && (task as any).topicUrl) navigate((task as any).topicUrl);
+                }}
                 className="text-xs text-purple-600 font-semibold hover:text-purple-700 shrink-0"
               >
                 Start →
@@ -1062,7 +1066,7 @@ export default function Dashboard() {
                   </div>
                   <div>
                     <p className="font-bold text-sm text-white">Full-Length Practice Exams</p>
-                    <p className="text-xs text-slate-400">15 MCAT exams · 230 questions each · Timed & scored</p>
+                    <p className="text-xs text-slate-400">15 MCAT exams · 290–320 questions each · Timed & scored</p>
                   </div>
                 </div>
                 <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all shrink-0" />

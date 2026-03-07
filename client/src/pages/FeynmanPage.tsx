@@ -90,7 +90,7 @@ export default function FeynmanPage() {
           variant="ghost"
           size="sm"
           className="mb-6"
-          onClick={() => navigate(-1 as any)}
+          onClick={() => topic?.topicPageUrl ? navigate(topic.topicPageUrl) : window.history.back()}
         >
           <ArrowLeft className="w-4 h-4 mr-1" />
           Back
@@ -273,7 +273,7 @@ export default function FeynmanPage() {
               </Button>
               <Button
                 className="flex-1 bg-purple-600 hover:bg-purple-700 text-white"
-                onClick={() => navigate(-1 as any)}
+                onClick={() => topic?.topicPageUrl ? navigate(topic.topicPageUrl) : window.history.back()}
               >
                 Back to Topic
               </Button>
