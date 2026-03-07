@@ -336,6 +336,8 @@ export default function StudyGroupsPage() {
   const isOwner = detail?.members.some((m) => m.userId === detail.creatorId && m.role === "owner" && m.name === user?.name);
   const myGroupIds = new Set(groups?.map((g) => g.id) ?? []);
 
+  usePageTitle("Study Groups");
+
   // ── Group List / Browse ──────────────────────────────────────────────────────
   if (view === "list" || view === "browse" || !selectedGroupId) {
     return (
@@ -540,7 +542,6 @@ export default function StudyGroupsPage() {
   }
 
   // ── Group Detail (Chat / Leaderboard / Settings) ─────────────────────────────
-  usePageTitle("Study Groups");
   return (
     <AppLayout>
       <div className="container py-6 max-w-2xl mx-auto flex flex-col" style={{ height: "calc(100vh - 64px)" }}>
