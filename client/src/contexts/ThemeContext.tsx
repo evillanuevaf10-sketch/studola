@@ -24,23 +24,49 @@ export function ThemeProvider({
   const [theme, setTheme] = useState<Theme>(() => {
     if (switchable) {
       const stored = localStorage.getItem("theme");
-      return (stored as Theme) || defaultTheme;
+      if (stored === "light" || stored === "dark") return stored;
+      // Auto-detect system preference on first load
+      if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
+        return "dark";
+      }
     }
     return defaultTheme;
   });
 
   useEffect(() => {
     const root = document.documentElement;
+    // Add transition class before toggling so the switch is animated
+    root.classList.add("theme-transitioning");
     if (theme === "dark") {
       root.classList.add("dark");
     } else {
       root.classList.remove("dark");
     }
+    // Remove transition class after animation completes
+    const timer = setTimeout(() => {
+      root.classList.remove("theme-transitioning");
+    }, 300);
 
     if (switchable) {
       localStorage.setItem("theme", theme);
     }
+    return () => clearTimeout(timer);
   }, [theme, switchable]);
+
+  // Listen for system preference changes (only if no explicit preference stored)
+  useEffect(() => {
+    if (!switchable) return;
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const handleChange = (e: MediaQueryListEvent) => {
+      const stored = localStorage.getItem("theme");
+      // Only auto-switch if user hasn't manually set a preference
+      if (!stored) {
+        setTheme(e.matches ? "dark" : "light");
+      }
+    };
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, [switchable]);
 
   const toggleTheme = switchable
     ? () => {

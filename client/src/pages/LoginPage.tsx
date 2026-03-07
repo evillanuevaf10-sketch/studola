@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, Brain } from "lucide-react";
+
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function LoginPage() {
@@ -15,6 +16,7 @@ export default function LoginPage() {
   const utils = trpc.useUtils();
 
   // Login form state
+  const [activeTab, setActiveTab] = useState("login");
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState("");
@@ -87,13 +89,13 @@ export default function LoginPage() {
           <span className="font-display font-800 text-2xl tracking-tight text-foreground">MedPass</span>
         </div>
 
-        <Card className="shadow-xl border-0 bg-white/80 backdrop-blur-sm">
+        <Card className="shadow-xl border-0 bg-white/80 dark:bg-card/80 backdrop-blur-sm">
           <CardHeader className="pb-2">
-            <CardTitle className="text-center text-xl font-display font-700">Welcome back</CardTitle>
-            <p className="text-center text-sm text-muted-foreground">Sign in to continue studying</p>
+            <CardTitle className="text-center text-xl font-display font-700">{activeTab === "login" ? "Welcome back" : "Create your account"}</CardTitle>
+            <p className="text-center text-sm text-muted-foreground">{activeTab === "login" ? "Sign in to continue studying" : "Join thousands of med students"}</p>
           </CardHeader>
           <CardContent>
-            <Tabs defaultValue="login" className="w-full">
+            <Tabs defaultValue="login" className="w-full" onValueChange={setActiveTab}>
               <TabsList className="grid w-full grid-cols-2 mb-6">
                 <TabsTrigger value="login">Sign In</TabsTrigger>
                 <TabsTrigger value="register">Create Account</TabsTrigger>
@@ -138,7 +140,7 @@ export default function LoginPage() {
                   </div>
                   <Button
                     type="submit"
-                    className="w-full btn-gradient"
+                    className="w-full bg-teal-500 hover:bg-teal-600 text-white"
                     disabled={loginMutation.isPending}
                   >
                     {loginMutation.isPending ? (
@@ -208,7 +210,7 @@ export default function LoginPage() {
                   </div>
                   <Button
                     type="submit"
-                    className="w-full btn-gradient"
+                    className="w-full bg-teal-500 hover:bg-teal-600 text-white"
                     disabled={registerMutation.isPending}
                   >
                     {registerMutation.isPending ? (

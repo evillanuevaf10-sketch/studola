@@ -1104,3 +1104,64 @@
 - [ ] Battles empty state: add "Challenge random opponent" or "Challenge from Leaderboard" shortcut
 - [ ] Score Predictor empty state: add explainer text for new users with no quiz data
 - [ ] Live Arena: test real-time multiplayer with two accounts, fix any WebSocket issues
+
+## 7-Step Feature Reorganization Plan (Mar 7, 2026 — Session 5)
+
+### Step 7: Polish
+- [x] Onboarding: change "Welcome back" on Create Account tab to "Create your account"
+- [x] Onboarding: fix progress bar to reach 100% on final step
+- [x] Onboarding: change "honour" to "honor" in motivation placeholder
+- [x] Onboarding: make it full-screen instead of modal overlay on blurred dashboard
+- [x] Leaderboard: add "You" badge/highlight on current user's row (already existed)
+- [x] Leaderboard: fix duplicate entries
+- [x] Badges: rename battle "On Fire" badge to "Battle Blaze"
+- [x] Dark mode: add smooth CSS transition animation when toggling
+- [x] Dark mode: auto-detect system preference on first load
+- [x] Flashcard session: replace "1/97" counter with visual progress bar + estimated time
+
+### Step 5: Empty States
+- [x] Dashboard Stats Row: replace "0 XP, Lv.1, 0 Streak" with action-oriented text
+- [x] Study Page: add "Start here →" badge on first recommended subject
+- [ ] Profile Heatmap: add "Your first study session will appear here" message
+- [ ] Profile Mastery Radar: hide until user has data in at least 2 subjects
+- [ ] My Decks: update empty state to mention Community Decks
+
+### Step 6: Color System Unification
+- [x] Login/Registration button: blue gradient → teal
+- [x] Daily Challenge button: purple/violet → teal
+- [x] AI Study Hub "Generate" button: purple → teal
+- [x] Practice Exam "Start" button: simplify to solid teal
+- [x] XP/gamification badges: unify to gold/amber
+- [x] BattlesPage, CommunityQuestionsPage, ProfilePage: purple → teal
+
+### Step 1: Navigation (21 → 5 tabs)
+- [x] Collapse nav to 5 primary tabs: Home, Study, Practice, Community, Profile (desktop sidebar restructured)
+- [ ] Study tab: sub-tabs (MCAT Topics, My Decks, AI Hub) + Feynman as per-subject toggle
+- [ ] Practice tab: primary = Practice Exams + sub-tabs (Exams, My Plan)
+- [ ] Community tab: sub-tabs (Leaderboard, Arena, Battles, Groups, Rooms)
+- [x] Profile tab: sub-tabs (Overview, Badges, Settings)
+- [ ] Move AI Tutor to floating chat bubble in Study tab
+- [ ] Move Score Predictor to Home sidebar widget
+
+### Step 2: Dashboard Redesign
+- [x] Zone 1: Today's Focus header added (Up Next + Day 1 Checklist)
+- [x] Zone 2: Progress Snapshot header added (Stats Row + XP Bar + Streak Recovery + Study Plan)
+- [x] Zone 3: Quick Actions header added (Daily Challenge + AI Tutor + Subject Progress)
+- [ ] Sidebar: Score Predictor widget at top, compact Mental Health widget
+- [ ] Remove Recent Badges from dashboard sidebar → Profile > Achievements
+- [ ] Remove Choose Your Exam from dashboard → Profile > Settings
+
+### Step 3: Flat List Restructuring
+- [ ] Feynman: integrate per-subject as toggle in Study > Subject page
+- [ ] Feynman: add Feynman Progress section to Profile > Overview
+- [ ] Practice Exams: group into 3 phases (Foundation 1-5, Speed 6-10, Simulation 11-15)
+- [x] Profile: split into 3 sub-tabs (Overview, Badges, Settings)
+- [x] Feynman: grouped by subject with search, progress indicators per group
+
+### Step 4: Flashcard Improvements
+- [ ] Label toolbar icons with text (Timer, Mnemonic, Speak, Note, Save, Flag, Share)
+- [ ] Format long questions: separate clinical stem from question + bold key terms
+- [ ] Add "Explain Why" AI button on answer side
+- [ ] Add "Next review in: ~X days" indicator below SRS rating buttons
+- [x] Flip hint nudge for first-time users (animated pulse on card 1)
+- [x] Estimated time remaining in session header

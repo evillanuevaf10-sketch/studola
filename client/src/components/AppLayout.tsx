@@ -16,44 +16,46 @@ import { ChangelogModal } from "@/components/ChangelogModal";
 
 // ─── Route definitions ────────────────────────────────────────────────────────
 
-// Primary nav items shown directly in the desktop header (no dropdowns)
+// Primary nav — 5 items max on desktop + mobile
 const PRIMARY_NAV = [
-  { href: "/dashboard",       icon: Home,         label: "Home",      badge: false },
-  { href: "/exam/mcat",       icon: BookOpen,     label: "Study",     badge: true  },
-  { href: "/daily-challenge", icon: CalendarDays, label: "Challenge", badge: false },
-  { href: "/leaderboard",     icon: Trophy,       label: "Ranks",     badge: false },
-  { href: "/ai-study-hub",    icon: Zap,          label: "AI Hub",    badge: false, tourId: "tour-ai-study-hub" },
-  { href: "/feynman-home",    icon: Lightbulb,    label: "Feynman",   badge: false },
-  { href: "/my-decks",        icon: Layers,       label: "My Decks",  badge: false },
-  { href: "/profile",         icon: User,         label: "Profile",   badge: false },
+  { href: "/dashboard",    icon: Home,     label: "Home",    badge: false },
+  { href: "/exam/mcat",    icon: BookOpen, label: "Study",   badge: true, tourId: "tour-study" },
+  { href: "/leaderboard",  icon: Trophy,   label: "Ranks",   badge: false },
+  { href: "/ai-study-hub", icon: Zap,      label: "AI Hub",  badge: false, tourId: "tour-ai-study-hub" },
+  { href: "/profile",      icon: User,     label: "Profile", badge: false },
 ];
 
-// Mobile bottom tab bar — 5 tabs
+// Mobile bottom tab bar — same 5 tabs
 const MOBILE_TABS = [
-  { href: "/dashboard",    icon: Home,      label: "Home"    },
-  { href: "/exam/mcat",    icon: BookOpen,  label: "Study",  badge: true },
-  { href: "/leaderboard",  icon: Trophy,    label: "Ranks"   },
-  { href: "/ai-study-hub", icon: Zap,       label: "AI Hub"  },
-  { href: "/profile",      icon: User,      label: "Profile" },
+  { href: "/dashboard",    icon: Home,     label: "Home"    },
+  { href: "/exam/mcat",    icon: BookOpen, label: "Study",  badge: true },
+  { href: "/leaderboard",  icon: Trophy,   label: "Ranks"   },
+  { href: "/ai-study-hub", icon: Zap,      label: "AI Hub"  },
+  { href: "/profile",      icon: User,     label: "Profile" },
 ];
 
-// Everything else goes in the "More" drawer
+// Everything else goes in the "More" drawer — reorganized into 3 groups
 interface MoreItem { href: string; icon: React.ElementType; label: string; group: string }
 const MORE_ITEMS: MoreItem[] = [
-  { href: "/practice-exams",      icon: ClipboardList, label: "Practice Exams",      group: "Study" },
-  { href: "/study-plan",          icon: Calendar,      label: "Study Plan",          group: "Study" },
-  { href: "/chat",                icon: MessageSquare, label: "AI Tutor",            group: "Study" },
-  { href: "/study-rooms",         icon: Users,         label: "Study Rooms",         group: "Study" },
-  { href: "/practice-test",       icon: ClipboardList, label: "Custom Practice Test", group: "Study" },
-  // Feynman Mode moved to primary nav
-  { href: "/arena",               icon: Zap,           label: "Live Arena",          group: "Community" },
-  { href: "/battles",             icon: Swords,        label: "Battles",             group: "Community" },
-  { href: "/groups",              icon: Users,         label: "Groups",              group: "Community" },
-  { href: "/score-predictor",     icon: TrendingUp,    label: "Score Predictor",     group: "Progress" },
-  { href: "/calendar",            icon: CalendarDays,  label: "Study Calendar",      group: "Progress" },
-  { href: "/my-why",              icon: Heart,         label: "My Why",              group: "Progress" },
-  { href: "/wrapped",             icon: Sparkles,      label: "Wrapped",             group: "Progress" },
-  { href: "/admin",               icon: ShieldCheck,   label: "Admin Panel",         group: "Admin" },
+  // Study Tools
+  { href: "/daily-challenge",  icon: CalendarDays,  label: "Daily Challenge",    group: "Study Tools" },
+  { href: "/practice-exams",   icon: ClipboardList, label: "Practice Exams",     group: "Study Tools" },
+  { href: "/study-plan",       icon: Calendar,      label: "Study Plan",         group: "Study Tools" },
+  { href: "/feynman-home",     icon: Lightbulb,     label: "Feynman Mode",       group: "Study Tools" },
+  { href: "/my-decks",         icon: Layers,        label: "My Decks",           group: "Study Tools" },
+  { href: "/chat",             icon: MessageSquare, label: "AI Tutor",           group: "Study Tools" },
+  { href: "/practice-test",    icon: ClipboardList, label: "Custom Practice Test", group: "Study Tools" },
+  // Community
+  { href: "/battles",          icon: Swords,        label: "Battles",            group: "Community" },
+  { href: "/study-rooms",      icon: Users,         label: "Study Rooms",        group: "Community" },
+  { href: "/groups",           icon: Users,         label: "Groups",             group: "Community" },
+  { href: "/arena",            icon: Zap,           label: "Live Arena",         group: "Community" },
+  // Progress
+  { href: "/score-predictor",  icon: TrendingUp,    label: "Score Predictor",   group: "Progress" },
+  { href: "/calendar",         icon: CalendarDays,  label: "Study Calendar",    group: "Progress" },
+  { href: "/my-why",           icon: Heart,         label: "My Why",            group: "Progress" },
+  { href: "/wrapped",          icon: Sparkles,      label: "Wrapped",           group: "Progress" },
+  { href: "/admin",            icon: ShieldCheck,   label: "Admin Panel",       group: "Admin" },
 ];
 
 // ─── Desktop "More" Dropdown ──────────────────────────────────────────────────

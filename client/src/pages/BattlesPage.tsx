@@ -230,7 +230,7 @@ export default function BattlesPage() {
 
             <Card className="cursor-pointer hover:shadow-md transition-shadow border-2 hover:border-purple-400" onClick={() => setAsyncView(true)}>
               <CardContent className="p-5 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center">
                   <Timer className="w-6 h-6 text-purple-600" />
                 </div>
                 <div>
@@ -355,7 +355,7 @@ export default function BattlesPage() {
                   return (
                     <Card key={b.id} className="border border-purple-200">
                       <CardContent className="p-4 flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center">
                           <Timer className="w-4 h-4 text-purple-600" />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -370,7 +370,7 @@ export default function BattlesPage() {
                           {b.status === "waiting" ? "Pending" : b.status === "active" ? "In Progress" : "Finished"}
                         </Badge>
                         {(b.status === "waiting" || b.status === "active") && (
-                          <Button size="sm" className="bg-purple-600 hover:bg-purple-700 text-white"
+                          <Button size="sm" className="bg-teal-600 hover:bg-teal-700 text-white"
                             onClick={() => { setBattleId(b.id); setView(b.status === "waiting" ? "waiting" : "battle"); }}
                           >
                             Play
@@ -422,20 +422,20 @@ export default function BattlesPage() {
             </div>
           )}
           {(!myBattles || myBattles.length === 0) && (!openBattles || openBattles.length === 0) && (
-            <div className="text-center py-10">
-              <Swords className="w-12 h-12 mx-auto mb-3 text-muted-foreground/30" />
-              <p className="font-semibold text-foreground mb-1">No battles yet</p>
-              <p className="text-sm text-muted-foreground mb-5">Create a live challenge or send an async challenge to a classmate!</p>
+            <div className="rounded-2xl border border-red-200 bg-gradient-to-br from-red-50 to-orange-50 p-8 text-center">
+              <div className="w-16 h-16 rounded-2xl bg-red-100 flex items-center justify-center mx-auto mb-4 text-3xl">⚔️</div>
+              <h3 className="text-lg font-bold text-red-900 mb-2">No battles yet — challenge someone!</h3>
+              <p className="text-sm text-red-700 mb-5 max-w-sm mx-auto">Go head-to-head with classmates in live or async battles. Win streaks earn you the Battle Blaze badge.</p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <button
                   onClick={() => setView("create")}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-medium transition-colors"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-semibold transition-colors"
                 >
                   <Swords className="w-4 h-4" /> Start a Live Battle
                 </button>
                 <button
                   onClick={() => navigate("/leaderboard")}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border hover:bg-muted text-sm font-medium text-foreground transition-colors"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-red-300 bg-white hover:bg-red-50 text-sm font-semibold text-red-700 transition-colors"
                 >
                   <Trophy className="w-4 h-4 text-amber-500" /> Challenge from Leaderboard
                 </button>
@@ -449,7 +449,7 @@ export default function BattlesPage() {
               <div className="bg-white dark:bg-card rounded-2xl p-6 w-full max-w-md shadow-2xl">
                 {asyncResult ? (
                   <div className="text-center space-y-4">
-                    <div className="w-16 h-16 rounded-full bg-purple-100 flex items-center justify-center mx-auto">
+                    <div className="w-16 h-16 rounded-full bg-teal-100 flex items-center justify-center mx-auto">
                       <Share2 className="w-8 h-8 text-purple-600" />
                     </div>
                     <h3 className="text-xl font-bold text-foreground">Challenge Created!</h3>
@@ -484,7 +484,7 @@ export default function BattlesPage() {
                       </div>
                     </div>
                     <Button
-                      className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+                      className="w-full bg-teal-600 hover:bg-teal-700 text-white"
                       disabled={!selectedTopicId || createAsync.isPending}
                       onClick={async () => {
                         if (!selectedTopicId) return;

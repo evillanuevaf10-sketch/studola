@@ -524,9 +524,14 @@ export const appRouter = router({
     listAll: publicProcedure.query(async () => {
       const db = await (await import("./db")).getDb();
       if (!db) return [];
-      const { topics: topicsTable } = await import("../drizzle/schema");
-      const { asc } = await import("drizzle-orm");
-      return db.select({ id: topicsTable.id, name: topicsTable.name }).from(topicsTable).orderBy(asc(topicsTable.name));
+      const { topics: topicsTable, subjects: subjectsTable } = await import("../drizzle/schema");
+      const { asc, eq } = await import("drizzle-orm");
+      const rows = await db
+        .select({ id: topicsTable.id, name: topicsTable.name, subjectId: topicsTable.subjectId, subjectName: subjectsTable.name })
+        .from(topicsTable)
+        .leftJoin(subjectsTable, eq(topicsTable.subjectId, subjectsTable.id))
+        .orderBy(asc(subjectsTable.name), asc(topicsTable.name));
+      return rows;
     }),
     bySubject: protectedProcedure.input(z.object({ subjectSlug: z.string(), examSlug: z.string() })).query(async ({ input, ctx }) => {
       const exam = await getExamBySlug(input.examSlug);

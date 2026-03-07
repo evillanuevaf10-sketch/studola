@@ -181,7 +181,7 @@ describe("practiceExams.getExamData", () => {
   it("returns full exam data for exam_1", async () => {
     const ctx = createPublicContext();
     const caller = appRouter.createCaller(ctx);
-    const exam = await caller.practiceExams.getExamData({ examId: "exam_1" });
+    const exam = await caller.practiceExams.getExamData({ examId: "MEDPASS_FL1" });
     expect(exam).toBeTruthy();
     expect(exam).toHaveProperty("sections");
     expect(Array.isArray(exam.sections)).toBe(true);
@@ -190,7 +190,7 @@ describe("practiceExams.getExamData", () => {
   it("throws NOT_FOUND for a non-existent exam", async () => {
     const ctx = createPublicContext();
     const caller = appRouter.createCaller(ctx);
-    await expect(caller.practiceExams.getExamData({ examId: "exam_999" })).rejects.toThrow();
+    await expect(caller.practiceExams.getExamData({ examId: "MEDPASS_FL999" })).rejects.toThrow();
   });
 });
 
@@ -198,7 +198,7 @@ describe("practiceExams protected routes", () => {
   it("throws UNAUTHORIZED when accessing getAttempt without auth", async () => {
     const ctx = createPublicContext();
     const caller = appRouter.createCaller(ctx);
-    await expect(caller.practiceExams.getAttempt({ examId: "exam_1" })).rejects.toThrow();
+    await expect(caller.practiceExams.getAttempt({ examId: "MEDPASS_FL1" })).rejects.toThrow();
   });
 
   it("throws UNAUTHORIZED when accessing getAllAttempts without auth", async () => {
@@ -211,7 +211,7 @@ describe("practiceExams protected routes", () => {
     const ctx = createPublicContext();
     const caller = appRouter.createCaller(ctx);
     await expect(
-      caller.practiceExams.startExam({ examId: "exam_1", sectionTimeRemaining: [95, 90, 95, 90] })
+      caller.practiceExams.startExam({ examId: "MEDPASS_FL1", sectionTimeRemaining: [95, 90, 95, 90] })
     ).rejects.toThrow();
   });
 });
@@ -383,14 +383,14 @@ describe("practiceExams.saveProgress (pause/resume)", () => {
     const ctx = createPublicContext();
     const caller = appRouter.createCaller(ctx);
     await expect(
-      caller.practiceExams.saveProgress({ examId: "exam_1", isPaused: true })
+      caller.practiceExams.saveProgress({ examId: "MEDPASS_FL1", isPaused: true })
     ).rejects.toThrow();
   });
   it("accepts isPaused:true flag with valid auth", async () => {
     const { ctx } = createAuthContext();
     const caller = appRouter.createCaller(ctx);
     const result = await caller.practiceExams.saveProgress({
-      examId: "exam_1",
+      examId: "MEDPASS_FL1",
       isPaused: true,
       sectionTimeRemaining: [3600, 5400, 3600, 3600],
     }).catch((e: any) => ({ ok: false, error: e.message }));
@@ -400,7 +400,7 @@ describe("practiceExams.saveProgress (pause/resume)", () => {
     const { ctx } = createAuthContext();
     const caller = appRouter.createCaller(ctx);
     const result = await caller.practiceExams.saveProgress({
-      examId: "exam_1",
+      examId: "MEDPASS_FL1",
       isPaused: false,
       sectionTimeRemaining: [3000, 5000, 3000, 3000],
     }).catch((e: any) => ({ ok: false, error: e.message }));
@@ -912,18 +912,18 @@ describe("xpShop: full purchase flow", () => {
 
 // ─── Phase 2: loadExamData availability ──────────────────────────────────────
 describe("loadExamData: all 15 exams load without error", () => {
-  it("exam_1 through exam_15 all load successfully", async () => {
+  it("MEDPASS_FL1 through MEDPASS_FL15 all load successfully", async () => {
     const { loadExamData } = await import("./db");
     let loadedCount = 0;
     for (let i = 1; i <= 15; i++) {
-      const data = loadExamData(`exam_${i}`);
+      const data = loadExamData(`MEDPASS_FL${i}`);
       if (data) {
         loadedCount++;
         expect(data).toHaveProperty("sections");
         expect(data.sections.length).toBe(4);
       }
     }
-    // At least exam_1 must load
+    // At least MEDPASS_FL1 must load
     expect(loadedCount).toBeGreaterThanOrEqual(1);
   });
 });

@@ -1,0 +1,42 @@
+{
+  "query": "SELECT id, name, email, xp, level, openId FROM users WHERE name IN (SELECT name FROM users GROUP BY name HAVING COUNT(*) > 1) ORDER BY name, id LIMIT 20;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT id, name, email, xp, level, openId FROM users WHERE name IN (SELECT name FROM users GROUP BY name HAVING COUNT(*) > 1) ORDER BY name, id LIMIT 20;",
+  "rows": [
+    {
+      "id": "1200024",
+      "name": "Audit Tester",
+      "email": "testaudit@medpass.com",
+      "xp": "0",
+      "level": "1",
+      "openId": "email:testaudit@medpass.com"
+    },
+    {
+      "id": "1260096",
+      "name": "Audit Tester",
+      "email": "audit2@test.com",
+      "xp": "10",
+      "level": "1",
+      "openId": "email:audit2@test.com"
+    },
+    {
+      "id": "1",
+      "name": "Edward Villanueva",
+      "email": "evillanuevaf10@gmail.com",
+      "xp": "58",
+      "level": "3",
+      "openId": "GqHPf4rNwNtNLBDKdpdAFC"
+    },
+    {
+      "id": "1320040",
+      "name": "Edward Villanueva",
+      "email": "edward@villanouveau.com",
+      "xp": "695",
+      "level": "4",
+      "openId": "email:edward@villanouveau.com"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\temail\txp\tlevel\topenId\n1200024\tAudit Tester\ttestaudit@medpass.com\t0\t1\temail:testaudit@medpass.com\n1260096\tAudit Tester\taudit2@test.com\t10\t1\temail:audit2@test.com\n1\tEdward Villanueva\tevillanuevaf10@gmail.com\t58\t3\tGqHPf4rNwNtNLBDKdpdAFC\n1320040\tEdward Villanueva\tedward@villanouveau.com\t695\t4\temail:edward@villanouveau.com\n",
+  "stderr": "",
+  "execution_time_ms": 65
+}

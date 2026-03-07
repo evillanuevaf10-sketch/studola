@@ -144,15 +144,22 @@ export default function ExamPage() {
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {subjects?.map((subject) => {
+            {subjects?.map((subject, subjectIndex) => {
               const Icon = subjectIcons[subject.slug] ?? BookOpen;
               const style = subjectCardStyles[subject.slug] ?? subjectCardStyles["biology"];
+              const prog = subjectProgressMap[subject.slug];
+              const isFirstUnstarted = subjectIndex === 0 && totalPassed === 0;
               return (
                 <button
                   key={subject.id}
                   onClick={() => navigate(`/exam/${params.examSlug}/subject/${subject.slug}`)}
-                  className={`glass-card-hover p-6 text-left group ${style.card}`}
+                  className={`glass-card-hover p-6 text-left group relative ${style.card}`}
                 >
+                  {isFirstUnstarted && (
+                    <div className="absolute -top-2 -right-2 z-10">
+                      <span className="bg-teal-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-md">Start here →</span>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between mb-4">
                     <div className="w-11 h-11 rounded-xl glass flex items-center justify-center">
                       <Icon className={`w-5 h-5 ${style.iconColor}`} />

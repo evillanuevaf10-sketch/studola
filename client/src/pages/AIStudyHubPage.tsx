@@ -82,7 +82,7 @@ interface UploadedFile {
 // ─── File type helpers ────────────────────────────────────────────────────────
 function getFileIcon(mimeType: string) {
   if (mimeType.startsWith("audio/")) return <Music className="w-4 h-4 text-blue-500" />;
-  if (mimeType.startsWith("video/")) return <Video className="w-4 h-4 text-purple-500" />;
+  if (mimeType.startsWith("video/")) return <Video className="w-4 h-4 text-teal-500" />;
   if (mimeType.startsWith("image/")) return <Image className="w-4 h-4 text-green-500" />;
   if (mimeType === "application/pdf") return <FileText className="w-4 h-4 text-red-500" />;
   return <File className="w-4 h-4 text-muted-foreground" />;
@@ -461,8 +461,8 @@ export default function AIStudyHubPage() {
       {/* Header */}
       <div className="mb-6">
         <div className="flex items-center gap-3 mb-1">
-          <div className="w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
-            <Zap className="w-5 h-5 text-violet-600 dark:text-violet-400" />
+          <div className="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center">
+            <Zap className="w-5 h-5 text-teal-600 dark:text-teal-400" />
           </div>
           <div>
             <h1 className="text-2xl font-bold text-foreground">AI Study Hub</h1>
@@ -502,7 +502,7 @@ export default function AIStudyHubPage() {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Upload className="w-4 h-4 text-violet-500" />
+                  <Upload className="w-4 h-4 text-teal-500" />
                   Upload Files
                   <span className="text-xs font-normal text-muted-foreground ml-1">
                     PDF, Word, Images, Audio, Video · Max 16 MB each
@@ -514,8 +514,8 @@ export default function AIStudyHubPage() {
                 <div
                   className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${
                     isDragOver
-                      ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20"
-                      : "border-border hover:border-violet-300 hover:bg-muted/30"
+                      ? "border-teal-400 bg-teal-50 dark:bg-teal-900/20"
+                      : "border-border hover:border-teal-300 hover:bg-muted/30"
                   }`}
                   onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
                   onDragLeave={() => setIsDragOver(false)}
@@ -637,7 +637,7 @@ export default function AIStudyHubPage() {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-violet-500" />
+                  <FileText className="w-4 h-4 text-teal-500" />
                   Paste Text
                   <span className="text-xs font-normal text-muted-foreground ml-1">
                     Lecture notes, textbook excerpts, or any study material
@@ -655,7 +655,7 @@ export default function AIStudyHubPage() {
                   <div className="flex items-center gap-3 text-xs text-muted-foreground">
                     <span>{rawText.length.toLocaleString()} chars typed</span>
                     {extractedFileTexts && (
-                      <span className="text-violet-600 dark:text-violet-400">
+                      <span className="text-teal-600 dark:text-teal-400">
                         + {extractedFileTexts.length.toLocaleString()} from files
                       </span>
                     )}
@@ -670,7 +670,7 @@ export default function AIStudyHubPage() {
                     <Button
                       onClick={handleGenerateNotes}
                       disabled={!canGenerate || isLoading}
-                      className="bg-violet-600 hover:bg-violet-700 text-white"
+                      className="bg-teal-600 hover:bg-teal-700 text-white"
                     >
                       {generateNotesMut.isPending ? (
                         <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {activeLoadingMsgs[loadingMsgIndex]}</>
@@ -712,7 +712,7 @@ export default function AIStudyHubPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-base flex items-center gap-2">
-                <FileText className="w-4 h-4 text-violet-500" />
+                <FileText className="w-4 h-4 text-teal-500" />
                 Generated Study Notes
               </CardTitle>
               <div className="flex gap-2">
@@ -745,7 +745,7 @@ export default function AIStudyHubPage() {
                 </Button>
                 <Button
                   size="sm"
-                  className="bg-violet-600 hover:bg-violet-700 text-white"
+                  className="bg-teal-600 hover:bg-teal-700 text-white"
                   onClick={handleSaveToDeck}
                   disabled={flashcards.length === 0}
                 >
@@ -758,7 +758,7 @@ export default function AIStudyHubPage() {
                 const flipped = flippedCards.has(i);
                 return (
                   <div key={i} onClick={() => toggleCard(i)} className="cursor-pointer select-none">
-                    <Card className={`min-h-[120px] transition-all duration-200 hover:shadow-md border-2 ${flipped ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20" : "border-border"}`}>
+                    <Card className={`min-h-[120px] transition-all duration-200 hover:shadow-md border-2 ${flipped ? "border-teal-400 bg-teal-50 dark:bg-teal-900/20" : "border-border"}`}>
                       <CardContent className="p-4 flex flex-col justify-between h-full">
                         <div className="flex items-start justify-between gap-2">
                           <Badge variant={flipped ? "default" : "secondary"} className="text-xs shrink-0">
@@ -788,7 +788,7 @@ export default function AIStudyHubPage() {
               </p>
               <Button
                 size="sm"
-                className="bg-violet-600 hover:bg-violet-700 text-white"
+                className="bg-teal-600 hover:bg-teal-700 text-white"
                 onClick={handleSaveToQB}
                 disabled={quizQuestions.length === 0}
               >
@@ -853,7 +853,7 @@ export default function AIStudyHubPage() {
           <Card className="flex flex-col h-[560px]">
             <CardHeader className="pb-2 border-b">
               <CardTitle className="text-base flex items-center gap-2">
-                <MessageCircle className="w-4 h-4 text-violet-500" />
+                <MessageCircle className="w-4 h-4 text-teal-500" />
                 AI Tutor Chat
                 {notesSource && (
                   <Badge variant="secondary" className="text-xs ml-auto">
@@ -888,7 +888,7 @@ export default function AIStudyHubPage() {
                     <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                       <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                         msg.role === "user"
-                          ? "bg-violet-600 text-white rounded-br-sm"
+                          ? "bg-teal-600 text-white rounded-br-sm"
                           : "bg-muted text-foreground rounded-bl-sm"
                       }`}>
                         {msg.role === "assistant" ? <SimpleMarkdown text={msg.content} /> : msg.content}
@@ -922,7 +922,7 @@ export default function AIStudyHubPage() {
               <Button
                 onClick={handleSendChat}
                 disabled={!chatInput.trim() || chatMut.isPending}
-                className="bg-violet-600 hover:bg-violet-700 text-white shrink-0 self-end"
+                className="bg-teal-600 hover:bg-teal-700 text-white shrink-0 self-end"
               >
                 {chatMut.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               </Button>
@@ -936,7 +936,7 @@ export default function AIStudyHubPage() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-violet-500" />
+              <BookOpen className="w-5 h-5 text-teal-500" />
               Save {flashcards.length} Flashcards to Deck
             </DialogTitle>
           </DialogHeader>
@@ -992,7 +992,7 @@ export default function AIStudyHubPage() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setSaveDeckOpen(false)}>Cancel</Button>
             <Button
-              className="bg-violet-600 hover:bg-violet-700 text-white"
+              className="bg-teal-600 hover:bg-teal-700 text-white"
               onClick={confirmSaveToDeck}
               disabled={saveFlashcardsMut.isPending}
             >
@@ -1011,7 +1011,7 @@ export default function AIStudyHubPage() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Zap className="w-5 h-5 text-violet-500" />
+              <Zap className="w-5 h-5 text-teal-500" />
               Submit {quizQuestions.length} Questions to Question Bank
             </DialogTitle>
           </DialogHeader>
@@ -1038,7 +1038,7 @@ export default function AIStudyHubPage() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setSaveQBOpen(false)}>Cancel</Button>
             <Button
-              className="bg-violet-600 hover:bg-violet-700 text-white"
+              className="bg-teal-600 hover:bg-teal-700 text-white"
               onClick={confirmSaveToQB}
               disabled={saveQuizMut.isPending || !selectedTopicId}
             >

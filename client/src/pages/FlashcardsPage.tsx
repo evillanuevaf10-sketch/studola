@@ -86,6 +86,11 @@ export default function FlashcardsPage() {
   const [swipeClass, setSwipeClass] = useState("");
   const [completed, setCompleted] = useState(false);
   const [knownCount, setKnownCount] = useState(0);
+  // Flip hint: show animated pulse on card front for first 3 cards if user hasn't flipped yet
+  const [hasEverFlipped, setHasEverFlipped] = useState(() => {
+    try { return localStorage.getItem("medpass_hasFlipped") === "1"; } catch { return false; }
+  });
+  const showFlipHint = !hasEverFlipped && currentIndex === 0 && !isFlipped;
 
   // Animation states
   const [cardEnterClass, setCardEnterClass] = useState("");
@@ -161,6 +166,10 @@ export default function FlashcardsPage() {
     { enabled: !!currentCard?.id && noteOpen }
   );
   const progressPct = totalCards > 0 ? ((currentIndex ?? 0) / totalCards) * 100 : 0;
+  // Estimated time remaining (avg ~20 seconds per card)
+  const cardsRemaining = totalCards - (currentIndex ?? 0);
+  const estimatedMinutes = Math.ceil((cardsRemaining * 20) / 60);
+  const estimatedTimeLabel = cardsRemaining <= 0 ? "Done!" : estimatedMinutes <= 1 ? "~1 min left" : `~${estimatedMinutes} min left`;
 
   // ─── Mnemonic state ───────────────────────────────────────────────────────────────────
   const [mnemonic, setMnemonic] = useState<string | null>(null);
@@ -451,7 +460,10 @@ export default function FlashcardsPage() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-sm font-medium text-foreground truncate">{topic?.name}</span>
-              <span className="text-sm text-muted-foreground shrink-0 ml-2">{currentIndex + 1} / {totalCards}</span>
+              <div className="flex items-center gap-2 shrink-0 ml-2">
+                <span className="text-xs text-muted-foreground">{estimatedTimeLabel}</span>
+                <span className="text-sm font-semibold text-foreground">{currentIndex + 1}<span className="text-muted-foreground font-normal">/{totalCards}</span></span>
+              </div>
             </div>
             <div className="progress-bar">
               <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
@@ -641,7 +653,7 @@ export default function FlashcardsPage() {
             {/* Front */}
             <div
               className="flashcard-front glass-card flex flex-col items-center justify-center p-4 sm:p-8 cursor-pointer select-none"
-              onClick={() => { playCardFlip(); setIsFlipped(true); }}
+              onClick={() => { playCardFlip(); setIsFlipped(true); if (!hasEverFlipped) { setHasEverFlipped(true); try { localStorage.setItem("medpass_hasFlipped", "1"); } catch {} } }}
             >
               <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-semibold">
                 Question
@@ -661,7 +673,14 @@ export default function FlashcardsPage() {
                   Hint: {currentCard.hint}
                 </p>
               )}
-              <p className="mt-6 text-xs text-muted-foreground">Tap to reveal answer</p>
+              {showFlipHint ? (
+                <div className="mt-6 flex items-center gap-2 animate-pulse">
+                  <div className="w-2 h-2 rounded-full bg-teal-400" />
+                  <p className="text-xs text-teal-600 font-semibold">Tap the card or press Space to flip</p>
+                </div>
+              ) : (
+                <p className="mt-6 text-xs text-muted-foreground">Tap to reveal answer</p>
+              )}
             </div>
 
             {/* Back */}

@@ -226,6 +226,7 @@ export default function ProfilePage() {
   const [showFeynmanHistory, setShowFeynmanHistory] = useState(false);
   const [srsThreshold, setSrsThreshold] = useState<number | null>(null);
   const [examDaysThreshold, setExamDaysThreshold] = useState<number | null>(null);
+  const [activeProfileTab, setActiveProfileTab] = useState<"overview" | "badges" | "settings">("overview");
 
   usePageTitle("My Profile");
   const earnedBadgeIds = new Set(myBadges?.map((b) => b.badge.id) || []);
@@ -295,6 +296,27 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
+
+        {/* ── Profile Tab Navigation ── */}
+        <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 rounded-xl p-1 mb-6">
+          {(["overview", "badges", "settings"] as const).map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveProfileTab(tab)}
+              className={cn(
+                "flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition-all capitalize",
+                activeProfileTab === tab
+                  ? "bg-white dark:bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {tab === "overview" ? "Overview" : tab === "badges" ? `Badges (${myBadges?.length ?? 0})` : "Settings"}
+            </button>
+          ))}
+        </div>
+
+        {/* ── Overview Tab ── */}
+        {activeProfileTab === "overview" && (<>
 
         {/* ── Instagram Connect Card ── */}
         <div className="relative mb-6 rounded-2xl overflow-hidden shadow-sm">
@@ -405,7 +427,7 @@ export default function ProfilePage() {
             </div>
             {!bioEditing && (
               <button onClick={() => { setBioInput((user as { bio?: string | null } | null)?.bio || ""); setBioEditing(true); }}
-                className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border border-violet-200 text-violet-600 hover:bg-violet-50 transition-colors">
+                className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border border-teal-200 text-teal-600 hover:bg-teal-50 transition-colors">
                 <Pencil className="w-3 h-3" />{(user as { bio?: string | null } | null)?.bio ? "Edit" : "Add Bio"}
               </button>
             )}
@@ -414,14 +436,14 @@ export default function ProfilePage() {
             <div className="mt-3">
               <textarea value={bioInput} onChange={(e) => setBioInput(e.target.value)}
                 placeholder="e.g. MS3 at NYU, aiming for Cardiology" maxLength={300} rows={2} autoFocus
-                className="w-full px-3 py-2 rounded-xl border border-violet-200 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-violet-50/40 resize-none" />
+                className="w-full px-3 py-2 rounded-xl border border-teal-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-teal-50/40 resize-none" />
               <div className="flex items-center justify-between mt-2">
                 <span className="text-xs text-muted-foreground">{bioInput.length}/300</span>
                 <div className="flex gap-2">
                   <button onClick={() => setBioEditing(false)}
                     className="px-3 py-1.5 rounded-xl border border-border text-xs text-muted-foreground hover:bg-slate-100 transition-colors">Cancel</button>
                   <button onClick={() => updateBio.mutate({ bio: bioInput.trim() || null })} disabled={updateBio.isPending}
-                    className="px-3 py-1.5 rounded-xl bg-violet-500 text-white text-xs font-semibold hover:bg-violet-600 transition-colors disabled:opacity-50">
+                    className="px-3 py-1.5 rounded-xl bg-teal-500 text-white text-xs font-semibold hover:bg-teal-600 transition-colors disabled:opacity-50">
                     {updateBio.isPending ? "Saving..." : "Save"}
                   </button>
                 </div>
@@ -762,7 +784,7 @@ export default function ProfilePage() {
         {/* Study Track Switcher */}
         <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-teal-100 flex items-center justify-center flex-shrink-0">
               <GraduationCap className="w-4 h-4 text-violet-600" />
             </div>
             <div>
@@ -778,8 +800,8 @@ export default function ProfilePage() {
                 disabled={updateStudyGoal.isPending}
                 className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all ${
                   currentGoal === opt.value
-                    ? "border-violet-400 bg-violet-50 ring-1 ring-violet-300"
-                    : "border-border hover:border-violet-200 hover:bg-violet-50/50"
+                    ? "border-teal-400 bg-teal-50 ring-1 ring-teal-300"
+                    : "border-border hover:border-teal-200 hover:bg-teal-50/50"
                 }`}
               >
                 <span className="text-lg flex-shrink-0">{opt.emoji}</span>
@@ -788,7 +810,7 @@ export default function ProfilePage() {
                   <div className="text-[10px] text-muted-foreground truncate">{opt.desc}</div>
                 </div>
                 {currentGoal === opt.value && (
-                  <div className="ml-auto flex-shrink-0 w-4 h-4 rounded-full bg-violet-500 flex items-center justify-center">
+                  <div className="ml-auto flex-shrink-0 w-4 h-4 rounded-full bg-teal-500 flex items-center justify-center">
                     <Check className="w-2.5 h-2.5 text-white" />
                   </div>
                 )}
@@ -851,7 +873,7 @@ export default function ProfilePage() {
         <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-teal-100 flex items-center justify-center flex-shrink-0">
                 <span className="text-lg">🔔</span>
               </div>
               <div>
@@ -897,6 +919,11 @@ export default function ProfilePage() {
             </a>
           </div>
         )}
+
+        </>)}{/* end Overview Tab */}
+
+        {/* ── Badges Tab ── */}
+        {activeProfileTab === "badges" && (<>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
@@ -1144,6 +1171,11 @@ export default function ProfilePage() {
           )}
         </div>
 
+        </>)}{/* end Badges Tab */}
+
+        {/* ── Settings Tab ── */}
+        {activeProfileTab === "settings" && (<>
+
         {/* XP Shop */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-4">
@@ -1385,6 +1417,9 @@ export default function ProfilePage() {
             <p className="text-xs text-muted-foreground mt-2 italic">Buy a Streak Freeze in the XP Shop above to protect your streak.</p>
           )}
         </div>
+
+        </>)}{/* end Settings Tab */}
+
       </div>
     </AppLayout>
   );

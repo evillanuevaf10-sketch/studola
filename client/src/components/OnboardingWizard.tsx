@@ -288,12 +288,14 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
 
   // Progress calculation
   let progressValue = 0;
-  if (myWhyStep) {
-    progressValue = isClassTrack ? 80 : 90;
+  if (step === 6) {
+    // Final step (plan preview) = 100%
+    progressValue = 100;
+  } else if (myWhyStep) {
+    // My Why step = 90% for class track (completes on save), 90% for exam track (plan preview next)
+    progressValue = 90;
   } else if (classExamStep) {
     progressValue = 40;
-  } else if (step === 6) {
-    progressValue = 100;
   } else if (step === 0) {
     progressValue = 10;
   } else {
@@ -301,8 +303,8 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-white dark:bg-card dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex flex-col bg-background overflow-y-auto">
+      <div className="flex-1 flex flex-col w-full max-w-2xl mx-auto min-h-full">
         {/* Header */}
         <div className="px-8 pt-8 pb-4">
           <div className="flex items-center justify-between mb-2">
@@ -847,7 +849,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
             <textarea
               value={myWhy}
               onChange={(e) => setMyWhy(e.target.value)}
-              placeholder="e.g. I want to become a doctor to give back to my community and honour my grandmother's memory…"
+              placeholder="e.g. I want to become a doctor to give back to my community and honor my grandmother's memory…"
               rows={4}
               maxLength={500}
               className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 p-4 text-sm text-gray-800 dark:text-gray-200 resize-none focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent"
