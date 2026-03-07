@@ -1229,3 +1229,7 @@
 
 ## Generation Hang Fix (Mar 7, 2026 — Session 13)
 - [x] Fix: route generateNotesPart/generateFlashcardsPart/generateQuizPart through non-batched httpLink so they fire as independent HTTP requests and truly run in parallel (previously batched = sequential = hung for 60+ seconds)
+
+## AI Study Hub Bug Fixes (Mar 7, 2026 — Session 14)
+- [x] Fix: flashcards and quiz keep loading indefinitely after notes complete
+- [x] Fix: notes prompt should generate comprehensive notes (not a quick summary) — cover every concept, mechanism, and fact in the source material

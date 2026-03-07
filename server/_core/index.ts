@@ -251,6 +251,28 @@ async function startServer() {
     }
   });
 
+  // Extend socket timeout for AI generation endpoints — these can take 60–120s
+  // for large content with chunked parallel Claude calls. The default Node.js
+  // HTTP socket timeout is 5s which kills long-running requests.
+  const AI_GENERATION_ROUTES = [
+    "ai.generateNotesPart",
+    "ai.generateFlashcardsPart",
+    "ai.generateQuizPart",
+    "ai.generateAll",
+    "ai.extractFile",
+    "ai.extractVideoLink",
+  ];
+  app.use("/api/trpc", (req, res, next) => {
+    const url = req.url || "";
+    const isGeneration = AI_GENERATION_ROUTES.some(r => url.includes(r));
+    if (isGeneration) {
+      // Allow up to 3 minutes for generation requests
+      req.socket.setTimeout(180000);
+      res.setTimeout(180000);
+    }
+    next();
+  });
+
   // tRPC API
   app.use(
     "/api/trpc",
