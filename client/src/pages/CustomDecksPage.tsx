@@ -68,6 +68,8 @@ function SRSStudyMode({ deckId, deckTitle, onClose }: { deckId: number; deckTitl
         xpGained: s.xpGained + result.xpGain,
       }));
       utils.customDecks.getDueCount.invalidate();
+      utils.customDecks.getDueCards.invalidate({ deckId });
+      utils.gamification.stats.invalidate();
     },
   });
 
@@ -134,7 +136,7 @@ function SRSStudyMode({ deckId, deckTitle, onClose }: { deckId: number; deckTitl
           <Star className="w-10 h-10 text-teal-600" />
         </div>
         <h2 className="text-2xl font-bold">Session Complete!</h2>
-        <div className="grid grid-cols-3 gap-4 text-center">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 text-center">
           <div className="bg-card border rounded-xl p-4">
             <p className="text-2xl font-bold text-teal-600">{sessionStats.reviewed}</p>
             <p className="text-xs text-muted-foreground mt-1">Cards reviewed</p>
@@ -211,7 +213,7 @@ function SRSStudyMode({ deckId, deckTitle, onClose }: { deckId: number; deckTitl
         {flipped && (
           <div className="w-full max-w-lg space-y-2">
             <p className="text-xs text-center text-muted-foreground mb-3">How well did you know this? (keys 1–4)</p>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {QUALITY_BUTTONS.map((btn) => (
                 <button
                   key={btn.quality}

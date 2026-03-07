@@ -252,13 +252,12 @@ export default function AIStudyHubPage() {
     onError: (e) => toast.error(`Save failed: ${e.message}`),
   });
 
-  // ── Dynamic loading messages (must be after mutations are declared) ──────────
+  // ── Loading message cycling (after mutations are declared) ─────────────────────
   const activeLoadingMsgs = generateNotesMut.isPending
     ? NOTES_LOADING_MSGS
     : generateFlashcardsMut.isPending
     ? FLASHCARD_LOADING_MSGS
     : QUIZ_LOADING_MSGS;
-
   useEffect(() => {
     const isAnyLoading = generateNotesMut.isPending || generateFlashcardsMut.isPending || generateQuizMut.isPending;
     if (!isAnyLoading) { setLoadingMsgIndex(0); return; }
@@ -266,7 +265,7 @@ export default function AIStudyHubPage() {
       setLoadingMsgIndex((i) => (i + 1) % activeLoadingMsgs.length);
     }, 3000);
     return () => clearInterval(interval);
-  }, [generateNotesMut.isPending, generateFlashcardsMut.isPending, generateQuizMut.isPending, activeLoadingMsgs.length]);
+  }, [generateNotesMut.isPending, generateFlashcardsMut.isPending, generateQuizMut.isPending]);
 
   // ── tRPC queries ─────────────────────────────────────────────────────────────
   const { data: customDecks } = trpc.customDecks.list.useQuery();

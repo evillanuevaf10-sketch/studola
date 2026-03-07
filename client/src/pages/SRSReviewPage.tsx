@@ -76,6 +76,7 @@ export default function SRSReviewPage() {
     }
     setTotalReviewed((t) => t + 1);
 
+    if (currentCard.flashcardId == null) return;
     try {
       const result = await reviewCard.mutateAsync({
         flashcardId: currentCard.flashcardId ?? 0,
@@ -154,7 +155,7 @@ export default function SRSReviewPage() {
           <p className="text-muted-foreground mb-6">
             You reviewed {totalReviewed} card{totalReviewed !== 1 ? "s" : ""} with {pct}% accuracy.
           </p>
-          <div className="grid grid-cols-3 gap-3 mb-6">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-6">
             <div className="rounded-xl border bg-teal-50 border-teal-200 p-3">
               <div className="text-xl font-bold text-teal-700">{totalReviewed}</div>
               <div className="text-xs text-muted-foreground">Reviewed</div>
@@ -282,17 +283,17 @@ export default function SRSReviewPage() {
           </div>
         ) : (
           <div>
-            <div className="flex items-center justify-center gap-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
                 onClick={() => handleQuality(1)}
-                className="flex flex-col items-center justify-center rounded-2xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md min-w-[130px]"
+                className="w-full sm:w-auto flex flex-col items-center justify-center rounded-2xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md sm:min-w-[130px]"
               >
                 <span className="text-base font-bold leading-none">Struggled</span>
                 <span className="text-[11px] mt-1 opacity-70 leading-none">Review soon</span>
               </button>
               <button
                 onClick={() => handleQuality(4)}
-                className="flex flex-col items-center justify-center rounded-2xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md min-w-[130px]"
+                className="w-full sm:w-auto flex flex-col items-center justify-center rounded-2xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md sm:min-w-[130px]"
               >
                 <span className="text-base font-bold leading-none">Got It</span>
                 <span className="text-[11px] mt-1 opacity-70 leading-none">Good interval</span>

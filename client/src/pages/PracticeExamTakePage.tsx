@@ -478,7 +478,7 @@ export default function PracticeExamTakePage() {
                   <div className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
                     {sec.section_code}
                   </div>
-                  <div className="grid grid-cols-8 gap-1">
+                  <div className="grid grid-cols-6 sm:grid-cols-8 gap-1">
                     {flat.map((entry, qIdx) => {
                       const qId = entry.q.question_id;
                       const isAnswered = !!answers[qId];
