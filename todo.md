@@ -1053,6 +1053,7 @@
 - [x] Seed alex@test.com / TestPass123! test account
 
 ## Phase 2 — Custom Deck SRS Review UI
+<!-- latest deploy: 2026-03-07 -->
 - [x] CustomDeckReviewPage: full flip-card review session using customDecks.reviewCard procedure
 - [x] Due-card count badge on each deck card in My Decks page
 - [x] Mastery % progress bar on each deck card in My Decks page
