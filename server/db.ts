@@ -3144,6 +3144,7 @@ export async function getSharedDeckByToken(token: string) {
     .where(eq(sharedDecks.shareToken, token))
     .limit(1);
   if (!deck) return null;
+  if (!deck.topicId) return null; // custom-deck shares handled by getSharedCustomDeckByToken
   // Get a preview of the first 5 cards
   const previewCards = await db.select({ front: flashcards.front, back: flashcards.back })
     .from(flashcards)
@@ -3157,7 +3158,7 @@ export async function importSharedDeck(userId: number, token: string): Promise<{
   const db = await getDb();
   if (!db) return null;
   const [deck] = await db.select().from(sharedDecks).where(eq(sharedDecks.shareToken, token)).limit(1);
-  if (!deck) return null;
+  if (!deck || !deck.topicId) return null;
   // Get all cards from the topic
   const cards = await db.select({ id: flashcards.id }).from(flashcards).where(eq(flashcards.topicId, deck.topicId));
   if (!cards.length) return { imported: 0 };
@@ -3182,6 +3183,141 @@ export async function importSharedDeck(userId: number, token: string): Promise<{
   // Increment import count
   await db.update(sharedDecks).set({ importCount: deck.importCount + 1 }).where(eq(sharedDecks.id, deck.id));
   return { imported: newCards.length };
+}
+
+// ── Custom Deck Sharing ─────────────────────────────────────────────────────
+export async function shareCustomDeck(
+  userId: number,
+  deckId: number,
+  isPublic = false,
+): Promise<{ shareToken: string; cardCount: number } | null> {
+  const db = await getDb();
+  if (!db) return null;
+  const [deck] = await db
+    .select({ id: customDecks.id, title: customDecks.title, description: customDecks.description })
+    .from(customDecks)
+    .where(and(eq(customDecks.id, deckId), eq(customDecks.userId, userId)))
+    .limit(1);
+  if (!deck) return null;
+  const [countRow] = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(customDeckCards)
+    .where(eq(customDeckCards.deckId, deckId));
+  const cardCount = Number(countRow?.count ?? 0);
+  const [existing] = await db
+    .select({ shareToken: sharedDecks.shareToken, id: sharedDecks.id })
+    .from(sharedDecks)
+    .where(and(eq(sharedDecks.customDeckId, deckId), eq(sharedDecks.creatorId, userId)))
+    .limit(1);
+  if (existing) {
+    await db.update(sharedDecks).set({ isPublic, cardCount }).where(eq(sharedDecks.id, existing.id));
+    return { shareToken: existing.shareToken, cardCount };
+  }
+  let shareToken = generateShareToken();
+  for (let i = 0; i < 5; i++) {
+    const [dup] = await db.select({ id: sharedDecks.id }).from(sharedDecks).where(eq(sharedDecks.shareToken, shareToken)).limit(1);
+    if (!dup) break;
+    shareToken = generateShareToken();
+  }
+  await db.insert(sharedDecks).values({
+    customDeckId: deckId,
+    creatorId: userId,
+    shareToken,
+    title: deck.title,
+    description: deck.description ?? undefined,
+    cardCount,
+    isPublic,
+  });
+  return { shareToken, cardCount };
+}
+
+export async function getSharedCustomDeckByToken(token: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const [row] = await db
+    .select({
+      id: sharedDecks.id,
+      customDeckId: sharedDecks.customDeckId,
+      creatorId: sharedDecks.creatorId,
+      shareToken: sharedDecks.shareToken,
+      title: sharedDecks.title,
+      description: sharedDecks.description,
+      cardCount: sharedDecks.cardCount,
+      importCount: sharedDecks.importCount,
+      isPublic: sharedDecks.isPublic,
+      createdAt: sharedDecks.createdAt,
+      creatorName: users.name,
+    })
+    .from(sharedDecks)
+    .leftJoin(users, eq(sharedDecks.creatorId, users.id))
+    .where(and(eq(sharedDecks.shareToken, token), isNotNull(sharedDecks.customDeckId)))
+    .limit(1);
+  if (!row || !row.customDeckId) return null;
+  const previewCards = await db
+    .select({ front: customDeckCards.front, back: customDeckCards.back })
+    .from(customDeckCards)
+    .where(eq(customDeckCards.deckId, row.customDeckId))
+    .orderBy(asc(customDeckCards.sortOrder))
+    .limit(5);
+  return { ...row, deckType: "custom" as const, previewCards };
+}
+
+export async function importSharedCustomDeck(
+  userId: number,
+  token: string,
+): Promise<{ imported: number; newDeckId: number } | null> {
+  const db = await getDb();
+  if (!db) return null;
+  const [shared] = await db
+    .select()
+    .from(sharedDecks)
+    .where(and(eq(sharedDecks.shareToken, token), isNotNull(sharedDecks.customDeckId)))
+    .limit(1);
+  if (!shared || !shared.customDeckId) return null;
+  const sourceCards = await db
+    .select({ front: customDeckCards.front, back: customDeckCards.back, frontImageUrl: customDeckCards.frontImageUrl, backImageUrl: customDeckCards.backImageUrl, sortOrder: customDeckCards.sortOrder })
+    .from(customDeckCards)
+    .where(eq(customDeckCards.deckId, shared.customDeckId))
+    .orderBy(asc(customDeckCards.sortOrder));
+  if (!sourceCards.length) return { imported: 0, newDeckId: 0 };
+  const [newDeck] = await db
+    .insert(customDecks)
+    .values({ userId, title: shared.title, description: shared.description ?? undefined })
+    .$returningId();
+  const newDeckId = newDeck.id;
+  await db.insert(customDeckCards).values(
+    sourceCards.map((c, i) => ({
+      deckId: newDeckId,
+      front: c.front,
+      back: c.back,
+      frontImageUrl: c.frontImageUrl ?? undefined,
+      backImageUrl: c.backImageUrl ?? undefined,
+      sortOrder: c.sortOrder ?? i,
+    }))
+  );
+  await db.update(sharedDecks).set({ importCount: shared.importCount + 1 }).where(eq(sharedDecks.id, shared.id));
+  return { imported: sourceCards.length, newDeckId };
+}
+
+export async function getPublicCustomDecks(limit = 20) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select({
+      id: sharedDecks.id,
+      shareToken: sharedDecks.shareToken,
+      title: sharedDecks.title,
+      description: sharedDecks.description,
+      cardCount: sharedDecks.cardCount,
+      importCount: sharedDecks.importCount,
+      createdAt: sharedDecks.createdAt,
+      creatorName: users.name,
+    })
+    .from(sharedDecks)
+    .leftJoin(users, eq(sharedDecks.creatorId, users.id))
+    .where(and(isNotNull(sharedDecks.customDeckId), eq(sharedDecks.isPublic, true)))
+    .orderBy(desc(sharedDecks.importCount))
+    .limit(limit);
 }
 
 // ── Share Deck to Group Chat ──────────────────────────────────────────────────

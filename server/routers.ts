@@ -192,6 +192,10 @@ import {
   getSharedDeckByToken,
   importSharedDeck,
   shareDeckToGroup,
+  shareCustomDeck,
+  getSharedCustomDeckByToken,
+  importSharedCustomDeck,
+  getPublicCustomDecks,
   getWeakAreaStats,
   getFocusZone,
   getWeakAreaDrillQuestions,
@@ -2298,6 +2302,38 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
       return getDueCustomDeckCount(me.id);
     }),
+    // ── Sharing ──────────────────────────────────────────────────────────────
+    share: protectedProcedure
+      .input(z.object({ deckId: z.number(), isPublic: z.boolean().default(false) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const result = await shareCustomDeck(me.id, input.deckId, input.isPublic);
+        if (!result) throw new TRPCError({ code: "NOT_FOUND", message: "Deck not found or not owned by you" });
+        return result;
+      }),
+    getSharedByToken: publicProcedure
+      .input(z.object({ token: z.string() }))
+      .query(async ({ input }) => {
+        const deck = await getSharedCustomDeckByToken(input.token);
+        if (!deck) throw new TRPCError({ code: "NOT_FOUND", message: "Deck not found" });
+        return deck;
+      }),
+    importByToken: protectedProcedure
+      .input(z.object({ token: z.string() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const result = await importSharedCustomDeck(me.id, input.token);
+        if (!result) throw new TRPCError({ code: "NOT_FOUND", message: "Deck not found" });
+        await addXPWithCombo(me.id, 25, true);
+        return result;
+      }),
+    communityDecks: publicProcedure
+      .input(z.object({ limit: z.number().optional() }))
+      .query(async ({ input }) => {
+        return getPublicCustomDecks(input.limit ?? 20);
+      }),
   }),
   // ── Monthly Wrapped ───────────────────────────────────────────────────────
   wrapped: router({
