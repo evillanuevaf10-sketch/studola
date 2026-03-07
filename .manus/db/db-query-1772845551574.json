@@ -1,0 +1,9 @@
+{
+  "query": "\nALTER TABLE `shared_decks` MODIFY COLUMN `topicId` int NULL;\nALTER TABLE `shared_decks` ADD COLUMN IF NOT EXISTS `customDeckId` int NULL AFTER `topicId`;\nALTER TABLE `shared_decks` ADD COLUMN IF NOT EXISTS `isPublic` tinyint(1) NOT NULL DEFAULT 0 AFTER `importCount`;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute \nALTER TABLE `shared_decks` MODIFY COLUMN `topicId` int NULL;\nALTER TABLE `shared_decks` ADD COLUMN IF NOT EXISTS `customDeckId` int NULL AFTER `topicId`;\nALTER TABLE `shared_decks` ADD COLUMN IF NOT EXISTS `isPublic` tinyint(1) NOT NULL DEFAULT 0 AFTER `importCount`;\n",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 663
+}
