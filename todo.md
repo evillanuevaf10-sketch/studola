@@ -1045,3 +1045,11 @@
 ## Test Account — Alex Chen
 - [x] Insert Alex Chen (Alex@test.com) test user into DB with openId=test-alex-chen-001
 - [x] Add /api/dev-login?openId=test-alex-chen-001 bypass endpoint (no OAuth required)
+
+## Bug Fixes (Mar 7, 2026)
+- [x] Fix OnboardingWizard modal overlaying login page (was blocking login form on new registrations)
+- [x] Fix TopicPage breadcrumb showing hardcoded "Topic" instead of dynamic topic name
+- [x] Fix practice exams showing only 1 exam (build script now copies server/data to dist/)
+- [x] Add startup migration to fix missing topic descriptions for topics 30040-30045 (Sensation & Perception, CARS timed practice, Organ Systems II, etc.)
+- [x] Add updateTopicDescription function to db.ts
+- [x] Add admin.bulkUpdateTopicDescs procedure to routers.ts
