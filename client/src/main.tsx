@@ -1,7 +1,7 @@
 import { trpc } from "@/lib/trpc";
 import { UNAUTHED_ERR_MSG } from '@shared/const';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { httpBatchLink, TRPCClientError } from "@trpc/client";
+import { httpBatchLink, httpLink, splitLink, TRPCClientError } from "@trpc/client";
 import { createRoot } from "react-dom/client";
 import superjson from "superjson";
 import App from "./App";
@@ -51,17 +51,28 @@ queryClient.getMutationCache().subscribe(event => {
   }
 });
 
+const fetchWithCredentials: typeof globalThis.fetch = (input, init) =>
+  globalThis.fetch(input, { ...(init ?? {}), credentials: "include" });
+
+// Use a non-batched link for large file uploads (extractFile, extractVideoLink)
+// to prevent batched request bodies from exceeding the body parser limit and
+// causing the server to return an HTML error page instead of JSON.
 const trpcClient = trpc.createClient({
   links: [
-    httpBatchLink({
-      url: "/api/trpc",
-      transformer: superjson,
-      fetch(input, init) {
-        return globalThis.fetch(input, {
-          ...(init ?? {}),
-          credentials: "include",
-        });
-      },
+    splitLink({
+      condition: (op) =>
+        op.type === "mutation" &&
+        (op.path === "ai.extractFile" || op.path === "ai.extractVideoLink"),
+      true: httpLink({
+        url: "/api/trpc",
+        transformer: superjson,
+        fetch: fetchWithCredentials,
+      }),
+      false: httpBatchLink({
+        url: "/api/trpc",
+        transformer: superjson,
+        fetch: fetchWithCredentials,
+      }),
     }),
   ],
 });

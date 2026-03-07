@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "1645186f-587c-4200-a28f-17f02b1707e1",
+  "id": "cede8dfe-c3d2-4505-832a-7b99b1c0967f",
   "prevId": "0038_custom_deck_srs",
   "tables": {
     "audio_recordings": {

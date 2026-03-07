@@ -1168,3 +1168,10 @@
 - [ ] Add "Next review in: ~X days" indicator below SRS rating buttons
 - [x] Flip hint nudge for first-time users (animated pulse on card 1)
 - [x] Estimated time remaining in session header
+
+## Bug Fixes (Mar 7, 2026 — Session 6)
+- [x] AI Study Hub: handle "Transcript is disabled" YouTube error with user-friendly message
+- [x] AI Study Hub: fix "Unexpected token '<'" error (server returning HTML instead of JSON on file upload/mutation)
+  - Root cause: httpBatchLink was batching large file uploads with other requests, causing body parser issues
+  - Fix 1: splitLink routes ai.extractFile and ai.extractVideoLink through a non-batched httpLink
+  - Fix 2: Added Express JSON error handler on /api routes to prevent HTML fallback on server errors

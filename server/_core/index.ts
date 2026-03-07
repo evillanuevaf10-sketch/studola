@@ -218,6 +218,20 @@ async function startServer() {
       createContext,
     })
   );
+  // Global error handler — must be registered BEFORE Vite/static middleware.
+  // Ensures that any unhandled Express error returns JSON instead of an HTML page,
+  // which would cause tRPC clients to fail with "Unexpected token '<'".
+  app.use("/api", (
+    err: Error,
+    _req: import("express").Request,
+    res: import("express").Response,
+    _next: import("express").NextFunction
+  ) => {
+    console.error("[API Error]", err);
+    const status = (err as { status?: number }).status ?? 500;
+    res.status(status).json({ error: err.message ?? "Internal server error" });
+  });
+
   // development mode uses Vite, production mode uses static files
   if (process.env.NODE_ENV === "development") {
     await setupVite(app, server);
