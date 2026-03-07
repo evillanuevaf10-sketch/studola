@@ -339,7 +339,7 @@ export default function PracticeExamTakePage() {
         answerTimestamps: isTestDayMode ? answerTimestamps : undefined,
       });
       if (result.newBadge) {
-        toast.success(`🏆 Badge Unlocked: ${result.newBadge.name}!`, { duration: 5000 });
+        toast.success(`Badge Unlocked: ${result.newBadge.name}!`, { duration: 5000 });
       }
       if (result.xpAwarded > 0) {
         toast.success(`+${result.xpAwarded} XP earned!`, { duration: 3000 });

@@ -196,7 +196,7 @@ export default function Home() {
       </section>
 
       {/* Stats Bar */}
-      <section className="border-y border-border bg-white py-8">
+      <section className="border-y border-border bg-card py-8">
         <div
           ref={statsRef}
           className="container opacity-0 translate-y-6 transition-all duration-700"
@@ -224,7 +224,7 @@ export default function Home() {
           </div>
           <div className="grid md:grid-cols-2 gap-6">
             {exams.map((exam) => (
-              <div key={exam.name} className="glass-card p-6 rounded-2xl overflow-hidden relative hover:shadow-md transition-shadow">
+              <div key={exam.name} className="glass-card p-6 rounded-xl overflow-hidden relative hover:shadow-md transition-shadow">
                 <div className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${exam.color}`} />
                 <div className={`inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br ${exam.color} mb-4`}>
                   <BookOpen className="w-6 h-6 text-white" />
@@ -259,7 +259,7 @@ export default function Home() {
             ].map((item, i) => (
               <div
                 key={item.step}
-                className="glass-card p-6 rounded-2xl text-center hover:shadow-md transition-all hover:-translate-y-1"
+                className="glass-card p-6 rounded-xl text-center hover:shadow-md transition-all hover:-translate-y-1"
                 style={{ transitionDelay: `${i * 100}ms` }}
               >
                 <div className="text-4xl font-display font-900 gradient-text mb-4">{item.step}</div>
@@ -285,7 +285,7 @@ export default function Home() {
             {features.map((f, i) => (
               <div
                 key={f.title}
-                className={`glass-card p-5 rounded-2xl border ${f.border} hover:shadow-md transition-all hover:-translate-y-0.5`}
+                className={`glass-card p-5 rounded-xl border ${f.border} hover:shadow-md transition-all hover:-translate-y-0.5`}
                 style={{ transitionDelay: `${(i % 3) * 60}ms` }}
               >
                 <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl ${f.bg} ${f.color} mb-4`}>
@@ -311,7 +311,7 @@ export default function Home() {
           </p>
           <a
             href="/login"
-            className="inline-flex items-center gap-2 bg-white text-teal-700 font-display font-700 px-8 py-3.5 rounded-xl hover:bg-teal-50 transition-all hover:scale-105 active:scale-95 shadow-lg"
+            className="inline-flex items-center gap-2 bg-card text-teal-700 font-display font-700 px-8 py-3.5 rounded-xl hover:bg-teal-50 transition-all hover:scale-105 active:scale-95 shadow-lg"
           >
             Get Started Free <ChevronRight className="w-4 h-4" />
           </a>

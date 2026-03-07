@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
 import { useState, useCallback, useEffect, useRef } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, RotateCcw, CheckCircle, Zap, ArrowRight, Bookmark, BookmarkCheck, StickyNote, X, BookOpen, Share2, Check, Flag, Timer, Lightbulb, Mic, MicOff, Loader2 } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ThumbsUp, ThumbsDown, RotateCcw, CheckCircle, Zap, ArrowRight, Bookmark, BookmarkCheck, StickyNote, X, BookOpen, Share2, Check, Flag, Timer, Lightbulb, Mic, MicOff, Loader2, Flame, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -401,14 +401,14 @@ export default function FlashcardsPage() {
           <p className="text-sm text-muted-foreground mb-5 animate-fade-in-up">{knownCount} of {totalCards} cards marked as known</p>
 
           {/* Variable bonus XP reward reveal */}
-          <div className="animate-reward-reveal mb-6 bg-gradient-to-r from-teal-50 to-blue-50 border border-teal-200 rounded-2xl px-6 py-4 flex items-center gap-3 w-full">
+          <div className="animate-reward-reveal mb-6 bg-gradient-to-r from-teal-50 to-blue-50 border border-teal-200 rounded-xl px-6 py-4 flex items-center gap-3 w-full">
             <div className="w-10 h-10 rounded-full bg-teal-500 flex items-center justify-center shrink-0">
               <Zap className="w-5 h-5 text-white" />
             </div>
             <div className="text-left">
               <p className="text-xs text-teal-600 font-semibold uppercase tracking-wide">Bonus Reward</p>
               <p className="text-xl font-display font-bold text-teal-700">+{bonusXp} XP earned!</p>
-              <p className="text-xs text-muted-foreground">{pct >= 80 ? "Great accuracy bonus 🎯" : "Completion bonus"}</p>
+              <p className="text-xs text-muted-foreground">{pct >= 80 ? "Great accuracy bonus" : "Completion bonus"}</p>
             </div>
           </div>
 
@@ -498,7 +498,7 @@ export default function FlashcardsPage() {
                   ? "bg-orange-100 border-orange-300 text-orange-700 animate-pulse"
                   : "bg-amber-50 border-amber-200 text-amber-700"
               )}>
-                {isHotStreak ? "🔥" : "⚡"} {comboCount}x Combo{isHotStreak ? " (2x XP!)" : ""}
+                {isHotStreak ? <Flame className="w-3 h-3 inline" /> : <Zap className="w-3 h-3 inline" />} {comboCount}x Combo{isHotStreak ? " (2x XP!)" : ""}
               </span>
             )}
           </div>
@@ -585,7 +585,7 @@ export default function FlashcardsPage() {
               <button onClick={() => setNoteOpen(false)} className="text-muted-foreground hover:text-foreground"><X className="w-3.5 h-3.5" /></button>
             </div>
             <textarea
-              className="w-full text-xs p-2 rounded-lg border border-blue-200 bg-white dark:bg-card resize-none focus:outline-none focus:ring-1 focus:ring-blue-300"
+              className="w-full text-xs p-2 rounded-lg border border-blue-200 bg-card resize-none focus:outline-none focus:ring-1 focus:ring-blue-300"
               rows={3}
               placeholder="Write a personal note for this card..."
               value={noteText}
@@ -628,8 +628,8 @@ export default function FlashcardsPage() {
         {showComboOverlay && (
           <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center">
             <div className="animate-bounce-in text-center">
-              <div className="text-6xl mb-2">🔥</div>
-              <div className="bg-gradient-to-r from-orange-500 to-red-500 text-white font-display font-bold text-2xl px-8 py-4 rounded-2xl shadow-2xl">
+              <Flame className="w-16 h-16 text-orange-500 mx-auto mb-2" />
+              <div className="bg-gradient-to-r from-orange-500 to-red-500 text-white font-display font-bold text-2xl px-8 py-4 rounded-xl shadow-2xl">
                 {comboCount}x HOT STREAK!
               </div>
               <div className="text-white font-bold mt-2 text-lg drop-shadow-lg">2x XP Active!</div>
@@ -733,7 +733,7 @@ export default function FlashcardsPage() {
             <div className="flex items-center justify-center gap-2 mb-1">
               <button
                 onClick={() => handleAnswer(false, 1)}
-                className="flex flex-col items-center justify-center rounded-2xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-3 sm:px-6 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[140px]"
+                className="flex flex-col items-center justify-center rounded-xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-3 sm:px-6 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[140px]"
               >
                 <span className="text-sm font-bold leading-none">Struggled</span>
                 <span className="text-[10px] mt-1 opacity-70 leading-none">Review soon</span>
@@ -741,7 +741,7 @@ export default function FlashcardsPage() {
               </button>
               <button
                 onClick={() => handleAnswer(true, 4)}
-                className="flex flex-col items-center justify-center rounded-2xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 px-3 sm:px-6 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[140px]"
+                className="flex flex-col items-center justify-center rounded-xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 px-3 sm:px-6 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[140px]"
               >
                 <span className="text-sm font-bold leading-none">Got It</span>
                 <span className="text-[10px] mt-1 opacity-70 leading-none">Good interval</span>
@@ -749,7 +749,7 @@ export default function FlashcardsPage() {
               </button>
               <button
                 onClick={() => handleAnswer(true, 5)}
-                className="flex flex-col items-center justify-center rounded-2xl border-2 border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 sm:px-4 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[100px]"
+                className="flex flex-col items-center justify-center rounded-xl border-2 border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 sm:px-4 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[100px]"
                 title="Too easy — extends review interval significantly"
               >
                 <span className="text-sm font-bold leading-none">Easy</span>

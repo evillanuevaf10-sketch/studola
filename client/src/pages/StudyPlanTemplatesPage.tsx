@@ -98,7 +98,7 @@ export default function StudyPlanTemplatesPage() {
 
         {/* Admin: Create form */}
         {isAdmin && showCreate && (
-          <div className="mb-6 bg-white border border-border rounded-2xl p-6 shadow-sm">
+          <div className="mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
             <h2 className="font-bold text-foreground mb-4">Create Template</h2>
             <div className="space-y-3">
               <input
@@ -142,7 +142,7 @@ export default function StudyPlanTemplatesPage() {
         {isLoading && (
           <div className="space-y-4">
             {[1, 2, 3].map(i => (
-              <div key={i} className="h-28 rounded-2xl bg-muted animate-pulse" />
+              <div key={i} className="h-28 rounded-xl bg-muted animate-pulse" />
             ))}
           </div>
         )}
@@ -160,7 +160,7 @@ export default function StudyPlanTemplatesPage() {
             const isExpanded = expandedId === t.id;
             const isCloning = cloningId === t.id;
             return (
-              <div key={t.id} className="bg-white border border-border rounded-2xl shadow-sm overflow-hidden">
+              <div key={t.id} className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
                 {/* Template card header */}
                 <div className="p-5">
                   <div className="flex items-start gap-4">

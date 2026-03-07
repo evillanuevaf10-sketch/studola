@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Trophy, Users, Zap, Clock, CheckCircle, XCircle, Crown, Play, Plus, LogIn, RotateCcw } from "lucide-react";
+import { Trophy, Users, Zap, Clock, CheckCircle, XCircle, Crown, Play, Plus, LogIn, RotateCcw, Medal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -245,7 +245,7 @@ export default function LiveArenaPage() {
       <AppLayout>
         <div className="max-w-md mx-auto px-4 py-10 space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-16 h-16 bg-gradient-to-br from-violet-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto">
+            <div className="w-16 h-16 bg-gradient-to-br from-violet-500 to-pink-500 rounded-xl flex items-center justify-center mx-auto">
               <Zap className="w-8 h-8 text-white" />
             </div>
             <h1 className="text-3xl font-bold text-foreground">Live Arena</h1>
@@ -418,7 +418,7 @@ export default function LiveArenaPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Badge variant="outline" className="text-xs">Q{question.idx + 1}/{question.total}</Badge>
-              {myStreak >= 2 && <Badge className="bg-orange-500 text-white text-xs">{myStreak}x Streak 🔥</Badge>}
+              {myStreak >= 2 && <Badge className="bg-orange-500 text-white text-xs">{myStreak}x Streak</Badge>}
             </div>
             <div className={cn("flex items-center gap-1 font-mono font-bold text-lg", timeLeft <= 5 ? "text-red-500" : "text-foreground")}>
               <Clock className="w-4 h-4" />{timeLeft}s
@@ -500,7 +500,7 @@ export default function LiveArenaPage() {
           {/* Result banner */}
           {answerResult && (
             <div className={cn(
-              "rounded-2xl p-4 text-center border-2",
+              "rounded-xl p-4 text-center border-2",
               answerResult.correct ? "bg-green-50 border-green-300" : "bg-red-50 border-red-300"
             )}>
               {answerResult.correct ? (
@@ -608,12 +608,12 @@ export default function LiveArenaPage() {
                   i === 0 ? "bg-yellow-50 border-yellow-300" :
                   i === 1 ? "bg-slate-50 border-slate-200" :
                   i === 2 ? "bg-amber-50 border-amber-200" :
-                  "bg-white border-slate-100"
+                  "bg-card border-slate-100"
                 )}>
                   <span className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black",
                     i === 0 ? "bg-yellow-400 text-white" : i === 1 ? "bg-slate-300 text-slate-700" : i === 2 ? "bg-amber-600 text-white" : "bg-slate-100 text-slate-500"
                   )}>
-                    {i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1}
+                    {i === 0 ? <Medal className="w-5 h-5 text-yellow-400" /> : i === 1 ? <Medal className="w-5 h-5 text-slate-400" /> : i === 2 ? <Medal className="w-5 h-5 text-amber-600" /> : i + 1}
                   </span>
                   <span className="flex-1 font-semibold text-foreground truncate">{p.name}</span>
                   <span className="font-bold text-violet-600">{(p.score ?? 0).toLocaleString()} pts</span>

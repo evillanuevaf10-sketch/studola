@@ -128,7 +128,7 @@ export default function QuizPage() {
         confetti({ particleCount: 150, spread: 80, origin: { y: 0.5 }, colors: ["#7c3aed", "#f59e0b", "#10b981", "#3b82f6", "#ef4444"] });
         setTimeout(() => confetti({ particleCount: 80, angle: 60, spread: 55, origin: { x: 0, y: 0.6 } }), 200);
         setTimeout(() => confetti({ particleCount: 80, angle: 120, spread: 55, origin: { x: 1, y: 0.6 } }), 400);
-        toast.success(`🏆 New badge unlocked: ${res.newBadges[0]}!`, { duration: 6000 });
+        toast.success(`New badge unlocked: ${res.newBadges[0]}!`, { duration: 6000 });
       }
       if (res.weakAreaAlert) {
         toast.warning(
@@ -141,7 +141,7 @@ export default function QuizPage() {
       }
       if (res.scoreMilestone) {
         toast.success(
-          `🎯 You just crossed ${res.scoreMilestone} for the first time! Your projected MCAT score is rising.`,
+          `You just crossed ${res.scoreMilestone} for the first time! Your projected MCAT score is rising.`,
           { duration: 8000 }
         );
       }

@@ -187,7 +187,7 @@ function SRSStudyMode({ deckId, deckTitle, onClose }: { deckId: number; deckTitl
       <div className="flex-1 flex flex-col items-center justify-center p-6 gap-6">
         <div
           className={cn(
-            "w-full max-w-lg min-h-[240px] rounded-2xl border-2 bg-card shadow-lg flex flex-col items-center justify-center p-8 cursor-pointer select-none transition-all",
+            "w-full max-w-lg min-h-[240px] rounded-xl border-2 bg-card shadow-lg flex flex-col items-center justify-center p-8 cursor-pointer select-none transition-all",
             flipped ? "border-teal-400" : "border-border hover:border-teal-300"
           )}
           onClick={() => setFlipped(!flipped)}
@@ -305,7 +305,7 @@ function BrowseStudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () =>
       <div className="flex-1 flex flex-col items-center justify-center p-6 gap-6">
         <div
           className={cn(
-            "w-full max-w-lg min-h-[240px] rounded-2xl border-2 bg-card shadow-lg flex flex-col items-center justify-center p-8 cursor-pointer select-none transition-all",
+            "w-full max-w-lg min-h-[240px] rounded-xl border-2 bg-card shadow-lg flex flex-col items-center justify-center p-8 cursor-pointer select-none transition-all",
             flipped ? "border-blue-400" : "border-border hover:border-blue-300"
           )}
           onClick={() => setFlipped(!flipped)}
@@ -366,7 +366,7 @@ function ShareModal({ deckId, deckTitle, onClose }: { deckId: number; deckTitle:
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-background rounded-2xl border shadow-xl w-full max-w-md p-6">
+      <div className="bg-background rounded-xl border shadow-xl w-full max-w-md p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-bold">Share "{deckTitle}"</h3>
           <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
@@ -428,7 +428,7 @@ function ShareModal({ deckId, deckTitle, onClose }: { deckId: number; deckTitle:
                 {isPublic ? "This deck is now public and visible in Community Decks." : "Only people with this link can import your deck."}
               </p>
               <div className="flex gap-2">
-                <Input value={shareUrl!} readOnly className="text-xs font-mono bg-white" />
+                <Input value={shareUrl!} readOnly className="text-xs font-mono bg-card" />
                 <Button size="sm" onClick={handleCopy} variant="outline">
                   <Copy className="w-3.5 h-3.5" />
                 </Button>

@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine,
 } from "recharts";
-import { TrendingUp, Target, BookOpen, AlertCircle, ChevronRight, Loader2, CalendarCheck, CheckCircle2, Clock } from "lucide-react";
+import { TrendingUp, Target, BookOpen, AlertCircle, ChevronRight, Loader2, CalendarCheck, CheckCircle2, Clock, PartyPopper } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuth } from "@/_core/hooks/useAuth";
 
@@ -98,7 +98,7 @@ export default function ScorePredictorPage() {
       return (
         <AppLayout>
           <div className="max-w-2xl mx-auto px-4 py-10 text-center">
-            <div className="text-5xl mb-4">🎯</div>
+            <Target className="w-16 h-16 text-teal-500 mx-auto mb-4" />
             <h2 className="text-2xl font-bold mb-2">Section Drill Complete</h2>
             <p className="text-gray-500 mb-6">You scored <strong>{drillResult.score}%</strong> accuracy → projected section score <strong>{drillResult.sectionScore}</strong></p>
             <Button onClick={() => { setDrillSection(null); setDrillAnswers({}); setDrillSubmitted(false); setDrillResult(null); }}>
@@ -284,7 +284,7 @@ export default function ScorePredictorPage() {
               return (
                 <Card className={readiness.onTrack ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}>
                   <CardContent className="py-5 flex items-center gap-4">
-                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 ${readiness.onTrack ? "bg-emerald-100" : "bg-amber-100"}`}>
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${readiness.onTrack ? "bg-emerald-100" : "bg-amber-100"}`}>
                       {readiness.daysNeeded === 0
                         ? <CheckCircle2 className="w-6 h-6 text-emerald-500" />
                         : readiness.onTrack
@@ -296,14 +296,13 @@ export default function ScorePredictorPage() {
                         Predicted Readiness Date
                       </p>
                       {readiness.daysNeeded === 0 ? (
-                        <p className="text-lg font-bold text-emerald-700">You've reached your goal score of {targetScore}! 🎉</p>
+                        <p className="text-lg font-bold text-emerald-700">You\'ve reached your goal score of {targetScore}! <PartyPopper className="w-5 h-5 inline-block text-emerald-600" /></p>
                       ) : readiness.date ? (
                         <>
                           <p className="text-lg font-bold text-foreground">{readiness.date}</p>
                           <p className={`text-xs mt-0.5 ${readiness.onTrack ? "text-emerald-600" : "text-amber-600"}`}>
                             {readiness.daysNeeded} days at your current pace to reach {targetScore}
-                            {readiness.onTrack ? " — you're on track! 🚀" : " — consider increasing your daily study time"}
-                          </p>
+                            {readiness.onTrack ? " — you\\'re on track!" : " — consider increasing your daily study time"}                          </p>
                         </>
                       ) : (
                         <p className="text-sm text-muted-foreground">Keep studying to unlock your readiness prediction</p>

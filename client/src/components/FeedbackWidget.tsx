@@ -26,7 +26,7 @@ export function FeedbackWidget() {
 
   const submit = trpc.feedback.submit.useMutation({
     onSuccess: () => {
-      toast.success("Thanks for the feedback! 🙏");
+      toast.success("Thanks for the feedback!");
       setOpen(false);
       setRating(0);
       setCategory("general");

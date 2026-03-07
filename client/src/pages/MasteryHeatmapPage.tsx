@@ -91,7 +91,7 @@ function AddToPlanModal({ topic, examSlug, onClose }: AddToPlanModalProps) {
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
       {/* Modal */}
-      <div className="relative bg-card border border-border rounded-2xl shadow-2xl w-full max-w-sm p-6 z-10">
+      <div className="relative bg-card border border-border rounded-xl shadow-2xl w-full max-w-sm p-6 z-10">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-1.5 rounded-lg hover:bg-muted transition-colors"
@@ -259,19 +259,19 @@ export default function MasteryHeatmapPage() {
         {/* Summary stats */}
         {!isLoading && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-            <div className="bg-card border border-border rounded-2xl p-4 text-center">
+            <div className="bg-card border border-border rounded-xl p-4 text-center">
               <p className="text-2xl font-bold text-foreground">{masteredTopics}</p>
               <p className="text-xs text-muted-foreground mt-0.5">Mastered (≥80%)</p>
             </div>
-            <div className="bg-card border border-border rounded-2xl p-4 text-center">
+            <div className="bg-card border border-border rounded-xl p-4 text-center">
               <p className="text-2xl font-bold text-foreground">{totalTopics}</p>
               <p className="text-xs text-muted-foreground mt-0.5">Total Topics</p>
             </div>
-            <div className="bg-card border border-border rounded-2xl p-4 text-center">
+            <div className="bg-card border border-border rounded-xl p-4 text-center">
               <p className="text-2xl font-bold text-foreground">{avgScore}%</p>
               <p className="text-xs text-muted-foreground mt-0.5">Average Score</p>
             </div>
-            <div className="bg-card border border-border rounded-2xl p-4 text-center">
+            <div className="bg-card border border-border rounded-xl p-4 text-center">
               <p className="text-2xl font-bold text-red-500">{weakTopicsCount}</p>
               <p className="text-xs text-muted-foreground mt-0.5">Weak / Struggling</p>
             </div>
@@ -280,7 +280,7 @@ export default function MasteryHeatmapPage() {
 
         {/* Weak topics callout */}
         {!isLoading && weakTopicsCount > 0 && (
-          <div className="flex items-start gap-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-2xl p-4 mb-6">
+          <div className="flex items-start gap-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-xl p-4 mb-6">
             <div className="w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
               <Info className="w-4 h-4 text-orange-500" />
             </div>
@@ -364,7 +364,7 @@ export default function MasteryHeatmapPage() {
                         )}
                         {/* "+" overlay for weak topics */}
                         {weak && (
-                          <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-white dark:bg-gray-900 border-2 border-orange-400 flex items-center justify-center shadow-sm">
+                          <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-card dark:bg-gray-900 border-2 border-orange-400 flex items-center justify-center shadow-sm">
                             <Plus className="w-3 h-3 text-orange-500" />
                           </div>
                         )}
@@ -379,7 +379,7 @@ export default function MasteryHeatmapPage() {
 
         {/* Hover tooltip */}
         {hoveredTopic && (
-          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-popover border border-border rounded-2xl shadow-xl px-4 py-3 z-40 pointer-events-none">
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-popover border border-border rounded-xl shadow-xl px-4 py-3 z-40 pointer-events-none">
             <p className="text-sm font-bold text-popover-foreground">{hoveredTopic.name}</p>
             <p className="text-xs text-muted-foreground">
               {masteryLabel(hoveredTopic.bestScore, hoveredTopic.status)}

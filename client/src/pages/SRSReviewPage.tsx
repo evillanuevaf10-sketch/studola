@@ -286,14 +286,14 @@ export default function SRSReviewPage() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
                 onClick={() => handleQuality(1)}
-                className="w-full sm:w-auto flex flex-col items-center justify-center rounded-2xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md sm:min-w-[130px]"
+                className="w-full sm:w-auto flex flex-col items-center justify-center rounded-xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md sm:min-w-[130px]"
               >
                 <span className="text-base font-bold leading-none">Struggled</span>
                 <span className="text-[11px] mt-1 opacity-70 leading-none">Review soon</span>
               </button>
               <button
                 onClick={() => handleQuality(4)}
-                className="w-full sm:w-auto flex flex-col items-center justify-center rounded-2xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md sm:min-w-[130px]"
+                className="w-full sm:w-auto flex flex-col items-center justify-center rounded-xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md sm:min-w-[130px]"
               >
                 <span className="text-base font-bold leading-none">Got It</span>
                 <span className="text-[11px] mt-1 opacity-70 leading-none">Good interval</span>

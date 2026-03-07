@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Users, Plus, Timer, Zap, Play, X, Crown, CheckCircle2, Coffee, Copy, Link } from "lucide-react";
+import { Users, Plus, Timer, Zap, Play, X, Crown, CheckCircle2, Coffee, Copy, Link, Pause, PartyPopper } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 // ─── Server-synced Pomodoro Timer ─────────────────────────────────────────────
@@ -129,9 +129,9 @@ export default function StudyRoomsPage() {
     const prev = prevPhaseRef.current;
     const curr = timerState.currentPhase;
     if (prev === "work" && curr === "break") {
-      toast.success("🍅 Pomodoro complete! Take a break.", { duration: 8000 });
+      toast.success("Pomodoro complete! Take a break.", { duration: 8000 });
     } else if (prev === "break" && curr === "idle") {
-      toast.success("☕ Break over! Ready for the next round.", { duration: 6000 });
+      toast.success("Break over! Ready for the next round.", { duration: 6000 });
     }
     prevPhaseRef.current = curr;
   }, [timerState?.currentPhase]);
@@ -158,7 +158,7 @@ export default function StudyRoomsPage() {
   const startPomodoro = trpc.studyRooms.startPomodoro.useMutation({
     onSuccess: () => {
       utils.studyRooms.syncTimer.invalidate({ roomId: activeRoomId! });
-      toast.success("Pomodoro started! Focus time 🍅");
+      toast.success("Pomodoro started! Focus time");
     },
     onError: (e) => toast.error(e.message),
   });
@@ -166,7 +166,7 @@ export default function StudyRoomsPage() {
   const startBreak = trpc.studyRooms.startBreak.useMutation({
     onSuccess: () => {
       utils.studyRooms.syncTimer.invalidate({ roomId: activeRoomId! });
-      toast.success("Break started! ☕");
+      toast.success("Break started!");
     },
     onError: (e) => toast.error(e.message),
   });
@@ -184,7 +184,7 @@ export default function StudyRoomsPage() {
     onSuccess: () => {
       utils.studyRooms.list.invalidate();
       setActiveRoomId(null);
-      toast.success("+25 XP for completing a study session! 🎉");
+      toast.success("+25 XP for completing a study session!");
     },
     onError: () => toast.error("Failed to close room"),
   });
@@ -265,8 +265,8 @@ export default function StudyRoomsPage() {
                       phase === "break" ? "bg-amber-500/20 text-amber-400 border-amber-500/30" :
                       "bg-gray-500/20 text-gray-400 border-gray-500/30"
                     }`}>
-                      {phase === "work" ? `🍅 Round ${timerState.pomodoroRound}` :
-                       phase === "break" ? "☕ Break" : "⏸ Idle"}
+                      {phase === "work" ? <><Timer className="w-3 h-3 inline mr-1" /> Round ${timerState.pomodoroRound}</> :
+                       phase === "break" ? <><Coffee className="w-3 h-3 inline mr-1" /> Break</> : <><Pause className="w-3 h-3 inline mr-1" /> Idle</>}
                     </Badge>
                   )}
                 </CardTitle>
@@ -427,8 +427,8 @@ export default function StudyRoomsPage() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-16 rounded-2xl border border-dashed border-border/50">
-            <div className="text-4xl mb-4">🍅</div>
+          <div className="text-center py-16 rounded-xl border border-dashed border-border/50">
+            <div className="text-4xl mb-4"><Timer className="w-10 h-10 mx-auto text-muted-foreground" /></div>
             <h3 className="text-lg font-semibold text-foreground mb-2">No active study rooms</h3>
             <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
               Be the first to create a study room. Invite friends to join and study together with Pomodoro timers.

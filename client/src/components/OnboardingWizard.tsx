@@ -23,6 +23,7 @@ import {
   FlaskConical,
   Stethoscope,
   Brain,
+  Heart,
 } from "lucide-react";
 
 interface OnboardingWizardProps {
@@ -657,7 +658,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   </div>
                 )}
 
-                <div className="bg-white dark:bg-card dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
+                <div className="bg-card dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
                   <p className="text-sm font-semibold text-gray-500 mb-2">
                     Q{currentQuestionIdx + 1} · {currentQuestion.topic ?? "General"}
                   </p>
@@ -817,7 +818,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center">
-                <span className="text-xl">💪</span>
+                <Heart className="w-6 h-6 text-rose-600" />
               </div>
               <div>
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white">What's Your Why?</h2>
@@ -941,7 +942,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               onClick={onComplete}
               className="w-full bg-teal-600 hover:bg-teal-700 text-white py-4 text-base font-semibold"
             >
-              Start Studying! 🚀
+              Start Studying!
             </Button>
           </div>
         )}

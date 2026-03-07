@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Swords, Trophy, Clock, Zap, Copy, Users, ChevronRight, ArrowLeft, CheckCircle, XCircle, Timer, Share2, Shield, ChevronDown, ChevronUp } from "lucide-react";
+import { Swords, Trophy, Clock, Zap, Copy, Users, ChevronRight, ArrowLeft, CheckCircle, XCircle, Timer, Share2, Shield, ChevronDown, ChevronUp, Handshake, Frown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
@@ -422,8 +422,10 @@ export default function BattlesPage() {
             </div>
           )}
           {(!myBattles || myBattles.length === 0) && (!openBattles || openBattles.length === 0) && (
-            <div className="rounded-2xl border border-red-200 bg-gradient-to-br from-red-50 to-orange-50 p-8 text-center">
-              <div className="w-16 h-16 rounded-2xl bg-red-100 flex items-center justify-center mx-auto mb-4 text-3xl">⚔️</div>
+            <div className="rounded-xl border border-red-200 bg-gradient-to-br from-red-50 to-orange-50 p-8 text-center">
+              <div className="w-16 h-16 rounded-xl bg-red-100 flex items-center justify-center mx-auto mb-4">
+              <Swords className="w-8 h-8 text-red-500" />
+            </div>
               <h3 className="text-lg font-bold text-red-900 mb-2">No battles yet — challenge someone!</h3>
               <p className="text-sm text-red-700 mb-5 max-w-sm mx-auto">Go head-to-head with classmates in live or async battles. Win streaks earn you the Battle Blaze badge.</p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -435,7 +437,7 @@ export default function BattlesPage() {
                 </button>
                 <button
                   onClick={() => navigate("/leaderboard")}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-red-300 bg-white hover:bg-red-50 text-sm font-semibold text-red-700 transition-colors"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-red-300 bg-card hover:bg-red-50 text-sm font-semibold text-red-700 transition-colors"
                 >
                   <Trophy className="w-4 h-4 text-amber-500" /> Challenge from Leaderboard
                 </button>
@@ -446,7 +448,7 @@ export default function BattlesPage() {
           {/* Async challenge creation panel */}
           {asyncView && (
             <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-              <div className="bg-white dark:bg-card rounded-2xl p-6 w-full max-w-md shadow-2xl">
+              <div className="bg-card rounded-xl p-6 w-full max-w-md shadow-2xl">
                 {asyncResult ? (
                   <div className="text-center space-y-4">
                     <div className="w-16 h-16 rounded-full bg-teal-100 flex items-center justify-center mx-auto">
@@ -588,7 +590,7 @@ export default function BattlesPage() {
             <h1 className="text-2xl font-bold text-foreground">Waiting for opponent…</h1>
             <p className="text-muted-foreground mt-1 text-sm">Share this code with your opponent to start the battle</p>
           </div>
-          <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-6">
+          <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-xl p-6">
             <p className="text-4xl font-mono font-bold tracking-widest text-foreground">{battleCode}</p>
             <Button variant="outline" size="sm" className="mt-3 gap-2" onClick={copyCode}>
               <Copy className="w-3.5 h-3.5" /> Copy Code
@@ -730,7 +732,7 @@ export default function BattlesPage() {
             "w-24 h-24 rounded-full flex items-center justify-center mx-auto text-5xl",
             tied ? "bg-gray-100" : won ? "bg-yellow-100" : "bg-red-50"
           )}>
-            {tied ? "🤝" : won ? "🏆" : "😤"}
+            {tied ? <Handshake className="w-12 h-12 text-gray-500" /> : won ? <Trophy className="w-12 h-12 text-yellow-500" /> : <Frown className="w-12 h-12 text-red-500" />}
           </div>
           <div>
             <h1 className={cn("text-3xl font-bold", tied ? "text-gray-700" : won ? "text-yellow-600" : "text-red-600")}>

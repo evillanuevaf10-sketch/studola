@@ -171,7 +171,7 @@ export default function SpotlightTour({ onDone }: { onDone: () => void }) {
       {/* Tooltip card */}
       <div
         ref={tooltipRef}
-        className="fixed z-[10000] w-80 bg-white rounded-2xl shadow-2xl border border-border p-5"
+        className="fixed z-[10000] w-80 bg-card rounded-2xl shadow-2xl border border-border p-5"
         style={tooltipStyle}
       >
         {/* Header */}
@@ -211,7 +211,7 @@ export default function SpotlightTour({ onDone }: { onDone: () => void }) {
             {step < TOUR_STEPS.length - 1 ? (
               <>Next <ArrowRight className="w-3.5 h-3.5" /></>
             ) : (
-              "Let's go! 🚀"
+              "Let's go!"
             )}
           </button>
         </div>

@@ -4,7 +4,7 @@ import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
 import { useState } from "react";
 import {
-  CalendarDays, X, CheckCircle, Flame, BookOpen, ChevronRight
+  CalendarDays, X, CheckCircle, Flame, BookOpen, ChevronRight, Zap, Trophy, ThumbsUp, Dumbbell, Award
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -95,7 +95,7 @@ export default function DailyChallengePage() {
         </div>
 
         {/* Card */}
-        <div className="bg-white rounded-3xl shadow-sm border border-border overflow-hidden">
+        <div className="bg-card rounded-xl shadow-sm border border-border overflow-hidden">
           {/* Progress bar (quiz step) */}
           {step === "quiz" && (
             <div className="h-1.5 bg-slate-100">
@@ -127,7 +127,7 @@ export default function DailyChallengePage() {
                   </>
                 ) : (
                   <>
-                    <div className="text-6xl mb-4">⚡</div>
+                    <Zap className="w-16 h-16 text-teal-500 mx-auto mb-4" />
                     <h2 className="text-2xl font-bold text-foreground mb-2">Ready for today's challenge?</h2>
                     <p className="text-muted-foreground mb-1">
                       10 questions · Topic: <strong>{challenge?.topic?.name}</strong>
@@ -199,7 +199,7 @@ export default function DailyChallengePage() {
                   <div className="space-y-3">
                     {/* Instant feedback panel */}
                     <div className={cn(
-                      "rounded-2xl border-2 p-4 flex items-start gap-3 animate-fade-in-up",
+                      "rounded-xl border-2 p-4 flex items-start gap-3 animate-fade-in-up",
                       selected === question.correctOption
                         ? "bg-teal-50 border-teal-300"
                         : "bg-red-50 border-red-300"
@@ -244,23 +244,23 @@ export default function DailyChallengePage() {
             {/* Result step */}
             {step === "result" && result && (
               <div className="text-center py-4">
-                <div className="text-6xl mb-3">
-                  {result.score >= 80 ? "🏆" : result.score >= 60 ? "👍" : "💪"}
+                <div className="mb-3 flex justify-center">
+                  {result.score >= 80 ? <Trophy className="w-16 h-16 text-amber-500" /> : result.score >= 60 ? <ThumbsUp className="w-16 h-16 text-teal-500" /> : <Dumbbell className="w-16 h-16 text-blue-500" />}
                 </div>
                 <h2 className="text-3xl font-bold text-foreground mb-1">{result.score}%</h2>
                 <p className="text-muted-foreground mb-5">
                   {result.score >= 80 ? "Excellent work!" : result.score >= 60 ? "Good effort!" : "Keep practicing!"}
                 </p>
 
-                <div className="bg-teal-50 border border-teal-200 rounded-2xl p-4 mb-4">
+                <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-4">
                   <p className="text-teal-700 font-bold text-xl">+{result.xpEarned} XP earned!</p>
                   {result.combo >= 3 && (
-                    <p className="text-orange-500 text-sm font-semibold mt-1">🔥 {result.combo}x Combo!</p>
+                    <p className="text-orange-500 text-sm font-semibold mt-1 flex items-center gap-1 justify-center"><Flame className="w-3.5 h-3.5" /> {result.combo}x Combo!</p>
                   )}
                 </div>
 
                 {(result.dailyChallengeStreak ?? 0) > 0 && (
-                  <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3 mb-4 flex items-center justify-center gap-2">
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 flex items-center justify-center gap-2">
                     <Flame className="w-4 h-4 text-amber-500" />
                     <p className="text-amber-700 font-semibold text-sm">
                       {result.dailyChallengeStreak}-day Daily Challenge streak!
@@ -269,8 +269,8 @@ export default function DailyChallengePage() {
                 )}
 
                 {result.badgeEarned === "daily-devotion" && (
-                  <div className="bg-teal-100 border-2 border-teal-400 rounded-2xl p-4 mb-4 text-center">
-                    <p className="text-2xl mb-1">🎖️</p>
+                  <div className="bg-teal-100 border-2 border-teal-400 rounded-xl p-4 mb-4 text-center">
+                    <Award className="w-7 h-7 text-teal-600 mx-auto mb-1" />
                     <p className="text-teal-800 font-bold text-sm">Badge Unlocked: Daily Devotion!</p>
                     <p className="text-teal-600 text-xs mt-0.5">7-day Daily Challenge streak achieved</p>
                   </div>

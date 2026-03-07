@@ -3,7 +3,7 @@ import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Heart, Zap, Brain, Coffee, CheckCircle2, Moon } from "lucide-react";
+import { Heart, Zap, Brain, Coffee, CheckCircle2, Moon, Lightbulb } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
 const EMOJI_SCALE = ["😴", "😔", "😐", "🙂", "🤩"];
@@ -60,7 +60,7 @@ export default function MentalHealthWidget() {
       utils.wellness.getTodayCheckin.invalidate();
       utils.wellness.getRecentCheckins.invalidate();
       setShowModal(false);
-      toast.success("Check-in saved! Keep going 💪");
+      toast.success("Check-in saved! Keep going");
     },
     onError: () => toast.error("Failed to save check-in"),
   });
@@ -69,7 +69,7 @@ export default function MentalHealthWidget() {
     onSuccess: () => {
       utils.wellness.getRestDays.invalidate();
       setShowModal(false);
-      toast.success("Rest day logged. Recovery is part of the process 🌙");
+      toast.success("Rest day logged. Recovery is part of the process");
     },
     onError: () => toast.error("Failed to log rest day"),
   });
@@ -201,7 +201,7 @@ export default function MentalHealthWidget() {
           {/* Low energy / high anxiety suggestions */}
           {(energy <= 2 || anxiety >= 4) && (
             <div className="rounded-xl bg-amber-950/30 border border-amber-700/30 p-3 text-sm text-amber-200/80">
-              <p className="font-semibold text-amber-300 mb-1">💛 Gentle reminder</p>
+              <p className="font-semibold text-amber-300 mb-1 flex items-center"><Lightbulb className="w-4 h-4 mr-1.5" />Gentle reminder</p>
               {energy <= 2 && <p>Low energy is normal during intense study periods. Consider a rest day or shorter sessions today.</p>}
               {anxiety >= 4 && <p>High anxiety can hurt retention. Try 5 minutes of box breathing before studying.</p>}
             </div>

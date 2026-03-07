@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Star, Trophy, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Star, Trophy, RotateCcw, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -190,7 +190,7 @@ export default function PassageReaderPage() {
             {/* Passage reference (collapsed) */}
             <details className="rounded-xl border border-border bg-card">
               <summary className="px-5 py-3 text-sm text-muted-foreground cursor-pointer select-none hover:text-foreground">
-                📄 View passage text
+                <FileText className="w-3.5 h-3.5 inline mr-1.5" /> View passage text
               </summary>
               <div className="px-5 pb-4 text-sm text-foreground leading-relaxed whitespace-pre-wrap border-t border-border pt-4">
                 {passage.passageText}
@@ -344,7 +344,7 @@ export default function PassageReaderPage() {
                         "px-4 py-2 rounded-full text-sm font-semibold border transition-all",
                         (userRating === r || myExistingRating === r)
                           ? r === "easy" ? "bg-emerald-500 text-white border-emerald-500" : r === "medium" ? "bg-amber-500 text-white border-amber-500" : "bg-red-500 text-white border-red-500"
-                          : "bg-white text-foreground border-border hover:border-slate-400"
+                          : "bg-card text-foreground border-border hover:border-slate-400"
                       )}
                     >
                       {r.charAt(0).toUpperCase() + r.slice(1)}

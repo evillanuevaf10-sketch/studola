@@ -97,22 +97,22 @@ describe("explainConcept system prompt", () => {
 
 // ─── Dark mode class additions ────────────────────────────────────────────────
 describe("dark mode audit", () => {
-  it("ProfilePage should have dark:bg-card classes", async () => {
+  it("ProfilePage should have bg-card classes", async () => {
     const fs = await import("fs");
     const content = fs.readFileSync("./client/src/pages/ProfilePage.tsx", "utf-8");
-    expect(content).toContain("dark:bg-card");
+    expect(content).toContain("bg-card");
   });
 
-  it("Dashboard should have dark:bg-card classes", async () => {
+  it("Dashboard should have bg-card classes", async () => {
     const fs = await import("fs");
     const content = fs.readFileSync("./client/src/pages/Dashboard.tsx", "utf-8");
-    expect(content).toContain("dark:bg-card");
+    expect(content).toContain("bg-card");
   });
 
-  it("AppLayout should have dark:bg-card classes", async () => {
+  it("AppLayout should have bg-card classes", async () => {
     const fs = await import("fs");
     const content = fs.readFileSync("./client/src/components/AppLayout.tsx", "utf-8");
-    expect(content).toContain("dark:bg-card");
+    expect(content).toContain("bg-card");
   });
 });
 

@@ -3,7 +3,7 @@ import { trpc } from "@/lib/trpc";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, CalendarDays, Brain, Zap, BookOpen, Trophy, Clock, ListChecks, CheckCircle2, AlertCircle, Circle, Moon, Timer } from "lucide-react";
+import { ChevronLeft, ChevronRight, CalendarDays, Brain, Zap, BookOpen, Trophy, Clock, ListChecks, CheckCircle2, AlertCircle, Circle, Moon, Timer, GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLocation } from "wouter";
@@ -21,7 +21,7 @@ const EVENT_CONFIG: Record<EventType, { color: string; bg: string; icon: React.E
   quiz:          { color: "text-blue-400",   bg: "bg-blue-500",   icon: BookOpen,     label: "Quiz" },
   challenge:     { color: "text-amber-400",  bg: "bg-amber-500",  icon: Trophy,       label: "Daily Challenge" },
   srs_review:    { color: "text-purple-400", bg: "bg-purple-500", icon: Brain,        label: "SRS Review" },
-  exam:          { color: "text-red-400",    bg: "bg-red-500",    icon: CalendarDays, label: "Exam Day" },
+  exam:          { color: "text-red-400",    bg: "bg-red-500",    icon: GraduationCap, label: "Exam Day" },
   plan_task:     { color: "text-green-400",  bg: "bg-green-500",  icon: ListChecks,   label: "Study Plan Task" },
   rest_day:      { color: "text-slate-400",  bg: "bg-slate-500",  icon: Moon,         label: "Rest Day" },
   study_session: { color: "text-cyan-400",   bg: "bg-cyan-500",   icon: Timer,        label: "Study Session" },
@@ -87,7 +87,7 @@ export default function CalendarPage() {
       const [ey, em] = data.examDate.split("-").map(Number);
       if (ey === year && em === month) {
         if (!map[data.examDate]) map[data.examDate] = [];
-        map[data.examDate].unshift({ type: "exam", label: "Exam Day 🎓" });
+        map[data.examDate].unshift({ type: "exam", label: "Exam Day" });
       }
     }
     return map;
@@ -173,7 +173,7 @@ export default function CalendarPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Calendar */}
           <div className="lg:col-span-2">
-            <div className="rounded-2xl border border-border/50 bg-card/50 overflow-hidden">
+            <div className="rounded-xl border border-border/50 bg-card/50 overflow-hidden">
               {/* Month nav */}
               <div className="flex items-center justify-between px-5 py-4 border-b border-border/30">
                 <Button variant="ghost" size="icon" onClick={prevMonth}>
@@ -295,7 +295,7 @@ export default function CalendarPage() {
 
           {/* Day detail panel */}
           <div className="lg:col-span-1">
-            <div className="rounded-2xl border border-border/50 bg-card/50 p-5 sticky top-4 space-y-4">
+            <div className="rounded-xl border border-border/50 bg-card/50 p-5 sticky top-4 space-y-4">
               <h3 className="font-semibold text-foreground flex items-center gap-2">
                 <Clock className="w-4 h-4 text-teal-400" />
                 {selectedDate

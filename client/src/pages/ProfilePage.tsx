@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import SpotlightTour from "@/components/SpotlightTour";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Flame, Star, Trophy, Zap, CheckCircle, Lock, AlertTriangle, Target, Swords, FileText, ExternalLink, Pencil, X, Check, ShoppingBag, Gift, Copy, Users, Snowflake, BrainCircuit, Bell, ChevronDown, ChevronUp, RotateCcw, GraduationCap } from "lucide-react";
+import { Flame, Star, Trophy, Zap, CheckCircle, Lock, AlertTriangle, Target, Swords, FileText, ExternalLink, Pencil, X, Check, ShoppingBag, Gift, Copy, Users, Snowflake, BrainCircuit, Bell, ChevronDown, ChevronUp, RotateCcw, GraduationCap, Calendar, Mail, FlaskConical, Brain, Award, Moon, Activity, Medal, ArrowUp, CalendarCheck, ClipboardList, Repeat, Palette } from "lucide-react";
 import { RadarChart, PolarGrid, PolarAngleAxis, Radar, ResponsiveContainer, Tooltip } from "recharts";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -11,18 +11,20 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
-function getBadgeEmoji(slug: string): string {
-  if (slug.includes("streak")) return "🔥";
-  if (slug.includes("xp-1000") || slug.includes("xp-500")) return "⭐";
-  if (slug.includes("xp-100")) return "✨";
-  if (slug.includes("perfect")) return "💯";
-  if (slug.includes("first")) return "🎯";
-  if (slug.includes("boss")) return "⚔️";
-  if (slug.includes("night")) return "🌙";
-  if (slug.includes("speed")) return "⚡";
-  if (slug.includes("feynman")) return "🧠";
-  if (slug.includes("master")) return "🏆";
-  return "🏅";
+import type { LucideIcon } from "lucide-react";
+
+function getBadgeIcon(slug: string): LucideIcon {
+  if (slug.includes("streak")) return Flame;
+  if (slug.includes("xp-1000") || slug.includes("xp-500")) return Star;
+  if (slug.includes("xp-100")) return Zap;
+  if (slug.includes("perfect")) return CheckCircle;
+  if (slug.includes("first")) return Target;
+  if (slug.includes("boss")) return Swords;
+  if (slug.includes("night")) return Moon;
+  if (slug.includes("speed")) return Activity;
+  if (slug.includes("feynman")) return Brain;
+  if (slug.includes("master")) return Trophy;
+  return Medal;
 }
 
 export default function ProfilePage() {
@@ -93,10 +95,10 @@ export default function ProfilePage() {
     onError: () => toast.error("Failed to update study track"),
   });
   const studyGoalOptions = [
-    { value: "premed_classes", label: "Pre-med Classes", emoji: "🔬", desc: "Undergrad science courses" },
-    { value: "mcat_prep", label: "MCAT Prep", emoji: "🧠", desc: "Full exam prep track" },
-    { value: "med_student_classes", label: "Med School Classes", emoji: "🎓", desc: "MS1/MS2 coursework" },
-    { value: "step2_prep", label: "Step 2 / Shelf Prep", emoji: "🏥", desc: "Clinical exam prep" },
+    { value: "premed_classes", label: "Pre-med Classes", Icon: FlaskConical, desc: "Undergrad science courses" },
+    { value: "mcat_prep", label: "MCAT Prep", Icon: Brain, desc: "Full exam prep track" },
+    { value: "med_student_classes", label: "Med School Classes", Icon: GraduationCap, desc: "MS1/MS2 coursework" },
+    { value: "step2_prep", label: "Step 2 / Shelf Prep", Icon: Award, desc: "Clinical exam prep" },
   ] as const;
   const currentGoal = (user as any)?.studyGoal as string | undefined;
   const totalPassed = allProgress?.filter((p) => p.status === "passed").length || 0;
@@ -252,7 +254,7 @@ export default function ProfilePage() {
           <div
             key={badge.id}
             className={cn(
-              "bg-white rounded-2xl border p-4 text-center transition-all shadow-sm",
+              "bg-card rounded-xl border p-4 text-center transition-all shadow-sm",
               earned ? "border-amber-200 shadow-amber-50" : "border-border opacity-50 grayscale"
             )}
           >
@@ -260,7 +262,7 @@ export default function ProfilePage() {
               "w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl",
               earned ? "bg-amber-50 border-2 border-amber-200" : "bg-slate-100"
             )}>
-              {earned ? getBadgeEmoji(badge.slug) : <Lock className="w-5 h-5 text-slate-400" />}
+              {earned ? (() => { const BadgeIcon = getBadgeIcon(badge.slug); return <BadgeIcon className="w-6 h-6 text-amber-500" />; })() : <Lock className="w-5 h-5 text-slate-400" />}
             </div>
             <h3 className="font-semibold text-sm text-foreground mb-1">{badge.name}</h3>
             <p className="text-xs text-muted-foreground">{badge.description}</p>
@@ -279,7 +281,7 @@ export default function ProfilePage() {
     <AppLayout>
       <div className="container py-8 max-w-3xl mx-auto">
         {/* Profile Header */}
-        <div className="bg-white dark:bg-card border border-border rounded-2xl p-8 mb-6 text-center shadow-sm">
+        <div className="bg-card border border-border rounded-xl p-8 mb-6 text-center shadow-sm">
           <div className="w-20 h-20 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center mx-auto mb-4">
             <span className="text-3xl font-display font-bold text-white">
               {(user?.name || "?")[0].toUpperCase()}
@@ -306,7 +308,7 @@ export default function ProfilePage() {
               className={cn(
                 "flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition-all capitalize",
                 activeProfileTab === tab
-                  ? "bg-white dark:bg-card text-foreground shadow-sm"
+                  ? "bg-card text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -319,10 +321,10 @@ export default function ProfilePage() {
         {activeProfileTab === "overview" && (<>
 
         {/* ── Instagram Connect Card ── */}
-        <div className="relative mb-6 rounded-2xl overflow-hidden shadow-sm">
+        <div className="relative mb-6 rounded-xl overflow-hidden shadow-sm">
           {/* Gradient border effect */}
-          <div className="absolute inset-0 rounded-2xl p-[2px] bg-gradient-to-r from-[#f09433] via-[#e6683c] via-[#dc2743] via-[#cc2366] to-[#bc1888]" />
-          <div className="relative bg-white dark:bg-card rounded-[14px] p-5">
+          <div className="absolute inset-0 rounded-xl p-[2px] bg-gradient-to-r from-[#f09433] via-[#e6683c] via-[#dc2743] via-[#cc2366] to-[#bc1888]" />
+          <div className="relative bg-card rounded-[14px] p-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 {/* IG gradient icon */}
@@ -410,7 +412,7 @@ export default function ProfilePage() {
         </div>
 
         {/* ── Bio / Tagline Card ── */}
-        <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
+        <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-400 to-purple-500 flex items-center justify-center flex-shrink-0">
@@ -455,9 +457,9 @@ export default function ProfilePage() {
         {/* ── Social Links Row (Twitter/X + LinkedIn) ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
           {/* Twitter/X Card */}
-          <div className="relative rounded-2xl overflow-hidden shadow-sm">
-            <div className="absolute inset-0 rounded-2xl p-[2px] bg-black" />
-            <div className="relative bg-white dark:bg-card rounded-[14px] p-4">
+          <div className="relative rounded-xl overflow-hidden shadow-sm">
+            <div className="absolute inset-0 rounded-xl p-[2px] bg-black" />
+            <div className="relative bg-card rounded-[14px] p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center flex-shrink-0">
@@ -511,9 +513,9 @@ export default function ProfilePage() {
           </div>
 
           {/* LinkedIn Card */}
-          <div className="relative rounded-2xl overflow-hidden shadow-sm">
-            <div className="absolute inset-0 rounded-2xl p-[2px] bg-[#0A66C2]" />
-            <div className="relative bg-white dark:bg-card rounded-[14px] p-4">
+          <div className="relative rounded-xl overflow-hidden shadow-sm">
+            <div className="absolute inset-0 rounded-xl p-[2px] bg-[#0A66C2]" />
+            <div className="relative bg-card rounded-[14px] p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-[#0A66C2] flex items-center justify-center flex-shrink-0">
@@ -565,7 +567,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Username Card */}
-        <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
+        <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center flex-shrink-0">
@@ -642,7 +644,7 @@ export default function ProfilePage() {
           const pct = Math.round((done / steps.length) * 100);
           if (pct === 100) return null;
           return (
-            <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
+            <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-sm font-bold text-foreground">Profile completion</p>
                 <span className="text-sm font-bold text-teal-600">{pct}%</span>
@@ -667,10 +669,10 @@ export default function ProfilePage() {
 
         {/* Review Activity Heatmap */}
         {heatmapData && heatmapData.length > 0 && (
-          <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-5 mb-4">
+          <div className="bg-card rounded-xl border border-border shadow-sm p-5 mb-4">
             <div className="flex items-center gap-2 mb-4">
               <div className="w-8 h-8 rounded-xl bg-teal-100 flex items-center justify-center flex-shrink-0">
-                <span className="text-base">📅</span>
+                <Calendar className="w-4 h-4 text-teal-600" />
               </div>
               <div>
                 <p className="font-bold text-sm text-foreground">Review Activity</p>
@@ -717,11 +719,11 @@ export default function ProfilePage() {
         )}
 
         {/* Exam Date Picker */}
-        <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
+        <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 flex-1 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0">
-                <span className="text-lg">📅</span>
+                <Calendar className="w-5 h-5 text-blue-600" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-sm text-foreground">Exam Date</p>
@@ -782,7 +784,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Study Track Switcher */}
-        <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
+        <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-9 h-9 rounded-xl bg-teal-100 flex items-center justify-center flex-shrink-0">
               <GraduationCap className="w-4 h-4 text-violet-600" />
@@ -804,7 +806,7 @@ export default function ProfilePage() {
                     : "border-border hover:border-teal-200 hover:bg-teal-50/50"
                 }`}
               >
-                <span className="text-lg flex-shrink-0">{opt.emoji}</span>
+                <opt.Icon className="w-5 h-5 flex-shrink-0 text-teal-600" />
                 <div className="min-w-0">
                   <div className={`text-xs font-bold truncate ${currentGoal === opt.value ? "text-violet-700" : "text-foreground"}`}>{opt.label}</div>
                   <div className="text-[10px] text-muted-foreground truncate">{opt.desc}</div>
@@ -820,7 +822,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Replay Tour */}
-        <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
+        <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-teal-100 flex items-center justify-center flex-shrink-0">
@@ -841,11 +843,11 @@ export default function ProfilePage() {
         </div>
 
         {/* Email Notification Preferences */}
-        <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
+        <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                <span className="text-lg">📬</span>
+                <Mail className="w-5 h-5 text-indigo-600" />
               </div>
               <div>
                 <p className="font-bold text-sm text-foreground">Weekly Email Digest</p>
@@ -862,7 +864,7 @@ export default function ProfilePage() {
               aria-label="Toggle weekly email digest"
             >
               <span className={cn(
-                "inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform",
+                "inline-block h-4 w-4 transform rounded-full bg-card shadow transition-transform",
                 (emailPrefs?.emailOptIn ?? true) ? "translate-x-6" : "translate-x-1"
               )} />
             </button>
@@ -870,11 +872,11 @@ export default function ProfilePage() {
         </div>
 
         {/* Push Notification Preferences */}
-        <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
+        <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-teal-100 flex items-center justify-center flex-shrink-0">
-                <span className="text-lg">🔔</span>
+                <Bell className="w-5 h-5 text-teal-600" />
               </div>
               <div>
                 <p className="font-bold text-sm text-foreground">Due-Card Reminders</p>
@@ -898,7 +900,7 @@ export default function ProfilePage() {
               aria-label="Toggle due-card reminders"
             >
               <span className={cn(
-                "inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform",
+                "inline-block h-4 w-4 transform rounded-full bg-card shadow transition-transform",
                 pushSub?.hasSubscription ? "translate-x-6" : "translate-x-1"
               )} />
             </button>
@@ -933,8 +935,8 @@ export default function ProfilePage() {
             { label: "Topics Passed", value: `${totalPassed}`, icon: CheckCircle, iconCls: "text-teal-500", bg: "bg-teal-50 border-teal-200" },
             { label: "Badges Earned", value: `${myBadges?.length || 0}`, icon: Trophy, iconCls: "text-violet-500", bg: "bg-violet-50 border-violet-200" },
           ].map((stat) => (
-            <div key={stat.label} className={`rounded-2xl border p-4 text-center ${stat.bg}`}>
-              <div className="w-10 h-10 rounded-lg bg-white dark:bg-card/60 flex items-center justify-center mx-auto mb-2">
+            <div key={stat.label} className={`rounded-xl border p-4 text-center ${stat.bg}`}>
+              <div className="w-10 h-10 rounded-lg bg-card/60 flex items-center justify-center mx-auto mb-2">
                 <stat.icon className={cn("w-5 h-5", stat.iconCls)} />
               </div>
               <div className="text-xl font-display font-bold text-foreground">{stat.value}</div>
@@ -945,7 +947,7 @@ export default function ProfilePage() {
 
         {/* XP Progress */}
         {stats && (
-          <div className="bg-white dark:bg-card border border-border rounded-2xl p-5 mb-6 shadow-sm">
+          <div className="bg-card border border-border rounded-xl p-5 mb-6 shadow-sm">
             <div className="flex items-center justify-between mb-3">
               <span className="font-semibold text-foreground">Level {stats.level} Progress</span>
               <span className="text-sm text-muted-foreground">{stats.xpToNextLevel} XP to Level {stats.level + 1}</span>
@@ -962,7 +964,7 @@ export default function ProfilePage() {
 
         {/* Weak Topics (AI Tutor Suggestions) */}
         {weakTopics && weakTopics.length > 0 && (
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-6">
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 mb-6">
             <div className="flex items-center gap-2 mb-4">
               <AlertTriangle className="w-5 h-5 text-amber-500" />
               <h2 className="font-bold text-foreground">Topics to Review</h2>
@@ -970,7 +972,7 @@ export default function ProfilePage() {
             <p className="text-xs text-muted-foreground mb-3">These topics have your lowest quiz scores. The AI Tutor can help!</p>
             <div className="space-y-2">
               {weakTopics.map((t) => (
-                <div key={t.topicId} className="flex items-center justify-between bg-white dark:bg-card rounded-xl border border-amber-200 px-4 py-3">
+                <div key={t.topicId} className="flex items-center justify-between bg-card rounded-xl border border-amber-200 px-4 py-3">
                   <div className="flex items-center gap-2">
                     <Target className="w-4 h-4 text-amber-500" />
                     <span className="text-sm font-semibold text-foreground">{t.topicName}</span>
@@ -1053,7 +1055,7 @@ export default function ProfilePage() {
             {/* Recent battles list */}
             <div className="space-y-2">
               {myBattles.slice(0, 5).map((b) => (
-                <div key={b.id} className="flex items-center gap-3 bg-white dark:bg-card border border-border rounded-xl px-4 py-3">
+                <div key={b.id} className="flex items-center gap-3 bg-card border border-border rounded-xl px-4 py-3">
                   <div className={cn(
                     "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0",
                     b.status !== "finished" ? "bg-yellow-100 text-yellow-600"
@@ -1117,8 +1119,8 @@ export default function ProfilePage() {
           )}
 
           {(!allBadges || allBadges.length === 0) && (
-            <div className="text-center py-12 text-muted-foreground bg-white dark:bg-card border border-dashed border-border rounded-2xl">
-              <div className="text-4xl mb-3">🏅</div>
+            <div className="text-center py-12 text-muted-foreground bg-card border border-dashed border-border rounded-xl">
+              <Medal className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
               <p className="font-semibold text-foreground mb-1">No badges yet</p>
               <p className="text-sm mb-4">Complete your first quiz or daily challenge to unlock your first badge.</p>
               <button
@@ -1139,24 +1141,38 @@ export default function ProfilePage() {
               <div className="space-y-2">
                 {activityFeed.map((entry) => {
                   const payload = entry.payload as Record<string, unknown> | null;
-                  let icon = "🏅"; let label = entry.type;
-                  if (entry.type === "badge_earned") { icon = "🏆"; label = `Earned badge: ${payload?.name ?? ""}`; }
-                  else if (entry.type === "level_up") { icon = "⬆️"; label = `Leveled up to Level ${payload?.level ?? ""}`; }
-                  else if (entry.type === "streak") { icon = "🔥"; label = `${payload?.days ?? ""}-day streak!`; }
-                  else if (entry.type === "topic_passed") { icon = "✅"; label = `Passed: ${payload?.topic ?? ""}`; }
-                  else if (entry.type === "daily_challenge") { icon = "📅"; label = `Completed Daily Challenge (${payload?.score ?? ""}/${payload?.total ?? ""})`; }
+                  const ACTIVITY_ICONS: Record<string, React.ReactNode> = {
+                    badge_earned: <Trophy className="w-4 h-4 text-amber-500" />,
+                    level_up: <ArrowUp className="w-4 h-4 text-blue-500" />,
+                    streak: <Flame className="w-4 h-4 text-orange-500" />,
+                    topic_passed: <CheckCircle className="w-4 h-4 text-green-500" />,
+                    daily_challenge: <CalendarCheck className="w-4 h-4 text-teal-500" />,
+                    quiz_completed: <FileText className="w-4 h-4 text-blue-500" />,
+                    flashcard_completed: <RotateCcw className="w-4 h-4 text-purple-500" />,
+                    srs_review: <Repeat className="w-4 h-4 text-indigo-500" />,
+                    battle_won: <Swords className="w-4 h-4 text-red-500" />,
+                    boss_battle_won: <Swords className="w-4 h-4 text-red-600" />,
+                    feynman_completed: <Brain className="w-4 h-4 text-purple-600" />,
+                    practice_exam: <ClipboardList className="w-4 h-4 text-indigo-500" />,
+                  };
+                  let iconEl = ACTIVITY_ICONS[entry.type] ?? <Medal className="w-4 h-4 text-muted-foreground" />; let label = entry.type;
+                  if (entry.type === "badge_earned") { label = `Earned badge: ${payload?.name ?? ""}`; }
+                  else if (entry.type === "level_up") { label = `Leveled up to Level ${payload?.level ?? ""}`; }
+                  else if (entry.type === "streak") { label = `${payload?.days ?? ""}-day streak!`; }
+                  else if (entry.type === "topic_passed") { label = `Passed: ${payload?.topic ?? ""}`; }
+                  else if (entry.type === "daily_challenge") { label = `Completed Daily Challenge (${payload?.score ?? ""}/${payload?.total ?? ""})`; }
                   else if (entry.type === "spin_wheel") { return null; /* feature removed */ }
-                  else if (entry.type === "quiz_completed") { icon = "📝"; label = `Completed a Quiz (${payload?.score ?? ""}/${payload?.total ?? ""})`; }
-                  else if (entry.type === "flashcard_completed") { icon = "🃏"; label = `Reviewed Flashcards (${payload?.count ?? ""} cards)`; }
-                  else if (entry.type === "srs_review") { icon = "🔁"; label = `SRS Review session (${payload?.count ?? ""} cards)`; }
-                  else if (entry.type === "battle_won") { icon = "⚔️"; label = `Won a Study Battle!`; }
-                  else if (entry.type === "boss_battle_won") { icon = "🐉"; label = `Defeated a Boss Battle!`; }
-                  else if (entry.type === "feynman_completed") { icon = "🧠"; label = `Completed Feynman Technique`; }
-                  else if (entry.type === "practice_exam") { icon = "📋"; label = `Took a Practice Exam (${payload?.score ?? ""}%)`; }
-                  else { icon = "🏅"; label = entry.type.replace(/_/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase()); }
+                  else if (entry.type === "quiz_completed") { label = `Completed a Quiz (${payload?.score ?? ""}/${payload?.total ?? ""})`; }
+                  else if (entry.type === "flashcard_completed") { label = `Reviewed Flashcards (${payload?.count ?? ""} cards)`; }
+                  else if (entry.type === "srs_review") { label = `SRS Review session (${payload?.count ?? ""} cards)`; }
+                  else if (entry.type === "battle_won") { label = `Won a Study Battle!`; }
+                  else if (entry.type === "boss_battle_won") { label = `Defeated a Boss Battle!`; }
+                  else if (entry.type === "feynman_completed") { label = `Completed Feynman Technique`; }
+                  else if (entry.type === "practice_exam") { label = `Took a Practice Exam (${payload?.score ?? ""}%)`; }
+                  else { label = entry.type.replace(/_/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase()); }
                   return (
-                    <div key={entry.id} className="flex items-center gap-3 bg-white dark:bg-card border border-border rounded-xl px-4 py-2.5">
-                      <span className="text-base">{icon}</span>
+                    <div key={entry.id} className="flex items-center gap-3 bg-card border border-border rounded-xl px-4 py-2.5">
+                      <span className="text-base flex items-center justify-center">{iconEl}</span>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm text-foreground">{label}</p>
                       </div>
@@ -1185,7 +1201,7 @@ export default function ProfilePage() {
             <span className="text-sm text-muted-foreground">{stats?.xp ?? 0} XP available</span>
           </div>
           {!shopItems || shopItems.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground bg-white dark:bg-card border border-dashed border-border rounded-2xl">
+            <div className="text-center py-8 text-muted-foreground bg-card border border-dashed border-border rounded-xl">
               <ShoppingBag className="w-10 h-10 mx-auto mb-2 text-slate-300" />
               <p className="text-sm">Shop items coming soon!</p>
             </div>
@@ -1197,10 +1213,10 @@ export default function ProfilePage() {
                 const canAfford = (stats?.xp ?? 0) >= (item.cost ?? 0);
                 return (
                   <div key={item.id} className={cn(
-                    "bg-white rounded-2xl border p-4 text-center shadow-sm transition-all",
+                    "bg-card rounded-xl border p-4 text-center shadow-sm transition-all",
                     equipped ? "border-violet-400 ring-2 ring-violet-200" : owned ? "border-teal-200" : "border-border"
                   )}>
-                    <div className="text-3xl mb-2">{(item as any).icon ?? "🎨"}</div>
+                    <div className="text-3xl mb-2">{(item as any).icon ? <span>{(item as any).icon}</span> : <Palette className="w-7 h-7 text-muted-foreground mx-auto" />}</div>
                     <p className="font-semibold text-sm text-foreground mb-1">{item.name}</p>
                     <p className="text-xs text-muted-foreground mb-3">{item.description}</p>
                     {equipped ? (
@@ -1223,7 +1239,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Referral Program */}
-        <div className="mb-6 bg-white dark:bg-card border border-green-200 rounded-2xl p-6 shadow-sm">
+        <div className="mb-6 bg-card border border-green-200 rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
               <Gift className="w-5 h-5 text-green-600" />
@@ -1261,7 +1277,7 @@ export default function ProfilePage() {
 
         {/* Topic Weakness Radar Chart */}
         {radarData && radarData.length > 0 && (
-          <div className="mb-6 bg-white dark:bg-card border border-border rounded-2xl p-6 shadow-sm">
+          <div className="mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center">
                 <BrainCircuit className="w-5 h-5 text-teal-600" />
@@ -1283,13 +1299,13 @@ export default function ProfilePage() {
         )}
         {/* Feynman History */}
         {feynmanHistory && feynmanHistory.length > 0 && (
-          <div className="mb-6 bg-white dark:bg-card border border-border rounded-2xl p-6 shadow-sm">
+          <div className="mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
             <button
               className="flex items-center gap-3 w-full mb-3"
               onClick={() => setShowFeynmanHistory(v => !v)}
             >
               <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center flex-shrink-0">
-                <span className="text-xl">🧠</span>
+                <Brain className="w-5 h-5 text-purple-600" />
               </div>
               <div className="flex-1 text-left">
                 <h2 className="text-lg font-display font-bold text-foreground">Feynman Attempts</h2>
@@ -1319,7 +1335,7 @@ export default function ProfilePage() {
           </div>
         )}
         {/* SRS & Exam Notification Preferences */}
-        <div className="mb-6 bg-white dark:bg-card border border-border rounded-2xl p-6 shadow-sm">
+        <div className="mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center">
               <Bell className="w-5 h-5 text-indigo-600" />
@@ -1344,7 +1360,7 @@ export default function ProfilePage() {
                   (notifPrefs?.notifSrsEnabled ?? true) ? "bg-teal-500" : "bg-slate-200"
                 )}
               >
-                <span className={cn("inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform", (notifPrefs?.notifSrsEnabled ?? true) ? "translate-x-6" : "translate-x-1")} />
+                <span className={cn("inline-block h-4 w-4 transform rounded-full bg-card shadow transition-transform", (notifPrefs?.notifSrsEnabled ?? true) ? "translate-x-6" : "translate-x-1")} />
               </button>
             </div>
             {(notifPrefs?.notifSrsEnabled ?? true) && (
@@ -1377,7 +1393,7 @@ export default function ProfilePage() {
                   (notifPrefs?.notifExamEnabled ?? true) ? "bg-teal-500" : "bg-slate-200"
                 )}
               >
-                <span className={cn("inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform", (notifPrefs?.notifExamEnabled ?? true) ? "translate-x-6" : "translate-x-1")} />
+                <span className={cn("inline-block h-4 w-4 transform rounded-full bg-card shadow transition-transform", (notifPrefs?.notifExamEnabled ?? true) ? "translate-x-6" : "translate-x-1")} />
               </button>
             </div>
             {(notifPrefs?.notifExamEnabled ?? true) && (
@@ -1399,7 +1415,7 @@ export default function ProfilePage() {
           </div>
         </div>
         {/* Streak Freeze */}
-        <div className="mb-6 bg-white dark:bg-card border border-border rounded-2xl p-6 shadow-sm">
+        <div className="mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
               <Snowflake className="w-5 h-5 text-blue-500" />

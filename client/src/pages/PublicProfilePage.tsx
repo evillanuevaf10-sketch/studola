@@ -2,24 +2,25 @@ import { useParams, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { Flame, Star, Zap, Trophy, ExternalLink, ArrowLeft, Share2, Check, UserPlus, UserMinus, Eye, Heart } from "lucide-react";
+import { Flame, Star, Zap, Trophy, ExternalLink, ArrowLeft, Share2, Check, UserPlus, UserMinus, Eye, Heart, CheckCircle, Target, Swords, Moon, Activity, Brain, Medal, ArrowUp, CalendarCheck, Handshake, FileText } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
-function getBadgeEmoji(slug: string): string {
-  if (slug.includes("streak")) return "🔥";
-  if (slug.includes("xp-1000") || slug.includes("xp-500")) return "⭐";
-  if (slug.includes("xp-100")) return "✨";
-  if (slug.includes("perfect")) return "💯";
-  if (slug.includes("first")) return "🎯";
-  if (slug.includes("boss")) return "⚔️";
-  if (slug.includes("night")) return "🌙";
-  if (slug.includes("speed")) return "⚡";
-  if (slug.includes("master")) return "🏆";
-  if (slug.includes("daily-devotion")) return "🎖️";
-  return "🏅";
+function getBadgeIcon(slug: string): LucideIcon {
+  if (slug.includes("streak")) return Flame;
+  if (slug.includes("xp-1000") || slug.includes("xp-500")) return Star;
+  if (slug.includes("xp-100")) return Zap;
+  if (slug.includes("perfect")) return CheckCircle;
+  if (slug.includes("first")) return Target;
+  if (slug.includes("boss")) return Swords;
+  if (slug.includes("night")) return Moon;
+  if (slug.includes("speed")) return Activity;
+  if (slug.includes("feynman")) return Brain;
+  if (slug.includes("master")) return Trophy;
+  return Medal;
 }
 
 export default function PublicProfilePage() {
@@ -58,7 +59,7 @@ export default function PublicProfilePage() {
     onSuccess: () => {
       utils.endorsements.count.invalidate({ userId: profile?.id ?? 0 });
       utils.endorsements.hasEndorsed.invalidate({ toUserId: profile?.id ?? 0 });
-      toast.success("Endorsement given! 👍");
+      toast.success("Endorsement given!");
     },
     onError: (e: { message: string }) => toast.error(e.message),
   });
@@ -166,7 +167,7 @@ export default function PublicProfilePage() {
                 </button>
                 {isMutual && (
                   <span className="text-[10px] font-semibold text-violet-500 flex items-center gap-0.5">
-                    🤝 Follows you back
+                    <Handshake className="w-3 h-3 inline" /> Follows you back
                   </span>
                 )}
               </div>
@@ -189,7 +190,7 @@ export default function PublicProfilePage() {
 
       <div className="max-w-xl mx-auto px-4 py-10">
         {/* Profile Card */}
-        <div className="bg-white rounded-3xl border border-border shadow-sm p-8 mb-6 text-center">
+        <div className="bg-card rounded-xl border border-border shadow-sm p-8 mb-6 text-center">
           {/* Avatar */}
           <div className="w-24 h-24 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center mx-auto mb-4 shadow-md">
             <span className="text-4xl font-bold text-white">{initials}</span>
@@ -273,7 +274,7 @@ export default function PublicProfilePage() {
 
         {/* Endorsements */}
         {me && !isOwnProfile && (
-          <div className="bg-white rounded-3xl border border-border shadow-sm p-5 mb-6">
+          <div className="bg-card rounded-xl border border-border shadow-sm p-5 mb-6">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="font-bold text-foreground flex items-center gap-2">
@@ -290,7 +291,7 @@ export default function PublicProfilePage() {
                   "flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold border transition-all",
                   hasGivenEndorsement
                     ? "bg-rose-50 text-rose-500 border-rose-200 cursor-not-allowed"
-                    : "bg-white text-rose-600 border-rose-200 hover:bg-rose-50"
+                    : "bg-card text-rose-600 border-rose-200 hover:bg-rose-50"
                 )}
               >
                 <Heart className="w-3.5 h-3.5" />
@@ -300,7 +301,7 @@ export default function PublicProfilePage() {
           </div>
         )}
         {isOwnProfile && (endorsementCount ?? 0) > 0 && (
-          <div className="bg-rose-50 border border-rose-200 rounded-3xl p-5 mb-6 text-center">
+          <div className="bg-rose-50 border border-rose-200 rounded-xl p-5 mb-6 text-center">
             <Heart className="w-6 h-6 text-rose-500 mx-auto mb-1" />
             <p className="font-bold text-rose-700">{endorsementCount} &ldquo;Great study partner&rdquo; endorsement{(endorsementCount ?? 0) !== 1 ? "s" : ""}</p>
           </div>
@@ -308,7 +309,7 @@ export default function PublicProfilePage() {
 
         {/* Badges */}
         {profile.badges && profile.badges.length > 0 && (
-          <div className="bg-white rounded-3xl border border-border shadow-sm p-6 mb-6">
+          <div className="bg-card rounded-xl border border-border shadow-sm p-6 mb-6">
             <h2 className="font-bold text-foreground mb-4 flex items-center gap-2">
               <Trophy className="w-4 h-4 text-amber-500" />
               Badges Earned
@@ -316,8 +317,8 @@ export default function PublicProfilePage() {
             </h2>
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
               {profile.badges.map((b) => (
-                <div key={b.badge.id} className="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center">
-                  <div className="text-2xl mb-1">{getBadgeEmoji(b.badge.slug)}</div>
+                <div key={b.badge.id} className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center">
+                  {(() => { const BadgeIcon = getBadgeIcon(b.badge.slug); return <BadgeIcon className="w-6 h-6 text-amber-500 mx-auto mb-1" />; })()}
                   <p className="text-xs font-semibold text-foreground leading-tight">{b.badge.name}</p>
                   <p className="text-[10px] text-muted-foreground mt-0.5">
                     {new Date(b.earnedAt).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
@@ -330,22 +331,29 @@ export default function PublicProfilePage() {
 
         {/* Activity Feed */}
         {activityFeed && activityFeed.length > 0 && (
-          <div className="bg-white rounded-3xl p-6 shadow-sm border border-border">
+          <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
             <h3 className="font-bold text-base text-foreground mb-4 flex items-center gap-2">
               <Zap className="w-4 h-4 text-teal-500" /> Recent Activity
             </h3>
             <div className="space-y-2">
               {activityFeed.map((entry) => {
                 const payload = entry.payload as Record<string, unknown> | null;
-                let icon = "🏅"; let label = entry.type;
-                if (entry.type === "badge_earned") { icon = "🏆"; label = `Earned badge: ${payload?.name ?? ""}`; }
-                else if (entry.type === "level_up") { icon = "⬆️"; label = `Leveled up to Level ${payload?.level ?? ""}`; }
-                else if (entry.type === "streak") { icon = "🔥"; label = `${payload?.days ?? ""}-day streak!`; }
-                else if (entry.type === "topic_passed") { icon = "✅"; label = `Passed: ${payload?.topic ?? ""}`; }
-                else if (entry.type === "daily_challenge") { icon = "📅"; label = `Completed Daily Challenge`; }
+                const PUB_ICONS: Record<string, React.ReactNode> = {
+                  badge_earned: <Trophy className="w-4 h-4 text-amber-500" />,
+                  level_up: <ArrowUp className="w-4 h-4 text-blue-500" />,
+                  streak: <Flame className="w-4 h-4 text-orange-500" />,
+                  topic_passed: <CheckCircle className="w-4 h-4 text-green-500" />,
+                  daily_challenge: <CalendarCheck className="w-4 h-4 text-teal-500" />,
+                };
+                let iconEl = PUB_ICONS[entry.type] ?? <Medal className="w-4 h-4 text-muted-foreground" />; let label = entry.type;
+                if (entry.type === "badge_earned") { label = `Earned badge: ${payload?.name ?? ""}`; }
+                else if (entry.type === "level_up") { label = `Leveled up to Level ${payload?.level ?? ""}`; }
+                else if (entry.type === "streak") { label = `${payload?.days ?? ""}-day streak!`; }
+                else if (entry.type === "topic_passed") { label = `Passed: ${payload?.topic ?? ""}`; }
+                else if (entry.type === "daily_challenge") { label = `Completed Daily Challenge`; }
                 return (
                   <div key={entry.id} className="flex items-center gap-3 bg-slate-50 rounded-xl px-4 py-2.5">
-                    <span className="text-base">{icon}</span>
+                    <span className="text-base flex items-center justify-center">{iconEl}</span>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-foreground">{label}</p>
                     </div>
@@ -360,11 +368,11 @@ export default function PublicProfilePage() {
         )}
 
         {/* CTA */}
-        <div className="bg-gradient-to-r from-teal-500 to-cyan-500 rounded-3xl p-6 text-center text-white shadow-md">
+        <div className="bg-gradient-to-r from-teal-500 to-cyan-500 rounded-xl p-6 text-center text-white shadow-md">
           <h3 className="font-bold text-lg mb-1">Study smarter with MedPass</h3>
           <p className="text-teal-100 text-sm mb-4">MCAT & USMLE Step 2 CK prep with spaced repetition, AI tutoring, and live battles.</p>
           <button onClick={() => navigate("/")}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white text-teal-700 font-bold text-sm hover:bg-teal-50 transition-colors shadow">
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-card text-teal-700 font-bold text-sm hover:bg-teal-50 transition-colors shadow">
             Get started free
           </button>
         </div>

@@ -62,7 +62,7 @@ export default function FeynmanPage() {
         toast.success(`+${data.xpAwarded} XP earned!`);
       }
       if (data.feynmanBadgeEarned) {
-        toast.success("🧠 Badge unlocked: Feynman Master!", { duration: 5000 });
+        toast.success("Badge unlocked: Feynman Master!", { duration: 5000 });
       }
     },
     onError: () => toast.error("Failed to submit. Please try again."),
@@ -209,7 +209,7 @@ export default function FeynmanPage() {
         ) : (
           <>
             {/* Results */}
-            <div className="rounded-2xl border border-border/50 bg-card/50 p-6 mb-6">
+            <div className="rounded-xl border border-border/50 bg-card/50 p-6 mb-6">
               <div className="flex items-center gap-6 mb-6">
                 <ScoreRing score={result.aiScore} />
                 <div className="flex-1">

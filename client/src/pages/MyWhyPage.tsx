@@ -30,7 +30,7 @@ export default function MyWhyPage() {
     onSuccess: () => {
       utils.myWhy.get.invalidate();
       setEditing(false);
-      toast.success("Your 'Why' has been saved 💙");
+      toast.success("Your 'Why' has been saved!");
     },
     onError: () => toast.error("Failed to save. Please try again."),
   });
@@ -85,7 +85,7 @@ export default function MyWhyPage() {
 
         {/* Retake Prediction Alert */}
         {retake && retake.hasData && retake.atRisk && (
-          <div className="rounded-2xl border border-red-500/30 bg-red-950/20 p-5 mb-6">
+          <div className="rounded-xl border border-red-500/30 bg-red-950/20 p-5 mb-6">
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
               <div>
@@ -115,7 +115,7 @@ export default function MyWhyPage() {
 
         {/* Score prediction summary (non-critical) */}
         {retake && retake.hasData && !retake.atRisk && (
-          <div className={`rounded-2xl border p-5 mb-6 ${
+          <div className={`rounded-xl border p-5 mb-6 ${
             retake.needsRetake
               ? "border-amber-500/30 bg-amber-950/20"
               : "border-green-500/30 bg-green-950/20"
@@ -153,7 +153,7 @@ export default function MyWhyPage() {
 
         {/* Exam countdown */}
         {daysToExam !== null && (
-          <div className="rounded-2xl border border-border/50 bg-card/50 p-4 mb-6 flex items-center gap-4">
+          <div className="rounded-xl border border-border/50 bg-card/50 p-4 mb-6 flex items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-teal-500/20 border border-teal-500/30 flex flex-col items-center justify-center">
               <span className="text-lg font-black text-teal-400 leading-none">{daysToExam}</span>
               <span className="text-[9px] text-teal-400/70 uppercase tracking-wide">days</span>
@@ -172,7 +172,7 @@ export default function MyWhyPage() {
         )}
 
         {/* My Why card */}
-        <div className="rounded-2xl border border-pink-500/20 bg-gradient-to-br from-pink-950/20 to-purple-950/20 p-6 mb-6">
+        <div className="rounded-xl border border-pink-500/20 bg-gradient-to-br from-pink-950/20 to-purple-950/20 p-6 mb-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-semibold text-foreground flex items-center gap-2">
               <Heart className="w-4 h-4 text-pink-400" />

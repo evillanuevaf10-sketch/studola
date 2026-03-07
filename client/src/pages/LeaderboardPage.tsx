@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Trophy, Flame, Star, Medal, Zap, Swords, Search, X, PartyPopper, Crown } from "lucide-react";
+import { Trophy, Flame, Star, Medal, Zap, Swords, Search, X, PartyPopper, Crown, Users, Brain, BookOpen, Handshake } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
@@ -85,7 +85,7 @@ export default function LeaderboardPage() {
       {/* Monthly Ceremony Modal */}
       {showCeremony && seasonEnd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-card rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
+          <div className="bg-card rounded-xl shadow-2xl w-full max-w-sm overflow-hidden">
             <div className="bg-gradient-to-br from-amber-400 to-orange-500 p-8 text-center">
               <PartyPopper className="w-16 h-16 text-white mx-auto mb-3" />
               <h2 className="text-2xl font-display font-black text-white mb-1">Season Ending Soon!</h2>
@@ -109,7 +109,7 @@ export default function LeaderboardPage() {
                 </div>
               )}
               <button onClick={dismissCeremony} className="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl transition-colors">
-                Let's go! 🚀
+                Let's go!
               </button>
             </div>
           </div>
@@ -133,7 +133,7 @@ export default function LeaderboardPage() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by name or @username…"
-            className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-border bg-white dark:bg-card text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent transition-all"
+            className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent transition-all"
           />
           {searchInput && (
             <button
@@ -174,7 +174,7 @@ export default function LeaderboardPage() {
             onClick={() => setTab("weekly")}
             className={cn(
               "flex-1 py-2 rounded-lg text-sm font-semibold transition-all",
-              tab === "weekly" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
+              tab === "weekly" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"
             )}
           >
             <Zap className="w-3.5 h-3.5 inline mr-1.5" />
@@ -184,7 +184,7 @@ export default function LeaderboardPage() {
             onClick={() => setTab("alltime")}
             className={cn(
               "flex-1 py-2 rounded-lg text-sm font-semibold transition-all",
-              tab === "alltime" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
+              tab === "alltime" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"
             )}
           >
             <Trophy className="w-3.5 h-3.5 inline mr-1.5" />
@@ -195,10 +195,10 @@ export default function LeaderboardPage() {
               onClick={() => setTab("friends")}
               className={cn(
                 "flex-1 py-2 rounded-lg text-sm font-semibold transition-all",
-                tab === "friends" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
+                tab === "friends" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <span className="inline mr-1 text-base leading-none">👥</span>
+              <Users className="w-3.5 h-3.5 inline mr-1.5" />
               Friends
             </button>
           )}
@@ -206,36 +206,36 @@ export default function LeaderboardPage() {
             onClick={() => setTab("groups")}
             className={cn(
               "flex-1 py-2 rounded-lg text-sm font-semibold transition-all",
-              tab === "groups" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
+              tab === "groups" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <span className="inline mr-1 text-base leading-none">🏆</span>
+            <Trophy className="w-3.5 h-3.5 inline mr-1.5" />
             Groups
           </button>
           <button
             onClick={() => setTab("feynman")}
             className={cn(
               "flex-1 py-2 rounded-lg text-sm font-semibold transition-all",
-              tab === "feynman" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
+              tab === "feynman" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <span className="inline mr-1 text-base leading-none">🧠</span>
-            🧠 Feynman
+            <Brain className="w-3.5 h-3.5 inline mr-1.5" />
+            Feynman
           </button>
           <button
             onClick={() => setTab("passages")}
             className={cn(
               "px-3 py-1.5 rounded-lg text-sm font-medium transition-all",
-              tab === "passages" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
+              tab === "passages" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"
             )}
           >
-            📖 Passages
+            <BookOpen className="w-3.5 h-3.5 inline mr-1.5" />Passages
           </button>
         </div>
         )}
         {!isSearching && tab === "friends" && !loadingFriends && (!friends || friends.length <= 1) && (
           <div className="mb-6">
-            <div className="text-center py-6 px-6 bg-teal-50 border border-teal-200 rounded-2xl mb-4">
+            <div className="text-center py-6 px-6 bg-teal-50 border border-teal-200 rounded-xl mb-4">
               <p className="text-sm font-semibold text-teal-700 mb-1">No friends yet</p>
               <p className="text-xs text-teal-600">Follow classmates to compete on a private leaderboard.</p>
             </div>
@@ -247,7 +247,7 @@ export default function LeaderboardPage() {
                     <button
                       key={s.id}
                       onClick={() => navigate(`/u/${s.username ?? s.id}`)}
-                      className="w-full flex items-center gap-3 bg-white dark:bg-card border border-border rounded-2xl p-3 hover:border-teal-300 hover:shadow-sm transition-all text-left"
+                      className="w-full flex items-center gap-3 bg-card border border-border rounded-xl p-3 hover:border-teal-300 hover:shadow-sm transition-all text-left"
                     >
                       <div className="w-9 h-9 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
                         {(s.name ?? "?").charAt(0).toUpperCase()}
@@ -272,7 +272,7 @@ export default function LeaderboardPage() {
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(10)].map((_, i) => (
-              <div key={i} className="h-16 rounded-2xl bg-slate-100 animate-pulse" />
+              <div key={i} className="h-16 rounded-xl bg-slate-100 animate-pulse" />
             ))}
           </div>
         ) : (
@@ -288,8 +288,8 @@ export default function LeaderboardPage() {
                 <div
                   key={entry.id}
                   className={cn(
-                    "flex items-center gap-4 rounded-2xl border px-5 py-4 transition-all shadow-sm",
-                    isCurrentUser ? "border-teal-300 bg-teal-50" : "bg-white border-border hover:border-slate-300"
+                    "flex items-center gap-4 rounded-xl border px-5 py-4 transition-all shadow-sm",
+                    isCurrentUser ? "border-teal-300 bg-teal-50" : "bg-card border-border hover:border-slate-300"
                   )}
                 >
                   {/* Rank */}
@@ -321,7 +321,7 @@ export default function LeaderboardPage() {
                       </span>
                       {tab === "friends" && !isCurrentUser && (entry as { isMutual?: boolean }).isMutual && (
                         <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-violet-50 border border-violet-200 text-violet-600">
-                          🤝 Mutual
+                          <Handshake className="w-3 h-3 inline mr-0.5" /> Mutual
                         </span>
                       )}
                       {(entry as { instagramHandle?: string | null }).instagramHandle && (
@@ -374,7 +374,7 @@ export default function LeaderboardPage() {
             })}
 
             {(!leaderboard || leaderboard.length === 0) && tab !== "friends" && tab !== "groups" && (
-              <div className="text-center py-16 text-muted-foreground bg-white dark:bg-card border border-dashed border-border rounded-2xl">
+              <div className="text-center py-16 text-muted-foreground bg-card border border-dashed border-border rounded-xl">
                 <Trophy className="w-12 h-12 mx-auto mb-3 text-slate-300" />
                 <p className="font-semibold text-foreground mb-1">No rankings yet</p>
                 <p className="text-sm mb-4">Complete quizzes and flashcards to earn XP and appear here.</p>
@@ -396,7 +396,7 @@ export default function LeaderboardPage() {
             {loadingGroups ? (
               <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-teal-400 border-t-transparent rounded-full animate-spin" /></div>
             ) : (!groupsLb || groupsLb.length === 0) ? (
-              <div className="text-center py-16 text-muted-foreground bg-white dark:bg-card border border-dashed border-border rounded-2xl">
+              <div className="text-center py-16 text-muted-foreground bg-card border border-dashed border-border rounded-xl">
                 <Trophy className="w-12 h-12 mx-auto mb-3 text-slate-300" />
                 <p className="font-semibold text-foreground mb-1">No groups yet</p>
                 <p className="text-sm mb-4">Create or join a study group to compete together.</p>
@@ -409,8 +409,8 @@ export default function LeaderboardPage() {
               </div>
             ) : groupsLb.map((g, idx) => (
               <div key={g.groupId} className={cn(
-                "flex items-center gap-3 p-4 rounded-2xl border transition-all",
-                idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-white border-border"
+                "flex items-center gap-3 p-4 rounded-xl border transition-all",
+                idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-card border-border"
               )}>
                 <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black",
                   idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"
@@ -434,8 +434,8 @@ export default function LeaderboardPage() {
             {loadingPassages ? (
               <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" /></div>
             ) : (!hardestPassages || hardestPassages.length === 0) ? (
-              <div className="text-center py-16 text-muted-foreground bg-white dark:bg-card border border-dashed border-border rounded-2xl">
-                <span className="text-5xl block mb-3">📖</span>
+              <div className="text-center py-16 text-muted-foreground bg-card border border-dashed border-border rounded-xl">
+                <BookOpen className="w-12 h-12 mx-auto mb-3 text-slate-300" />
                 <p className="font-semibold text-foreground mb-1">No passage ratings yet</p>
                 <p className="text-sm">Rate passages after completing them to build this leaderboard.</p>
               </div>
@@ -443,7 +443,7 @@ export default function LeaderboardPage() {
               const total = Number(p.totalRatings);
               const hardPct = total > 0 ? Math.round((Number(p.hardCount) / total) * 100) : 0;
               return (
-                <div key={p.passageId} className="flex items-center gap-3 p-4 rounded-2xl border bg-white dark:bg-card border-border">
+                <div key={p.passageId} className="flex items-center gap-3 p-4 rounded-xl border bg-card border-border">
                   <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black flex-shrink-0",
                     idx === 0 ? "bg-red-500 text-white" : idx === 1 ? "bg-orange-500 text-white" : idx === 2 ? "bg-amber-500 text-white" : "bg-slate-100 text-muted-foreground"
                   )}>{idx + 1}</div>
@@ -476,8 +476,8 @@ export default function LeaderboardPage() {
             {loadingFeynman ? (
               <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-teal-400 border-t-transparent rounded-full animate-spin" /></div>
             ) : (!feynmanLb || feynmanLb.length === 0) ? (
-              <div className="text-center py-16 text-muted-foreground bg-white dark:bg-card border border-dashed border-border rounded-2xl">
-                <span className="text-5xl block mb-3">🧠</span>
+              <div className="text-center py-16 text-muted-foreground bg-card border border-dashed border-border rounded-xl">
+                <Brain className="w-12 h-12 mx-auto mb-3 text-slate-300" />
                 <p className="font-semibold text-foreground mb-1">No Feynman attempts yet</p>
                 <p className="text-sm mb-4">Use Feynman Mode to teach concepts back and earn a score.</p>
                 <button
@@ -491,9 +491,9 @@ export default function LeaderboardPage() {
               const isCurrentUser = user && entry.name === user.name;
               return (
                 <div key={entry.userId} className={cn(
-                  "flex items-center gap-3 p-4 rounded-2xl border transition-all",
+                  "flex items-center gap-3 p-4 rounded-xl border transition-all",
                   isCurrentUser ? "bg-teal-50 border-teal-300 ring-1 ring-teal-400" :
-                  idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-white border-border"
+                  idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-card border-border"
                 )}>
                   <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black",
                     idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"

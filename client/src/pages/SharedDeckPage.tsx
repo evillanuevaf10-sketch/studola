@@ -69,7 +69,7 @@ function TopicDeckView({ token }: { token: string }) {
         <button onClick={() => navigate("/dashboard")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6">
           <ArrowLeft className="w-4 h-4" /> Back to Dashboard
         </button>
-        <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
+        <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
           <div className="bg-gradient-to-r from-teal-500 to-blue-500 px-6 py-8 text-white">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -194,7 +194,7 @@ function CustomDeckView({ token }: { token: string }) {
         <button onClick={() => navigate("/my-decks")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6">
           <ArrowLeft className="w-4 h-4" /> Back to My Decks
         </button>
-        <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
+        <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
           <div className="bg-gradient-to-r from-blue-500 to-purple-500 px-6 py-8 text-white">
             <div className="flex items-start justify-between gap-4">
               <div>

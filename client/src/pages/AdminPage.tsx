@@ -220,11 +220,11 @@ export default function AdminPage() {
 
         {/* Tab navigation */}
         <div className="overflow-x-auto -mx-4 px-4">
-          <div className="flex gap-1 bg-slate-100 rounded-2xl p-1 min-w-[420px]">
+          <div className="flex gap-1 bg-slate-100 rounded-xl p-1 min-w-[420px]">
             {(["system", "questions", "flashcards", "csv", "flags", "feedback", "changelog", "community"] as const).map(tab => (
               <button key={tab} onClick={() => setActiveTab(tab as typeof activeTab)}
                 className={cn("flex-1 text-xs sm:text-sm font-semibold py-2 rounded-xl transition-all capitalize whitespace-nowrap",
-                  activeTab === tab ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
+                  activeTab === tab ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"
                 )}>
                 {tab === "csv" ? "CSV" : tab === "questions" ? "Questions" : tab === "flashcards" ? "Flashcards" : tab === "flags" ? "Flags" : tab === "feedback" ? "Feedback" : tab === "changelog" ? "Changelog" : tab === "community" ? "Community Q" : "System"}
               </button>
@@ -267,7 +267,7 @@ export default function AdminPage() {
                     <div className="space-y-1.5">
                       <p className="text-sm font-semibold text-muted-foreground">Today's 10 Questions</p>
                       {(todaySeed.questions as Array<{ id: number; question: string; correctOption: string }>).map((q, i) => (
-                        <div key={q.id} className="flex items-start gap-2 bg-white border border-border rounded-lg px-3 py-2">
+                        <div key={q.id} className="flex items-start gap-2 bg-card border border-border rounded-lg px-3 py-2">
                           <span className="text-xs font-bold text-muted-foreground bg-slate-100 px-1.5 py-0.5 rounded flex-shrink-0 mt-0.5">Q{i + 1}</span>
                           <p className="text-sm text-foreground leading-relaxed flex-1">{q.question}</p>
                           <span className="text-xs font-bold text-teal-600 bg-teal-50 px-1.5 py-0.5 rounded flex-shrink-0 mt-0.5">✓ {q.correctOption}</span>
@@ -299,7 +299,7 @@ export default function AdminPage() {
                 <CardContent>
                   <div className="space-y-2">
                     {seedHistory.map((s) => (
-                      <div key={s.id} className="flex items-center justify-between bg-white border border-border rounded-xl px-4 py-3">
+                      <div key={s.id} className="flex items-center justify-between bg-card border border-border rounded-xl px-4 py-3">
                         <div className="flex items-center gap-3">
                           <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", s.challengeDate === today ? "bg-teal-100 text-teal-700" : "bg-slate-100 text-slate-600")}>
                             {s.challengeDate === today ? "TODAY" : s.challengeDate}
@@ -335,7 +335,7 @@ export default function AdminPage() {
                 {decayLogs && decayLogs.length > 0 ? (
                   <div className="space-y-2">
                     {decayLogs.map((log) => (
-                      <div key={log.id} className="flex items-center justify-between bg-white border border-border rounded-xl px-4 py-3">
+                      <div key={log.id} className="flex items-center justify-between bg-card border border-border rounded-xl px-4 py-3">
                         <div className="flex items-center gap-3">
                           <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", log.runDate === today ? "bg-orange-100 text-orange-700" : "bg-slate-100 text-slate-600")}>
                             {log.runDate === today ? "TODAY" : log.runDate}
@@ -363,7 +363,7 @@ export default function AdminPage() {
               <input type="text" value={qTopicFilter} onChange={(e) => setQTopicFilter(e.target.value)}
                 placeholder="e.g. Biochemistry" className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300" />
               {allTopics && qTopicFilter && (
-                <div className="mt-1 max-h-40 overflow-y-auto border border-border rounded-xl bg-white shadow-sm">
+                <div className="mt-1 max-h-40 overflow-y-auto border border-border rounded-xl bg-card shadow-sm">
                   {allTopics.filter((t: { id: number; name: string }) => t.name.toLowerCase().includes(qTopicFilter.toLowerCase())).slice(0, 10).map((t: { id: number; name: string }) => (
                     <button key={t.id} onClick={() => setQTopicFilter(t.name)} className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 transition-colors">{t.name}</button>
                   ))}
@@ -382,24 +382,24 @@ export default function AdminPage() {
                     <CardContent className="pt-4 space-y-3">
                       <p className="text-sm font-semibold text-violet-800">New Question</p>
                       <textarea value={addQForm.question} onChange={(e) => setAddQForm({ ...addQForm, question: e.target.value })}
-                        rows={3} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-white resize-none" placeholder="Question text" />
+                        rows={3} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Question text" />
                       {(["A", "B", "C", "D"] as const).map((opt) => (
                         <div key={opt} className="flex items-center gap-2">
                           <span className={cn("w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0",
                             addQForm.correctOption === opt ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600")}>{opt}</span>
                           <input type="text" value={addQForm[`option${opt}` as keyof typeof addQForm] as string}
                             onChange={(e) => setAddQForm({ ...addQForm, [`option${opt}`]: e.target.value })}
-                            className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-white" placeholder={`Option ${opt}`} />
+                            className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card" placeholder={`Option ${opt}`} />
                           <button onClick={() => setAddQForm({ ...addQForm, correctOption: opt })}
                             className={cn("text-xs px-2 py-1 rounded-lg border transition-colors",
                               addQForm.correctOption === opt ? "bg-emerald-500 text-white border-emerald-500" : "border-border text-muted-foreground hover:bg-slate-100")}>Correct</button>
                         </div>
                       ))}
                       <textarea value={addQForm.explanation} onChange={(e) => setAddQForm({ ...addQForm, explanation: e.target.value })}
-                        rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-white resize-none" placeholder="Explanation (optional)" />
+                        rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Explanation (optional)" />
                       <div className="flex items-center gap-2">
                         <select value={addQForm.difficulty} onChange={(e) => setAddQForm({ ...addQForm, difficulty: e.target.value as "easy"|"medium"|"hard" })}
-                          className="px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-white">
+                          className="px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-card">
                           <option value="easy">Easy</option>
                           <option value="medium">Medium</option>
                           <option value="hard">Hard</option>
@@ -437,21 +437,21 @@ export default function AdminPage() {
                     {editingQuestion?.id === q.id ? (
                       <div className="space-y-3">
                         <textarea value={editForm.question} onChange={(e) => setEditForm({ ...editForm, question: e.target.value })}
-                          rows={3} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-white resize-none" />
+                          rows={3} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" />
                         {(["A", "B", "C", "D"] as const).map((opt) => (
                           <div key={opt} className="flex items-center gap-2">
                             <span className={cn("w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0",
                               editForm.correctOption === opt ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600")}>{opt}</span>
                             <input type="text" value={editForm[`option${opt}` as keyof typeof editForm]}
                               onChange={(e) => setEditForm({ ...editForm, [`option${opt}`]: e.target.value })}
-                              className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-white" />
+                              className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card" />
                             <button onClick={() => setEditForm({ ...editForm, correctOption: opt })}
                               className={cn("text-xs px-2 py-1 rounded-lg border transition-colors",
                                 editForm.correctOption === opt ? "bg-emerald-500 text-white border-emerald-500" : "border-border text-muted-foreground hover:bg-slate-100")}>Correct</button>
                           </div>
                         ))}
                         <textarea value={editForm.explanation} onChange={(e) => setEditForm({ ...editForm, explanation: e.target.value })}
-                          rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-white resize-none" placeholder="Explanation" />
+                          rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Explanation" />
                         <div className="flex gap-2">
                           <Button size="sm" onClick={() => updateQuestion.mutate({ id: q.id, ...editForm, correctOption: editForm.correctOption as "A"|"B"|"C"|"D" })} disabled={updateQuestion.isPending}>
                             <Save className="w-3.5 h-3.5 mr-1" />{updateQuestion.isPending ? "Saving..." : "Save"}
@@ -501,7 +501,7 @@ export default function AdminPage() {
               <input type="text" value={fcTopicFilter} onChange={(e) => setFcTopicFilter(e.target.value)}
                 placeholder="e.g. Biochemistry" className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300" />
               {allTopics && fcTopicFilter && (
-                <div className="mt-1 max-h-40 overflow-y-auto border border-border rounded-xl bg-white shadow-sm">
+                <div className="mt-1 max-h-40 overflow-y-auto border border-border rounded-xl bg-card shadow-sm">
                   {allTopics.filter((t: { id: number; name: string }) => t.name.toLowerCase().includes(fcTopicFilter.toLowerCase())).slice(0, 10).map((t: { id: number; name: string }) => (
                     <button key={t.id} onClick={() => setFcTopicFilter(t.name)} className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 transition-colors">{t.name}</button>
                   ))}
@@ -519,20 +519,20 @@ export default function AdminPage() {
                     <CardContent className="pt-4 space-y-3">
                       <p className="text-sm font-semibold text-teal-800">New Flashcard</p>
                       <textarea value={addFcForm.front} onChange={(e) => setAddFcForm({ ...addFcForm, front: e.target.value })}
-                        rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-white resize-none" placeholder="Front (question/term)" />
+                        rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-card resize-none" placeholder="Front (question/term)" />
                       <textarea value={addFcForm.back} onChange={(e) => setAddFcForm({ ...addFcForm, back: e.target.value })}
-                        rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-white resize-none" placeholder="Back (answer/definition)" />
+                        rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-card resize-none" placeholder="Back (answer/definition)" />
                       <input type="text" value={addFcForm.hint} onChange={(e) => setAddFcForm({ ...addFcForm, hint: e.target.value })}
-                        className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-white" placeholder="Hint (optional)" />
+                        className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-card" placeholder="Hint (optional)" />
                       <div className="flex items-center gap-2">
                         <Image className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                         <input type="text" value={addFcForm.frontImageUrl} onChange={(e) => setAddFcForm({ ...addFcForm, frontImageUrl: e.target.value })}
-                          className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-white" placeholder="Front image URL (optional)" />
+                          className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-card" placeholder="Front image URL (optional)" />
                       </div>
                       <div className="flex items-center gap-2">
                         <Image className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                         <input type="text" value={addFcForm.backImageUrl} onChange={(e) => setAddFcForm({ ...addFcForm, backImageUrl: e.target.value })}
-                          className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-white" placeholder="Back image URL (optional)" />
+                          className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-card" placeholder="Back image URL (optional)" />
                       </div>
                       <Button size="sm" onClick={() => addFc.mutate({ topicId: selectedFcTopicId, ...addFcForm })} disabled={addFc.isPending || !addFcForm.front || !addFcForm.back}>
                         <Save className="w-3.5 h-3.5 mr-1" />{addFc.isPending ? "Saving..." : "Save Flashcard"}
@@ -553,15 +553,15 @@ export default function AdminPage() {
                     {editingFc?.id === fc.id ? (
                       <div className="space-y-3">
                         <textarea value={fcEditForm.front} onChange={(e) => setFcEditForm({ ...fcEditForm, front: e.target.value })}
-                          rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-white resize-none" placeholder="Front" />
+                          rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-card resize-none" placeholder="Front" />
                         <textarea value={fcEditForm.back} onChange={(e) => setFcEditForm({ ...fcEditForm, back: e.target.value })}
-                          rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-white resize-none" placeholder="Back" />
+                          rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-card resize-none" placeholder="Back" />
                         <input type="text" value={fcEditForm.hint} onChange={(e) => setFcEditForm({ ...fcEditForm, hint: e.target.value })}
-                          className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-white" placeholder="Hint" />
+                          className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-card" placeholder="Hint" />
                         <input type="text" value={fcEditForm.frontImageUrl} onChange={(e) => setFcEditForm({ ...fcEditForm, frontImageUrl: e.target.value })}
-                          className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-white" placeholder="Front image URL" />
+                          className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-card" placeholder="Front image URL" />
                         <input type="text" value={fcEditForm.backImageUrl} onChange={(e) => setFcEditForm({ ...fcEditForm, backImageUrl: e.target.value })}
-                          className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-white" placeholder="Back image URL" />
+                          className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-card" placeholder="Back image URL" />
                         <div className="flex gap-2">
                           <Button size="sm" onClick={() => updateFc.mutate({ id: fc.id, ...fcEditForm })} disabled={updateFc.isPending}>
                             <Save className="w-3.5 h-3.5 mr-1" />{updateFc.isPending ? "Saving..." : "Save"}
@@ -638,7 +638,7 @@ export default function AdminPage() {
                 <div>
                   <label className="text-sm font-semibold text-foreground block mb-1">Or paste CSV content</label>
                   <textarea value={csvText} onChange={(e) => handleCSVChange(e.target.value)}
-                    rows={8} className="w-full px-3 py-2 rounded-xl border border-border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-300 bg-white resize-none"
+                    rows={8} className="w-full px-3 py-2 rounded-xl border border-border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-300 bg-card resize-none"
                     placeholder={"type,topic,question,optionA,optionB,optionC,optionD,correctOption,explanation\nquestion,Biochemistry,What is ATP?,Energy currency,Protein,Lipid,DNA,A,ATP is the primary energy currency of the cell"} />
                 </div>
 
@@ -648,7 +648,7 @@ export default function AdminPage() {
                     <p className="text-sm font-semibold text-foreground mb-2">Preview (first 5 rows)</p>
                     <div className="space-y-1.5">
                       {csvPreview.map((row, i) => (
-                        <div key={i} className="flex items-center gap-3 bg-white border border-border rounded-lg px-3 py-2">
+                        <div key={i} className="flex items-center gap-3 bg-card border border-border rounded-lg px-3 py-2">
                           <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", row.type === "flashcard" ? "bg-teal-100 text-teal-700" : "bg-violet-100 text-violet-700")}>
                             {row.type}
                           </span>
@@ -759,7 +759,7 @@ function FeedbackAdminTab({ isAdmin }: { isAdmin: boolean }) {
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [noteMap, setNoteMap] = useState<Record<number, string>>({});
 
-  const ratingEmoji = (r: number) => ["😡", "😞", "😐", "😊", "🤩"][r - 1] ?? "";
+  const ratingEmoji = (r: number) => ["1/5", "2/5", "3/5", "4/5", "5/5"][r - 1] ?? "";
   const statusColor = (s: string) =>
     s === "new" ? "bg-blue-100 text-blue-700 border-blue-200" :
     s === "reviewed" ? "bg-yellow-100 text-yellow-700 border-yellow-200" :
@@ -1116,7 +1116,7 @@ function CommunityQuestionsAdminTab({ isAdmin }: { isAdmin: boolean }) {
                             return (
                               <div key={letter} className={cn(
                                 "flex items-start gap-2 p-2 rounded-lg text-sm",
-                                isCorrect ? "bg-green-100 border border-green-300 text-green-800 font-medium" : "bg-white border border-slate-200 text-slate-700"
+                                isCorrect ? "bg-green-100 border border-green-300 text-green-800 font-medium" : "bg-card border border-slate-200 text-slate-700"
                               )}>
                                 <span className="font-bold shrink-0">{letter}.</span>
                                 <span>{q[optKey]}</span>

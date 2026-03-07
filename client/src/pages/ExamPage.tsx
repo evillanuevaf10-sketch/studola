@@ -65,7 +65,7 @@ export default function ExamPage() {
           >
             <ArrowLeft className="w-4 h-4" /> Back to Dashboard
           </button>
-          <div className="w-20 h-20 rounded-3xl bg-amber-100 border-2 border-amber-200 flex items-center justify-center mb-6">
+          <div className="w-20 h-20 rounded-xl bg-amber-100 border-2 border-amber-200 flex items-center justify-center mb-6">
             <BookOpen className="w-10 h-10 text-amber-500" />
           </div>
           <span className="text-xs font-bold uppercase tracking-widest bg-amber-100 text-amber-700 px-3 py-1.5 rounded-full border border-amber-200 mb-4">Coming Soon</span>
@@ -101,7 +101,7 @@ export default function ExamPage() {
             <p className="text-muted-foreground max-w-2xl text-sm mb-6">{exam?.description}</p>
             {/* Overall exam progress bar */}
             {totalTopics > 0 && (
-              <div className="bg-white border border-border rounded-2xl p-5 shadow-sm">
+              <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
                 <div className="flex items-center justify-between mb-3">
                   <div>
                     <span className="text-base font-bold text-foreground">Overall Progress</span>
@@ -119,7 +119,7 @@ export default function ExamPage() {
                   />
                 </div>
                 {examPct === 100 && (
-                  <p className="text-sm font-bold text-teal-600 mt-2 text-center">Exam complete! 🎉</p>
+                  <p className="text-sm font-bold text-teal-600 mt-2 text-center">Exam complete!</p>
                 )}
               </div>
             )}
@@ -139,7 +139,7 @@ export default function ExamPage() {
         {subjectsLoading ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[...Array(7)].map((_, i) => (
-              <Skeleton key={i} className="h-36 rounded-2xl bg-secondary/60" />
+              <Skeleton key={i} className="h-36 rounded-xl bg-secondary/60" />
             ))}
           </div>
         ) : (

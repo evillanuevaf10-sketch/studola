@@ -1267,3 +1267,26 @@
 - [x] Rewrite claudeService.ts to use Manus built-in invokeLLM (Gemini 2.5 Flash via Manus)
 - [x] Keep AI tutor chat on Manus LLM as well (no more Claude dependency)
 - [x] Validate Manus LLM works for generation
+
+## Emoji → Lucide Icon Cleanup (Mar 7, 2026 — Session 21)
+- [x] Replace decorative emoji with Lucide icons across all high-visibility pages
+- [x] Dashboard: replaced toast emoji, empty state emoji, section header emoji with Lucide icons
+- [x] ChatPage: replaced tab emoji with Lucide icons (MessageCircle, Sparkles, Clock, BookOpen)
+- [x] LeaderboardPage: replaced tab emoji and empty state emoji with Lucide icons
+- [x] ProfilePage: replaced activity feed emoji with typed Lucide icon map, badge empty state, Feynman section
+- [x] PublicProfilePage: replaced activity feed emoji, endorsement toast, mutual follow indicator
+- [x] FeynmanHomePage, FlashcardsPage, DailyChallengePage: replaced toast and UI emoji
+- [x] ExamPage, PracticeExamsPage, PracticeExamTakePage, PassageReaderPage, PassagesListPage: replaced toast emoji
+- [x] QuizPage: replaced toast emoji (badge unlock, score milestone)
+- [x] StudyPlanPage: replaced toast emoji, empty state emoji, milestone messages
+- [x] StudyGroupsPage: replaced toast emoji, milestone badges, topic-of-week indicator, top scorer label
+- [x] BattlesPage, BossBattlePage, CalendarPage, InterleavedStudyPage, SubjectPage, TopicPage: batch-processed emoji removal
+- [x] LiveArenaPage: replaced streak badge emoji
+- [x] SpotlightTour: removed rocket emoji from CTA button
+- [x] AdminPage: replaced rating emoji with text labels (1/5 through 5/5)
+- [x] Fixed BossBattlePage typo (Pil → Pill import)
+- [x] Fixed QuizPage JSX structure after batch processing (restored from git, applied targeted edits)
+- [x] Fixed StudyPlanPage broken quotes from batch processing (restored from git, applied targeted edits)
+- [x] Updated backlog-sweep tests: bg-card check (batch processing consolidated bg-white dark:bg-card → bg-card)
+- [x] Kept intentional emoji: MentalHealthWidget mood sliders, FeedPage/StudyGroupsPage social reactions
+- [x] All 207 tests passing, 0 TypeScript errors

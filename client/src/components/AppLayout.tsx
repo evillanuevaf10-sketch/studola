@@ -86,7 +86,7 @@ function MoreDropdown({
         onClick={() => setOpen((o) => !o)}
         className={cn(
           "flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-150",
-          open ? "bg-slate-100 text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-slate-100"
+          open ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted"
         )}
       >
         <MoreHorizontal className="w-4 h-4" />
@@ -95,7 +95,7 @@ function MoreDropdown({
       </button>
 
       {open && (
-        <div className="absolute top-full right-0 mt-2 w-64 bg-white dark:bg-card border border-border rounded-2xl shadow-xl z-50 py-2 overflow-hidden">
+        <div className="absolute top-full right-0 mt-2 w-64 bg-card border border-border rounded-xl shadow-xl z-50 py-2 overflow-hidden">
           {groups.map((group) => (
             <div key={group}>
               <p className="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
@@ -109,7 +109,7 @@ function MoreDropdown({
                     onClick={() => { navigate(item.href); setOpen(false); }}
                     className={cn(
                       "w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors",
-                      active ? "bg-teal-50 text-teal-700" : "text-muted-foreground hover:text-foreground hover:bg-slate-50"
+                      active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted"
                     )}
                   >
                     <item.icon className="w-4 h-4 shrink-0" />
@@ -158,18 +158,18 @@ function MobileDrawer({
     <div className="fixed inset-0 z-50 md:hidden" onClick={onClose}>
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
       <div
-        className="absolute top-0 right-0 bottom-0 w-[82vw] max-w-xs bg-white dark:bg-card shadow-2xl flex flex-col"
+        className="absolute top-0 right-0 bottom-0 w-[82vw] max-w-xs bg-card shadow-2xl flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* User header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-gradient-to-r from-teal-50 to-cyan-50 flex-shrink-0">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-primary/5 flex-shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
               {user?.name?.[0]?.toUpperCase() ?? "U"}
             </div>
             <div className="min-w-0">
               <p className="font-bold text-sm text-foreground truncate">{user?.name ?? "Student"}</p>
-              <p className="text-xs text-muted-foreground">{xp.toLocaleString()} XP · Lv.{level}{streak > 0 ? ` · 🔥${streak}d` : ""}</p>
+              <p className="text-xs text-muted-foreground">{xp.toLocaleString()} XP · Lv.{level}{streak > 0 ? ` · ${streak}d streak` : ""}</p>
             </div>
           </div>
           <button onClick={onClose} className="p-2 rounded-xl hover:bg-black/5 transition-colors flex-shrink-0">
@@ -193,8 +193,8 @@ function MobileDrawer({
                     className={cn(
                       "w-full flex items-center gap-3 px-5 py-3 text-sm font-semibold transition-colors",
                       active
-                        ? "bg-teal-50 text-teal-700 border-r-[3px] border-teal-500"
-                        : "text-muted-foreground hover:text-foreground hover:bg-slate-50"
+                        ? "bg-primary/10 text-primary border-r-[3px] border-primary"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
                     )}
                   >
                     <item.icon className="w-4 h-4 shrink-0" />
@@ -267,7 +267,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col bg-background">
 
       {/* ── Desktop + Mobile Top Header ── */}
-      <header className="fixed top-0 left-0 right-0 z-40 bg-white dark:bg-card/95 backdrop-blur-md border-b border-border">
+      <header className="fixed top-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-b border-border">
         <div className="max-w-screen-xl mx-auto px-4 sm:px-6 h-[60px] flex items-center justify-between gap-3">
 
           {/* Logo */}
@@ -294,8 +294,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   className={cn(
                     "relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-150",
                     active
-                      ? "bg-teal-50 text-teal-700"
-                      : "text-muted-foreground hover:text-foreground hover:bg-slate-100"
+                      ? "bg-primary/10 text-primary"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   )}
                 >
                   <item.icon className="w-4 h-4 shrink-0" />
@@ -393,7 +393,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <FeedbackWidget />
 
       {/* ── Mobile Bottom Tab Bar ── */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-card/95 backdrop-blur-md border-t border-border safe-area-bottom">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-border safe-area-bottom">
         <div className="flex items-stretch h-[64px]">
           {MOBILE_TABS.map((tab) => {
             const active = location === tab.href || (tab.href !== "/dashboard" && location.startsWith(tab.href));
@@ -404,11 +404,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 onClick={() => navigate(tab.href)}
                 className={cn(
                   "flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors relative pt-1",
-                  active ? "text-teal-600" : "text-muted-foreground"
+                  active ? "text-primary" : "text-muted-foreground"
                 )}
               >
                 {active && (
-                  <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-teal-500" />
+                  <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-primary" />
                 )}
                 <div className="relative">
                   <tab.icon className={cn("w-[22px] h-[22px] transition-transform duration-150", active && "scale-110")} />
@@ -418,7 +418,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     </span>
                   )}
                 </div>
-                <span className={cn("text-[10px] font-semibold leading-none", active ? "text-teal-600" : "text-muted-foreground/70")}>
+                <span className={cn("text-[10px] font-semibold leading-none", active ? "text-primary" : "text-muted-foreground/70")}>
                   {tab.label}
                 </span>
               </button>

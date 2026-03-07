@@ -61,7 +61,7 @@ export default function SubjectPage() {
           </div>
           <p className="text-muted-foreground mb-5 text-sm">{subject?.description}</p>
           {totalCount > 0 && (
-            <div className="bg-white border border-border rounded-2xl p-4 shadow-sm">
+            <div className="bg-card border border-border rounded-xl p-4 shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-semibold text-foreground">Subject Progress</span>
                 <span className="text-sm font-bold text-teal-600">{passedCount} / {totalCount} topics passed</span>
@@ -72,7 +72,7 @@ export default function SubjectPage() {
               <p className="text-xs text-muted-foreground mt-2">
                 {progressPct < 100
                   ? `${Math.round(progressPct)}% complete — keep going!`
-                  : "Subject complete! 🎉"}
+                  : "Subject complete!"}
               </p>
             </div>
           )}
@@ -81,7 +81,7 @@ export default function SubjectPage() {
             <button
               onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/boss-battle`)}
               className={cn(
-                "mt-4 w-full rounded-2xl p-4 text-left border transition-all shadow-sm flex items-center gap-4",
+                "mt-4 w-full rounded-xl p-4 text-left border transition-all shadow-sm flex items-center gap-4",
                 progressPct >= 50
                   ? "bg-gradient-to-r from-red-900 to-slate-900 border-red-800 hover:from-red-800 hover:to-slate-800"
                   : "bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed"
@@ -110,7 +110,7 @@ export default function SubjectPage() {
           {subject && (
             <button
               onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/interleaved`)}
-              className="mt-3 w-full rounded-2xl p-4 text-left border border-violet-200 bg-gradient-to-r from-violet-50 to-indigo-50 hover:from-violet-100 hover:to-indigo-100 transition-all shadow-sm flex items-center gap-4"
+              className="mt-3 w-full rounded-xl p-4 text-left border border-violet-200 bg-gradient-to-r from-violet-50 to-indigo-50 hover:from-violet-100 hover:to-indigo-100 transition-all shadow-sm flex items-center gap-4"
             >
               <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
                 <Shuffle className="w-5 h-5 text-violet-600" />
@@ -132,8 +132,8 @@ export default function SubjectPage() {
             <div className="space-y-2">
               {bossBattleLb.slice(0, 5).map((entry, idx) => (
                 <div key={entry.userId} className={cn(
-                  "flex items-center gap-3 p-3 rounded-2xl border",
-                  idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-white border-border"
+                  "flex items-center gap-3 p-3 rounded-xl border",
+                  idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-card border-border"
                 )}>
                   <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
                     idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"
@@ -157,14 +157,14 @@ export default function SubjectPage() {
               <button
                 onClick={() => setLbTab("topScore")}
                 className={cn("px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors",
-                  lbTab === "topScore" ? "bg-blue-600 text-white border-blue-600" : "bg-white text-muted-foreground border-border hover:border-blue-300")}
+                  lbTab === "topScore" ? "bg-blue-600 text-white border-blue-600" : "bg-card text-muted-foreground border-border hover:border-blue-300")}
               >
-                🏆 Top Score
+                <Trophy className="w-3 h-3 inline mr-1" />Top Score
               </button>
               <button
                 onClick={() => setLbTab("mostDedicated")}
                 className={cn("px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors",
-                  lbTab === "mostDedicated" ? "bg-orange-500 text-white border-orange-500" : "bg-white text-muted-foreground border-border hover:border-orange-300")}
+                  lbTab === "mostDedicated" ? "bg-orange-500 text-white border-orange-500" : "bg-card text-muted-foreground border-border hover:border-orange-300")}
               >
                 <Flame className="w-3 h-3 inline mr-1" />Most Dedicated
               </button>
@@ -172,8 +172,8 @@ export default function SubjectPage() {
             <div className="space-y-2">
               {(lbTab === "topScore" ? twoTierLb.topScore : twoTierLb.mostDedicated).slice(0, 5).map((entry, idx) => (
                 <div key={entry.userId} className={cn(
-                  "flex items-center gap-3 p-3 rounded-2xl border",
-                  idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-white border-border"
+                  "flex items-center gap-3 p-3 rounded-xl border",
+                  idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-card border-border"
                 )}>
                   <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
                     idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"
@@ -194,7 +194,7 @@ export default function SubjectPage() {
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
-              <Skeleton key={i} className="h-20 rounded-2xl" />
+              <Skeleton key={i} className="h-20 rounded-xl" />
             ))}
           </div>
         ) : (
@@ -213,12 +213,12 @@ export default function SubjectPage() {
                     navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${topic.id}`)
                   }
                   className={cn(
-                    "w-full bg-white border rounded-2xl p-5 text-left transition-all shadow-sm",
+                    "w-full bg-card border rounded-xl p-5 text-left transition-all shadow-sm",
                     isLocked
                       ? "opacity-50 cursor-not-allowed border-border"
                       : isPassed
-                      ? "border-teal-200 hover:border-teal-400 cursor-pointer hover:shadow-md"
-                      : "border-border hover:border-blue-300 cursor-pointer hover:shadow-md"
+                      ? "bg-teal-50/50 border-teal-200/80 hover:bg-teal-50 hover:border-teal-200"
+                      : "hover:bg-slate-50 hover:border-slate-300"
                   )}
                 >
                   <div className="flex items-center gap-4">

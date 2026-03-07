@@ -253,14 +253,14 @@ export default function InterleavedStudyPage() {
           <div className="flex items-center justify-center gap-3">
             <button
               onClick={() => handleAnswer(false)}
-              className="flex flex-col items-center justify-center rounded-2xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-6 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[140px]"
+              className="flex flex-col items-center justify-center rounded-xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-6 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[140px]"
             >
               <span className="text-sm font-bold">Struggled</span>
               <span className="text-[10px] mt-1 opacity-70">Review soon</span>
             </button>
             <button
               onClick={() => handleAnswer(true)}
-              className="flex flex-col items-center justify-center rounded-2xl border-2 border-violet-300 text-violet-700 bg-violet-50 hover:bg-violet-100 px-6 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[140px]"
+              className="flex flex-col items-center justify-center rounded-xl border-2 border-violet-300 text-violet-700 bg-violet-50 hover:bg-violet-100 px-6 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[140px]"
             >
               <span className="text-sm font-bold">Got It</span>
               <span className="text-[10px] mt-1 opacity-70">Good interval</span>

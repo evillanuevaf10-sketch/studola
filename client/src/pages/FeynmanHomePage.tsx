@@ -4,7 +4,7 @@ import AppLayout from "@/components/AppLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Lightbulb, ChevronRight, Loader2, Search, ChevronDown, ChevronUp } from "lucide-react";
+import { Lightbulb, ChevronRight, Loader2, Search, ChevronDown, ChevronUp, Brain } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
@@ -140,8 +140,10 @@ export default function FeynmanHomePage() {
             <Loader2 className="w-8 h-8 animate-spin text-teal-500" />
           </div>
         ) : allTopics.length === 0 ? (
-          <div className="rounded-2xl border border-teal-200 bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 p-8 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-teal-100 dark:bg-teal-900/40 flex items-center justify-center mx-auto mb-4 text-3xl">🧠</div>
+          <div className="rounded-xl border border-teal-200 bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 p-8 text-center">
+            <div className="w-16 h-16 rounded-xl bg-teal-100 dark:bg-teal-900/40 flex items-center justify-center mx-auto mb-4">
+              <Brain className="w-8 h-8 text-teal-600" />
+            </div>
             <h3 className="text-lg font-bold text-teal-900 dark:text-teal-100 mb-2">Feynman Mode unlocks after your first study session</h3>
             <p className="text-sm text-teal-700 dark:text-teal-300 mb-5 max-w-sm mx-auto">Study at least one topic to start teaching it back — the best way to find gaps in your knowledge.</p>
             <div className="flex flex-wrap gap-2 justify-center">

@@ -366,15 +366,15 @@ export default function StudyPlanPage() {
     onSuccess: (data) => {
       refetchWeek();
       utils.studyPlan.getActivePlan.invalidate();
-      toast.success("Session complete! Keep going 🎉");
+      toast.success("Session complete! Keep going!");
       // Show milestone notifications
       if (data?.milestones && data.milestones.length > 0) {
         const pct = data.milestones[0];
         const msgs: Record<number, string> = {
-          25: "🎯 25% of your study plan complete! You're building momentum.",
-          50: "🏆 Halfway there! 50% of your study plan done.",
-          75: "🔥 75% complete — the finish line is in sight!",
-          100: "🎉 Study plan complete! You're ready for exam day.",
+          25: "25% of your study plan complete! You're building momentum.",
+          50: "Halfway there! 50% of your study plan done.",
+          75: "75% complete — the finish line is in sight!",
+          100: "Study plan complete! You're ready for exam day.",
         };
         if (msgs[pct]) {
           setTimeout(() => toast.success(msgs[pct], { duration: 6000 }), 800);
@@ -467,8 +467,8 @@ export default function StudyPlanPage() {
     return (
       <AppLayout>
         <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-          <div className="w-20 h-20 rounded-2xl bg-teal-100 flex items-center justify-center mx-auto mb-5 text-4xl">
-            🗓️
+          <div className="w-20 h-20 rounded-2xl bg-teal-100 flex items-center justify-center mx-auto mb-5">
+            <CalendarDays className="w-10 h-10 text-teal-600" />
           </div>
           {isClassTrack ? (
             <>
@@ -493,7 +493,7 @@ export default function StudyPlanPage() {
                   <div className="text-xs text-teal-600 dark:text-teal-400 mt-1">Generated plan</div>
                 </div>
                 <div className="rounded-xl bg-teal-50 dark:bg-teal-900/20 border border-teal-100 dark:border-teal-800 p-4">
-                  <div className="text-2xl font-bold text-teal-700 dark:text-teal-400">📚</div>
+                  <BookOpen className="w-6 h-6 text-teal-700 dark:text-teal-400 mx-auto" />
                   <div className="text-xs text-teal-600 dark:text-teal-400 mt-1">Your material</div>
                 </div>
                 <div className="rounded-xl bg-teal-50 dark:bg-teal-900/20 border border-teal-100 dark:border-teal-800 p-4">

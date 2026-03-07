@@ -1,19 +1,19 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useState, useRef, useEffect } from "react";
-import { Send, Bot, User, Loader2, MessageSquare, Brain, Zap, AlertTriangle, Sparkles } from "lucide-react";
+import { Send, Bot, User, Loader2, MessageSquare, Brain, Zap, AlertTriangle, Sparkles, Pill, Droplets, FlaskConical, BookOpen, Activity, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Streamdown } from "streamdown";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 const QUICK_PROMPTS = [
-  { label: "Explain ACE inhibitors", icon: "💊" },
-  { label: "Type 1 vs Type 2 diabetes", icon: "🩸" },
-  { label: "Coagulation cascade", icon: "🔬" },
-  { label: "High-yield MCAT Biology topics", icon: "📚" },
-  { label: "Explain the action potential", icon: "⚡" },
-  { label: "Krebs cycle simplified", icon: "🔄" },
+  { label: "Explain ACE inhibitors", Icon: Pill },
+  { label: "Type 1 vs Type 2 diabetes", Icon: Droplets },
+  { label: "Coagulation cascade", Icon: FlaskConical },
+  { label: "High-yield MCAT Biology topics", Icon: BookOpen },
+  { label: "Explain the action potential", Icon: Activity },
+  { label: "Krebs cycle simplified", Icon: RefreshCw },
 ];
 
 export default function ChatPage() {
@@ -74,7 +74,7 @@ export default function ChatPage() {
     <AppLayout>
       <div className="flex flex-col h-[calc(100vh-3.5rem)]">
         {/* Header */}
-        <div className="border-b border-border px-4 py-3 flex items-center justify-between bg-white">
+        <div className="border-b border-border px-4 py-3 flex items-center justify-between bg-card">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center">
               <Brain className="w-5 h-5 text-teal-600" />
@@ -143,9 +143,9 @@ export default function ChatPage() {
                   <button
                     key={q.label}
                     onClick={() => handleSend(q.label)}
-                    className="text-left rounded-xl border border-border bg-white p-3 text-sm text-muted-foreground hover:text-foreground hover:border-teal-300 hover:bg-teal-50 transition-all shadow-sm"
+                    className="text-left rounded-xl border border-border bg-card p-3 text-sm text-muted-foreground hover:text-foreground hover:border-teal-300 hover:bg-teal-50 transition-all shadow-sm"
                   >
-                    <span className="mr-1.5">{q.icon}</span>{q.label}
+                    <q.Icon className="w-4 h-4 mr-1.5 text-teal-500 inline" />{q.label}
                   </button>
                 ))}
               </div>
@@ -160,10 +160,10 @@ export default function ChatPage() {
                     </div>
                   )}
                   <div className={cn(
-                    "max-w-[85%] rounded-2xl px-4 py-3 text-sm",
+                    "max-w-[85%] rounded-xl px-4 py-3 text-sm",
                     msg.role === "user"
                       ? "bg-teal-500 text-white rounded-tr-sm"
-                      : "bg-white border border-border text-foreground rounded-tl-sm shadow-sm"
+                      : "bg-card border border-border text-foreground rounded-tl-sm shadow-sm"
                   )}>
                     {msg.role === "assistant" ? (
                       <Streamdown className="prose prose-sm max-w-none">{msg.content}</Streamdown>
@@ -183,7 +183,7 @@ export default function ChatPage() {
                   <div className="w-8 h-8 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center flex-shrink-0">
                     <Brain className="w-4 h-4 text-teal-600" />
                   </div>
-                  <div className="bg-white border border-border rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
+                  <div className="bg-card border border-border rounded-xl rounded-tl-sm px-4 py-3 shadow-sm">
                     <div className="flex gap-1 items-center h-5">
                       <div className="w-2 h-2 rounded-full bg-teal-400 animate-bounce" style={{ animationDelay: "0ms" }} />
                       <div className="w-2 h-2 rounded-full bg-teal-400 animate-bounce" style={{ animationDelay: "150ms" }} />
@@ -199,21 +199,21 @@ export default function ChatPage() {
 
         {/* Quick Prompts (when there are messages) */}
         {allMessages.length > 0 && !isThinking && (
-          <div className="border-t border-border px-4 py-2 bg-white flex gap-2 overflow-x-auto scrollbar-none">
+          <div className="border-t border-border px-4 py-2 bg-card flex gap-2 overflow-x-auto scrollbar-none">
             {QUICK_PROMPTS.slice(0, 4).map((q) => (
               <button
                 key={q.label}
                 onClick={() => handleSend(q.label)}
                 className="flex-shrink-0 text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 hover:border-teal-300 text-muted-foreground px-3 py-1.5 rounded-full transition-colors"
               >
-                {q.icon} {q.label}
+                <q.Icon className="w-3 h-3 mr-1 inline" />{q.label}
               </button>
             ))}
           </div>
         )}
 
         {/* Input */}
-        <div className="border-t border-border p-4 bg-white">
+        <div className="border-t border-border p-4 bg-card">
           <div className="flex gap-3 items-end max-w-3xl mx-auto">
             <textarea
               ref={inputRef}
@@ -222,7 +222,7 @@ export default function ChatPage() {
               onKeyDown={handleKeyDown}
               placeholder="Ask about any medical concept..."
               rows={1}
-              className="flex-1 resize-none rounded-xl border border-border bg-white text-foreground placeholder:text-muted-foreground px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400/40 focus:border-teal-400 transition-all min-h-[44px] max-h-32"
+              className="flex-1 resize-none rounded-xl border border-border bg-card text-foreground placeholder:text-muted-foreground px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400/40 focus:border-teal-400 transition-all min-h-[44px] max-h-32"
               style={{ height: "auto" }}
               onInput={(e) => {
                 const target = e.target as HTMLTextAreaElement;

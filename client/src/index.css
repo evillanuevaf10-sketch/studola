@@ -1,16 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
-/* ─── Design Tokens ─────────────────────────────────────────────────────────── */
+/* ─── Design Tokens (Beauty Guide: 10-Color Palette) ──────────────────────── */
 @theme inline {
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
-  --radius: 0.875rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 0.75rem;
+  --radius: 0.75rem;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -37,86 +37,99 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --font-sans: 'Inter', system-ui, sans-serif;
-  --font-display: 'Sora', system-ui, sans-serif;
+  --font-display: 'Inter', system-ui, sans-serif;
 }
 
-/* ─── Medical Theme ─────────────────────────────────────────────────────────── */
+/* ─── Light Theme (Beauty Guide: strict 10-color palette) ─────────────────── */
+/* Primary: Deep Teal #0D9488 | Reward: Warm Gold #F59E0B | Success: #10B981
+   Error: #EF4444 | Surface: #FAFAF9 | Card: #FFFFFF | Text: #1C1917
+   Secondary Text: #78716C | Border: #E7E5E4 | Accent Tint: #CCFBF1 */
 :root {
-  --background: oklch(0.975 0.004 220);
-  --foreground: oklch(0.14 0.025 240);
+  --background: oklch(0.985 0.002 75);     /* #FAFAF9 Warm White */
+  --foreground: oklch(0.147 0.014 49.5);   /* #1C1917 Near Black */
 
-  --card: oklch(1.00 0.000 0);
-  --card-foreground: oklch(0.14 0.025 240);
-  --popover: oklch(1.00 0.000 0);
-  --popover-foreground: oklch(0.14 0.025 240);
+  --card: oklch(1.0 0 0);                  /* #FFFFFF Pure White */
+  --card-foreground: oklch(0.147 0.014 49.5);
+  --popover: oklch(1.0 0 0);
+  --popover-foreground: oklch(0.147 0.014 49.5);
 
-  /* Medical Teal — primary */
-  --primary: oklch(0.56 0.17 195);
+  /* Primary: Deep Teal #0D9488 */
+  --primary: oklch(0.600 0.118 181);
   --primary-foreground: oklch(1 0 0);
 
-  --secondary: oklch(0.94 0.008 220);
-  --secondary-foreground: oklch(0.35 0.02 240);
+  --secondary: oklch(0.970 0.003 75);      /* Very light warm gray */
+  --secondary-foreground: oklch(0.350 0.014 49.5);
 
-  --muted: oklch(0.94 0.008 220);
-  --muted-foreground: oklch(0.52 0.02 240);
+  --muted: oklch(0.970 0.003 75);
+  --muted-foreground: oklch(0.530 0.014 49.5); /* #78716C Warm Gray */
 
-  /* Electric blue accent */
-  --accent: oklch(0.60 0.22 250);
-  --accent-foreground: oklch(1 0 0);
+  /* Accent Tint: Pale Teal #CCFBF1 */
+  --accent: oklch(0.950 0.040 175);
+  --accent-foreground: oklch(0.350 0.060 181);
 
-  --destructive: oklch(0.58 0.22 25);
+  /* Error: Muted Rose #EF4444 */
+  --destructive: oklch(0.577 0.215 27.3);
   --destructive-foreground: oklch(1 0 0);
 
-  --border: oklch(0.88 0.008 220);
-  --input: oklch(0.88 0.008 220);
-  --ring: oklch(0.56 0.17 195);
+  --border: oklch(0.920 0.004 75);         /* #E7E5E4 Light Gray */
+  --input: oklch(0.920 0.004 75);
+  --ring: oklch(0.600 0.118 181);
 
-  --chart-1: oklch(0.56 0.17 195);
-  --chart-2: oklch(0.60 0.22 250);
-  --chart-3: oklch(0.65 0.20 160);
-  --chart-4: oklch(0.72 0.20 55);
-  --chart-5: oklch(0.68 0.22 330);
+  /* Chart colors — teal family only */
+  --chart-1: oklch(0.600 0.118 181);
+  --chart-2: oklch(0.696 0.140 164);       /* Success green */
+  --chart-3: oklch(0.750 0.160 85);        /* Warm Gold */
+  --chart-4: oklch(0.577 0.215 27.3);      /* Error rose */
+  --chart-5: oklch(0.530 0.014 49.5);      /* Gray */
+
+  /* Custom semantic tokens */
+  --color-success: oklch(0.696 0.140 164); /* #10B981 Soft Green */
+  --color-gold: oklch(0.750 0.160 85);     /* #F59E0B Warm Gold */
+  --color-teal-tint: oklch(0.950 0.040 175); /* #CCFBF1 Pale Teal */
 }
 
-/* ─── Dark Theme ────────────────────────────────────────────────────────────────── */
+/* ─── Dark Theme (Beauty Guide: LCH perceptually uniform) ─────────────────── */
 .dark {
-  --background: oklch(0.12 0.015 240);
-  --foreground: oklch(0.93 0.008 220);
+  --background: oklch(0.147 0.014 49.5);   /* #1C1917 */
+  --foreground: oklch(0.985 0.002 75);     /* #FAFAF9 */
 
-  --card: oklch(0.17 0.018 240);
-  --card-foreground: oklch(0.93 0.008 220);
-  --popover: oklch(0.17 0.018 240);
-  --popover-foreground: oklch(0.93 0.008 220);
+  --card: oklch(0.200 0.010 49.5);         /* #292524 */
+  --card-foreground: oklch(0.985 0.002 75);
+  --popover: oklch(0.200 0.010 49.5);
+  --popover-foreground: oklch(0.985 0.002 75);
 
-  /* Medical Teal — primary (slightly brighter in dark mode) */
-  --primary: oklch(0.62 0.17 195);
-  --primary-foreground: oklch(0.10 0.01 240);
+  /* Primary: Brighter Teal for dark mode #2DD4BF */
+  --primary: oklch(0.750 0.130 181);
+  --primary-foreground: oklch(0.147 0.014 49.5);
 
-  --secondary: oklch(0.22 0.018 240);
-  --secondary-foreground: oklch(0.85 0.010 220);
+  --secondary: oklch(0.250 0.010 49.5);
+  --secondary-foreground: oklch(0.850 0.005 75);
 
-  --muted: oklch(0.22 0.018 240);
-  --muted-foreground: oklch(0.60 0.015 240);
+  --muted: oklch(0.250 0.010 49.5);
+  --muted-foreground: oklch(0.690 0.005 75); /* #A8A29E */
 
-  /* Electric blue accent */
-  --accent: oklch(0.65 0.22 250);
-  --accent-foreground: oklch(0.10 0.01 240);
+  --accent: oklch(0.300 0.040 181);
+  --accent-foreground: oklch(0.850 0.060 181);
 
-  --destructive: oklch(0.62 0.22 25);
+  --destructive: oklch(0.620 0.215 27.3);
   --destructive-foreground: oklch(1 0 0);
 
-  --border: oklch(0.28 0.018 240);
-  --input: oklch(0.28 0.018 240);
-  --ring: oklch(0.62 0.17 195);
+  --border: oklch(0.320 0.010 49.5);       /* #44403C */
+  --input: oklch(0.320 0.010 49.5);
+  --ring: oklch(0.750 0.130 181);
 
-  --chart-1: oklch(0.62 0.17 195);
-  --chart-2: oklch(0.65 0.22 250);
-  --chart-3: oklch(0.68 0.20 160);
-  --chart-4: oklch(0.75 0.20 55);
-  --chart-5: oklch(0.72 0.22 330);
+  --chart-1: oklch(0.750 0.130 181);
+  --chart-2: oklch(0.730 0.140 164);
+  --chart-3: oklch(0.800 0.160 85);
+  --chart-4: oklch(0.620 0.215 27.3);
+  --chart-5: oklch(0.690 0.005 75);
+
+  --color-success: oklch(0.730 0.140 164);
+  --color-gold: oklch(0.800 0.160 85);
+  --color-teal-tint: oklch(0.250 0.040 181);
 }
 
-/* ─── Base ─────────────────────────────────────────────────────────────────── */
+/* ─── Base Layer ──────────────────────────────────────────────────────────── */
 @layer base {
   * { @apply border-border outline-ring/50; }
 
@@ -126,7 +139,7 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Smooth dark/light mode transition */
+  /* Smooth theme transition */
   html.theme-transitioning,
   html.theme-transitioning *,
   html.theme-transitioning *::before,
@@ -139,14 +152,39 @@
     @apply bg-background text-foreground font-sans;
     min-height: 100vh;
     overflow-x: hidden;
+    font-size: 16px;
+    line-height: 1.5;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Sora', system-ui, sans-serif;
+  /* Typography: Inter only, 5 levels (Beauty Guide) */
+  h1 {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 28px;
     font-weight: 700;
-    letter-spacing: -0.025em;
+    line-height: 36px;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 28px;
+    letter-spacing: -0.01em;
+  }
+  h3 {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+  }
+  h4, h5, h6 {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 20px;
   }
 
+  /* Interactive elements */
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   [type="button"]:not(:disabled),
@@ -155,9 +193,16 @@
   select:not(:disabled) {
     @apply cursor-pointer;
   }
+
+  /* Button press feedback (Beauty Guide: scale 0.97 on press) */
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    transform: scale(0.97);
+    transition: transform 100ms ease-out;
+  }
 }
 
-/* ─── Layout Utilities ──────────────────────────────────────────────────────── */
+/* ─── Layout ──────────────────────────────────────────────────────────────── */
 .flex { min-width: 0; min-height: 0; }
 
 .container {
@@ -174,34 +219,33 @@
   .container { padding-left: 2rem; padding-right: 2rem; max-width: 1280px; }
 }
 
-/* ─── Custom Utilities ─────────────────────────────────────────────────────── */
+/* ─── Components ──────────────────────────────────────────────────────────── */
 @layer components {
 
-/* ─── Gradient Text ─────────────────────────────────────────────────────────── */
+/* ─── Gradient Text (Teal only — no purple, no rainbow) ───────────────────── */
 .gradient-text {
-  background: linear-gradient(135deg, oklch(0.56 0.17 195), oklch(0.60 0.22 250));
+  background: linear-gradient(135deg, oklch(0.600 0.118 181), oklch(0.696 0.140 164));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 .gradient-text-green {
-  background: linear-gradient(135deg, oklch(0.56 0.17 195), oklch(0.65 0.20 160));
+  background: linear-gradient(135deg, oklch(0.600 0.118 181), oklch(0.696 0.140 164));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 .text-gradient {
-  background: linear-gradient(135deg, oklch(0.56 0.17 195), oklch(0.60 0.22 250));
+  background: linear-gradient(135deg, oklch(0.600 0.118 181), oklch(0.696 0.140 164));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 .shimmer-text {
   background: linear-gradient(90deg,
-    oklch(0.56 0.17 195),
-    oklch(0.60 0.22 250),
-    oklch(0.65 0.20 160),
-    oklch(0.56 0.17 195)
+    oklch(0.600 0.118 181),
+    oklch(0.696 0.140 164),
+    oklch(0.600 0.118 181)
   );
   background-size: 200% auto;
   -webkit-background-clip: text;
@@ -210,140 +254,129 @@
   animation: shimmer 3s linear infinite;
 }
 
-/* ─── Cards ─────────────────────────────────────────────────────────────────── */
+/* ─── Card System (Beauty Guide: single elevation, 12px radius) ───────────── */
 .glass-card {
-  background: oklch(1.00 0.000 0);
-  border: 1px solid oklch(0.88 0.008 220);
-  border-radius: 1rem;
-  box-shadow: 0 1px 3px oklch(0 0 0 / 0.05), 0 4px 16px oklch(0 0 0 / 0.04);
-  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  transition: background-color 150ms ease-in-out, box-shadow 200ms ease, border-color 200ms ease;
 }
 .glass-card:hover {
-  box-shadow: 0 4px 24px oklch(0 0 0 / 0.09);
-  border-color: oklch(0.56 0.17 195 / 0.35);
+  background: var(--color-teal-tint);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
 .glass {
-  background: oklch(1.00 0.000 0 / 0.92);
+  background: oklch(1.0 0 0 / 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid oklch(0.88 0.008 220);
+  border: 1px solid var(--border);
+}
+.dark .glass {
+  background: oklch(0.200 0.010 49.5 / 0.92);
 }
 .glass-card-hover {
-  background: oklch(1.00 0.000 0);
-  border: 1px solid oklch(0.88 0.008 220);
-  border-radius: 1rem;
-  box-shadow: 0 1px 3px oklch(0 0 0 / 0.05);
-  transition: all 0.2s ease;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  transition: all 150ms ease-in-out;
 }
 .glass-card-hover:hover {
-  box-shadow: 0 4px 24px oklch(0 0 0 / 0.09);
-  border-color: oklch(0.56 0.17 195 / 0.40);
-  transform: translateY(-2px);
+  background: var(--color-teal-tint);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
 
-/* ─── Glow Effects ──────────────────────────────────────────────────────────── */
-.glow-teal   { box-shadow: 0 0 20px oklch(0.56 0.17 195 / 0.28); }
-.glow-blue   { box-shadow: 0 0 20px oklch(0.60 0.22 250 / 0.28); }
-.glow-purple { box-shadow: 0 0 20px oklch(0.56 0.17 195 / 0.22); }
-.glow-green  { box-shadow: 0 0 20px oklch(0.65 0.20 160 / 0.28); }
-.glow-primary { box-shadow: 0 4px 20px oklch(0.56 0.17 195 / 0.28); }
-.glow-sm     { box-shadow: 0 2px 10px oklch(0.56 0.17 195 / 0.18); }
-.glow-pink   { box-shadow: 0 0 20px oklch(0.68 0.22 330 / 0.28); }
+/* ─── Glow Effects (Teal only — no color vomit) ───────────────────────────── */
+.glow-teal   { box-shadow: 0 0 20px oklch(0.600 0.118 181 / 0.22); }
+.glow-blue   { box-shadow: 0 0 20px oklch(0.600 0.118 181 / 0.22); }
+.glow-purple { box-shadow: 0 0 20px oklch(0.600 0.118 181 / 0.18); }
+.glow-green  { box-shadow: 0 0 20px oklch(0.696 0.140 164 / 0.22); }
+.glow-primary { box-shadow: 0 4px 20px oklch(0.600 0.118 181 / 0.22); }
+.glow-sm     { box-shadow: 0 2px 10px oklch(0.600 0.118 181 / 0.15); }
+.glow-pink   { box-shadow: 0 0 20px oklch(0.750 0.160 85 / 0.22); }
 
-/* ─── Buttons ────────────────────────────────────────────────────────────────── */
+/* ─── Buttons (Beauty Guide: Primary solid teal, no gradients) ────────────── */
 .btn-gradient {
-  background: linear-gradient(135deg, oklch(0.56 0.17 195), oklch(0.60 0.22 250));
+  background: oklch(0.600 0.118 181);
   color: white;
-  font-weight: 700;
-  font-family: 'Sora', system-ui, sans-serif;
-  border-radius: 0.75rem;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 12px oklch(0.56 0.17 195 / 0.28);
+  font-weight: 600;
+  font-family: 'Inter', system-ui, sans-serif;
+  border-radius: 12px;
+  transition: all 200ms ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
 }
 .btn-gradient:hover {
-  opacity: 0.92;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 24px oklch(0.56 0.17 195 / 0.38);
+  background: oklch(0.550 0.118 181);
+  box-shadow: 0 4px 12px oklch(0.600 0.118 181 / 0.25);
 }
-.btn-gradient:active { transform: translateY(0); }
+.btn-gradient:active { transform: scale(0.97); }
 
 .btn-gradient-green {
-  background: linear-gradient(135deg, oklch(0.65 0.20 160), oklch(0.56 0.17 195));
+  background: oklch(0.696 0.140 164);
   color: white;
-  font-weight: 700;
-  border-radius: 0.75rem;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 12px oklch(0.65 0.20 160 / 0.28);
+  font-weight: 600;
+  border-radius: 12px;
+  transition: all 200ms ease;
 }
 .btn-gradient-green:hover {
-  opacity: 0.92;
-  transform: translateY(-1px);
+  background: oklch(0.650 0.140 164);
 }
 
-/* ─── Stat Cards ────────────────────────────────────────────────────────────── */
-.stat-card-purple {
-  background: linear-gradient(135deg, oklch(0.56 0.17 195 / 0.09), oklch(1 0 0));
-  border: 1px solid oklch(0.56 0.17 195 / 0.22);
-}
-.stat-card-teal {
-  background: linear-gradient(135deg, oklch(0.56 0.17 195 / 0.09), oklch(1 0 0));
-  border: 1px solid oklch(0.56 0.17 195 / 0.22);
-}
-.stat-card-green {
-  background: linear-gradient(135deg, oklch(0.65 0.20 160 / 0.09), oklch(1 0 0));
-  border: 1px solid oklch(0.65 0.20 160 / 0.22);
-}
-.stat-card-pink {
-  background: linear-gradient(135deg, oklch(0.68 0.22 330 / 0.09), oklch(1 0 0));
-  border: 1px solid oklch(0.68 0.22 330 / 0.22);
-}
+/* ─── Stat Cards (Beauty Guide: merge into one card, no color rainbow) ────── */
+.stat-card-purple,
+.stat-card-teal,
+.stat-card-green,
+.stat-card-pink,
 .stat-card-orange {
-  background: linear-gradient(135deg, oklch(0.72 0.20 55 / 0.09), oklch(1 0 0));
-  border: 1px solid oklch(0.72 0.20 55 / 0.22);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
 }
 
-/* ─── Card Hover ────────────────────────────────────────────────────────────── */
-.card-hover { transition: all 0.2s ease; }
+/* ─── Card Hover ──────────────────────────────────────────────────────────── */
+.card-hover {
+  transition: background-color 150ms ease-in-out, box-shadow 200ms ease;
+}
 .card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 32px oklch(0 0 0 / 0.09);
-  border-color: oklch(0.56 0.17 195 / 0.30);
+  background: var(--color-teal-tint);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
 
-/* ─── XP Progress Bar ───────────────────────────────────────────────────────── */
+/* ─── XP Progress Bar ─────────────────────────────────────────────────────── */
 .xp-bar {
   height: 8px;
   border-radius: 9999px;
-  background: oklch(0.90 0.008 220);
-  overflow: hidden;
+  background: var(--muted);
 }
 .xp-bar-fill {
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, oklch(0.56 0.17 195), oklch(0.60 0.22 250));
-  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  background: oklch(0.600 0.118 181);
+  transition: width 400ms ease-out;
 }
 
-/* ─── Progress Bar ───────────────────────────────────────────────────────────── */
+/* ─── Progress Bar ────────────────────────────────────────────────────────── */
 .progress-bar {
   height: 6px;
   border-radius: 9999px;
-  background: oklch(0.90 0.008 220);
+  background: var(--muted);
   overflow: hidden;
 }
 .progress-bar-fill {
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, oklch(0.56 0.17 195), oklch(0.65 0.20 160));
-  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  background: oklch(0.600 0.118 181);
+  transition: width 400ms ease-out;
 }
 
-/* ─── Flashcard 3D Flip ─────────────────────────────────────────────────────── */
+/* ─── Flashcard 3D Flip (Beauty Guide: 300ms ease-in-out) ─────────────────── */
 .flashcard-container { perspective: 1200px; }
 .flashcard-inner {
   display: grid;
   width: 100%;
-  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 300ms ease-in-out;
   transform-style: preserve-3d;
 }
 .flashcard-inner.flipped { transform: rotateY(180deg); }
@@ -353,7 +386,7 @@
   min-height: 220px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 1.25rem;
+  border-radius: 12px;
 }
 .flashcard-back { transform: rotateY(180deg); }
 
@@ -366,100 +399,104 @@
 .flashcard-inner.flipped.swipe-right { animation: swipe-right-flipped 0.38s ease-out forwards; }
 .flashcard-inner.flipped.swipe-left  { animation: swipe-left-flipped 0.38s ease-out forwards; }
 
-/* ─── Quiz Options ──────────────────────────────────────────────────────────── */
+/* ─── Quiz Options ────────────────────────────────────────────────────────── */
 .quiz-option {
-  background: oklch(1.00 0.000 0);
-  border: 2px solid oklch(0.88 0.008 220);
-  border-radius: 0.875rem;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 12px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 200ms ease;
   padding: 1rem 1.25rem;
 }
 .quiz-option:hover {
-  border-color: oklch(0.56 0.17 195 / 0.55);
-  background: oklch(0.56 0.17 195 / 0.04);
-  transform: translateX(4px);
+  border-color: oklch(0.600 0.118 181 / 0.50);
+  background: var(--color-teal-tint);
 }
 .quiz-option.selected {
-  border-color: oklch(0.56 0.17 195);
-  background: oklch(0.56 0.17 195 / 0.07);
+  border-color: oklch(0.600 0.118 181);
+  background: oklch(0.600 0.118 181 / 0.07);
 }
 .quiz-option.correct {
-  border-color: oklch(0.65 0.20 160);
-  background: oklch(0.65 0.20 160 / 0.07);
+  border-color: oklch(0.696 0.140 164);
+  background: oklch(0.696 0.140 164 / 0.07);
 }
 .quiz-option.incorrect {
-  border-color: oklch(0.58 0.22 25);
-  background: oklch(0.58 0.22 25 / 0.07);
+  border-color: oklch(0.577 0.215 27.3);
+  background: oklch(0.577 0.215 27.3 / 0.07);
 }
 
-/* ─── Nav ────────────────────────────────────────────────────────────────────── */
+/* ─── Navigation ──────────────────────────────────────────────────────────── */
 .nav-active {
-  background: oklch(0.56 0.17 195 / 0.10);
-  color: oklch(0.44 0.17 195);
-  border-radius: 0.625rem;
+  background: oklch(0.600 0.118 181 / 0.10);
+  color: oklch(0.500 0.118 181);
+  border-radius: 10px;
 }
 .nav-glass {
-  background: oklch(1.00 0.000 0 / 0.92);
+  background: oklch(1.0 0 0 / 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid oklch(0.88 0.008 220);
+  border-bottom: 1px solid var(--border);
+}
+.dark .nav-glass {
+  background: oklch(0.147 0.014 49.5 / 0.92);
 }
 
-/* ─── Topic States ──────────────────────────────────────────────────────────── */
+/* ─── Topic States ────────────────────────────────────────────────────────── */
 .topic-locked { opacity: 0.45; filter: grayscale(0.5); }
-.topic-unlocked { transition: all 0.2s ease; }
+.topic-unlocked { transition: all 200ms ease; }
 .topic-unlocked:hover { transform: translateX(4px); }
 
-/* ─── Badges ─────────────────────────────────────────────────────────────────── */
+/* ─── Badges (Beauty Guide: Gold circular backgrounds) ────────────────────── */
 .badge-earned {
-  background: linear-gradient(135deg, oklch(0.56 0.17 195 / 0.10), oklch(0.65 0.20 160 / 0.07));
-  border: 1px solid oklch(0.56 0.17 195 / 0.28);
+  background: oklch(0.750 0.160 85 / 0.10);
+  border: 1px solid oklch(0.750 0.160 85 / 0.25);
+  border-radius: 12px;
 }
 .badge-locked {
-  background: oklch(0.94 0.008 220);
-  border: 1px solid oklch(0.88 0.008 220);
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
   filter: grayscale(1);
   opacity: 0.40;
 }
 .streak-badge {
-  background: linear-gradient(135deg, oklch(0.72 0.20 55), oklch(0.65 0.22 35));
+  background: oklch(0.750 0.160 85);
   border-radius: 9999px;
   padding: 0.2rem 0.7rem;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.85rem;
   color: white;
-  box-shadow: 0 2px 8px oklch(0.72 0.20 55 / 0.30);
+  box-shadow: 0 2px 8px oklch(0.750 0.160 85 / 0.30);
 }
 
-/* ─── AI Chat Prose ──────────────────────────────────────────────────────────── */
-.prose-chat { color: oklch(0.25 0.02 240); }
-.prose-chat strong { color: oklch(0.14 0.025 240); font-weight: 700; }
+/* ─── AI Chat Prose ───────────────────────────────────────────────────────── */
+.prose-chat { color: var(--foreground); }
+.prose-chat strong { font-weight: 700; }
 .prose-chat code {
-  background: oklch(0.94 0.008 220);
+  background: var(--muted);
   padding: 0.1em 0.35em;
-  border-radius: 0.3rem;
+  border-radius: 6px;
   font-size: 0.85em;
-  color: oklch(0.44 0.17 195);
+  color: oklch(0.600 0.118 181);
 }
 .prose-chat p { margin: 0.5em 0; line-height: 1.65; }
 .prose-chat ul { margin: 0.5em 0; padding-left: 1.2em; }
 .prose-chat li { margin: 0.25em 0; }
 
-/* ─── Scrollbar ─────────────────────────────────────────────────────────────── */
+/* ─── Scrollbar ───────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: oklch(0.82 0.01 220); border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: oklch(0.56 0.17 195 / 0.55); }
+::-webkit-scrollbar-thumb { background: oklch(0.82 0.01 75); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: oklch(0.600 0.118 181 / 0.55); }
 
-/* ─── Animations ────────────────────────────────────────────────────────────── */
+/* ─── Animations (Beauty Guide: precise durations) ────────────────────────── */
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-10px); }
 }
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 12px oklch(0.56 0.17 195 / 0.22); }
-  50% { box-shadow: 0 0 28px oklch(0.56 0.17 195 / 0.45); }
+  0%, 100% { box-shadow: 0 0 12px oklch(0.600 0.118 181 / 0.18); }
+  50% { box-shadow: 0 0 28px oklch(0.600 0.118 181 / 0.35); }
 }
 @keyframes shimmer {
   0% { background-position: -200% center; }
@@ -490,7 +527,7 @@
 .animate-fade-in-up { animation: fade-in-up 0.5s ease both; }
 .flame-pulse { animation: flame-pulse 1.5s ease-in-out infinite; }
 
-/* ─── Emotional Design Animations ──────────────────────────────────────────── */
+/* ─── Celebration Animations ──────────────────────────────────────────────── */
 @keyframes xp-float {
   0%   { opacity: 1; transform: translateY(0) scale(1); }
   60%  { opacity: 1; transform: translateY(-44px) scale(1.18); }
@@ -499,16 +536,16 @@
 .animate-xp-float { animation: xp-float 1.1s ease-out forwards; }
 
 @keyframes card-got-it {
-  0%   { box-shadow: 0 0 0 0 oklch(0.56 0.17 195 / 0); }
-  40%  { box-shadow: 0 0 0 14px oklch(0.56 0.17 195 / 0.30); transform: scale(1.025); }
-  100% { box-shadow: 0 0 0 0 oklch(0.56 0.17 195 / 0); transform: scale(1); }
+  0%   { box-shadow: 0 0 0 0 oklch(0.600 0.118 181 / 0); }
+  40%  { box-shadow: 0 0 0 14px oklch(0.600 0.118 181 / 0.25); transform: scale(1.02); }
+  100% { box-shadow: 0 0 0 0 oklch(0.600 0.118 181 / 0); transform: scale(1); }
 }
 .animate-got-it { animation: card-got-it 0.5s ease-out forwards; }
 
 @keyframes quiz-correct-glow {
-  0%   { box-shadow: 0 0 0 0 oklch(0.65 0.20 160 / 0); }
-  40%  { box-shadow: 0 0 0 10px oklch(0.65 0.20 160 / 0.32); }
-  100% { box-shadow: 0 0 0 0 oklch(0.65 0.20 160 / 0); }
+  0%   { box-shadow: 0 0 0 0 oklch(0.696 0.140 164 / 0); }
+  40%  { box-shadow: 0 0 0 10px oklch(0.696 0.140 164 / 0.25); }
+  100% { box-shadow: 0 0 0 0 oklch(0.696 0.140 164 / 0); }
 }
 .animate-quiz-correct { animation: quiz-correct-glow 0.55s ease-out forwards; }
 
@@ -533,8 +570,8 @@
 .animate-card-enter-left  { animation: card-enter-left  0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
 @keyframes banner-pulse-glow {
-  0%, 100% { box-shadow: 0 4px 24px oklch(0.56 0.17 195 / 0.20); }
-  50%  { box-shadow: 0 4px 36px oklch(0.56 0.17 195 / 0.42), 0 0 0 4px oklch(0.56 0.17 195 / 0.12); }
+  0%, 100% { box-shadow: 0 4px 24px oklch(0.600 0.118 181 / 0.15); }
+  50%  { box-shadow: 0 4px 36px oklch(0.600 0.118 181 / 0.30); }
 }
 .animate-banner-pulse { animation: banner-pulse-glow 2.8s ease-in-out infinite; }
 
@@ -566,36 +603,44 @@
 }
 .animate-reward-reveal { animation: reward-reveal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
 
-/* ─── Hero Gradient ─────────────────────────────────────────────────────────── */
+/* ─── Hero Gradient (subtle teal radial — not multi-color) ────────────────── */
 .hero-gradient {
   background:
-    radial-gradient(ellipse 70% 50% at 50% -10%, oklch(0.56 0.17 195 / 0.10) 0%, transparent 65%),
-    radial-gradient(ellipse 40% 30% at 90% 90%, oklch(0.60 0.22 250 / 0.07) 0%, transparent 60%);
+    radial-gradient(ellipse 70% 50% at 50% -10%, oklch(0.600 0.118 181 / 0.07) 0%, transparent 65%);
 }
 
-/* ─── Exam Card Gradients ───────────────────────────────────────────────────── */
+/* ─── Exam Card Gradients ─────────────────────────────────────────────────── */
 .exam-card-mcat {
-  background: linear-gradient(135deg, oklch(0.56 0.17 195), oklch(0.50 0.18 210));
+  background: oklch(0.600 0.118 181);
 }
 .exam-card-step2 {
-  background: linear-gradient(135deg, oklch(0.60 0.22 250), oklch(0.52 0.20 265));
+  background: oklch(0.550 0.118 181);
 }
 
-/* ─── Gradient Border ───────────────────────────────────────────────────────── */
+/* ─── Gradient Border ─────────────────────────────────────────────────────── */
 .gradient-border {
   position: relative;
-  border-radius: 1rem;
+  border-radius: 12px;
 }
 .gradient-border::before {
   content: '';
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  background: linear-gradient(135deg, oklch(0.56 0.17 195), oklch(0.60 0.22 250), oklch(0.65 0.20 160));
+  background: linear-gradient(135deg, oklch(0.600 0.118 181), oklch(0.696 0.140 164));
   z-index: -1;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 300ms ease;
 }
 .gradient-border:hover::before { opacity: 1; }
+
+/* ─── Dot Grid Background (Beauty Guide: 1px dots, 5% opacity, 24px apart) ─ */
+.dot-grid-bg {
+  background-image: radial-gradient(circle, oklch(0.600 0.118 181 / 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.dark .dot-grid-bg {
+  background-image: radial-gradient(circle, oklch(0.750 0.130 181 / 0.03) 1px, transparent 1px);
+}
 
 } /* end @layer components */

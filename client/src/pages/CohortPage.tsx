@@ -371,8 +371,8 @@ export default function CohortPage() {
 
                   {/* Mobile stats */}
                   <div className="flex sm:hidden items-center gap-2 text-xs">
-                    <span className="text-orange-500 font-medium">{member.streakDays ?? 0}🔥</span>
-                    <span className="text-yellow-500 font-medium">{(member.xp ?? 0).toLocaleString()}⚡</span>
+                    <span className="flex items-center gap-1 text-orange-500 font-medium"><Flame className="h-3 w-3" />{member.streakDays ?? 0}</span>
+                    <span className="flex items-center gap-1 text-yellow-500 font-medium"><Zap className="h-3 w-3" />{(member.xp ?? 0).toLocaleString()}</span>
                   </div>
                 </div>
               ))}

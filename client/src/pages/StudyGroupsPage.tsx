@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { useState, useRef, useEffect } from "react";
-import { Users, Plus, MessageCircle, Trophy, ArrowLeft, Send, Crown, LogOut, Flame, Zap, Link2, Globe, Lock, Settings, Copy, Check, Pin, PinOff, Timer, TimerOff, Swords, ChevronRight, Share2, BookOpen, X, Target } from "lucide-react";
+import { Users, Plus, MessageCircle, Trophy, ArrowLeft, Send, Crown, LogOut, Flame, Zap, Link2, Globe, Lock, Settings, Copy, Check, Pin, PinOff, Timer, TimerOff, Swords, ChevronRight, Share2, BookOpen, X, Target, Brain, Repeat, Medal, ThumbsUp, Heart } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -281,7 +281,7 @@ export default function StudyGroupsPage() {
     onSuccess: () => {
       refetchChallenge();
       setChallengeTab("active");
-      toast.success("Rematch launched! 🔁");
+      toast.success("Rematch launched!");
     },
     onError: (e) => toast.error(e.message),
   });
@@ -290,7 +290,7 @@ export default function StudyGroupsPage() {
     onSuccess: () => {
       setChallengeOpen(false);
       refetchChallenge();
-      toast.success("Challenge launched! 🏆");
+      toast.success("Challenge launched!");
     },
     onError: (e) => toast.error(e.message),
   });
@@ -299,7 +299,7 @@ export default function StudyGroupsPage() {
       setChallengeSubmitted(true);
       setChallengeResult(data);
       refetchChallenge();
-      toast.success(`Challenge complete! ${data.score}/${data.total} correct 🎉`);
+      toast.success(`Challenge complete! ${data.score}/${data.total} correct`);
     },
     onError: (e) => toast.error(e.message),
   });
@@ -359,7 +359,7 @@ export default function StudyGroupsPage() {
                   <Plus className="w-4 h-4" /> New Group
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-2xl">
+              <DialogContent className="rounded-xl">
                 <DialogHeader>
                   <DialogTitle>Create a Study Group</DialogTitle>
                 </DialogHeader>
@@ -414,14 +414,14 @@ export default function StudyGroupsPage() {
             <button
               onClick={() => setView("list")}
               className={cn("flex-1 py-2 rounded-lg text-sm font-semibold transition-all",
-                view === "list" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
+                view === "list" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
             >
               My Groups
             </button>
             <button
               onClick={() => setView("browse")}
               className={cn("flex-1 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5",
-                view === "browse" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
+                view === "browse" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
             >
               <Globe className="w-3.5 h-3.5" /> Browse
             </button>
@@ -431,10 +431,10 @@ export default function StudyGroupsPage() {
           {view === "list" && (
             loadingGroups ? (
               <div className="space-y-3">
-                {[...Array(3)].map((_, i) => <div key={i} className="h-20 rounded-2xl bg-slate-100 animate-pulse" />)}
+                {[...Array(3)].map((_, i) => <div key={i} className="h-20 rounded-xl bg-slate-100 animate-pulse" />)}
               </div>
             ) : !groups || groups.length === 0 ? (
-              <div className="text-center py-16 px-6 bg-violet-50 border border-violet-200 rounded-2xl">
+              <div className="text-center py-16 px-6 bg-violet-50 border border-violet-200 rounded-xl">
                 <Users className="w-10 h-10 text-violet-400 mx-auto mb-3" />
                 <p className="text-sm font-semibold text-violet-700 mb-1">No groups yet</p>
                 <p className="text-xs text-violet-500 mb-4">Create one or browse public groups.</p>
@@ -442,7 +442,7 @@ export default function StudyGroupsPage() {
                   <Button className="bg-violet-600 hover:bg-violet-700 text-white rounded-xl gap-2" onClick={() => setCreateOpen(true)}>
                     <Plus className="w-4 h-4" /> Create
                   </Button>
-                  <Button variant="outline" className="rounded-xl gap-2 bg-white dark:bg-card" onClick={() => setView("browse")}>
+                  <Button variant="outline" className="rounded-xl gap-2 bg-card" onClick={() => setView("browse")}>
                     <Globe className="w-4 h-4" /> Browse
                   </Button>
                 </div>
@@ -453,7 +453,7 @@ export default function StudyGroupsPage() {
                   <button
                     key={group.id}
                     onClick={() => { setSelectedGroupId(group.id); setView("chat"); }}
-                    className="w-full text-left bg-white dark:bg-card border border-border rounded-2xl p-4 hover:border-violet-300 hover:shadow-sm transition-all group"
+                    className="w-full text-left bg-card border border-border rounded-xl p-4 hover:border-violet-300 hover:shadow-sm transition-all group"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
@@ -466,7 +466,7 @@ export default function StudyGroupsPage() {
                             {group.isPublic ? <Globe className="w-3 h-3 text-teal-500" /> : <Lock className="w-3 h-3 text-slate-400" />}
                           </div>
                           {group.description && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{group.description}</p>}
-                          {(group as any).topicOfWeekId && <p className="text-[10px] text-teal-600 font-medium mt-0.5">📚 Topic of the week set</p>}
+                          {(group as any).topicOfWeekId && <p className="text-[10px] text-teal-600 font-medium mt-0.5 flex items-center gap-0.5"><BookOpen className="w-3 h-3" /> Topic of the week set</p>}
                         </div>
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -484,10 +484,10 @@ export default function StudyGroupsPage() {
           {view === "browse" && (
             loadingPublic ? (
               <div className="space-y-3">
-                {[...Array(4)].map((_, i) => <div key={i} className="h-20 rounded-2xl bg-slate-100 animate-pulse" />)}
+                {[...Array(4)].map((_, i) => <div key={i} className="h-20 rounded-xl bg-slate-100 animate-pulse" />)}
               </div>
             ) : !publicGroups || publicGroups.length === 0 ? (
-              <div className="text-center py-16 px-6 bg-teal-50 border border-teal-200 rounded-2xl">
+              <div className="text-center py-16 px-6 bg-teal-50 border border-teal-200 rounded-xl">
                 <Globe className="w-10 h-10 text-teal-400 mx-auto mb-3" />
                 <p className="text-sm font-semibold text-teal-700 mb-1">No public groups yet</p>
                 <p className="text-xs text-teal-500 mb-4">Create the first public group and let others find you!</p>
@@ -501,7 +501,7 @@ export default function StudyGroupsPage() {
                   const alreadyMember = myGroupIds.has(group.id);
                   const isFull = group.memberCount >= group.maxMembers;
                   return (
-                    <div key={group.id} className="bg-white dark:bg-card border border-border rounded-2xl p-4 flex items-center gap-3">
+                    <div key={group.id} className="bg-card border border-border rounded-xl p-4 flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
                         {group.name.charAt(0).toUpperCase()}
                       </div>
@@ -516,7 +516,7 @@ export default function StudyGroupsPage() {
                         </p>
                       </div>
                       {alreadyMember ? (
-                        <Button size="sm" variant="outline" className="rounded-xl bg-white dark:bg-card text-xs" onClick={() => { setSelectedGroupId(group.id); setView("chat"); }}>
+                        <Button size="sm" variant="outline" className="rounded-xl bg-card text-xs" onClick={() => { setSelectedGroupId(group.id); setView("chat"); }}>
                           Open
                         </Button>
                       ) : (
@@ -563,7 +563,7 @@ export default function StudyGroupsPage() {
             <div className="flex items-center gap-2">
               <p className="text-xs text-muted-foreground">{detail?.members.length ?? "…"}/{selectedGroup?.maxMembers ?? "…"} members</p>
               {detail?.topicOfWeekId && (
-                <p className="text-[10px] text-teal-600 font-medium">📚 {allTopics?.find((t) => t.id === detail.topicOfWeekId)?.name ?? "Topic set"}</p>
+                <p className="text-[10px] text-teal-600 font-medium"><BookOpen className="w-3 h-3 inline mr-1" /> {allTopics?.find((t) => t.id === detail.topicOfWeekId)?.name ?? "Topic set"}</p>
               )}
             </div>
           </div>
@@ -601,21 +601,21 @@ export default function StudyGroupsPage() {
             <button
               onClick={() => setView("chat")}
               className={cn("flex-1 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5",
-                view === "chat" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
+                view === "chat" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
             >
               <MessageCircle className="w-3.5 h-3.5" /> Chat
             </button>
             <button
               onClick={() => setView("leaderboard")}
               className={cn("flex-1 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5",
-                view === "leaderboard" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
+                view === "leaderboard" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
             >
               <Trophy className="w-3.5 h-3.5" /> Leaderboard
             </button>
             <button
               onClick={() => { setView("challenge"); setChallengeSubmitted(false); setChallengeResult(null); setChallengeAnswers([]); }}
               className={cn("flex-1 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5",
-                view === "challenge" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
+                view === "challenge" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground")}
             >
               <Swords className="w-3.5 h-3.5" /> Challenge
               {activeChallenge && !activeChallenge.submitted && (
@@ -636,7 +636,7 @@ export default function StudyGroupsPage() {
             <Timer className="w-4 h-4 flex-shrink-0" />
             <div className="flex-1">
               <p className="text-xs font-semibold">
-                {pomodoroFinished ? "⏰ Session complete!" : `Study session · ${activeSession?.durationMinutes}min`}
+                {pomodoroFinished ? <><Timer className="w-4 h-4 inline mr-1.5" /> Session complete!</> : `Study session · ${activeSession?.durationMinutes}min`}
               </p>
               {!pomodoroFinished && (
                 <p className="text-xl font-mono font-bold tracking-widest">{pomodoroDisplay}</p>
@@ -681,10 +681,10 @@ export default function StudyGroupsPage() {
                     onClick={() => toggleReaction.mutate({ groupId: selectedGroupId!, emoji })}
                     className={cn(
                       "flex items-center gap-1 px-2 py-0.5 rounded-full text-xs border transition-all",
-                      count > 0 ? "bg-amber-100 border-amber-300 text-amber-800" : "bg-white border-amber-200 text-amber-500 hover:bg-amber-50"
+                      count > 0 ? "bg-amber-100 border-amber-300 text-amber-800" : "bg-card border-amber-200 text-amber-500 hover:bg-amber-50"
                     )}
                   >
-                    <span>{emoji}</span>
+                    {emoji === '🧠' ? <Brain className="w-4 h-4" /> : <span>{emoji}</span>}
                     {count > 0 && <span className="font-semibold">{count}</span>}
                   </button>
                 );
@@ -712,7 +712,7 @@ export default function StudyGroupsPage() {
                     const cardCount = parseInt(cardCountStr ?? "0");
                     return (
                       <div key={msg.id} className="flex justify-center">
-                        <div className="bg-teal-50 border border-teal-200 rounded-2xl p-3 max-w-[85%] w-full">
+                        <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 max-w-[85%] w-full">
                           <div className="flex items-center gap-2 mb-2">
                             <div className="w-8 h-8 rounded-xl bg-teal-100 flex items-center justify-center flex-shrink-0">
                               <BookOpen className="w-4 h-4 text-teal-600" />
@@ -742,7 +742,7 @@ export default function StudyGroupsPage() {
                         <p className={cn("text-[10px] text-muted-foreground mb-0.5", isMe && "text-right")}>
                           {msg.username ? `@${msg.username}` : msg.name}
                         </p>
-                        <div className={cn("px-3 py-2 rounded-2xl text-sm",
+                        <div className={cn("px-3 py-2 rounded-xl text-sm",
                           isMe ? "bg-teal-500 text-white rounded-tr-sm" : "bg-slate-100 text-foreground rounded-tl-sm")}>
                           {msg.content}
                         </div>
@@ -770,7 +770,7 @@ export default function StudyGroupsPage() {
                   placeholder="Search topics…"
                   value={shareDeckSearch}
                   onChange={(e) => setShareDeckSearch(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg border border-teal-200 bg-white dark:bg-card text-xs focus:outline-none focus:ring-1 focus:ring-teal-400 mb-2"
+                  className="w-full px-3 py-1.5 rounded-lg border border-teal-200 bg-card text-xs focus:outline-none focus:ring-1 focus:ring-teal-400 mb-2"
                 />
                 <div className="max-h-36 overflow-y-auto space-y-1">
                   {(allTopicsForShare ?? []).filter((t) => t.name.toLowerCase().includes(shareDeckSearch.toLowerCase())).slice(0, 8).map((t) => (
@@ -804,7 +804,7 @@ export default function StudyGroupsPage() {
                 onChange={(e) => setMessageInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Message…"
-                className="flex-1 px-4 py-2.5 rounded-xl border border-border bg-white dark:bg-card text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition-all"
+                className="flex-1 px-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition-all"
                 maxLength={1000}
               />
               <button
@@ -823,8 +823,8 @@ export default function StudyGroupsPage() {
           <div className="flex-1 overflow-y-auto space-y-2">
             {/* Leaderboard sub-tabs */}
             <div className="flex gap-1 bg-slate-100 rounded-xl p-1 mb-2">
-              <button onClick={() => setLbTab("xp")} className={cn("flex-1 text-xs font-semibold py-1.5 rounded-lg transition-all", lbTab === "xp" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}>XP Rankings</button>
-              <button onClick={() => setLbTab("challenges")} className={cn("flex-1 text-xs font-semibold py-1.5 rounded-lg transition-all", lbTab === "challenges" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}>Study Challenges</button>
+              <button onClick={() => setLbTab("xp")} className={cn("flex-1 text-xs font-semibold py-1.5 rounded-lg transition-all", lbTab === "xp" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground")}>XP Rankings</button>
+              <button onClick={() => setLbTab("challenges")} className={cn("flex-1 text-xs font-semibold py-1.5 rounded-lg transition-all", lbTab === "challenges" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground")}>Study Challenges</button>
             </div>
             {/* Study Challenges tab */}
             {lbTab === "challenges" && (
@@ -835,7 +835,7 @@ export default function StudyGroupsPage() {
                   </Button>
                 )}
                 {newChallengeOpen && (
-                  <div className="bg-white dark:bg-card border border-border rounded-2xl p-4 space-y-3">
+                  <div className="bg-card border border-border rounded-xl p-4 space-y-3">
                     <p className="text-sm font-bold">Create Study Challenge</p>
                     <Input placeholder="Title (e.g. 20 Cards Today!)" value={newChallengeTitle} onChange={e => setNewChallengeTitle(e.target.value)} className="rounded-xl text-xs" />
                     <Input placeholder="Description (optional)" value={newChallengeDesc} onChange={e => setNewChallengeDesc(e.target.value)} className="rounded-xl text-xs" />
@@ -890,12 +890,12 @@ export default function StudyGroupsPage() {
                   />
                 </div>
                 <p className="text-[10px] text-amber-600 mt-1">
-                  {groupXP.next ? `${groupXP.totalXp.toLocaleString()} / ${groupXP.next.toLocaleString()} XP to next milestone` : "All milestones reached! 🏆"}
+                  {groupXP.next ? `${groupXP.totalXp.toLocaleString()} / ${groupXP.next.toLocaleString()} XP to next milestone` : "All milestones reached!"}
                 </p>
                 {groupXP.reached.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-1.5">
                     {groupXP.reached.map((m) => (
-                      <span key={m} className="text-[10px] bg-amber-200 text-amber-800 px-2 py-0.5 rounded-full font-semibold">🏅 {m.toLocaleString()} XP</span>
+                      <span key={m} className="text-[10px] bg-amber-200 text-amber-800 px-2 py-0.5 rounded-full font-semibold flex items-center gap-0.5"><Medal className="w-3 h-3" /> {m.toLocaleString()} XP</span>
                     ))}
                   </div>
                 )}
@@ -915,8 +915,8 @@ export default function StudyGroupsPage() {
             ) : (
               detail.members.map((member, idx) => (
                 <div key={member.userId}
-                  className={cn("flex items-center gap-3 p-3 rounded-2xl border transition-all",
-                    idx === 0 ? "bg-amber-50 border-amber-200" : idx === 1 ? "bg-slate-50 border-slate-200" : idx === 2 ? "bg-orange-50 border-orange-200" : "bg-white border-border"
+                  className={cn("flex items-center gap-3 p-3 rounded-xl border transition-all",
+                    idx === 0 ? "bg-amber-50 border-amber-200" : idx === 1 ? "bg-slate-50 border-slate-200" : idx === 2 ? "bg-orange-50 border-orange-200" : "bg-card border-border"
                   )}>
                   <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold",
                     idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-400 text-white" : "bg-slate-100 text-muted-foreground")}>
@@ -954,8 +954,8 @@ export default function StudyGroupsPage() {
           <>
           {/* Challenge sub-tabs */}
           <div className="flex gap-1 bg-slate-100 rounded-xl p-1 mb-3">
-            <button onClick={() => setChallengeTab("active")} className={cn("flex-1 text-xs font-semibold py-1.5 rounded-lg transition-all", challengeTab === "active" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}>Active</button>
-            <button onClick={() => setChallengeTab("history")} className={cn("flex-1 text-xs font-semibold py-1.5 rounded-lg transition-all", challengeTab === "history" ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground")}>History</button>
+            <button onClick={() => setChallengeTab("active")} className={cn("flex-1 text-xs font-semibold py-1.5 rounded-lg transition-all", challengeTab === "active" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground")}>Active</button>
+            <button onClick={() => setChallengeTab("history")} className={cn("flex-1 text-xs font-semibold py-1.5 rounded-lg transition-all", challengeTab === "history" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground")}>History</button>
           </div>
 
           {/* History tab */}
@@ -967,7 +967,7 @@ export default function StudyGroupsPage() {
                   <p className="text-sm text-muted-foreground">No past challenges yet</p>
                 </div>
               ) : challengeHistory.map((ch) => (
-                <div key={ch.id} className="bg-white dark:bg-card border border-border rounded-2xl p-4 space-y-2">
+                <div key={ch.id} className="bg-card border border-border rounded-xl p-4 space-y-2">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-bold text-foreground">{ch.topicName}</p>
@@ -975,7 +975,7 @@ export default function StudyGroupsPage() {
                     </div>
                     {ch.topScorer && (
                       <div className="text-right">
-                        <p className="text-xs text-amber-600 font-semibold">🏆 {ch.topScorer.name}</p>
+                        <p className="text-xs text-amber-600 font-semibold flex items-center gap-0.5"><Trophy className="w-3 h-3" /> {ch.topScorer.name}</p>
                         <p className="text-xs text-muted-foreground">{ch.topScorer.score} pts</p>
                       </div>
                     )}
@@ -1001,7 +1001,7 @@ export default function StudyGroupsPage() {
             {/* No active challenge */}
             {!activeChallenge && (
               <div className="flex flex-col items-center justify-center py-12 gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-400 to-orange-500 flex items-center justify-center">
+                <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-rose-400 to-orange-500 flex items-center justify-center">
                   <Swords className="w-8 h-8 text-white" />
                 </div>
                 <div className="text-center">
@@ -1015,7 +1015,7 @@ export default function StudyGroupsPage() {
                         <Swords className="w-4 h-4" /> Launch Challenge
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="rounded-2xl max-w-sm">
+                    <DialogContent className="rounded-xl max-w-sm">
                       <DialogHeader><DialogTitle>Launch Group Challenge</DialogTitle></DialogHeader>
                       <div className="space-y-4 pt-2">
                         <div className="space-y-1.5">
@@ -1067,7 +1067,7 @@ export default function StudyGroupsPage() {
                 {challengeQuestions.map((q, qi) => {
                   const opts = [q.optionA, q.optionB, q.optionC, q.optionD];
                   return (
-                    <div key={q.id} className="bg-white dark:bg-card border border-border rounded-2xl p-4 space-y-3">
+                    <div key={q.id} className="bg-card border border-border rounded-xl p-4 space-y-3">
                       <p className="text-sm font-semibold text-foreground">{qi + 1}. {q.question}</p>
                       <div className="space-y-2">
                         {opts.map((opt, oi) => (
@@ -1082,7 +1082,7 @@ export default function StudyGroupsPage() {
                               "w-full text-left px-4 py-2.5 rounded-xl border text-sm transition-all",
                               challengeAnswers[qi] === oi
                                 ? "bg-rose-50 border-rose-400 text-rose-700 font-semibold"
-                                : "bg-white border-border hover:bg-slate-50"
+                                : "bg-card border-border hover:bg-slate-50"
                             )}
                           >
                             {opt}
@@ -1106,7 +1106,7 @@ export default function StudyGroupsPage() {
             {(challengeSubmitted || activeChallenge?.submitted) && (
               <div className="space-y-4">
                 {challengeResult && (
-                  <div className="bg-gradient-to-br from-rose-50 to-orange-50 border border-rose-200 rounded-2xl p-5 text-center">
+                  <div className="bg-gradient-to-br from-rose-50 to-orange-50 border border-rose-200 rounded-xl p-5 text-center">
                     <p className="text-3xl font-black text-rose-600">{challengeResult.score}/{challengeResult.total}</p>
                     <p className="text-sm text-rose-700 mt-1">+{challengeResult.xpEarned} XP earned</p>
                     {challengeResult.newGroupTotal != null && (
@@ -1117,8 +1117,8 @@ export default function StudyGroupsPage() {
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Leaderboard</p>
                 {(challengeResults ?? []).map((r, idx) => (
                   <div key={r.userId} className={cn(
-                    "flex items-center gap-3 p-3 rounded-2xl border",
-                    idx === 0 ? "bg-amber-50 border-amber-200" : "bg-white border-border"
+                    "flex items-center gap-3 p-3 rounded-xl border",
+                    idx === 0 ? "bg-amber-50 border-amber-200" : "bg-card border-border"
                   )}>
                     <div className={cn("w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold",
                       idx === 0 ? "bg-amber-400 text-white" : "bg-slate-100 text-muted-foreground")}>{idx + 1}</div>
@@ -1143,7 +1143,7 @@ export default function StudyGroupsPage() {
         {/* Settings View (owner only) */}
         {view === "settings" && isOwner && (
           <div className="flex-1 overflow-y-auto space-y-5 pb-4">
-            <div className="bg-white dark:bg-card border border-border rounded-2xl p-5 space-y-4">
+            <div className="bg-card border border-border rounded-xl p-5 space-y-4">
               <h3 className="font-semibold text-sm text-foreground">Group Settings</h3>
 
               {/* Invite link */}
@@ -1171,10 +1171,10 @@ export default function StudyGroupsPage() {
                   <div className="space-y-2">
                     <p className="text-xs text-amber-800 leading-relaxed">{detail.pinnedMessage}</p>
                     <div className="flex gap-2">
-                      <Button size="sm" variant="outline" className="text-xs rounded-xl bg-white dark:bg-card" onClick={() => setPinEditing(true)}>
+                      <Button size="sm" variant="outline" className="text-xs rounded-xl bg-card" onClick={() => setPinEditing(true)}>
                         Edit
                       </Button>
-                      <Button size="sm" variant="outline" className="text-xs rounded-xl bg-white dark:bg-card text-red-500 border-red-200" onClick={() => unpinAnnouncement.mutate({ groupId: selectedGroupId! })} disabled={unpinAnnouncement.isPending}>
+                      <Button size="sm" variant="outline" className="text-xs rounded-xl bg-card text-red-500 border-red-200" onClick={() => unpinAnnouncement.mutate({ groupId: selectedGroupId! })} disabled={unpinAnnouncement.isPending}>
                         Remove
                       </Button>
                     </div>
@@ -1187,7 +1187,7 @@ export default function StudyGroupsPage() {
                       placeholder="Write an announcement for the group…"
                       maxLength={500}
                       rows={3}
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-amber-300 bg-white dark:bg-card resize-none focus:outline-none focus:ring-2 focus:ring-amber-400"
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-amber-300 bg-card resize-none focus:outline-none focus:ring-2 focus:ring-amber-400"
                     />
                     <div className="flex gap-2">
                       <Button
@@ -1199,7 +1199,7 @@ export default function StudyGroupsPage() {
                         <Pin className="w-3 h-3" /> Pin
                       </Button>
                       {pinEditing && (
-                        <Button size="sm" variant="outline" className="text-xs rounded-xl bg-white dark:bg-card" onClick={() => setPinEditing(false)}>Cancel</Button>
+                        <Button size="sm" variant="outline" className="text-xs rounded-xl bg-card" onClick={() => setPinEditing(false)}>Cancel</Button>
                       )}
                     </div>
                   </div>
@@ -1219,7 +1219,7 @@ export default function StudyGroupsPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="text-xs rounded-xl bg-white dark:bg-card text-red-500 border-red-200 gap-1.5"
+                      className="text-xs rounded-xl bg-card text-red-500 border-red-200 gap-1.5"
                       onClick={() => endSession.mutate({ groupId: selectedGroupId! })}
                       disabled={endSession.isPending}
                     >
@@ -1254,7 +1254,7 @@ export default function StudyGroupsPage() {
               {/* Topic of the Week (optional) */}
               <div className="p-3 bg-teal-50 border border-teal-200 rounded-xl space-y-2">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-base">📚</span>
+                  <BookOpen className="w-4 h-4 text-teal-600" />
                   <p className="text-xs font-semibold text-teal-700">Topic of the Week <span className="font-normal text-teal-500">(optional)</span></p>
                 </div>
                 {detail?.topicOfWeekId ? (
@@ -1266,7 +1266,7 @@ export default function StudyGroupsPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="text-xs rounded-xl bg-white dark:bg-card text-red-500 border-red-200"
+                        className="text-xs rounded-xl bg-card text-red-500 border-red-200"
                         onClick={() => setTopicOfWeek.mutate({ groupId: selectedGroupId!, topicId: null })}
                         disabled={setTopicOfWeek.isPending}
                       >
@@ -1284,7 +1284,7 @@ export default function StudyGroupsPage() {
                   className="rounded-xl text-xs h-8"
                 />
                 {topicSearch.trim().length > 1 && (
-                  <div className="max-h-36 overflow-y-auto space-y-1 border border-teal-200 rounded-xl bg-white dark:bg-card p-1">
+                  <div className="max-h-36 overflow-y-auto space-y-1 border border-teal-200 rounded-xl bg-card p-1">
                     {(allTopics ?? []).filter((t) => t.name.toLowerCase().includes(topicSearch.toLowerCase())).slice(0, 8).map((t) => (
                       <button
                         key={t.id}
@@ -1370,7 +1370,7 @@ function ChallengeQuestCard({ ch, groupId }: { ch: GroupStudyChallengeRow; group
 
   return (
     <div className={cn(
-      "bg-white border-2 rounded-2xl p-4 space-y-3",
+      "bg-card border-2 rounded-xl p-4 space-y-3",
       completed ? "border-green-300 bg-green-50" :
       expired ? "border-slate-200 opacity-60" :
       "border-violet-200"

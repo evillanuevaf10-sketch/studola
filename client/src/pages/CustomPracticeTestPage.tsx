@@ -230,7 +230,7 @@ export default function CustomPracticeTestPage() {
                     timed ? "bg-violet-600" : "bg-slate-200"
                   )}
                 >
-                  <span className={cn("inline-block h-4 w-4 transform rounded-full bg-white transition-transform shadow", timed ? "translate-x-6" : "translate-x-1")} />
+                  <span className={cn("inline-block h-4 w-4 transform rounded-full bg-card transition-transform shadow", timed ? "translate-x-6" : "translate-x-1")} />
                 </button>
               </div>
 

@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, FileText, CheckCircle, Lock, ChevronRight } from "lucide-react";
+import { ArrowLeft, FileText, CheckCircle, Lock, ChevronRight, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -138,7 +138,7 @@ export default function PassagesListPage() {
                               </Badge>
                               {communityLabel && (
                                 <Badge variant="outline" className="text-xs bg-slate-100 text-slate-500 border-slate-200">
-                                  👥 {communityLabel}
+                                  <Users className="w-3 h-3 inline mr-0.5" /> {communityLabel}
                                 </Badge>
                               )}
                               {isCompleted && (

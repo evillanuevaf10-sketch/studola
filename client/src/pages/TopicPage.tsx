@@ -203,7 +203,7 @@ export default function TopicPage() {
                       <div
                         className="h-full rounded-full bg-amber-500 transition-all duration-500"
                         style={{ width: `${passageCount > 0 ? (completedPassages / passageCount) * 100 : 0}%` }}
-                      />
+                      ></div>
                     </div>
                   </div>
                 )}

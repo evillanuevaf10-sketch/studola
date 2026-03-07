@@ -29,6 +29,8 @@ import {
   Trophy,
   BookOpen,
   GitCompare,
+  FileText,
+  AlertTriangle,
 } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
@@ -192,9 +194,9 @@ export default function PracticeExamsPage() {
 
         {/* First-attempt encouragement banner for new users */}
         {user && completedCount === 0 && inProgressCount === 0 && (
-          <div className="mb-8 rounded-2xl border border-teal-500/30 bg-gradient-to-br from-teal-950/40 to-cyan-950/30 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-            <div className="w-14 h-14 rounded-2xl bg-teal-500/20 flex items-center justify-center flex-shrink-0 text-3xl">
-              📝
+          <div className="mb-8 rounded-xl border border-teal-500/30 bg-gradient-to-br from-teal-950/40 to-cyan-950/30 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+            <div className="w-14 h-14 rounded-xl bg-teal-500/20 flex items-center justify-center flex-shrink-0">
+              <FileText className="w-7 h-7 text-teal-400" />
             </div>
             <div className="flex-1 min-w-0">
               <h2 className="text-base font-bold text-foreground mb-1">No attempts yet — start with Exam 1</h2>
@@ -382,7 +384,7 @@ export default function PracticeExamsPage() {
                         className="w-full text-xs border-red-500/30 text-red-400 hover:bg-red-500/10 hover:border-red-500/50"
                         onClick={() => navigate(`/test-day/${exam.examId}`)}
                       >
-                        ⚠ Test Day Mode
+                        <AlertTriangle className="w-3 h-3 inline mr-1" /> Test Day Mode
                       </Button>
                     </div>
                   )}

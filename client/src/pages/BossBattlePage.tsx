@@ -3,19 +3,19 @@ import { trpc } from "@/lib/trpc";
 import { useParams, useLocation } from "wouter";
 import { useState, useEffect, useRef } from "react";
 import { playQuizCorrect, playQuizWrong } from "@/lib/sounds";
-import { Swords, ChevronLeft, Trophy, AlertTriangle } from "lucide-react";
+import { Swords, ChevronLeft, Trophy, AlertTriangle, Brain, FlaskConical, HeartPulse, Pill, Bug, Bone, Skull } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
-const BOSS_NAMES: Record<string, { name: string; emoji: string; description: string }> = {
-  default: { name: "The Final Examiner", emoji: "🧙", description: "Master of all topics in this subject" },
-  biochemistry: { name: "The Enzyme Lord", emoji: "⚗️", description: "Commands all metabolic pathways" },
-  cardiology: { name: "The Heart Crusher", emoji: "❤️‍🔥", description: "Rules the cardiovascular realm" },
-  pharmacology: { name: "The Drug Overlord", emoji: "💊", description: "Controls all receptor interactions" },
-  pathology: { name: "The Disease Weaver", emoji: "🦠", description: "Weaves complex disease mechanisms" },
-  anatomy: { name: "The Anatomist", emoji: "🦴", description: "Guardian of all structural knowledge" },
+const BOSS_NAMES: Record<string, { name: string; emoji: React.ReactNode; description: string }> = {
+  default: { name: "The Final Examiner", emoji: <Brain className="w-16 h-16 mx-auto" />, description: "Master of all topics in this subject" },
+  biochemistry: { name: "The Enzyme Lord", emoji: <FlaskConical className="w-16 h-16 mx-auto" />, description: "Commands all metabolic pathways" },
+  cardiology: { name: "The Heart Crusher", emoji: <HeartPulse className="w-16 h-16 mx-auto" />, description: "Rules the cardiovascular realm" },
+  pharmacology: { name: "The Drug Overlord", emoji: <Pill className="w-16 h-16 mx-auto" />, description: "Controls all receptor interactions" },
+  pathology: { name: "The Disease Weaver", emoji: <Bug className="w-16 h-16 mx-auto" />, description: "Weaves complex disease mechanisms" },
+  anatomy: { name: "The Anatomist", emoji: <Bone className="w-16 h-16 mx-auto" />, description: "Guardian of all structural knowledge" },
 };
 
 function getBoss(subjectName?: string) {
@@ -151,7 +151,7 @@ export default function BossBattlePage() {
         {/* Intro Phase */}
         {phase === "intro" && (
           <div className="text-center">
-            <div className="bg-gradient-to-br from-red-900 to-slate-900 rounded-3xl p-10 mb-6 shadow-2xl">
+            <div className="bg-gradient-to-br from-red-900 to-slate-900 rounded-xl p-10 mb-6 shadow-2xl">
               <div className="text-7xl mb-4 animate-bounce">{boss.emoji}</div>
               <h1 className="text-3xl font-display font-bold text-white mb-2">Boss Battle</h1>
               <h2 className="text-xl text-red-300 font-semibold mb-1">{boss.name}</h2>
@@ -173,7 +173,7 @@ export default function BossBattlePage() {
             </div>
 
             {battleStatus?.passed && (
-              <div className="bg-teal-50 border border-teal-200 rounded-2xl p-4 mb-6 flex items-center gap-3">
+              <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-6 flex items-center gap-3">
                 <Trophy className="w-6 h-6 text-teal-500 flex-shrink-0" />
                 <div>
                   <p className="font-bold text-teal-800">Already Defeated!</p>
@@ -183,7 +183,7 @@ export default function BossBattlePage() {
             )}
 
             {questions && questions.length < 5 && (
-              <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-6 flex items-center gap-3">
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex items-center gap-3">
                 <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0" />
                 <p className="text-sm text-amber-700">Not enough questions yet. Complete more topics to unlock the full Boss Battle!</p>
               </div>
@@ -192,7 +192,7 @@ export default function BossBattlePage() {
             <Button
               onClick={() => setPhase("battle")}
               disabled={!questions || questions.length < 5}
-              className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 text-lg rounded-2xl shadow-lg"
+              className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 text-lg rounded-xl shadow-lg"
             >
               <Swords className="w-5 h-5 mr-2" />
               {battleStatus?.attempted && !battleStatus?.passed ? "Retry Battle" : "Begin Battle"}
@@ -204,7 +204,7 @@ export default function BossBattlePage() {
         {phase === "battle" && question && (
           <div>
             {/* HP Bars */}
-            <div className="bg-white border border-border rounded-2xl p-4 mb-4 shadow-sm">
+            <div className="bg-card border border-border rounded-xl p-4 mb-4 shadow-sm">
               <div className="flex items-center gap-4">
                 <div className="flex-1">
                   <div className="flex items-center justify-between mb-1">
@@ -222,7 +222,7 @@ export default function BossBattlePage() {
                     />
                   </div>
                 </div>
-                <div className="text-xl font-bold text-muted-foreground">⚔️</div>
+                <div className="text-xl font-bold text-muted-foreground"><Swords className="w-5 h-5 inline" /></div>
                 <div className="flex-1">
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-bold text-red-600">{boss.name}</span>
@@ -264,7 +264,7 @@ export default function BossBattlePage() {
               </div>
             </div>
 
-            <div className="bg-white border border-border rounded-2xl p-5 mb-4 shadow-sm">
+            <div className="bg-card border border-border rounded-xl p-5 mb-4 shadow-sm">
               <p className="text-sm font-semibold text-foreground leading-relaxed">{question.question}</p>
             </div>
 
@@ -299,7 +299,7 @@ export default function BossBattlePage() {
                 disabled={submitBattle.isPending}
                 className="w-full bg-red-600 hover:bg-red-700"
               >
-                {submitBattle.isPending ? "Submitting..." : currentQ + 1 >= totalQ ? "⚔️ Deliver Final Blow" : "Next Attack →"}
+                {submitBattle.isPending ? "Submitting..." : currentQ + 1 >= totalQ ? <><Swords className="w-4 h-4 mr-2 inline" /> Deliver Final Blow</> : "Next Attack →"}
               </Button>
             )}
           </div>
@@ -309,10 +309,10 @@ export default function BossBattlePage() {
         {phase === "result" && result && (
           <div className="text-center">
             <div className={cn(
-              "rounded-3xl p-10 mb-6 shadow-2xl",
+              "rounded-xl p-10 mb-6 shadow-2xl",
               result.passed ? "bg-gradient-to-br from-teal-800 to-emerald-900" : "bg-gradient-to-br from-slate-800 to-slate-900"
             )}>
-              <div className="text-6xl mb-4">{result.passed ? "🏆" : "💀"}</div>
+              <div className="text-6xl mb-4">{result.passed ? <Trophy className="w-16 h-16 mx-auto" /> : <Skull className="w-16 h-16 mx-auto" />}</div>
               <h2 className="text-2xl font-bold text-white mb-2">{result.passed ? "Boss Defeated!" : "Defeated..."}</h2>
               <p className="text-slate-300 mb-6">
                 {result.passed
