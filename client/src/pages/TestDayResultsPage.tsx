@@ -69,7 +69,7 @@ export default function TestDayResultsPage() {
               <p className="text-slate-400 text-sm mb-1">Composite Score</p>
               <p className="text-6xl font-black text-white">{scoreReport.composite ?? "—"}</p>
               <p className="text-slate-500 text-sm mt-1">out of 528</p>
-              <div className="grid grid-cols-4 gap-3 mt-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
                 {scoreReport.sections?.map((s: any) => (
                   <div key={s.section} className="text-center">
                     <p className="text-xs text-slate-500 uppercase">{s.section}</p>

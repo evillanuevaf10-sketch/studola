@@ -156,7 +156,7 @@ export default function BossBattlePage() {
               <h1 className="text-3xl font-display font-bold text-white mb-2">Boss Battle</h1>
               <h2 className="text-xl text-red-300 font-semibold mb-1">{boss.name}</h2>
               <p className="text-slate-400 text-sm mb-6">{boss.description}</p>
-              <div className="grid grid-cols-3 gap-3 text-center">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center">
                 <div className="bg-white/10 rounded-xl p-3">
                   <div className="text-white font-bold text-lg">{totalQ}</div>
                   <div className="text-slate-400 text-xs">Questions</div>
