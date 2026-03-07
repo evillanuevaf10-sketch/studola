@@ -50,6 +50,8 @@ import AIStudyHubPage from "./pages/AIStudyHubPage";
 import InterleavedStudyPage from "./pages/InterleavedStudyPage";
 import MasteryHeatmapPage from "./pages/MasteryHeatmapPage";
 import CohortPage from "./pages/CohortPage";
+import CustomPracticeTestPage from "./pages/CustomPracticeTestPage";
+import LiveArenaPage from "./pages/LiveArenaPage";
 import DueCardNotifier from "./components/DueCardNotifier";
 import OnboardingWizard from "./components/OnboardingWizard";
 import { useAuth } from "./_core/hooks/useAuth";
@@ -131,6 +133,8 @@ function Router() {
       <Route path="/feed" component={FeedPage} />
       <Route path="/spin" component={SpinWheelPage} />
       <Route path="/community-questions" component={CommunityQuestionsPage} />
+      <Route path="/practice-test" component={CustomPracticeTestPage} />
+      <Route path="/arena" component={LiveArenaPage} />
       <Route path="/wrapped" component={WrappedPage} />
       <Route path="/review" component={SRSReviewPage} />
       <Route path="/deck/:token" component={SharedDeckPage} />

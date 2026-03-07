@@ -49,9 +49,11 @@ const MORE_ITEMS: MoreItem[] = [
   { href: "/study-rooms",         icon: Users,         label: "Study Rooms",       group: "Study" },
   // Feynman Mode moved to primary nav
   { href: "/feed",                icon: Rss,           label: "Feed",              group: "Community" },
+  { href: "/arena",               icon: Zap,           label: "Live Arena",        group: "Community" },
   { href: "/battles",             icon: Swords,        label: "Battles",           group: "Community" },
   { href: "/groups",              icon: Users,         label: "Groups",            group: "Community" },
   { href: "/community-questions", icon: HelpCircle,    label: "Community Q&A",     group: "Community" },
+  { href: "/practice-test",       icon: ClipboardList, label: "Custom Practice Test", group: "Study" },
   { href: "/cohort",              icon: Building2,     label: "Cohort / School",   group: "Community" },
   { href: "/score-predictor",     icon: TrendingUp,    label: "Score Predictor",   group: "Progress" },
   { href: "/calendar",            icon: CalendarDays,  label: "Study Calendar",    group: "Progress" },

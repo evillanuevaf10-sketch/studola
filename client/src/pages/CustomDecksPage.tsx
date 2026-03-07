@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, RotateCcw, Check, Brain, Clock, Zap, Star, PlayCircle, TrendingUp } from "lucide-react";
+import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, RotateCcw, Check, Brain, Clock, Zap, Star, Share2, Download, Globe, Lock, Users, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLocation } from "wouter";
@@ -255,30 +255,32 @@ function BrowseStudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () =>
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.code === "Space") { e.preventDefault(); setFlipped((f) => !f); }
+      if (flipped) {
+        if (e.key === "1") handleAnswer(false);
+        if (e.key === "2") handleAnswer(true);
+      }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, []);
+  }, [flipped, idx]);
 
   const handleAnswer = (correct: boolean) => {
     if (correct) setKnown((s) => { const n = new Set(s); n.add(card.id); return n; });
     setFlipped(false);
     setTimeout(() => {
       if (idx + 1 >= cards.length) setDone(true);
-      else setIdx(idx + 1);
-    }, 200);
+      else setIdx((i) => i + 1);
+    }, 150);
   };
 
   if (done) {
     return (
       <div className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center gap-6 p-6">
         <div className="w-20 h-20 rounded-full bg-teal-100 flex items-center justify-center">
-          <Check className="w-10 h-10 text-teal-600" />
+          <Star className="w-10 h-10 text-teal-600" />
         </div>
         <h2 className="text-2xl font-bold">Deck Complete!</h2>
-        <p className="text-muted-foreground text-center">
-          You got <span className="font-semibold text-teal-600">{known.size}</span> out of <span className="font-semibold">{cards.length}</span> cards correct.
-        </p>
+        <p className="text-muted-foreground">{known.size} / {cards.length} marked as known</p>
         <div className="flex gap-3">
           <Button variant="outline" onClick={() => { setIdx(0); setFlipped(false); setKnown(new Set()); setDone(false); }}>
             <RotateCcw className="w-4 h-4 mr-2" />Restart
@@ -294,36 +296,42 @@ function BrowseStudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () =>
       <div className="flex items-center justify-between px-4 py-3 border-b">
         <Button variant="ghost" size="sm" onClick={onClose}><ArrowLeft className="w-4 h-4 mr-1" />Exit</Button>
         <span className="text-sm font-medium text-muted-foreground">{idx + 1} / {cards.length}</span>
-        <Badge variant="outline">{known.size} known</Badge>
+        <Badge variant="secondary" className="text-xs">Browse</Badge>
+      </div>
+      <div className="h-1 bg-muted">
+        <div className="h-full bg-blue-500 transition-all duration-300" style={{ width: `${(idx / cards.length) * 100}%` }} />
       </div>
       <div className="flex-1 flex flex-col items-center justify-center p-6 gap-6">
         <div
-          className="w-full max-w-lg min-h-[220px] rounded-2xl border-2 border-border bg-card shadow-lg flex flex-col items-center justify-center p-8 cursor-pointer select-none transition-all hover:border-teal-300"
+          className={cn(
+            "w-full max-w-lg min-h-[240px] rounded-2xl border-2 bg-card shadow-lg flex flex-col items-center justify-center p-8 cursor-pointer select-none transition-all",
+            flipped ? "border-blue-400" : "border-border hover:border-blue-300"
+          )}
           onClick={() => setFlipped(!flipped)}
         >
           {!flipped ? (
             <>
-              <span className="text-xs font-semibold text-teal-600 mb-4 uppercase tracking-wide">Question</span>
+              <span className="text-xs font-semibold text-blue-600 mb-4 uppercase tracking-wide">Question</span>
               {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-3" />}
               <p className="text-lg font-semibold text-center">{card.front}</p>
               <p className="text-xs text-muted-foreground mt-6">Space or tap to reveal</p>
             </>
           ) : (
             <>
-              <span className="text-xs font-semibold text-teal-600 mb-4 uppercase tracking-wide">Answer</span>
+              <span className="text-xs font-semibold text-blue-600 mb-4 uppercase tracking-wide">Answer</span>
               {card.backImageUrl && <img src={card.backImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-3" />}
               <p className="text-base text-center">{card.back}</p>
             </>
           )}
         </div>
         {flipped && (
-          <div className="flex gap-4 w-full max-w-lg">
-            <button onClick={() => handleAnswer(false)} className="flex-1 py-3 rounded-2xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 font-bold transition-all active:scale-95">
-              Struggled
-            </button>
-            <button onClick={() => handleAnswer(true)} className="flex-1 py-3 rounded-2xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 font-bold transition-all active:scale-95">
-              Got It
-            </button>
+          <div className="flex gap-3 w-full max-w-lg">
+            <Button variant="outline" className="flex-1 border-red-300 text-red-700 hover:bg-red-50" onClick={() => handleAnswer(false)}>
+              <X className="w-4 h-4 mr-2" />Still Learning [1]
+            </Button>
+            <Button className="flex-1 bg-teal-600 hover:bg-teal-700 text-white" onClick={() => handleAnswer(true)}>
+              <Check className="w-4 h-4 mr-2" />Got It [2]
+            </Button>
           </div>
         )}
       </div>
@@ -331,18 +339,110 @@ function BrowseStudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () =>
   );
 }
 
+// ─── Share Modal ──────────────────────────────────────────────────────────────
+function ShareModal({ deckId, deckTitle, onClose }: { deckId: number; deckTitle: string; onClose: () => void }) {
+  const [isPublic, setIsPublic] = useState(false);
+  const [shareToken, setShareToken] = useState<string | null>(null);
+  const shareDeck = trpc.customDecks.share.useMutation({
+    onSuccess: (result) => {
+      setShareToken(result.shareToken);
+    },
+    onError: () => toast.error("Failed to generate share link"),
+  });
+
+  const shareUrl = shareToken ? `${window.location.origin}/deck/${shareToken}` : null;
+
+  const handleShare = () => {
+    shareDeck.mutate({ deckId, isPublic });
+  };
+
+  const handleCopy = () => {
+    if (shareUrl) {
+      navigator.clipboard.writeText(shareUrl);
+      toast.success("Link copied to clipboard!");
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div className="bg-background rounded-2xl border shadow-xl w-full max-w-md p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-bold">Share "{deckTitle}"</h3>
+          <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
+        </div>
+
+        {!shareToken ? (
+          <>
+            <p className="text-sm text-muted-foreground mb-4">
+              Generate a shareable link so others can import your deck into their own library.
+            </p>
+
+            {/* Visibility toggle */}
+            <div className="border rounded-xl p-4 mb-4 space-y-3">
+              <p className="text-sm font-semibold">Visibility</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => setIsPublic(false)}
+                  className={cn(
+                    "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-sm",
+                    !isPublic ? "border-teal-500 bg-teal-50 text-teal-700" : "border-border text-muted-foreground hover:border-muted-foreground"
+                  )}
+                >
+                  <Lock className="w-4 h-4" />
+                  <span className="font-medium">Private</span>
+                  <span className="text-xs opacity-70">Link only</span>
+                </button>
+                <button
+                  onClick={() => setIsPublic(true)}
+                  className={cn(
+                    "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-sm",
+                    isPublic ? "border-blue-500 bg-blue-50 text-blue-700" : "border-border text-muted-foreground hover:border-muted-foreground"
+                  )}
+                >
+                  <Globe className="w-4 h-4" />
+                  <span className="font-medium">Public</span>
+                  <span className="text-xs opacity-70">Community decks</span>
+                </button>
+              </div>
+              {isPublic && (
+                <p className="text-xs text-blue-600 bg-blue-50 rounded-lg p-2">
+                  Public decks appear in the Community Decks tab for others to discover and import.
+                </p>
+              )}
+            </div>
+
+            <Button onClick={handleShare} disabled={shareDeck.isPending} className="w-full btn-gradient">
+              <Share2 className="w-4 h-4 mr-2" />
+              {shareDeck.isPending ? "Generating..." : "Generate Share Link"}
+            </Button>
+          </>
+        ) : (
+          <>
+            <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-4">
+              <div className="flex items-center gap-2 mb-2">
+                <Check className="w-4 h-4 text-teal-600" />
+                <p className="text-sm font-semibold text-teal-800">Share link ready!</p>
+              </div>
+              <p className="text-xs text-teal-600 mb-3">
+                {isPublic ? "This deck is now public and visible in Community Decks." : "Only people with this link can import your deck."}
+              </p>
+              <div className="flex gap-2">
+                <Input value={shareUrl!} readOnly className="text-xs font-mono bg-white" />
+                <Button size="sm" onClick={handleCopy} variant="outline">
+                  <Copy className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            </div>
+            <Button variant="outline" onClick={onClose} className="w-full">Done</Button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ─── Card Editor ──────────────────────────────────────────────────────────────
-function CardEditor({
-  deckId,
-  card,
-  onSave,
-  onCancel,
-}: {
-  deckId: number;
-  card?: DeckCard;
-  onSave: () => void;
-  onCancel: () => void;
-}) {
+function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?: DeckCard; onSave: () => void; onCancel: () => void }) {
   const [front, setFront] = useState(card?.front ?? "");
   const [back, setBack] = useState(card?.back ?? "");
   const [frontImageUrl, setFrontImageUrl] = useState(card?.frontImageUrl ?? "");
@@ -352,12 +452,17 @@ function CardEditor({
   const backInputRef = useRef<HTMLInputElement>(null);
   const utils = trpc.useUtils();
 
-  const addCard = trpc.customDecks.addCard.useMutation({ onSuccess: () => { utils.customDecks.get.invalidate({ deckId }); onSave(); } });
-  const updateCard = trpc.customDecks.updateCard.useMutation({ onSuccess: () => { utils.customDecks.get.invalidate({ deckId }); onSave(); } });
+  const addCard = trpc.customDecks.addCard.useMutation({
+    onSuccess: () => { utils.customDecks.get.invalidate({ deckId }); utils.customDecks.list.invalidate(); onSave(); },
+    onError: () => toast.error("Failed to add card"),
+  });
+  const updateCard = trpc.customDecks.updateCard.useMutation({
+    onSuccess: () => { utils.customDecks.get.invalidate({ deckId }); onSave(); },
+    onError: () => toast.error("Failed to update card"),
+  });
   const uploadImage = trpc.customDecks.uploadImage.useMutation();
 
   const handleImageUpload = useCallback(async (file: File, side: "front" | "back") => {
-    if (file.size > 4 * 1024 * 1024) { toast.error("Image must be under 4MB"); return; }
     setUploading(side);
     try {
       const reader = new FileReader();
@@ -370,10 +475,10 @@ function CardEditor({
       };
       reader.readAsDataURL(file);
     } catch {
-      toast.error("Image upload failed");
+      toast.error("Failed to upload image");
       setUploading(null);
     }
-  }, [uploadImage]);
+  }, [deckId]);
 
   const handleSave = () => {
     if (!front.trim() || !back.trim()) { toast.error("Both front and back are required"); return; }
@@ -439,13 +544,12 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
   const [addingCard, setAddingCard] = useState(false);
   const [editingCardId, setEditingCardId] = useState<number | null>(null);
   const [studyMode, setStudyMode] = useState<"srs" | "browse" | null>(null);
+  const [showShareModal, setShowShareModal] = useState(false);
   const utils = trpc.useUtils();
-
   const deleteCard = trpc.customDecks.deleteCard.useMutation({
     onSuccess: () => utils.customDecks.get.invalidate({ deckId }),
     onError: () => toast.error("Failed to delete card"),
   });
-
   if (isLoading) return (
     <AppLayout>
       <div className="container py-8 flex items-center justify-center min-h-[60vh]">
@@ -453,22 +557,20 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
       </div>
     </AppLayout>
   );
-
   if (!deck) return null;
-
   if (studyMode === "srs") {
     return <SRSStudyMode deckId={deckId} deckTitle={deck.title} onClose={() => setStudyMode(null)} />;
   }
-
   if (studyMode === "browse") {
     return <BrowseStudyMode cards={deck.cards} onClose={() => setStudyMode(null)} />;
   }
-
   const dueCardCount = dueCount?.length ?? 0;
-
   return (
     <AppLayout>
       <div className="container py-6 max-w-3xl">
+        {showShareModal && (
+          <ShareModal deckId={deckId} deckTitle={deck.title} onClose={() => setShowShareModal(false)} />
+        )}
         <div className="flex items-center gap-3 mb-6">
           <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft className="w-4 h-4 mr-1" />My Decks</Button>
         </div>
@@ -485,7 +587,14 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
               )}
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap justify-end">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowShareModal(true)}
+            >
+              <Share2 className="w-4 h-4 mr-1.5" />Share
+            </Button>
             <Button
               variant="outline"
               onClick={() => setStudyMode("browse")}
@@ -557,6 +666,82 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
   );
 }
 
+// ─── Community Decks Tab ──────────────────────────────────────────────────────
+function CommunityDecksTab() {
+  const [, navigate] = useLocation();
+  const { data: decks, isLoading } = trpc.customDecks.communityDecks.useQuery({ limit: 20 });
+  const importDeck = trpc.customDecks.importByToken.useMutation({
+    onSuccess: (result) => {
+      toast.success(`Imported ${result.imported} cards into your library!`);
+    },
+    onError: (err) => toast.error(err.message || "Failed to import deck"),
+  });
+
+  if (isLoading) {
+    return (
+      <div className="space-y-3">
+        {[1, 2, 3].map((i) => <div key={i} className="h-20 rounded-xl bg-muted animate-pulse" />)}
+      </div>
+    );
+  }
+
+  if (!decks || decks.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
+          <Users className="w-8 h-8 text-muted-foreground" />
+        </div>
+        <h3 className="font-semibold text-lg mb-1">No community decks yet</h3>
+        <p className="text-muted-foreground text-sm">Be the first to share a public deck!</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {decks.map((deck) => (
+        <div key={deck.id} className="border rounded-xl p-4 bg-card flex items-center gap-4">
+          <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center shrink-0">
+            <Globe className="w-5 h-5 text-blue-600" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold truncate">{deck.title}</p>
+            {deck.description && <p className="text-sm text-muted-foreground truncate">{deck.description}</p>}
+            <div className="flex items-center gap-3 mt-1">
+              <span className="text-xs text-muted-foreground">{deck.cardCount} cards</span>
+              {deck.importCount > 0 && (
+                <span className="text-xs text-muted-foreground flex items-center gap-1">
+                  <Download className="w-3 h-3" />{deck.importCount} imports
+                </span>
+              )}
+              {deck.creatorName && (
+                <span className="text-xs text-muted-foreground">by {deck.creatorName}</span>
+              )}
+            </div>
+          </div>
+          <div className="flex gap-2 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate(`/deck/${deck.shareToken}`)}
+            >
+              Preview
+            </Button>
+            <Button
+              size="sm"
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+              onClick={() => importDeck.mutate({ token: deck.shareToken })}
+              disabled={importDeck.isPending}
+            >
+              <Download className="w-3.5 h-3.5 mr-1.5" />Import
+            </Button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function CustomDecksPage() {
   const { data: decks, isLoading } = trpc.customDecks.list.useQuery();
@@ -566,8 +751,9 @@ export default function CustomDecksPage() {
   const [editingDeck, setEditingDeck] = useState<Deck | null>(null);
   const [newTitle, setNewTitle] = useState("");
   const [newDesc, setNewDesc] = useState("");
+  const [activeTab, setActiveTab] = useState<"my-decks" | "community">("my-decks");
+  const [sharingDeckId, setSharingDeckId] = useState<number | null>(null);
   const utils = trpc.useUtils();
-  const [, navigate] = useLocation();
 
   usePageTitle("My Decks");
 
@@ -596,9 +782,19 @@ export default function CustomDecksPage() {
     return <DeckDetail deckId={selectedDeckId} onBack={() => setSelectedDeckId(null)} />;
   }
 
+  const sharingDeck = sharingDeckId !== null ? decks?.find((d) => d.id === sharingDeckId) : null;
+
   return (
     <AppLayout>
       <div className="container py-6 max-w-3xl">
+        {sharingDeck && (
+          <ShareModal
+            deckId={sharingDeck.id}
+            deckTitle={sharingDeck.title}
+            onClose={() => setSharingDeckId(null)}
+          />
+        )}
+
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold">My Decks</h1>
@@ -606,89 +802,100 @@ export default function CustomDecksPage() {
               Create and study your own custom flashcard decks with spaced repetition
             </p>
           </div>
-          <Button onClick={() => setCreating(true)} className="btn-gradient">
-            <Plus className="w-4 h-4 mr-2" />New Deck
-          </Button>
+          {activeTab === "my-decks" && (
+            <Button onClick={() => setCreating(true)} className="btn-gradient">
+              <Plus className="w-4 h-4 mr-2" />New Deck
+            </Button>
+          )}
         </div>
 
-        {/* Due count banner */}
-        {totalDueCount !== undefined && totalDueCount > 0 && (
-          <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 mb-4 flex items-center gap-3">
-            <Clock className="w-4 h-4 text-teal-600 shrink-0" />
-            <p className="text-sm text-teal-800">
-              <span className="font-bold">{totalDueCount} card{totalDueCount !== 1 ? "s" : ""}</span> due for review across all decks
-            </p>
-          </div>
-        )}
+        {/* Tabs */}
+        <div className="flex gap-1 p-1 bg-muted rounded-xl mb-5">
+          <button
+            onClick={() => setActiveTab("my-decks")}
+            className={cn(
+              "flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all",
+              activeTab === "my-decks" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            My Decks {decks && decks.length > 0 && <span className="ml-1 text-xs text-muted-foreground">({decks.length})</span>}
+          </button>
+          <button
+            onClick={() => setActiveTab("community")}
+            className={cn(
+              "flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-1.5",
+              activeTab === "community" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <Globe className="w-3.5 h-3.5" />Community Decks
+          </button>
+        </div>
 
-        {/* Create form */}
-        {creating && (
-          <div className="border rounded-xl p-4 bg-card mb-4 space-y-3">
-            <h3 className="font-semibold">New Deck</h3>
-            <Input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Deck title..." maxLength={128} />
-            <Textarea value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder="Description (optional)..." rows={2} />
-            <div className="flex gap-2 justify-end">
-              <Button variant="outline" size="sm" onClick={() => { setCreating(false); setNewTitle(""); setNewDesc(""); }}>Cancel</Button>
-              <Button size="sm" onClick={() => { if (!newTitle.trim()) { toast.error("Title is required"); return; } createDeck.mutate({ title: newTitle, description: newDesc || undefined }); }} disabled={createDeck.isPending}>
-                Create Deck
-              </Button>
-            </div>
-          </div>
-        )}
+        {activeTab === "community" ? (
+          <CommunityDecksTab />
+        ) : (
+          <>
+            {/* Due count banner */}
+            {totalDueCount !== undefined && totalDueCount > 0 && (
+              <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 mb-4 flex items-center gap-3">
+                <Clock className="w-4 h-4 text-teal-600 shrink-0" />
+                <p className="text-sm text-teal-800">
+                  <span className="font-bold">{totalDueCount} card{totalDueCount !== 1 ? "s" : ""}</span> due for review across all decks
+                </p>
+              </div>
+            )}
 
-        {/* Edit form */}
-        {editingDeck && (
-          <div className="border rounded-xl p-4 bg-card mb-4 space-y-3">
-            <h3 className="font-semibold">Edit Deck</h3>
-            <Input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Deck title..." maxLength={128} />
-            <Textarea value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder="Description (optional)..." rows={2} />
-            <div className="flex gap-2 justify-end">
-              <Button variant="outline" size="sm" onClick={() => setEditingDeck(null)}>Cancel</Button>
-              <Button size="sm" onClick={() => { if (!newTitle.trim()) { toast.error("Title is required"); return; } updateDeck.mutate({ deckId: editingDeck.id, title: newTitle, description: newDesc || undefined }); }} disabled={updateDeck.isPending}>
-                Save Changes
-              </Button>
-            </div>
-          </div>
-        )}
+            {/* Create form */}
+            {creating && (
+              <div className="border rounded-xl p-4 bg-card mb-4 space-y-3">
+                <h3 className="font-semibold">New Deck</h3>
+                <Input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Deck title..." maxLength={128} />
+                <Textarea value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder="Description (optional)..." rows={2} />
+                <div className="flex gap-2 justify-end">
+                  <Button variant="outline" size="sm" onClick={() => { setCreating(false); setNewTitle(""); setNewDesc(""); }}>Cancel</Button>
+                  <Button size="sm" onClick={() => { if (!newTitle.trim()) { toast.error("Title is required"); return; } createDeck.mutate({ title: newTitle, description: newDesc || undefined }); }} disabled={createDeck.isPending}>
+                    Create Deck
+                  </Button>
+                </div>
+              </div>
+            )}
 
-        {/* Deck list */}
-        {isLoading ? (
-          <div className="space-y-3">
-            {[1, 2, 3].map((i) => <div key={i} className="h-20 rounded-xl bg-muted animate-pulse" />)}
-          </div>
-        ) : decks && decks.length > 0 ? (
-          <div className="space-y-3">
-            {decks.map((deck) => {
-              const dueCount = (deck as any).dueCount ?? 0;
-              const masteryPct = (deck as any).masteryPct ?? 0;
-              return (
-                <div key={deck.id} className="border rounded-xl p-4 bg-card hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSelectedDeckId(deck.id)}>
-                  <div className="flex items-center gap-3 mb-2">
+            {/* Edit form */}
+            {editingDeck && (
+              <div className="border rounded-xl p-4 bg-card mb-4 space-y-3">
+                <h3 className="font-semibold">Edit Deck</h3>
+                <Input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Deck title..." maxLength={128} />
+                <Textarea value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder="Description (optional)..." rows={2} />
+                <div className="flex gap-2 justify-end">
+                  <Button variant="outline" size="sm" onClick={() => setEditingDeck(null)}>Cancel</Button>
+                  <Button size="sm" onClick={() => { if (!newTitle.trim()) { toast.error("Title is required"); return; } updateDeck.mutate({ deckId: editingDeck.id, title: newTitle, description: newDesc || undefined }); }} disabled={updateDeck.isPending}>
+                    Save Changes
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* Deck list */}
+            {isLoading ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map((i) => <div key={i} className="h-20 rounded-xl bg-muted animate-pulse" />)}
+              </div>
+            ) : decks && decks.length > 0 ? (
+              <div className="space-y-3">
+                {decks.map((deck) => (
+                  <div key={deck.id} className="border rounded-xl p-4 bg-card hover:shadow-md transition-shadow flex items-center gap-4 cursor-pointer" onClick={() => setSelectedDeckId(deck.id)}>
                     <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center shrink-0">
                       <BookOpen className="w-5 h-5 text-teal-600" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-semibold truncate">{deck.title}</p>
-                        {dueCount > 0 && (
-                          <Badge className="bg-orange-100 text-orange-700 border border-orange-200 text-[10px] px-1.5 py-0 shrink-0">
-                            {dueCount} due
-                          </Badge>
-                        )}
-                      </div>
+                      <p className="font-semibold truncate">{deck.title}</p>
                       {deck.description && <p className="text-sm text-muted-foreground truncate">{deck.description}</p>}
                       <p className="text-xs text-muted-foreground mt-0.5">{deck.cardCount} cards</p>
                     </div>
                     <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                      {dueCount > 0 && (
-                        <Button
-                          size="sm"
-                          className="h-8 px-2 btn-gradient text-xs"
-                          onClick={(e) => { e.stopPropagation(); navigate(`/decks/${deck.id}/review`); }}
-                        >
-                          <PlayCircle className="w-3.5 h-3.5 mr-1" />Review
-                        </Button>
-                      )}
+                      <Button variant="ghost" size="icon" className="h-8 w-8" title="Share deck" onClick={() => setSharingDeckId(deck.id)}>
+                        <Share2 className="w-3.5 h-3.5" />
+                      </Button>
                       <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditingDeck(deck as Deck); setNewTitle(deck.title); setNewDesc(deck.description ?? ""); }}>
                         <Pencil className="w-3.5 h-3.5" />
                       </Button>
@@ -697,34 +904,19 @@ export default function CustomDecksPage() {
                       </Button>
                     </div>
                   </div>
-                  {/* Mastery progress bar */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                        <TrendingUp className="w-3 h-3" />Mastery
-                      </span>
-                      <span className="text-[10px] font-semibold text-teal-700">{masteryPct}%</span>
-                    </div>
-                    <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-teal-500 rounded-full transition-all duration-500"
-                        style={{ width: `${masteryPct}%` }}
-                      />
-                    </div>
-                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-20 text-center">
+                <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
+                  <BookOpen className="w-8 h-8 text-muted-foreground" />
                 </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
-              <BookOpen className="w-8 h-8 text-muted-foreground" />
-            </div>
-            <h3 className="font-semibold text-lg mb-1">No decks yet</h3>
-            <p className="text-muted-foreground text-sm mb-4">Create your first custom flashcard deck to get started.</p>
-            <Button onClick={() => setCreating(true)} className="btn-gradient"><Plus className="w-4 h-4 mr-2" />Create Deck</Button>
-          </div>
+                <h3 className="font-semibold text-lg mb-1">No decks yet</h3>
+                <p className="text-muted-foreground text-sm mb-4">Create your first custom flashcard deck to get started.</p>
+                <Button onClick={() => setCreating(true)} className="btn-gradient"><Plus className="w-4 h-4 mr-2" />Create Deck</Button>
+              </div>
+            )}
+          </>
         )}
       </div>
     </AppLayout>

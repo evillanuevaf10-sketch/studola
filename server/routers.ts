@@ -192,6 +192,10 @@ import {
   getSharedDeckByToken,
   importSharedDeck,
   shareDeckToGroup,
+  shareCustomDeck,
+  getSharedCustomDeckByToken,
+  importSharedCustomDeck,
+  getPublicCustomDecks,
   getWeakAreaStats,
   getFocusZone,
   getWeakAreaDrillQuestions,
@@ -1978,6 +1982,26 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         if (!me || me.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
         return getCommunityQuestions(undefined, input.status);
       }),
+    buildTest: protectedProcedure
+      .input(z.object({
+        topicIds: z.array(z.number()).min(1),
+        count: z.number().min(5).max(60).default(30),
+        timed: z.boolean().default(true),
+        minutesPerQuestion: z.number().min(0.5).max(5).default(1.5),
+      }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const allQuestions: Awaited<ReturnType<typeof getCommunityQuestions>> = [];
+        for (const topicId of input.topicIds) {
+          const qs = await getCommunityQuestions(topicId, "approved");
+          allQuestions.push(...qs);
+        }
+        const shuffled = allQuestions.sort(() => Math.random() - 0.5);
+        const selected = shuffled.slice(0, input.count);
+        const timeLimitSeconds = input.timed ? Math.round(input.count * input.minutesPerQuestion * 60) : null;
+        return { questions: selected, totalAvailable: allQuestions.length, timeLimitSeconds, timed: input.timed };
+      }),
   }),
 
   // ── Spin-the-Wheel ────────────────────────────────────────────────────────
@@ -2309,6 +2333,38 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
       return getDueCustomDeckCount(me.id);
     }),
+    // ── Sharing ──────────────────────────────────────────────────────────────
+    share: protectedProcedure
+      .input(z.object({ deckId: z.number(), isPublic: z.boolean().default(false) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const result = await shareCustomDeck(me.id, input.deckId, input.isPublic);
+        if (!result) throw new TRPCError({ code: "NOT_FOUND", message: "Deck not found or not owned by you" });
+        return result;
+      }),
+    getSharedByToken: publicProcedure
+      .input(z.object({ token: z.string() }))
+      .query(async ({ input }) => {
+        const deck = await getSharedCustomDeckByToken(input.token);
+        if (!deck) throw new TRPCError({ code: "NOT_FOUND", message: "Deck not found" });
+        return deck;
+      }),
+    importByToken: protectedProcedure
+      .input(z.object({ token: z.string() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const result = await importSharedCustomDeck(me.id, input.token);
+        if (!result) throw new TRPCError({ code: "NOT_FOUND", message: "Deck not found" });
+        await addXPWithCombo(me.id, 25, true);
+        return result;
+      }),
+    communityDecks: publicProcedure
+      .input(z.object({ limit: z.number().optional() }))
+      .query(async ({ input }) => {
+        return getPublicCustomDecks(input.limit ?? 20);
+      }),
   }),
   // ── Monthly Wrapped ───────────────────────────────────────────────────────
   wrapped: router({
