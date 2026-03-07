@@ -1198,3 +1198,8 @@
   - Calming blue/teal color palette (blues for primary actions, teal for save actions, violet for quiz bank)
   - Tutor Chat: typing indicator with bouncing dots, blue suggestion chips on hover
   - All 207 tests passing
+
+## AI Study Hub UX Fix (Mar 7, 2026 — Session 9)
+- [x] Store video transcript internally (not in the text box) — never show raw transcript to user
+- [x] After extraction, show a clean "Video ready" pill/badge instead of dumping text
+- [x] Generation buttons become enabled immediately after extraction completes

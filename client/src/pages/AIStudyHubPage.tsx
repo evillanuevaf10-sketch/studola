@@ -156,6 +156,8 @@ export default function AIStudyHubPage() {
   const [videoUrl, setVideoUrl] = useState("");
   const [videoUrlStatus, setVideoUrlStatus] = useState<"idle" | "extracting" | "done" | "error">("idle");
   const [videoUrlError, setVideoUrlError] = useState("");
+  const [hiddenTranscript, setHiddenTranscript] = useState(""); // stored internally, never shown in textarea
+  const [videoTitle, setVideoTitle] = useState(""); // display label for the extracted video
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -292,7 +294,7 @@ export default function AIStudyHubPage() {
     .map((f) => `[From: ${f.name}]\n${f.extractedText}`)
     .join("\n\n---\n\n");
 
-  const combinedText = [rawText, extractedFileTexts].filter(Boolean).join("\n\n---\n\n");
+  const combinedText = [rawText, hiddenTranscript, extractedFileTexts].filter(Boolean).join("\n\n---\n\n");
   const notesSource = notes || combinedText;
   const canGenerate = combinedText.trim().length > 20 && combinedText.trim().length <= 1000000;
   const canGenerateFromNotes = notesSource.trim().length > 20 && notesSource.trim().length <= 1000000;
@@ -385,14 +387,19 @@ export default function AIStudyHubPage() {
     try {
       const result = await extractVideoMut.mutateAsync({ url });
       const text = result.text;
-      setRawText((prev) =>
-        prev
-          ? `${prev}\n\n---\n\n[Video Transcript from ${url}]\n${text}`
-          : `[Video Transcript from ${url}]\n${text}`
-      );
+      // Store transcript internally — never dump it into the visible text box
+      setHiddenTranscript(text);
+      // Extract a short display label from the URL
+      try {
+        const u = new URL(url);
+        const vid = u.searchParams.get("v");
+        setVideoTitle(vid ? `YouTube video (${vid})` : u.hostname);
+      } catch {
+        setVideoTitle(url.length > 50 ? url.slice(0, 47) + "…" : url);
+      }
       setVideoUrl("");
       setVideoUrlStatus("done");
-      toast.success("Video transcript extracted!");
+      toast.success("Video transcript ready — generate below!");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Extraction failed";
       setVideoUrlStatus("error");
@@ -501,6 +508,7 @@ export default function AIStudyHubPage() {
   const hasContent = combinedText.trim().length > 20;
   const sourceCount =
     (rawText.trim().length > 0 ? 1 : 0) +
+    (hiddenTranscript.trim().length > 0 ? 1 : 0) +
     uploadedFiles.filter((f) => f.status === "done").length;
 
   return (
@@ -1217,11 +1225,28 @@ export default function AIStudyHubPage() {
                       )}
                     </Button>
                   </div>
-                  {videoUrlStatus === "done" && (
-                    <p className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                      <CheckCircle className="w-3.5 h-3.5" />
-                      Transcript added to text area below
-                    </p>
+                  {videoUrlStatus === "done" && hiddenTranscript && (
+                    <div className="flex items-center justify-between rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 px-3 py-2">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
+                        <div>
+                          <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                            Video ready
+                          </p>
+                          <p className="text-xs text-emerald-600 dark:text-emerald-400">
+                            {videoTitle} · {hiddenTranscript.length.toLocaleString()} chars · Generate below
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-6 w-6 shrink-0 text-emerald-600 hover:text-emerald-800"
+                        onClick={() => { setHiddenTranscript(""); setVideoTitle(""); setVideoUrlStatus("idle"); }}
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
                   )}
                   {videoUrlStatus === "error" && (
                     <div className="rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 px-3 py-2">
