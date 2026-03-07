@@ -1226,3 +1226,6 @@
 - [x] Progressive tab unlock: show tabs as each parallel call completes instead of waiting for all three
 - [x] Paste from clipboard button in the text input section
 - [x] File deduplication: skip files already added (same name + size)
+
+## Generation Hang Fix (Mar 7, 2026 — Session 13)
+- [x] Fix: route generateNotesPart/generateFlashcardsPart/generateQuizPart through non-batched httpLink so they fire as independent HTTP requests and truly run in parallel (previously batched = sequential = hung for 60+ seconds)

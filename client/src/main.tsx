@@ -54,15 +54,26 @@ queryClient.getMutationCache().subscribe(event => {
 const fetchWithCredentials: typeof globalThis.fetch = (input, init) =>
   globalThis.fetch(input, { ...(init ?? {}), credentials: "include" });
 
-// Use a non-batched link for large file uploads (extractFile, extractVideoLink)
-// to prevent batched request bodies from exceeding the body parser limit and
-// causing the server to return an HTML error page instead of JSON.
+// Use a non-batched link for:
+// 1. Large file uploads (extractFile, extractVideoLink) — body size limits
+// 2. AI generation mutations (generateNotesPart, generateFlashcardsPart,
+//    generateQuizPart, generateAll) — must fire as independent requests so
+//    they run truly in parallel on the server instead of being processed
+//    sequentially inside a single batch.
+const AI_GENERATION_PATHS = new Set([
+  "ai.extractFile",
+  "ai.extractVideoLink",
+  "ai.generateNotesPart",
+  "ai.generateFlashcardsPart",
+  "ai.generateQuizPart",
+  "ai.generateAll",
+]);
+
 const trpcClient = trpc.createClient({
   links: [
     splitLink({
       condition: (op) =>
-        op.type === "mutation" &&
-        (op.path === "ai.extractFile" || op.path === "ai.extractVideoLink"),
+        op.type === "mutation" && AI_GENERATION_PATHS.has(op.path),
       true: httpLink({
         url: "/api/trpc",
         transformer: superjson,
