@@ -57,6 +57,7 @@ import DueCardNotifier from "./components/DueCardNotifier";
 import OnboardingWizard from "./components/OnboardingWizard";
 import { useAuth } from "./_core/hooks/useAuth";
 import { trpc } from "./lib/trpc";
+import { useLocation } from "wouter";
 
 function ReferralHandler() {
   const { user, loading } = useAuth();
@@ -89,12 +90,16 @@ function OnboardingGate({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const utils = trpc.useUtils();
   const [showOnboarding, setShowOnboarding] = React.useState(false);
+  const [location] = useLocation();
+
+  // Don't show onboarding on auth/public pages
+  const isPublicPage = location === "/login" || location === "/" || location.startsWith("/u/") || location.startsWith("/deck/");
 
   React.useEffect(() => {
-    if (!loading && user && !(user as any).onboardingCompleted) {
+    if (!loading && user && !(user as any).onboardingCompleted && !isPublicPage) {
       setShowOnboarding(true);
     }
-  }, [user, loading]);
+  }, [user, loading, isPublicPage]);
 
   function handleOnboardingComplete() {
     setShowOnboarding(false);
@@ -105,7 +110,7 @@ function OnboardingGate({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {showOnboarding && <OnboardingWizard onComplete={handleOnboardingComplete} />}
+      {showOnboarding && !isPublicPage && <OnboardingWizard onComplete={handleOnboardingComplete} />}
       {children}
     </>
   );

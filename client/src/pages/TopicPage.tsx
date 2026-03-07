@@ -36,7 +36,7 @@ export default function TopicPage() {
   const prevTopic = topicIndex > 0 ? allTopics![topicIndex - 1] : null;
   const nextTopic = allTopics && topicIndex >= 0 && topicIndex < allTopics.length - 1 ? allTopics[topicIndex + 1] : null;
 
-  usePageTitle("Topic");
+  usePageTitle(topicData?.name ?? "Topic");
   return (
     <AppLayout>
       <div className="container py-8">

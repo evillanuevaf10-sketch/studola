@@ -1046,16 +1046,10 @@
 - [x] Insert Alex Chen (Alex@test.com) test user into DB with openId=test-alex-chen-001
 - [x] Add /api/dev-login?openId=test-alex-chen-001 bypass endpoint (no OAuth required)
 
-## Email/Password Login
-- [x] Add passwordHash column to users table + DB migration
-- [x] Backend: /api/auth/login and /api/auth/register endpoints (bcrypt hashing)
-- [x] Add email/password login form to Home/login page alongside OAuth
-- [x] Seed alex@test.com / TestPass123! test account
-
-## Phase 2 — Custom Deck SRS Review UI
-<!-- latest deploy: 2026-03-07 -->
-- [x] CustomDeckReviewPage: full flip-card review session using customDecks.reviewCard procedure
-- [x] Due-card count badge on each deck card in My Decks page
-- [x] Mastery % progress bar on each deck card in My Decks page
-- [x] Route /decks/:deckId/review wired in App.tsx
-- [x] "Start Review" button on My Decks page linking to review route
+## Bug Fixes (Mar 7, 2026)
+- [x] Fix OnboardingWizard modal overlaying login page (was blocking login form on new registrations)
+- [x] Fix TopicPage breadcrumb showing hardcoded "Topic" instead of dynamic topic name
+- [x] Fix practice exams showing only 1 exam (build script now copies server/data to dist/)
+- [x] Add startup migration to fix missing topic descriptions for topics 30040-30045 (Sensation & Perception, CARS timed practice, Organ Systems II, etc.)
+- [x] Add updateTopicDescription function to db.ts
+- [x] Add admin.bulkUpdateTopicDescs procedure to routers.ts
