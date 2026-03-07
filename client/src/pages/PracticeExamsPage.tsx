@@ -97,11 +97,15 @@ export default function PracticeExamsPage() {
     navigate(`/practice-exams/${examId}/compare`);
   };
 
+  usePageTitle("Practice Exams");
+
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-muted-foreground">Loading exams...</div>
-      </div>
+      <AppLayout>
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <div className="text-muted-foreground">Loading exams...</div>
+        </div>
+      </AppLayout>
     );
   }
 
@@ -113,8 +117,6 @@ export default function PracticeExamsPage() {
     BB: t.BB,
     PS: t.PS,
   })) ?? [];
-
-  usePageTitle("Practice Exams");
   return (
     <AppLayout>
     <div className="min-h-screen bg-background">

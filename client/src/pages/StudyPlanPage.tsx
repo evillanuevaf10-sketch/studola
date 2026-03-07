@@ -108,7 +108,6 @@ function DraggableTask({
     ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`, zIndex: 50 }
     : undefined;
 
-  usePageTitle("Study Plan");
   return (
     <div
       ref={setNodeRef}
@@ -342,6 +341,7 @@ function RegenerateModal({ onConfirm, onCancel, isLoading }: {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function StudyPlanPage() {
+  usePageTitle("Study Plan");
   const [weekOffset, setWeekOffset] = useState(0);
   const [activeTaskId, setActiveTaskId] = useState<number | null>(null);
   const [showRegenerateModal, setShowRegenerateModal] = useState(false);

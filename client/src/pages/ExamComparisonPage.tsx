@@ -30,31 +30,35 @@ export default function ExamComparisonPage() {
     { enabled: !!examId }
   );
 
+  usePageTitle("Exam Comparison");
+
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-muted-foreground">Loading comparison...</div>
-      </div>
+      <AppLayout>
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <div className="text-muted-foreground">Loading comparison...</div>
+        </div>
+      </AppLayout>
     );
   }
 
   if (!comparison) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <AlertTriangle className="w-12 h-12 text-amber-400 mx-auto" />
-          <p className="text-muted-foreground">Need at least 2 completed attempts to compare.</p>
-          <Button variant="outline" onClick={() => navigate("/practice-exams")}>
-            Back to Practice Exams
-          </Button>
+      <AppLayout>
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <div className="text-center space-y-4">
+            <AlertTriangle className="w-12 h-12 text-amber-400 mx-auto" />
+            <p className="text-muted-foreground">Need at least 2 completed attempts to compare.</p>
+            <Button variant="outline" onClick={() => navigate("/practice-exams")}>
+              Back to Practice Exams
+            </Button>
+          </div>
         </div>
-      </div>
+      </AppLayout>
     );
   }
 
   const scoreDiff = (comparison.latest.composite ?? 0) - (comparison.previous.composite ?? 0);
-
-  usePageTitle("Exam Comparison");
   return (
     <AppLayout>
     <div className="min-h-screen bg-background">
