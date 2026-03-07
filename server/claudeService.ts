@@ -84,39 +84,22 @@ export async function generateQuiz(notesText: string): Promise<QuizQuestion[]> {
   return parsed.quizzes;
 }
 
-// ─── 4. Generate All (Notes + Flashcards + Quiz in one call) ──────────────────
+// ─── 4. Generate All (Notes + Flashcards + Quiz in parallel) ─────────────────
 export interface GenerateAllResult {
   notes: string;
   flashcards: { front: string; back: string }[];
   quizzes: QuizQuestion[];
 }
 
+// Run all three generators simultaneously — roughly 2–3× faster than a single
+// sequential mega-call because Claude processes each independently in parallel.
 export async function generateAll(rawText: string): Promise<GenerateAllResult> {
-  const client = getClient();
-  const cardCount = estimateCardCount(rawText);
-  const quizCount = estimateQuizCount(rawText);
-
-  const response = await client.messages.create({
-    model: MODEL,
-    max_tokens: MAX_TOKENS,
-    system: `You are an expert medical educator. Given raw study material, produce three things in a single JSON response:
-1. Comprehensive study notes in Markdown (headings, bold key terms, bullet points)
-2. ${cardCount} high-yield flashcards covering every important concept, mechanism, definition, and fact
-3. ${quizCount} multiple-choice quiz questions requiring real clinical reasoning
-
-You MUST respond with ONLY a valid JSON object — no other text. Use this exact schema:
-{
-  "notes": "## Markdown notes here...",
-  "flashcards": [{ "front": "Question or concept", "back": "Answer or definition" }],
-  "quizzes": [{ "question": "...", "options": ["A. ...", "B. ...", "C. ...", "D. ..."], "correct_answer": "A", "explanation": "..." }]
-}`,
-    messages: [{ role: "user", content: rawText }],
-  });
-
-  const block = response.content[0];
-  if (block.type !== "text") throw new Error("Unexpected response type from Claude");
-  const parsed = JSON.parse(stripCodeFences(block.text)) as GenerateAllResult;
-  return parsed;
+  const [notes, flashcards, quizzes] = await Promise.all([
+    generateNotes(rawText),
+    generateFlashcards(rawText),
+    generateQuiz(rawText),
+  ]);
+  return { notes, flashcards, quizzes };
 }
 
 // ─── 5. AI Tutor Chat (with prompt caching) ───────────────────────────────────

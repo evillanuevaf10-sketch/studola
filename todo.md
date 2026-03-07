@@ -1215,3 +1215,9 @@
   - Re-queue missed cards immediately (Leitner box logic)
   - Session ends only when all cards are mastered (answered correctly)
   - Show mastery progress bar and per-card status
+
+## Speed + File Upload Improvements (Mar 7, 2026 — Session 11)
+- [x] Backend: run notes, flashcards, and quiz generation in parallel (Promise.all) instead of one sequential call
+- [ ] Backend: stream partial results back as each parallel call completes (notes first, then flashcards, then quiz)
+- [ ] Frontend: show progressive tab unlock as each section arrives
+- [x] Frontend: improve multi-file drop zone UX — show file count badge, accept more files at once

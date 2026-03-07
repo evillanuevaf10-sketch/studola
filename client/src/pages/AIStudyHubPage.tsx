@@ -1253,21 +1253,25 @@ export default function AIStudyHubPage() {
                     </div>
                     Upload Files
                     <span className="text-xs font-normal text-muted-foreground ml-1">
-                      PDF, Word, Images, Audio, Video · Max 16 MB
+                      PDF, Word, Images, Audio, Video · Max 16 MB each · Multiple files OK
                     </span>
+                    {uploadedFiles.length > 0 && (
+                      <Badge variant="secondary" className="ml-auto text-xs">
+                        {uploadedFiles.length} file{uploadedFiles.length !== 1 ? "s" : ""}
+                      </Badge>
+                    )}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div
-                    className={`border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ${
+                    className={`border-2 border-dashed rounded-xl transition-all ${
                       isDragOver
-                        ? "border-blue-400 bg-blue-50 dark:bg-blue-900/20 scale-[1.01]"
-                        : "border-border hover:border-blue-300 dark:hover:border-blue-700 hover:bg-muted/30"
+                        ? "border-blue-400 bg-blue-50 dark:bg-blue-900/20 scale-[1.01] p-8"
+                        : "border-border hover:border-blue-300 dark:hover:border-blue-700 hover:bg-muted/30 p-5"
                     }`}
                     onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
-                    onDragLeave={() => setIsDragOver(false)}
+                    onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setIsDragOver(false); }}
                     onDrop={handleDrop}
-                    onClick={() => fileInputRef.current?.click()}
                   >
                     <input
                       ref={fileInputRef}
@@ -1277,14 +1281,38 @@ export default function AIStudyHubPage() {
                       className="hidden"
                       onChange={handleFileInputChange}
                     />
-                    <div className="flex justify-center gap-3 mb-2 text-muted-foreground">
-                      <FileText className="w-5 h-5" />
-                      <Music className="w-5 h-5" />
-                      <Image className="w-5 h-5" />
-                      <Video className="w-5 h-5" />
-                    </div>
-                    <p className="text-sm text-muted-foreground font-medium">Drop files here or click to browse</p>
-                    <p className="text-xs text-muted-foreground/70 mt-1">PDF · DOCX · TXT · JPG/PNG · MP3/WAV · MP4/MOV</p>
+                    {isDragOver ? (
+                      <div className="text-center">
+                        <div className="w-14 h-14 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mx-auto mb-3">
+                          <Upload className="w-7 h-7 text-blue-500" />
+                        </div>
+                        <p className="text-base font-semibold text-blue-600 dark:text-blue-400">Drop to add files</p>
+                        <p className="text-xs text-blue-500/70 mt-1">You can drop multiple files at once</p>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-4">
+                        <div className="flex gap-2 text-muted-foreground shrink-0">
+                          <FileText className="w-5 h-5" />
+                          <Music className="w-5 h-5" />
+                          <Image className="w-5 h-5" />
+                          <Video className="w-5 h-5" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm text-muted-foreground font-medium">Drag &amp; drop files here</p>
+                          <p className="text-xs text-muted-foreground/70 mt-0.5">PDF · DOCX · TXT · Images · Audio · Video</p>
+                        </div>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="shrink-0"
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          <Upload className="w-3.5 h-3.5 mr-1.5" />
+                          Browse
+                        </Button>
+                      </div>
+                    )}
                   </div>
                   {uploadedFiles.length > 0 && (
                     <div className="space-y-2">
