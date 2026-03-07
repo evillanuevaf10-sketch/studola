@@ -68,6 +68,8 @@ function SRSStudyMode({ deckId, deckTitle, onClose }: { deckId: number; deckTitl
         xpGained: s.xpGained + result.xpGain,
       }));
       utils.customDecks.getDueCount.invalidate();
+      utils.customDecks.getDueCards.invalidate({ deckId });
+      utils.gamification.stats.invalidate();
     },
   });
 

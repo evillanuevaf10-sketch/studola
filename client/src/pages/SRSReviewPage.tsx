@@ -76,6 +76,7 @@ export default function SRSReviewPage() {
     }
     setTotalReviewed((t) => t + 1);
 
+    if (currentCard.flashcardId == null) return;
     try {
       const result = await reviewCard.mutateAsync({
         flashcardId: currentCard.flashcardId,

@@ -132,25 +132,6 @@ export default function FlashcardsPage() {
   const [timedMode, setTimedMode] = useState(false);
   const [timeLeft, setTimeLeft] = useState(TIMED_SECONDS);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  // Reset timer whenever card changes or timed mode toggles
-  useEffect(() => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    if (!timedMode || completed || isFlipped) return;
-    setTimeLeft(TIMED_SECONDS);
-    timerRef.current = setInterval(() => {
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          clearInterval(timerRef.current!);
-          // Auto-advance as "struggled" on timeout
-          handleAnswer(false, 1);
-          return TIMED_SECONDS;
-        }
-        return t - 1;
-      });
-    }, 1000);
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timedMode, currentIndex, completed, isFlipped]);
   // Combo state
   const [comboCount, setComboCount] = useState(0);
   const [showComboOverlay, setShowComboOverlay] = useState(false);
@@ -163,30 +144,6 @@ export default function FlashcardsPage() {
       setCurrentIndex(saved);
     }
   }, [topic, currentIndex]);
-
-  // ─── Keyboard shortcuts ──────────────────────────────────────────────────
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't fire if user is typing in a textarea or input
-      if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return;
-      if (completed) return;
-      if (e.code === "Space") {
-        e.preventDefault();
-        if (!isFlipped) {
-          playCardFlip();
-          setIsFlipped(true);
-        }
-      } else if (e.key === "1" && isFlipped) {
-        handleAnswer(false, 1); // Struggled
-      } else if (e.key === "2" && isFlipped) {
-        handleAnswer(true, 4); // Got It
-      } else if (e.key === "3" && isFlipped) {
-        handleAnswer(true, 5); // Easy
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isFlipped, completed, handleAnswer]);
 
   // Check time-based badges on first card interaction
   const timeBadgeChecked = useRef(false);
@@ -341,7 +298,42 @@ export default function FlashcardsPage() {
       }
     }, 400);
   }, [currentCard, currentIndex, totalCards, swipeClass, reviewCard, markComplete, savePosition, topicId, triggerGotIt]);
-
+  // Reset timer whenever card changes or timed mode toggles (placed after handleAnswer to avoid used-before-declaration)
+  useEffect(() => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    if (!timedMode || completed || isFlipped) return;
+    setTimeLeft(TIMED_SECONDS);
+    timerRef.current = setInterval(() => {
+      setTimeLeft((t) => {
+        if (t <= 1) {
+          clearInterval(timerRef.current!);
+          handleAnswer(false, 1);
+          return TIMED_SECONDS;
+        }
+        return t - 1;
+      });
+    }, 1000);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [timedMode, currentIndex, completed, isFlipped, handleAnswer]);
+  // ─── Keyboard shortcuts (placed after handleAnswer to avoid used-before-declaration) ───
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return;
+      if (completed) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (!isFlipped) { playCardFlip(); setIsFlipped(true); }
+      } else if (e.key === "1" && isFlipped) {
+        handleAnswer(false, 1);
+      } else if (e.key === "2" && isFlipped) {
+        handleAnswer(true, 4);
+      } else if (e.key === "3" && isFlipped) {
+        handleAnswer(true, 5);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isFlipped, completed, handleAnswer]);
   const goToIndex = useCallback((idx: number, dir: "left" | "right" = "right") => {
     setCardEnterClass(dir === "right" ? "animate-card-enter-right" : "animate-card-enter-left");
     setCurrentIndex(idx);
