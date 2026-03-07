@@ -225,14 +225,12 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
                 <PopoverTrigger asChild>
                   <button
-                    disabled={notScheduled}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 text-left transition-colors ${
-                      notScheduled
-                        ? "border-gray-200 bg-gray-50 text-gray-400 cursor-not-allowed"
-                        : examDate
+                      examDate
                         ? "border-teal-500 bg-teal-50 text-teal-700"
                         : "border-gray-200 hover:border-teal-300 text-gray-500"
                     }`}
+                    onClick={() => { if (notScheduled) setNotScheduled(false); }}
                   >
                     <CalendarIcon className="w-5 h-5 shrink-0" />
                     <span className="font-medium">
@@ -244,7 +242,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   <Calendar
                     mode="single"
                     selected={examDate}
-                    onSelect={(d) => { setExamDate(d); setCalendarOpen(false); }}
+                    onSelect={(d) => { setExamDate(d); setNotScheduled(false); setCalendarOpen(false); }}
                     disabled={(d) => d < new Date()}
                     initialFocus
                   />
