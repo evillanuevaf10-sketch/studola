@@ -84,6 +84,8 @@ export default function BossBattlePage() {
         return t - 1;
       });
     }, 1000);
+  usePageTitle("Boss Battle");
+
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentQ, phase]);
@@ -137,7 +139,6 @@ export default function BossBattlePage() {
       </AppLayout>
     );
   }
-  usePageTitle("Boss Battle");
   return (
     <AppLayout>
       <div className="container py-8 max-w-2xl mx-auto">

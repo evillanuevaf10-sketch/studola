@@ -100,6 +100,8 @@ export default function PublicProfilePage() {
     recordView.mutate({ userId: profile.id });
   }
 
+  usePageTitle("Profile");
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
@@ -127,7 +129,6 @@ export default function PublicProfilePage() {
   const isFollowing = profile.isFollowing;
   const isMutual = profile.isMutual;
 
-  usePageTitle("Profile");
   return (
     <AppLayout>
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50/30">

@@ -53,6 +53,8 @@ export default function ExamPage() {
   }
   const examPct = totalTopics > 0 ? Math.round((totalPassed / totalTopics) * 100) : 0;
 
+  usePageTitle("Exam");
+
   if (params.examSlug === "step2") {
     return (
       <AppLayout>
@@ -76,7 +78,6 @@ export default function ExamPage() {
     );
   }
 
-  usePageTitle("Exam");
   return (
     <AppLayout>
       <div className="container py-8">

@@ -115,6 +115,8 @@ export default function PassageReaderPage() {
   const diffConfig =
     DIFFICULTY_CONFIG[(passage?.difficulty as keyof typeof DIFFICULTY_CONFIG) ?? "medium"];
 
+  usePageTitle("Passage Practice");
+
   if (isLoading || !passage) {
     return (
       <AppLayout>
@@ -127,7 +129,6 @@ export default function PassageReaderPage() {
     );
   }
 
-  usePageTitle("Passage Practice");
   return (
     <AppLayout>
       <div className="container py-8 max-w-3xl mx-auto">

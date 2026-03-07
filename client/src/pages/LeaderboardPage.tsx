@@ -28,6 +28,8 @@ export default function LeaderboardPage() {
   useEffect(() => {
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     searchTimerRef.current = setTimeout(() => setSearchQuery(searchInput.trim()), 300);
+  usePageTitle("Leaderboard");
+
     return () => { if (searchTimerRef.current) clearTimeout(searchTimerRef.current); };
   }, [searchInput]);
 
@@ -79,7 +81,6 @@ export default function LeaderboardPage() {
     "bg-orange-50 border border-orange-300",
   ];
 
-  usePageTitle("Leaderboard");
   return (
     <AppLayout>
       {/* Monthly Ceremony Modal */}

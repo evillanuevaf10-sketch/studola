@@ -42,6 +42,8 @@ export default function StudyGroupsPage() {
   // Tick every second for Pomodoro countdown
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
+  usePageTitle("Study Groups");
+
     return () => clearInterval(id);
   }, []);
 
@@ -335,8 +337,6 @@ export default function StudyGroupsPage() {
   const selectedGroup = groups?.find((g) => g.id === selectedGroupId);
   const isOwner = detail?.members.some((m) => m.userId === detail.creatorId && m.role === "owner" && m.name === user?.name);
   const myGroupIds = new Set(groups?.map((g) => g.id) ?? []);
-
-  usePageTitle("Study Groups");
 
   // ── Group List / Browse ──────────────────────────────────────────────────────
   if (view === "list" || view === "browse" || !selectedGroupId) {
