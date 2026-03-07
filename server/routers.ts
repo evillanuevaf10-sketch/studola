@@ -3158,6 +3158,13 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const quizzes = await generateQuiz(input.notesText);
         return { quizzes };
       }),
+    generateAll: protectedProcedure
+      .input(z.object({ rawText: z.string().min(1).max(1000000) }))
+      .mutation(async ({ input }) => {
+        const { generateAll } = await import("./claudeService");
+        const result = await generateAll(input.rawText);
+        return result;
+      }),
     chat: protectedProcedure
       .input(z.object({
         userMessage: z.string().min(1).max(4000),

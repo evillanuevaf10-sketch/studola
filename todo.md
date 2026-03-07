@@ -1203,3 +1203,15 @@
 - [x] Store video transcript internally (not in the text box) — never show raw transcript to user
 - [x] After extraction, show a clean "Video ready" pill/badge instead of dumping text
 - [x] Generation buttons become enabled immediately after extraction completes
+
+## AI Study Hub Overhaul (Mar 7, 2026 — Session 10)
+- [x] Backend: remove 5-question and 20-card limits — generate as many as content warrants
+- [x] Backend: add generateAll procedure that runs notes + flashcards + quiz in one call
+- [x] Frontend: replace 3 generate buttons with a single "Generate Study Set" button
+- [x] Frontend: auto-show all 4 output tabs (Notes, Flashcards, Quiz, Learn) after generation
+- [x] Frontend: build Quizlet-style "Learn" mode — adaptive SRS session
+  - Start with multiple choice questions from flashcard fronts
+  - Escalate to written recall for cards answered correctly
+  - Re-queue missed cards immediately (Leitner box logic)
+  - Session ends only when all cards are mastered (answered correctly)
+  - Show mastery progress bar and per-card status

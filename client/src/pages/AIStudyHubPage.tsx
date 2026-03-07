@@ -8,7 +8,6 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import {
   Dialog,
@@ -29,7 +28,6 @@ import { toast } from "sonner";
 
 import {
   FileText,
-  Zap,
   BookOpen,
   MessageCircle,
   Upload,
@@ -50,10 +48,13 @@ import {
   ArrowLeft,
   Sparkles,
   ChevronRight,
-  RefreshCw,
   Brain,
   ClipboardList,
   StickyNote,
+  Trophy,
+  Target,
+  Zap,
+  ChevronDown,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -84,7 +85,16 @@ interface UploadedFile {
   errorMsg?: string;
 }
 
-type OutputView = "none" | "notes" | "flashcards" | "quiz" | "chat";
+// Learn mode card states
+type CardState = "unseen" | "learning" | "mastered";
+interface LearnCard {
+  index: number; // index into flashcards array
+  state: CardState;
+  mode: "multiple_choice" | "written";
+  wrongCount: number;
+}
+
+type OutputTab = "notes" | "flashcards" | "quiz" | "learn" | "chat";
 
 // ─── File type helpers ────────────────────────────────────────────────────────
 function getFileIcon(mimeType: string) {
@@ -104,20 +114,16 @@ function formatBytes(bytes: number) {
 const ACCEPTED_TYPES = [
   "application/pdf",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  "application/msword",
   "text/plain",
   "text/markdown",
   "image/jpeg",
   "image/png",
-  "image/gif",
   "image/webp",
   "audio/mpeg",
   "audio/wav",
   "audio/ogg",
   "audio/mp4",
-  "audio/webm",
   "video/mp4",
-  "video/quicktime",
   "video/webm",
 ].join(",");
 
@@ -130,19 +136,371 @@ function SimpleMarkdown({ text }: { text: string }) {
   );
 }
 
-// ─── Loading Overlay ──────────────────────────────────────────────────────────
-function GeneratingOverlay({ message }: { message: string }) {
+// ─── Generating overlay ───────────────────────────────────────────────────────
+const GENERATING_MSGS = [
+  "Reading your material…",
+  "Identifying key concepts…",
+  "Writing study notes…",
+  "Crafting flashcards…",
+  "Building quiz questions…",
+  "Almost done…",
+];
+
+function GeneratingOverlay({ msgIndex }: { msgIndex: number }) {
   return (
-    <div className="flex flex-col items-center justify-center py-20 gap-5">
+    <div className="flex flex-col items-center justify-center py-24 gap-6">
       <div className="relative">
-        <div className="w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-          <Sparkles className="w-8 h-8 text-blue-500 animate-pulse" />
+        <div className="w-20 h-20 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+          <Sparkles className="w-10 h-10 text-blue-500 animate-pulse" />
         </div>
         <div className="absolute inset-0 rounded-full border-4 border-blue-200 dark:border-blue-800 border-t-blue-500 animate-spin" />
       </div>
-      <div className="text-center space-y-1">
-        <p className="text-sm font-medium text-foreground">{message}</p>
-        <p className="text-xs text-muted-foreground">This may take 20–60 seconds for large content</p>
+      <div className="text-center space-y-2">
+        <p className="text-base font-semibold text-foreground">{GENERATING_MSGS[msgIndex % GENERATING_MSGS.length]}</p>
+        <p className="text-sm text-muted-foreground">Generating notes, flashcards, and quiz — this takes 30–90 seconds</p>
+        <div className="flex justify-center gap-1.5 mt-3">
+          {GENERATING_MSGS.map((_, i) => (
+            <div
+              key={i}
+              className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                i === msgIndex % GENERATING_MSGS.length
+                  ? "bg-blue-500 scale-125"
+                  : "bg-muted-foreground/20"
+              }`}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Learn Mode ───────────────────────────────────────────────────────────────
+function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
+  // Build initial queue: all cards start as unseen, multiple_choice
+  const [cards, setCards] = useState<LearnCard[]>(() =>
+    flashcards.map((_, i) => ({ index: i, state: "unseen" as CardState, mode: "multiple_choice", wrongCount: 0 }))
+  );
+  const [queue, setQueue] = useState<number[]>(() => flashcards.map((_, i) => i)); // indices into cards[]
+  const [currentQueuePos, setCurrentQueuePos] = useState(0);
+  const [answer, setAnswer] = useState<string | null>(null); // selected MC option or typed answer
+  const [writtenInput, setWrittenInput] = useState("");
+  const [showResult, setShowResult] = useState(false);
+  const [sessionComplete, setSessionComplete] = useState(false);
+
+  const masteredCount = cards.filter((c) => c.state === "mastered").length;
+  const masteryPct = Math.round((masteredCount / flashcards.length) * 100);
+
+  // Current card
+  const currentCardIdx = queue[currentQueuePos];
+  const currentCard = currentCardIdx !== undefined ? cards[currentCardIdx] : null;
+  const currentFlashcard = currentCard !== null && currentCard !== undefined ? flashcards[currentCard.index] : null;
+
+  // Generate wrong options for MC from other cards' backs
+  const mcOptions = useCallback(
+    (correctAnswer: string, cardIndex: number): string[] => {
+      const others = flashcards
+        .filter((_, i) => i !== cardIndex)
+        .map((f) => f.back)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+      const opts = [...others, correctAnswer].sort(() => Math.random() - 0.5);
+      return opts;
+    },
+    [flashcards]
+  );
+
+  const [mcOpts, setMcOpts] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (currentFlashcard && currentCard?.mode === "multiple_choice") {
+      setMcOpts(mcOptions(currentFlashcard.back, currentCard.index));
+    }
+    setAnswer(null);
+    setWrittenInput("");
+    setShowResult(false);
+  }, [currentQueuePos, queue]);
+
+  function checkWrittenAnswer(typed: string, correct: string): boolean {
+    const normalize = (s: string) =>
+      s.toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
+    return normalize(typed) === normalize(correct);
+  }
+
+  function handleSubmit() {
+    if (!currentCard || !currentFlashcard) return;
+    const isCorrect =
+      currentCard.mode === "multiple_choice"
+        ? answer === currentFlashcard.back
+        : checkWrittenAnswer(writtenInput, currentFlashcard.back);
+
+    setShowResult(true);
+
+    setCards((prev) =>
+      prev.map((c, i) => {
+        if (i !== currentCardIdx) return c;
+        if (isCorrect) {
+          // Escalate: unseen/learning + correct → mastered if written, else escalate to written
+          if (c.mode === "written" || c.wrongCount === 0) {
+            return { ...c, state: "mastered", mode: "written" };
+          }
+          return { ...c, state: "learning", mode: "written" };
+        } else {
+          // Wrong: demote back to multiple_choice, increment wrongCount
+          return { ...c, state: "learning", mode: "multiple_choice", wrongCount: c.wrongCount + 1 };
+        }
+      })
+    );
+  }
+
+  function handleNext() {
+    if (!currentCard || !currentFlashcard) return;
+    const isCorrect =
+      currentCard.mode === "multiple_choice"
+        ? answer === currentFlashcard.back
+        : checkWrittenAnswer(writtenInput, currentFlashcard.back);
+
+    // Build next queue: remaining unseen + learning cards, re-add wrong ones immediately
+    setCards((prev) => {
+      const updated = prev.map((c, i) => {
+        if (i !== currentCardIdx) return c;
+        if (isCorrect) {
+          if (c.mode === "written" || c.wrongCount === 0) return { ...c, state: "mastered" as CardState };
+          return { ...c, state: "learning" as CardState, mode: "written" as const };
+        }
+        return { ...c, state: "learning" as CardState, mode: "multiple_choice" as const, wrongCount: c.wrongCount + 1 };
+      });
+
+      const remaining = updated
+        .map((c, i) => ({ c, i }))
+        .filter(({ c }) => c.state !== "mastered")
+        .map(({ i }) => i);
+
+      if (remaining.length === 0) {
+        setSessionComplete(true);
+        return updated;
+      }
+
+      // Wrong cards go to front of queue, others shuffled at back
+      const wrongCards = isCorrect ? [] : [currentCardIdx!];
+      const otherCards = remaining.filter((i) => i !== currentCardIdx).sort(() => Math.random() - 0.5);
+      const newQueue = [...wrongCards, ...otherCards];
+      setQueue(newQueue);
+      setCurrentQueuePos(0);
+      return updated;
+    });
+
+    setAnswer(null);
+    setWrittenInput("");
+    setShowResult(false);
+  }
+
+  function restartSession() {
+    const reset = flashcards.map((_, i) => ({
+      index: i,
+      state: "unseen" as CardState,
+      mode: "multiple_choice" as const,
+      wrongCount: 0,
+    }));
+    setCards(reset);
+    setQueue(flashcards.map((_, i) => i).sort(() => Math.random() - 0.5));
+    setCurrentQueuePos(0);
+    setAnswer(null);
+    setWrittenInput("");
+    setShowResult(false);
+    setSessionComplete(false);
+  }
+
+  if (sessionComplete) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 gap-6 text-center">
+        <div className="w-24 h-24 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+          <Trophy className="w-12 h-12 text-emerald-500" />
+        </div>
+        <div>
+          <h2 className="text-2xl font-bold text-foreground">All {flashcards.length} cards mastered!</h2>
+          <p className="text-muted-foreground mt-1">
+            You've proven you know every concept in this set. Great work.
+          </p>
+        </div>
+        <div className="flex gap-3">
+          <Button onClick={restartSession} variant="outline">
+            <RotateCcw className="w-4 h-4 mr-2" />
+            Study Again
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!currentFlashcard || !currentCard) return null;
+
+  const isCorrectAnswer =
+    currentCard.mode === "multiple_choice"
+      ? answer === currentFlashcard.back
+      : checkWrittenAnswer(writtenInput, currentFlashcard.back);
+
+  return (
+    <div className="space-y-5">
+      {/* Progress header */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-muted-foreground font-medium">
+            {masteredCount} / {flashcards.length} mastered
+          </span>
+          <span className="text-muted-foreground text-xs">
+            {cards.filter((c) => c.state === "learning").length} in progress ·{" "}
+            {cards.filter((c) => c.state === "unseen").length} unseen
+          </span>
+        </div>
+        <Progress value={masteryPct} className="h-2" />
+        <div className="flex gap-1 flex-wrap">
+          {cards.map((c, i) => (
+            <div
+              key={i}
+              className={`w-2.5 h-2.5 rounded-sm transition-colors ${
+                c.state === "mastered"
+                  ? "bg-emerald-500"
+                  : c.state === "learning"
+                  ? "bg-amber-400"
+                  : "bg-muted-foreground/20"
+              } ${i === currentCardIdx ? "ring-2 ring-blue-500 ring-offset-1" : ""}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Mode badge */}
+      <div className="flex items-center gap-2">
+        <Badge
+          variant="outline"
+          className={
+            currentCard.mode === "multiple_choice"
+              ? "border-blue-300 text-blue-600 dark:text-blue-400"
+              : "border-violet-300 text-violet-600 dark:text-violet-400"
+          }
+        >
+          {currentCard.mode === "multiple_choice" ? "Multiple Choice" : "Written Recall"}
+        </Badge>
+        {currentCard.wrongCount > 0 && (
+          <Badge variant="outline" className="border-amber-300 text-amber-600 dark:text-amber-400 text-xs">
+            Missed {currentCard.wrongCount}×
+          </Badge>
+        )}
+      </div>
+
+      {/* Question card */}
+      <Card className="border-2 border-blue-100 dark:border-blue-900/40">
+        <CardContent className="p-6">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">Question</p>
+          <p className="text-base font-medium text-foreground leading-relaxed">{currentFlashcard.front}</p>
+        </CardContent>
+      </Card>
+
+      {/* Answer area */}
+      {currentCard.mode === "multiple_choice" ? (
+        <div className="grid grid-cols-1 gap-2">
+          {mcOpts.map((opt, i) => {
+            let cls =
+              "w-full text-left px-4 py-3 rounded-xl border-2 text-sm font-medium transition-all duration-150 ";
+            if (!showResult) {
+              cls +=
+                answer === opt
+                  ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300"
+                  : "border-border hover:border-blue-300 hover:bg-muted/40";
+            } else {
+              if (opt === currentFlashcard.back) {
+                cls += "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300";
+              } else if (opt === answer && opt !== currentFlashcard.back) {
+                cls += "border-rose-400 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400";
+              } else {
+                cls += "border-border opacity-50";
+              }
+            }
+            return (
+              <button
+                key={i}
+                className={cls}
+                disabled={showResult}
+                onClick={() => setAnswer(opt)}
+              >
+                <span className="inline-flex items-center gap-3">
+                  <span className="w-6 h-6 rounded-full border-2 border-current flex items-center justify-center text-xs font-bold shrink-0">
+                    {String.fromCharCode(65 + i)}
+                  </span>
+                  {opt}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <Textarea
+            placeholder="Type your answer here…"
+            className="min-h-[90px] text-sm resize-none"
+            value={writtenInput}
+            disabled={showResult}
+            onChange={(e) => setWrittenInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && writtenInput.trim() && !showResult) {
+                e.preventDefault();
+                handleSubmit();
+              }
+            }}
+          />
+          {showResult && (
+            <div
+              className={`rounded-xl p-4 border-2 text-sm ${
+                isCorrectAnswer
+                  ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20"
+                  : "border-rose-400 bg-rose-50 dark:bg-rose-900/20"
+              }`}
+            >
+              <p className={`font-semibold mb-1 ${isCorrectAnswer ? "text-emerald-700 dark:text-emerald-300" : "text-rose-600 dark:text-rose-400"}`}>
+                {isCorrectAnswer ? "Correct!" : "Not quite"}
+              </p>
+              <p className="text-foreground">
+                <span className="font-medium">Answer: </span>
+                {currentFlashcard.back}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Action buttons */}
+      <div className="flex gap-3 justify-end">
+        {!showResult ? (
+          <Button
+            onClick={handleSubmit}
+            disabled={currentCard.mode === "multiple_choice" ? !answer : !writtenInput.trim()}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-8"
+          >
+            Check Answer
+          </Button>
+        ) : (
+          <Button
+            onClick={handleNext}
+            className={`px-8 text-white ${
+              isCorrectAnswer
+                ? "bg-emerald-600 hover:bg-emerald-700"
+                : "bg-amber-500 hover:bg-amber-600"
+            }`}
+          >
+            {isCorrectAnswer ? (
+              <>
+                <CheckCircle className="w-4 h-4 mr-2" />
+                Got it — Next
+              </>
+            ) : (
+              <>
+                <RotateCcw className="w-4 h-4 mr-2" />
+                Study Again
+              </>
+            )}
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -156,8 +514,8 @@ export default function AIStudyHubPage() {
   const [videoUrl, setVideoUrl] = useState("");
   const [videoUrlStatus, setVideoUrlStatus] = useState<"idle" | "extracting" | "done" | "error">("idle");
   const [videoUrlError, setVideoUrlError] = useState("");
-  const [hiddenTranscript, setHiddenTranscript] = useState(""); // stored internally, never shown in textarea
-  const [videoTitle, setVideoTitle] = useState(""); // display label for the extracted video
+  const [hiddenTranscript, setHiddenTranscript] = useState("");
+  const [videoTitle, setVideoTitle] = useState("");
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -170,29 +528,12 @@ export default function AIStudyHubPage() {
   const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set());
   const [quizAnswers, setQuizAnswers] = useState<Record<number, string>>({});
   const [showExplanations, setShowExplanations] = useState<Set<number>>(new Set());
-  const [outputView, setOutputView] = useState<OutputView>("none");
+  const [activeTab, setActiveTab] = useState<OutputTab>("notes");
+  const [hasGenerated, setHasGenerated] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
-  // ── Dynamic loading messages ─────────────────────────────────────────────────
+  // ── Loading message cycling ─────────────────────────────────────────────────
   const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
-  const NOTES_LOADING_MSGS = [
-    "Reading your material…",
-    "Identifying key concepts…",
-    "Structuring the content…",
-    "Polishing the output…",
-  ];
-  const FLASHCARD_LOADING_MSGS = [
-    "Analyzing your notes…",
-    "Crafting question-answer pairs…",
-    "Optimizing for spaced repetition…",
-    "Building your deck…",
-  ];
-  const QUIZ_LOADING_MSGS = [
-    "Reading the material…",
-    "Writing clinical-style questions…",
-    "Adding answer explanations…",
-    "Finalizing your quiz…",
-  ];
 
   // ── Save-to-deck dialog ──────────────────────────────────────────────────────
   const [saveDeckOpen, setSaveDeckOpen] = useState(false);
@@ -208,34 +549,21 @@ export default function AIStudyHubPage() {
   const extractFileMut = trpc.ai.extractFile.useMutation();
   const extractVideoMut = trpc.ai.extractVideoLink.useMutation();
 
-  const generateNotesMut = trpc.ai.generateNotes.useMutation({
+  const generateAllMut = trpc.ai.generateAll.useMutation({
     onSuccess: (data) => {
       setNotes(data.notes);
-      setOutputView("notes");
-      toast.success("Notes generated!");
-    },
-    onError: (e) => toast.error(`Notes failed: ${e.message}`),
-  });
-
-  const generateFlashcardsMut = trpc.ai.generateFlashcards.useMutation({
-    onSuccess: (data) => {
       setFlashcards(data.flashcards);
       setFlippedCards(new Set());
-      setOutputView("flashcards");
-      toast.success(`${data.flashcards.length} flashcards generated!`);
-    },
-    onError: (e) => toast.error(`Flashcards failed: ${e.message}`),
-  });
-
-  const generateQuizMut = trpc.ai.generateQuiz.useMutation({
-    onSuccess: (data) => {
       setQuizQuestions(data.quizzes);
       setQuizAnswers({});
       setShowExplanations(new Set());
-      setOutputView("quiz");
-      toast.success(`${data.quizzes.length} quiz questions generated!`);
+      setHasGenerated(true);
+      setActiveTab("notes");
+      toast.success(
+        `Study set ready — ${data.flashcards.length} flashcards · ${data.quizzes.length} quiz questions`
+      );
     },
-    onError: (e) => toast.error(`Quiz failed: ${e.message}`),
+    onError: (e) => toast.error(`Generation failed: ${e.message}`),
   });
 
   const chatMut = trpc.ai.chat.useMutation({
@@ -263,26 +591,16 @@ export default function AIStudyHubPage() {
   });
 
   // ── Loading message cycling ─────────────────────────────────────────────────
-  const activeLoadingMsgs = generateNotesMut.isPending
-    ? NOTES_LOADING_MSGS
-    : generateFlashcardsMut.isPending
-    ? FLASHCARD_LOADING_MSGS
-    : QUIZ_LOADING_MSGS;
-
   useEffect(() => {
-    const isAnyLoading =
-      generateNotesMut.isPending ||
-      generateFlashcardsMut.isPending ||
-      generateQuizMut.isPending;
-    if (!isAnyLoading) {
+    if (!generateAllMut.isPending) {
       setLoadingMsgIndex(0);
       return;
     }
     const interval = setInterval(() => {
-      setLoadingMsgIndex((i) => (i + 1) % activeLoadingMsgs.length);
-    }, 3000);
+      setLoadingMsgIndex((i) => i + 1);
+    }, 4000);
     return () => clearInterval(interval);
-  }, [generateNotesMut.isPending, generateFlashcardsMut.isPending, generateQuizMut.isPending]);
+  }, [generateAllMut.isPending]);
 
   // ── tRPC queries ─────────────────────────────────────────────────────────────
   const { data: customDecks } = trpc.customDecks.list.useQuery();
@@ -295,14 +613,17 @@ export default function AIStudyHubPage() {
     .join("\n\n---\n\n");
 
   const combinedText = [rawText, hiddenTranscript, extractedFileTexts].filter(Boolean).join("\n\n---\n\n");
-  const notesSource = notes || combinedText;
   const canGenerate = combinedText.trim().length > 20 && combinedText.trim().length <= 1000000;
-  const canGenerateFromNotes = notesSource.trim().length > 20 && notesSource.trim().length <= 1000000;
   const isContentTooLarge = combinedText.trim().length > 200000;
   const isContentLarge = combinedText.trim().length > 80000;
-  const isLoading =
-    generateNotesMut.isPending || generateFlashcardsMut.isPending || generateQuizMut.isPending;
+  const isLoading = generateAllMut.isPending;
   const extractingCount = uploadedFiles.filter((f) => f.status === "extracting").length;
+
+  const hasContent = combinedText.trim().length > 20;
+  const sourceCount =
+    (rawText.trim().length > 0 ? 1 : 0) +
+    (hiddenTranscript.trim().length > 0 ? 1 : 0) +
+    uploadedFiles.filter((f) => f.status === "done").length;
 
   // ── File upload handling ─────────────────────────────────────────────────────
   const processFile = useCallback(
@@ -387,9 +708,7 @@ export default function AIStudyHubPage() {
     try {
       const result = await extractVideoMut.mutateAsync({ url });
       const text = result.text;
-      // Store transcript internally — never dump it into the visible text box
       setHiddenTranscript(text);
-      // Extract a short display label from the URL
       try {
         const u = new URL(url);
         const vid = u.searchParams.get("v");
@@ -407,21 +726,14 @@ export default function AIStudyHubPage() {
     }
   }
 
-  // ── Generation handlers ──────────────────────────────────────────────────────
-  function handleGenerateNotes() {
+  // ── Generate all ─────────────────────────────────────────────────────────────
+  function handleGenerateAll() {
     if (!canGenerate) return toast.error("Please add at least 20 characters of content first.");
-    generateNotesMut.mutate({ rawText: combinedText });
+    generateAllMut.mutate({ rawText: combinedText });
   }
 
-  function handleGenerateFlashcards() {
-    if (!canGenerateFromNotes) return toast.error("Generate notes first or add content.");
-    generateFlashcardsMut.mutate({ notesText: notesSource });
-  }
-
-  function handleGenerateQuiz() {
-    if (!canGenerateFromNotes) return toast.error("Generate notes first or add content.");
-    generateQuizMut.mutate({ notesText: notesSource });
-  }
+  // ── Chat ─────────────────────────────────────────────────────────────────────
+  const notesSource = notes || combinedText;
 
   function handleSendChat() {
     const msg = chatInput.trim();
@@ -432,6 +744,7 @@ export default function AIStudyHubPage() {
     setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
   }
 
+  // ── Flashcard flip ───────────────────────────────────────────────────────────
   function toggleCard(i: number) {
     setFlippedCards((prev) => {
       const next = new Set(prev);
@@ -440,11 +753,18 @@ export default function AIStudyHubPage() {
     });
   }
 
+  // ── Quiz ─────────────────────────────────────────────────────────────────────
   function handleQuizAnswer(qi: number, option: string) {
     if (quizAnswers[qi]) return;
     setQuizAnswers((prev) => ({ ...prev, [qi]: option }));
     setShowExplanations((prev) => new Set(Array.from(prev).concat(qi)));
   }
+
+  const quizCorrect = Object.entries(quizAnswers).filter(
+    ([qi, ans]) => quizQuestions[+qi]?.correct_answer === ans[0]
+  ).length;
+  const quizAnswered = Object.keys(quizAnswers).length;
+  const quizScore = quizAnswered > 0 ? Math.round((quizCorrect / quizAnswered) * 100) : 0;
 
   // ── Save to deck ─────────────────────────────────────────────────────────────
   function handleSaveToDeck() {
@@ -458,11 +778,7 @@ export default function AIStudyHubPage() {
   function confirmSaveToDeck() {
     const cards = flashcards.map((c) => ({ front: c.front, back: c.back }));
     if (saveDeckMode === "new") {
-      saveFlashcardsMut.mutate({
-        deckId: null,
-        deckTitle: newDeckTitle || "AI Study Hub Deck",
-        cards,
-      });
+      saveFlashcardsMut.mutate({ deckId: null, deckTitle: newDeckTitle || "AI Study Hub Deck", cards });
     } else {
       const id = parseInt(selectedDeckId);
       if (!id) return toast.error("Please select a deck.");
@@ -497,25 +813,20 @@ export default function AIStudyHubPage() {
     saveQuizMut.mutate({ topicId, questions });
   }
 
-  // ── Quiz score ───────────────────────────────────────────────────────────────
-  const quizCorrect = Object.entries(quizAnswers).filter(
-    ([qi, ans]) => quizQuestions[+qi]?.correct_answer === ans[0]
-  ).length;
-  const quizAnswered = Object.keys(quizAnswers).length;
-  const quizScore = quizAnswered > 0 ? Math.round((quizCorrect / quizAnswered) * 100) : 0;
-
-  // ── Content source summary ───────────────────────────────────────────────────
-  const hasContent = combinedText.trim().length > 20;
-  const sourceCount =
-    (rawText.trim().length > 0 ? 1 : 0) +
-    (hiddenTranscript.trim().length > 0 ? 1 : 0) +
-    uploadedFiles.filter((f) => f.status === "done").length;
+  // ── Tab definitions ──────────────────────────────────────────────────────────
+  const tabs: { id: OutputTab; label: string; icon: React.ReactNode; count?: number }[] = [
+    { id: "notes", label: "Notes", icon: <StickyNote className="w-4 h-4" /> },
+    { id: "flashcards", label: "Flashcards", icon: <BookOpen className="w-4 h-4" />, count: flashcards.length },
+    { id: "quiz", label: "Quiz", icon: <ClipboardList className="w-4 h-4" />, count: quizQuestions.length },
+    { id: "learn", label: "Learn", icon: <Brain className="w-4 h-4" /> },
+    { id: "chat", label: "AI Tutor", icon: <MessageCircle className="w-4 h-4" /> },
+  ];
 
   return (
     <AppLayout>
       <div className="container py-6 max-w-5xl">
         {/* ── Page Header ──────────────────────────────────────────────────── */}
-        <div className="mb-8">
+        <div className="mb-6">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-teal-500 flex items-center justify-center shadow-sm shrink-0">
               <Brain className="w-6 h-6 text-white" />
@@ -523,146 +834,112 @@ export default function AIStudyHubPage() {
             <div>
               <h1 className="text-2xl font-bold text-foreground tracking-tight">AI Study Hub</h1>
               <p className="text-sm text-muted-foreground mt-0.5">
-                Add your study material below, then generate notes, flashcards, or a quiz in one click.
+                Add your material, generate a complete study set, then master it with Learn mode.
               </p>
             </div>
           </div>
         </div>
 
-        {/* ── Output View (when content is generated) ──────────────────────── */}
-        {outputView !== "none" && !isLoading && (
+        {/* ── Loading State ────────────────────────────────────────────────── */}
+        {isLoading && (
+          <Card className="border-blue-100 dark:border-blue-900/30 mb-6">
+            <CardContent className="p-0">
+              <GeneratingOverlay msgIndex={loadingMsgIndex} />
+            </CardContent>
+          </Card>
+        )}
+
+        {/* ── Output Section (tabs) ─────────────────────────────────────────── */}
+        {hasGenerated && !isLoading && (
           <div className="mb-6">
-            {/* Output Navigation Bar */}
-            <div className="flex items-center gap-2 mb-4 flex-wrap">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-muted-foreground hover:text-foreground gap-1.5"
-                onClick={() => setOutputView("none")}
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                Back to Input
-              </Button>
-              <div className="flex items-center gap-1 ml-auto flex-wrap">
-                {notes && (
-                  <Button
-                    size="sm"
-                    variant={outputView === "notes" ? "default" : "outline"}
-                    className={outputView === "notes" ? "bg-blue-600 hover:bg-blue-700 text-white" : ""}
-                    onClick={() => setOutputView("notes")}
-                  >
-                    <StickyNote className="w-3.5 h-3.5 mr-1.5" />
-                    Notes
-                  </Button>
-                )}
-                {flashcards.length > 0 && (
-                  <Button
-                    size="sm"
-                    variant={outputView === "flashcards" ? "default" : "outline"}
-                    className={outputView === "flashcards" ? "bg-blue-600 hover:bg-blue-700 text-white" : ""}
-                    onClick={() => setOutputView("flashcards")}
-                  >
-                    <BookOpen className="w-3.5 h-3.5 mr-1.5" />
-                    Flashcards
-                    <Badge variant="secondary" className="ml-1.5 text-xs px-1.5 py-0">
-                      {flashcards.length}
-                    </Badge>
-                  </Button>
-                )}
-                {quizQuestions.length > 0 && (
-                  <Button
-                    size="sm"
-                    variant={outputView === "quiz" ? "default" : "outline"}
-                    className={outputView === "quiz" ? "bg-blue-600 hover:bg-blue-700 text-white" : ""}
-                    onClick={() => setOutputView("quiz")}
-                  >
-                    <ClipboardList className="w-3.5 h-3.5 mr-1.5" />
-                    Quiz
-                    <Badge variant="secondary" className="ml-1.5 text-xs px-1.5 py-0">
-                      {quizQuestions.length}
-                    </Badge>
-                  </Button>
-                )}
-                <Button
-                  size="sm"
-                  variant={outputView === "chat" ? "default" : "outline"}
-                  className={outputView === "chat" ? "bg-blue-600 hover:bg-blue-700 text-white" : ""}
-                  onClick={() => setOutputView("chat")}
+            {/* Tab bar */}
+            <div className="flex items-center gap-1 mb-4 border-b border-border pb-0 overflow-x-auto">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 transition-all whitespace-nowrap ${
+                    activeTab === tab.id
+                      ? "border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-900/10"
+                      : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
+                  }`}
                 >
-                  <MessageCircle className="w-3.5 h-3.5 mr-1.5" />
-                  Tutor Chat
+                  {tab.icon}
+                  {tab.label}
+                  {tab.count !== undefined && tab.count > 0 && (
+                    <span
+                      className={`text-xs px-1.5 py-0.5 rounded-full font-semibold ${
+                        activeTab === tab.id
+                          ? "bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400"
+                          : "bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  )}
+                </button>
+              ))}
+              <div className="ml-auto">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-muted-foreground hover:text-foreground gap-1.5 text-xs"
+                  onClick={() => setHasGenerated(false)}
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  Edit Input
                 </Button>
               </div>
             </div>
 
-            {/* ── Notes View ──────────────────────────────────────────────── */}
-            {outputView === "notes" && (
-              <Card className="border-blue-100 dark:border-blue-900/30">
-                <CardHeader className="pb-3 border-b border-border/50">
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <StickyNote className="w-4 h-4 text-blue-500" />
-                      Study Notes
-                    </CardTitle>
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={handleGenerateFlashcards}
-                        disabled={generateFlashcardsMut.isPending}
-                      >
-                        {generateFlashcardsMut.isPending ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <BookOpen className="w-3.5 h-3.5" />
-                        )}
-                        <span className="ml-1.5">Make Flashcards</span>
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={handleGenerateQuiz}
-                        disabled={generateQuizMut.isPending}
-                      >
-                        {generateQuizMut.isPending ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <ClipboardList className="w-3.5 h-3.5" />
-                        )}
-                        <span className="ml-1.5">Make Quiz</span>
-                      </Button>
-                    </div>
+            {/* ── Notes Tab ──────────────────────────────────────────────── */}
+            {activeTab === "notes" && (
+              <Card>
+                <CardHeader className="pb-3 flex flex-row items-center justify-between">
+                  <CardTitle className="text-base font-semibold flex items-center gap-2">
+                    <StickyNote className="w-4 h-4 text-blue-500" />
+                    Study Notes
+                  </CardTitle>
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="outline" onClick={() => setActiveTab("flashcards")}>
+                      <BookOpen className="w-3.5 h-3.5 mr-1.5" />
+                      Flashcards
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => setActiveTab("quiz")}>
+                      <ClipboardList className="w-3.5 h-3.5 mr-1.5" />
+                      Quiz
+                    </Button>
                   </div>
                 </CardHeader>
-                <CardContent className="pt-4">
-                  <ScrollArea className="h-[520px] pr-2">
+                <CardContent className="pt-0">
+                  <ScrollArea className="h-[540px] pr-2">
                     <SimpleMarkdown text={notes} />
                   </ScrollArea>
                 </CardContent>
               </Card>
             )}
 
-            {/* ── Flashcards View ──────────────────────────────────────────── */}
-            {outputView === "flashcards" && (
+            {/* ── Flashcards Tab ─────────────────────────────────────────── */}
+            {activeTab === "flashcards" && (
               <div className="space-y-4">
-                {/* Flashcard header */}
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div className="flex items-center gap-3">
-                    <p className="text-sm font-medium text-foreground">
-                      {flashcards.length} flashcards
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {flippedCards.size} flipped · Click any card to reveal the answer
-                    </p>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">{flashcards.length} flashcards</p>
+                    <p className="text-xs text-muted-foreground">{flippedCards.size} flipped · Click any card to reveal the answer</p>
                   </div>
                   <div className="flex gap-2">
+                    <Button size="sm" variant="outline" onClick={() => setFlippedCards(new Set())}>
+                      <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
+                      Reset All
+                    </Button>
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => setFlippedCards(new Set())}
+                      className="border-violet-300 text-violet-600 hover:bg-violet-50 dark:hover:bg-violet-900/20"
+                      onClick={() => setActiveTab("learn")}
                     >
-                      <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
-                      Reset All
+                      <Brain className="w-3.5 h-3.5 mr-1.5" />
+                      Start Learn Mode
                     </Button>
                     <Button
                       size="sm"
@@ -674,36 +951,20 @@ export default function AIStudyHubPage() {
                     </Button>
                   </div>
                 </div>
-
-                {/* Flashcard grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {flashcards.map((card, i) => {
                     const flipped = flippedCards.has(i);
                     return (
-                      <div
-                        key={i}
-                        onClick={() => toggleCard(i)}
-                        className="cursor-pointer select-none group"
-                      >
+                      <div key={i} onClick={() => toggleCard(i)} className="cursor-pointer select-none group">
                         <div
-                          className={`
-                            min-h-[140px] rounded-xl border-2 p-4 transition-all duration-200
-                            flex flex-col justify-between
-                            ${
-                              flipped
-                                ? "border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/20"
-                                : "border-border bg-card hover:border-blue-200 dark:hover:border-blue-800 hover:shadow-sm"
-                            }
-                          `}
+                          className={`min-h-[140px] rounded-xl border-2 p-4 transition-all duration-200 flex flex-col justify-between ${
+                            flipped
+                              ? "border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/20"
+                              : "border-border bg-card hover:border-blue-200 dark:hover:border-blue-800 hover:shadow-sm"
+                          }`}
                         >
                           <div className="flex items-center justify-between mb-2">
-                            <span
-                              className={`text-xs font-semibold uppercase tracking-wide ${
-                                flipped
-                                  ? "text-blue-600 dark:text-blue-400"
-                                  : "text-muted-foreground"
-                              }`}
-                            >
+                            <span className={`text-xs font-semibold uppercase tracking-wide ${flipped ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground"}`}>
                               {flipped ? "Answer" : "Question"}
                             </span>
                             <span className="text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
@@ -718,11 +979,7 @@ export default function AIStudyHubPage() {
                               <div
                                 key={dot}
                                 className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                                  flipped
-                                    ? dot === 0
-                                      ? "bg-blue-400"
-                                      : "bg-blue-200 dark:bg-blue-800"
-                                    : "bg-muted-foreground/20"
+                                  flipped ? (dot === 0 ? "bg-blue-400" : "bg-blue-200 dark:bg-blue-800") : "bg-muted-foreground/20"
                                 }`}
                               />
                             ))}
@@ -735,144 +992,87 @@ export default function AIStudyHubPage() {
               </div>
             )}
 
-            {/* ── Quiz View ────────────────────────────────────────────────── */}
-            {outputView === "quiz" && (
+            {/* ── Quiz Tab ───────────────────────────────────────────────── */}
+            {activeTab === "quiz" && (
               <div className="space-y-4">
-                {/* Quiz header with score */}
+                {/* Quiz header */}
                 <div className="flex items-center justify-between flex-wrap gap-3">
-                  <div className="flex items-center gap-4">
-                    <div>
-                      <p className="text-sm font-medium text-foreground">
-                        {quizAnswered} / {quizQuestions.length} answered
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">
+                      {quizAnswered} / {quizQuestions.length} answered
+                    </p>
+                    {quizAnswered > 0 && (
+                      <p className="text-xs text-muted-foreground">
+                        {quizCorrect} correct · {quizScore}% score
                       </p>
-                      {quizAnswered > 0 && (
-                        <p className="text-xs text-muted-foreground">
-                          {quizCorrect} correct · {quizScore}% score
-                        </p>
-                      )}
-                    </div>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-3">
                     {quizAnswered > 0 && (
                       <div className="flex items-center gap-2 min-w-[120px]">
                         <Progress value={quizScore} className="h-2 flex-1" />
-                        <span
-                          className={`text-xs font-semibold ${
-                            quizScore >= 80
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : quizScore >= 60
-                              ? "text-amber-600 dark:text-amber-400"
-                              : "text-rose-600 dark:text-rose-400"
-                          }`}
-                        >
+                        <span className={`text-xs font-semibold ${quizScore >= 80 ? "text-emerald-600 dark:text-emerald-400" : quizScore >= 60 ? "text-amber-600 dark:text-amber-400" : "text-rose-600 dark:text-rose-400"}`}>
                           {quizScore}%
                         </span>
                       </div>
                     )}
+                    <Button
+                      size="sm"
+                      className="bg-violet-600 hover:bg-violet-700 text-white"
+                      onClick={handleSaveToQB}
+                    >
+                      <Save className="w-3.5 h-3.5 mr-1.5" />
+                      Save to Question Bank
+                    </Button>
                   </div>
-                  <Button
-                    size="sm"
-                    className="bg-teal-600 hover:bg-teal-700 text-white"
-                    onClick={handleSaveToQB}
-                  >
-                    <Save className="w-3.5 h-3.5 mr-1.5" />
-                    Submit to Question Bank
-                  </Button>
                 </div>
 
-                {/* Quiz questions */}
-                <div className="space-y-3">
+                {/* Questions */}
+                <div className="space-y-4">
                   {quizQuestions.map((q, qi) => {
-                    const answered = quizAnswers[qi];
-                    const correct = q.correct_answer;
-                    const showExp = showExplanations.has(qi);
-                    const isCorrectAnswer = answered && answered[0] === correct;
-
+                    const selected = quizAnswers[qi];
+                    const revealed = showExplanations.has(qi);
                     return (
-                      <Card
-                        key={qi}
-                        className={`border-2 transition-colors ${
-                          !answered
-                            ? "border-border"
-                            : isCorrectAnswer
-                            ? "border-emerald-300 dark:border-emerald-700"
-                            : "border-rose-300 dark:border-rose-700"
-                        }`}
-                      >
-                        <CardContent className="p-4 space-y-3">
-                          {/* Question */}
-                          <div className="flex items-start gap-3">
-                            <span
-                              className={`
-                                shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold
-                                ${
-                                  !answered
-                                    ? "bg-muted text-muted-foreground"
-                                    : isCorrectAnswer
-                                    ? "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300"
-                                    : "bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300"
-                                }
-                              `}
-                            >
+                      <Card key={qi} className={`border-2 transition-colors ${revealed ? (quizQuestions[qi]?.correct_answer === selected?.[0] ? "border-emerald-200 dark:border-emerald-800" : "border-rose-200 dark:border-rose-800") : "border-border"}`}>
+                        <CardContent className="p-5">
+                          <div className="flex items-start gap-3 mb-4">
+                            <span className="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                               {qi + 1}
                             </span>
-                            <p className="text-sm font-medium text-foreground leading-relaxed pt-0.5">
-                              {q.question}
-                            </p>
+                            <p className="text-sm font-medium text-foreground leading-relaxed">{q.question}</p>
                           </div>
-
-                          {/* Options */}
-                          <div className="space-y-2 pl-10">
+                          <div className="space-y-2 ml-10">
                             {q.options.map((opt, oi) => {
                               const letter = opt[0];
-                              const isCorrectOpt = letter === correct;
-                              const isChosen = answered === opt;
-                              let cls =
-                                "border rounded-lg px-3 py-2.5 text-sm transition-all flex items-center gap-2.5 ";
-                              if (!answered) {
-                                cls +=
-                                  "cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700 border-border";
-                              } else if (isCorrectOpt) {
-                                cls +=
-                                  "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200";
-                              } else if (isChosen) {
-                                cls +=
-                                  "bg-rose-50 dark:bg-rose-900/20 border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200";
+                              let cls = "w-full text-left px-3 py-2.5 rounded-lg border text-sm transition-all flex items-center gap-2.5 ";
+                              if (!selected) {
+                                cls += "border-border hover:border-blue-300 hover:bg-blue-50/50 dark:hover:bg-blue-900/10";
+                              } else if (letter === q.correct_answer) {
+                                cls += "border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300";
+                              } else if (opt === selected) {
+                                cls += "border-rose-400 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400";
                               } else {
-                                cls += "border-border text-muted-foreground opacity-50";
+                                cls += "border-border opacity-50";
                               }
                               return (
-                                <div
+                                <button
                                   key={oi}
                                   className={cls}
+                                  disabled={!!selected}
                                   onClick={() => handleQuizAnswer(qi, opt)}
                                 >
-                                  {answered && isCorrectOpt && (
-                                    <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
-                                  )}
-                                  {answered && isChosen && !isCorrectOpt && (
-                                    <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
-                                  )}
-                                  {!answered && (
-                                    <span className="w-4 h-4 shrink-0 rounded-full border border-current flex items-center justify-center text-xs font-bold">
-                                      {letter}
-                                    </span>
-                                  )}
+                                  <span className="w-5 h-5 rounded-full border-2 border-current flex items-center justify-center text-xs font-bold shrink-0">
+                                    {letter}
+                                  </span>
                                   <span>{opt.slice(3)}</span>
-                                </div>
+                                </button>
                               );
                             })}
                           </div>
-
-                          {/* Explanation */}
-                          {showExp && (
-                            <div className="pl-10">
-                              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
-                                <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-1">
-                                  Explanation
-                                </p>
-                                <p className="text-sm text-foreground leading-relaxed">
-                                  {q.explanation}
-                                </p>
-                              </div>
+                          {revealed && (
+                            <div className="mt-3 ml-10 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 px-3 py-2.5">
+                              <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-1">Explanation</p>
+                              <p className="text-xs text-blue-600 dark:text-blue-400 leading-relaxed">{q.explanation}</p>
                             </div>
                           )}
                         </CardContent>
@@ -881,80 +1081,76 @@ export default function AIStudyHubPage() {
                   })}
                 </div>
 
-                {/* End-of-quiz summary (Peak-End Rule) */}
+                {/* End-of-quiz summary */}
                 {quizAnswered === quizQuestions.length && quizQuestions.length > 0 && (
-                  <Card className="border-2 border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20">
-                    <CardContent className="p-5 text-center space-y-2">
-                      <div className="text-3xl font-bold text-blue-700 dark:text-blue-300">
-                        {quizScore}%
+                  <Card className={`border-2 ${quizScore >= 80 ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/20" : "border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20"}`}>
+                    <CardContent className="p-5 flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-12 h-12 rounded-full flex items-center justify-center ${quizScore >= 80 ? "bg-emerald-100 dark:bg-emerald-900/40" : "bg-amber-100 dark:bg-amber-900/40"}`}>
+                          {quizScore >= 80 ? <Trophy className="w-6 h-6 text-emerald-500" /> : <Target className="w-6 h-6 text-amber-500" />}
+                        </div>
+                        <div>
+                          <p className={`font-bold text-lg ${quizScore >= 80 ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300"}`}>
+                            {quizScore}% — {quizScore >= 80 ? "Great work!" : "Keep studying"}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {quizCorrect} correct out of {quizQuestions.length} questions
+                          </p>
+                        </div>
                       </div>
-                      <p className="text-sm font-medium text-foreground">
-                        {quizScore >= 90
-                          ? "Outstanding! You've mastered this material."
-                          : quizScore >= 75
-                          ? "Great work! A few more reviews and you'll have this down."
-                          : quizScore >= 60
-                          ? "Good effort. Focus on the explanations for missed questions."
-                          : "Keep going — review the material and try again."}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {quizCorrect} of {quizQuestions.length} correct
-                      </p>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="mt-2"
-                        onClick={() => {
-                          setQuizAnswers({});
-                          setShowExplanations(new Set());
-                        }}
-                      >
-                        <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
-                        Retake Quiz
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => { setQuizAnswers({}); setShowExplanations(new Set()); }}
+                        >
+                          <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
+                          Retake
+                        </Button>
+                        <Button
+                          size="sm"
+                          className="bg-violet-600 hover:bg-violet-700 text-white"
+                          onClick={() => setActiveTab("learn")}
+                        >
+                          <Brain className="w-3.5 h-3.5 mr-1.5" />
+                          Learn Mode
+                        </Button>
+                      </div>
                     </CardContent>
                   </Card>
                 )}
               </div>
             )}
 
-            {/* ── Chat View ────────────────────────────────────────────────── */}
-            {outputView === "chat" && (
-              <Card className="flex flex-col h-[560px]">
-                <CardHeader className="pb-2 border-b">
-                  <CardTitle className="text-base flex items-center gap-2">
+            {/* ── Learn Tab ──────────────────────────────────────────────── */}
+            {activeTab === "learn" && flashcards.length > 0 && (
+              <LearnMode key={flashcards.length} flashcards={flashcards} />
+            )}
+
+            {/* ── Chat Tab ───────────────────────────────────────────────── */}
+            {activeTab === "chat" && (
+              <Card className="flex flex-col h-[600px]">
+                <CardHeader className="pb-3 shrink-0">
+                  <CardTitle className="text-base font-semibold flex items-center gap-2">
                     <MessageCircle className="w-4 h-4 text-blue-500" />
-                    AI Tutor Chat
-                    {notesSource && (
-                      <Badge variant="secondary" className="text-xs ml-auto">
-                        Notes context active
-                      </Badge>
-                    )}
+                    AI Tutor
+                    <span className="text-xs font-normal text-muted-foreground ml-1">
+                      Ask anything about your material
+                    </span>
                   </CardTitle>
                 </CardHeader>
-                <ScrollArea className="flex-1 p-4">
+                <ScrollArea className="flex-1 px-4">
                   {chatHistory.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center h-full text-center gap-4 py-12">
-                      <div className="w-14 h-14 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                    <div className="flex flex-col items-center justify-center h-full gap-4 py-12">
+                      <div className="w-14 h-14 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
                         <MessageCircle className="w-7 h-7 text-blue-500" />
                       </div>
-                      <div>
-                        <p className="text-sm font-medium text-foreground mb-1">
-                          Ask me anything about your material
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {notesSource
-                            ? "Your notes are loaded as context."
-                            : "Add content in the input section for context-aware answers."}
-                        </p>
+                      <div className="text-center">
+                        <p className="text-sm font-medium text-foreground">Ask your AI tutor anything</p>
+                        <p className="text-xs text-muted-foreground mt-1">Based on your study material</p>
                       </div>
-                      <div className="flex flex-wrap gap-2 justify-center">
-                        {[
-                          "Summarize the key concepts",
-                          "What are the most important points?",
-                          "Create a mnemonic for this",
-                          "What might be tested on the exam?",
-                        ].map((s) => (
+                      <div className="flex flex-wrap gap-2 justify-center max-w-md">
+                        {["Explain the key concepts", "What are the most important points?", "Quiz me on this material"].map((s) => (
                           <button
                             key={s}
                             className="text-xs border rounded-full px-3 py-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700 transition-colors text-muted-foreground hover:text-foreground"
@@ -966,24 +1162,11 @@ export default function AIStudyHubPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="space-y-3 py-2">
                       {chatHistory.map((msg, i) => (
-                        <div
-                          key={i}
-                          className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-                        >
-                          <div
-                            className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-                              msg.role === "user"
-                                ? "bg-blue-600 text-white rounded-br-sm"
-                                : "bg-muted text-foreground rounded-bl-sm"
-                            }`}
-                          >
-                            {msg.role === "assistant" ? (
-                              <SimpleMarkdown text={msg.content} />
-                            ) : (
-                              msg.content
-                            )}
+                        <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+                          <div className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${msg.role === "user" ? "bg-blue-600 text-white rounded-br-sm" : "bg-muted text-foreground rounded-bl-sm"}`}>
+                            {msg.role === "assistant" ? <SimpleMarkdown text={msg.content} /> : msg.content}
                           </div>
                         </div>
                       ))}
@@ -1000,9 +1183,9 @@ export default function AIStudyHubPage() {
                     </div>
                   )}
                 </ScrollArea>
-                <div className="p-3 border-t flex gap-2">
+                <div className="p-3 border-t flex gap-2 shrink-0">
                   <Textarea
-                    placeholder="Ask your tutor anything… (Shift+Enter for new line)"
+                    placeholder="Ask your tutor anything… (Enter to send)"
                     className="min-h-[40px] max-h-[120px] resize-none text-sm"
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
@@ -1018,11 +1201,7 @@ export default function AIStudyHubPage() {
                     disabled={!chatInput.trim() || chatMut.isPending}
                     className="bg-blue-600 hover:bg-blue-700 text-white shrink-0 self-end"
                   >
-                    {chatMut.isPending ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Send className="w-4 h-4" />
-                    )}
+                    {chatMut.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   </Button>
                 </div>
               </Card>
@@ -1030,42 +1209,28 @@ export default function AIStudyHubPage() {
           </div>
         )}
 
-        {/* ── Loading State ────────────────────────────────────────────────── */}
-        {isLoading && (
-          <div className="mb-6">
-            <Card className="border-blue-100 dark:border-blue-900/30">
-              <CardContent className="p-0">
-                <GeneratingOverlay message={activeLoadingMsgs[loadingMsgIndex]} />
-              </CardContent>
-            </Card>
-          </div>
-        )}
-
-        {/* ── Input Section (always visible unless in output view) ─────────── */}
-        {(outputView === "none" || outputView === "chat") && !isLoading && (
+        {/* ── Input Section ─────────────────────────────────────────────────── */}
+        {!hasGenerated && !isLoading && (
           <div className="space-y-4">
-            {/* Content Source Summary (when content exists) */}
-            {hasContent && outputView === "none" && (
+            {/* Content ready banner */}
+            {hasContent && (
               <div className="flex items-center gap-3 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
                 <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                 <p className="text-sm text-emerald-700 dark:text-emerald-300 flex-1">
                   <span className="font-medium">{combinedText.length.toLocaleString()} characters</span> ready from{" "}
                   {sourceCount} source{sourceCount !== 1 ? "s" : ""}.
                   {extractingCount > 0 && (
-                    <span className="ml-1 text-emerald-600 dark:text-emerald-400">
-                      ({extractingCount} still extracting…)
-                    </span>
+                    <span className="ml-1">({extractingCount} still extracting…)</span>
                   )}
                 </p>
               </div>
             )}
 
-            {/* Content warnings */}
             {isContentTooLarge && (
               <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800">
                 <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
                 <p className="text-sm text-rose-700 dark:text-rose-300">
-                  Content is very large ({combinedText.length.toLocaleString()} chars). Consider removing some content before generating.
+                  Content is very large ({combinedText.length.toLocaleString()} chars). Consider removing some content.
                 </p>
               </div>
             )}
@@ -1073,12 +1238,11 @@ export default function AIStudyHubPage() {
               <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
                 <Loader2 className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <p className="text-sm text-amber-700 dark:text-amber-300">
-                  Large content ({combinedText.length.toLocaleString()} chars) — generation may take 30–60 seconds.
+                  Large content ({combinedText.length.toLocaleString()} chars) — generation may take 60–90 seconds.
                 </p>
               </div>
             )}
 
-            {/* Three input cards in a clean layout */}
             <div className="grid grid-cols-1 gap-4">
               {/* ── File Upload ─────────────────────────────────────────── */}
               <Card className="overflow-hidden">
@@ -1100,10 +1264,7 @@ export default function AIStudyHubPage() {
                         ? "border-blue-400 bg-blue-50 dark:bg-blue-900/20 scale-[1.01]"
                         : "border-border hover:border-blue-300 dark:hover:border-blue-700 hover:bg-muted/30"
                     }`}
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      setIsDragOver(true);
-                    }}
+                    onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
                     onDragLeave={() => setIsDragOver(false)}
                     onDrop={handleDrop}
                     onClick={() => fileInputRef.current?.click()}
@@ -1116,39 +1277,27 @@ export default function AIStudyHubPage() {
                       className="hidden"
                       onChange={handleFileInputChange}
                     />
-                    <div className="flex flex-col items-center gap-2">
-                      <div className="flex gap-2.5 text-muted-foreground/50">
-                        <FileText className="w-5 h-5" />
-                        <Music className="w-5 h-5" />
-                        <Image className="w-5 h-5" />
-                        <Video className="w-5 h-5" />
-                      </div>
-                      <p className="text-sm font-medium text-foreground">
-                        Drop files here or click to browse
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        PDF · DOCX · TXT · JPG/PNG · MP3/WAV · MP4/MOV
-                      </p>
+                    <div className="flex justify-center gap-3 mb-2 text-muted-foreground">
+                      <FileText className="w-5 h-5" />
+                      <Music className="w-5 h-5" />
+                      <Image className="w-5 h-5" />
+                      <Video className="w-5 h-5" />
                     </div>
+                    <p className="text-sm text-muted-foreground font-medium">Drop files here or click to browse</p>
+                    <p className="text-xs text-muted-foreground/70 mt-1">PDF · DOCX · TXT · JPG/PNG · MP3/WAV · MP4/MOV</p>
                   </div>
-
                   {uploadedFiles.length > 0 && (
                     <div className="space-y-2">
                       {uploadedFiles.map((f) => (
-                        <div
-                          key={f.name}
-                          className="flex items-center gap-3 p-2.5 rounded-lg border bg-muted/20"
-                        >
+                        <div key={f.name} className="flex items-center gap-3 p-2.5 rounded-lg bg-muted/40 border border-border">
                           {getFileIcon(f.mimeType)}
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-foreground truncate">{f.name}</p>
+                            <p className="text-xs font-medium text-foreground truncate">{f.name}</p>
                             <p className="text-xs text-muted-foreground">{formatBytes(f.size)}</p>
                             {f.status === "extracting" && (
-                              <div className="mt-1">
-                                <Progress value={undefined} className="h-1" />
-                                <p className="text-xs text-muted-foreground mt-0.5">
-                                  Extracting text…
-                                </p>
+                              <div className="flex items-center gap-1 mt-0.5">
+                                <Loader2 className="w-3 h-3 animate-spin text-blue-500" />
+                                <p className="text-xs text-muted-foreground">Extracting text…</p>
                               </div>
                             )}
                             {f.status === "done" && (
@@ -1160,12 +1309,7 @@ export default function AIStudyHubPage() {
                               <p className="text-xs text-rose-500 mt-0.5">✗ {f.errorMsg}</p>
                             )}
                           </div>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="shrink-0 h-7 w-7"
-                            onClick={() => removeFile(f.name)}
-                          >
+                          <Button size="icon" variant="ghost" className="shrink-0 h-7 w-7" onClick={() => removeFile(f.name)}>
                             <X className="w-3.5 h-3.5" />
                           </Button>
                         </div>
@@ -1175,7 +1319,7 @@ export default function AIStudyHubPage() {
                 </CardContent>
               </Card>
 
-              {/* ── YouTube / Video Link ──────────────────────────────── */}
+              {/* ── Video Link ───────────────────────────────────────────── */}
               <Card>
                 <CardHeader className="pb-3">
                   <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
@@ -1183,9 +1327,7 @@ export default function AIStudyHubPage() {
                       <Youtube className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                     </div>
                     Video Link
-                    <span className="text-xs font-normal text-muted-foreground ml-1">
-                      YouTube · Vimeo · Any video URL
-                    </span>
+                    <span className="text-xs font-normal text-muted-foreground ml-1">YouTube · Vimeo · Any video URL</span>
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
@@ -1196,14 +1338,8 @@ export default function AIStudyHubPage() {
                         placeholder="https://youtube.com/watch?v=..."
                         className="pl-9"
                         value={videoUrl}
-                        onChange={(e) => {
-                          setVideoUrl(e.target.value);
-                          setVideoUrlStatus("idle");
-                          setVideoUrlError("");
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") handleExtractVideoUrl();
-                        }}
+                        onChange={(e) => { setVideoUrl(e.target.value); setVideoUrlStatus("idle"); setVideoUrlError(""); }}
+                        onKeyDown={(e) => { if (e.key === "Enter") handleExtractVideoUrl(); }}
                       />
                     </div>
                     <Button
@@ -1213,15 +1349,9 @@ export default function AIStudyHubPage() {
                       className="shrink-0"
                     >
                       {videoUrlStatus === "extracting" ? (
-                        <>
-                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                          Extracting…
-                        </>
+                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Extracting…</>
                       ) : (
-                        <>
-                          <FileText className="w-4 h-4 mr-2" />
-                          Get Transcript
-                        </>
+                        <><FileText className="w-4 h-4 mr-2" />Get Transcript</>
                       )}
                     </Button>
                   </div>
@@ -1230,9 +1360,7 @@ export default function AIStudyHubPage() {
                       <div className="flex items-center gap-2">
                         <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                         <div>
-                          <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                            Video ready
-                          </p>
+                          <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Video ready</p>
                           <p className="text-xs text-emerald-600 dark:text-emerald-400">
                             {videoTitle} · {hiddenTranscript.length.toLocaleString()} chars · Generate below
                           </p>
@@ -1250,18 +1378,14 @@ export default function AIStudyHubPage() {
                   )}
                   {videoUrlStatus === "error" && (
                     <div className="rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 px-3 py-2">
-                      <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
-                        Could not extract transcript
-                      </p>
-                      <p className="text-xs text-rose-500 dark:text-rose-400 mt-0.5">
-                        {videoUrlError}
-                      </p>
+                      <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">Could not extract transcript</p>
+                      <p className="text-xs text-rose-500 dark:text-rose-400 mt-0.5">{videoUrlError}</p>
                     </div>
                   )}
                 </CardContent>
               </Card>
 
-              {/* ── Text Input + Generate Actions ────────────────────── */}
+              {/* ── Text Input ───────────────────────────────────────────── */}
               <Card className="border-2 border-border">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
@@ -1281,106 +1405,45 @@ export default function AIStudyHubPage() {
                     value={rawText}
                     onChange={(e) => setRawText(e.target.value)}
                   />
-
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <div className="flex items-center gap-3">
-                      <span className={isContentTooLarge ? "text-rose-600 dark:text-rose-400 font-medium" : ""}>
-                        {rawText.length.toLocaleString()} chars typed
+                    <span className={isContentTooLarge ? "text-rose-600 dark:text-rose-400 font-medium" : ""}>
+                      {rawText.length.toLocaleString()} chars typed
+                    </span>
+                    {extractedFileTexts && (
+                      <span className="text-teal-600 dark:text-teal-400">
+                        + {extractedFileTexts.length.toLocaleString()} from files
                       </span>
-                      {extractedFileTexts && (
-                        <span className="text-teal-600 dark:text-teal-400">
-                          + {extractedFileTexts.length.toLocaleString()} from files
-                        </span>
-                      )}
-                      {extractingCount > 0 && (
-                        <span className="flex items-center gap-1">
-                          <Loader2 className="w-3 h-3 animate-spin" />
-                          Extracting {extractingCount} file{extractingCount > 1 ? "s" : ""}…
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Generate Actions — the primary CTA area */}
-                  <div className="rounded-xl bg-muted/40 border border-border/60 p-4 space-y-3">
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                      Generate from your content
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      <Button
-                        onClick={handleGenerateNotes}
-                        disabled={!canGenerate || isLoading}
-                        className="bg-blue-600 hover:bg-blue-700 text-white justify-start gap-2 h-auto py-3 px-4"
-                      >
-                        <div className="flex flex-col items-start">
-                          <div className="flex items-center gap-1.5">
-                            <StickyNote className="w-4 h-4" />
-                            <span className="font-semibold">Study Notes</span>
-                          </div>
-                          <span className="text-xs text-blue-200 font-normal mt-0.5">
-                            Structured summary
-                          </span>
-                        </div>
-                        <ChevronRight className="w-4 h-4 ml-auto shrink-0" />
-                      </Button>
-
-                      <Button
-                        onClick={handleGenerateFlashcards}
-                        disabled={!canGenerate || isLoading}
-                        variant="outline"
-                        className="justify-start gap-2 h-auto py-3 px-4 hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/20"
-                      >
-                        <div className="flex flex-col items-start">
-                          <div className="flex items-center gap-1.5">
-                            <BookOpen className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                            <span className="font-semibold">Flashcards</span>
-                          </div>
-                          <span className="text-xs text-muted-foreground font-normal mt-0.5">
-                            Q&A card deck
-                          </span>
-                        </div>
-                        <ChevronRight className="w-4 h-4 ml-auto shrink-0 text-muted-foreground" />
-                      </Button>
-
-                      <Button
-                        onClick={handleGenerateQuiz}
-                        disabled={!canGenerate || isLoading}
-                        variant="outline"
-                        className="justify-start gap-2 h-auto py-3 px-4 hover:border-violet-400 hover:bg-violet-50 dark:hover:bg-violet-900/20"
-                      >
-                        <div className="flex flex-col items-start">
-                          <div className="flex items-center gap-1.5">
-                            <ClipboardList className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-                            <span className="font-semibold">Quiz</span>
-                          </div>
-                          <span className="text-xs text-muted-foreground font-normal mt-0.5">
-                            Multiple choice
-                          </span>
-                        </div>
-                        <ChevronRight className="w-4 h-4 ml-auto shrink-0 text-muted-foreground" />
-                      </Button>
-                    </div>
-
-                    {!hasContent && (
-                      <p className="text-xs text-muted-foreground text-center pt-1">
-                        Add content above to enable generation
-                      </p>
                     )}
                   </div>
-
-                  {/* Tutor Chat shortcut */}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="w-full text-muted-foreground hover:text-foreground gap-2"
-                    onClick={() => setOutputView("chat")}
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    Open AI Tutor Chat
-                    <ChevronRight className="w-3.5 h-3.5 ml-auto" />
-                  </Button>
                 </CardContent>
               </Card>
+            </div>
+
+            {/* ── Single Generate Button ───────────────────────────────── */}
+            <div className="sticky bottom-4 z-10">
+              <Button
+                onClick={handleGenerateAll}
+                disabled={!canGenerate || isLoading || extractingCount > 0}
+                size="lg"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white h-14 text-base font-semibold shadow-lg shadow-blue-500/20 gap-3"
+              >
+                {isLoading ? (
+                  <><Loader2 className="w-5 h-5 animate-spin" />Generating your study set…</>
+                ) : (
+                  <>
+                    <Sparkles className="w-5 h-5" />
+                    Generate Study Set
+                    <span className="text-blue-200 text-sm font-normal">
+                      Notes · Flashcards · Quiz · Learn Mode
+                    </span>
+                  </>
+                )}
+              </Button>
+              {!hasContent && (
+                <p className="text-center text-xs text-muted-foreground mt-2">
+                  Add content above to get started
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -1396,49 +1459,26 @@ export default function AIStudyHubPage() {
             </DialogHeader>
             <div className="space-y-4 py-2">
               <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  variant={saveDeckMode === "new" ? "default" : "outline"}
-                  onClick={() => setSaveDeckMode("new")}
-                  className="flex-1"
-                >
-                  <Plus className="w-3.5 h-3.5 mr-1.5" />
-                  New Deck
+                <Button size="sm" variant={saveDeckMode === "new" ? "default" : "outline"} onClick={() => setSaveDeckMode("new")} className="flex-1">
+                  <Plus className="w-3.5 h-3.5 mr-1.5" />New Deck
                 </Button>
-                <Button
-                  size="sm"
-                  variant={saveDeckMode === "existing" ? "default" : "outline"}
-                  onClick={() => setSaveDeckMode("existing")}
-                  className="flex-1"
-                  disabled={!customDecks || customDecks.length === 0}
-                >
-                  <BookOpen className="w-3.5 h-3.5 mr-1.5" />
-                  Existing Deck
+                <Button size="sm" variant={saveDeckMode === "existing" ? "default" : "outline"} onClick={() => setSaveDeckMode("existing")} className="flex-1" disabled={!customDecks || customDecks.length === 0}>
+                  <BookOpen className="w-3.5 h-3.5 mr-1.5" />Existing Deck
                 </Button>
               </div>
-
               {saveDeckMode === "new" ? (
                 <div className="space-y-2">
                   <Label htmlFor="deck-title">Deck Name</Label>
-                  <Input
-                    id="deck-title"
-                    value={newDeckTitle}
-                    onChange={(e) => setNewDeckTitle(e.target.value)}
-                    placeholder="AI Study Hub Deck"
-                  />
+                  <Input id="deck-title" value={newDeckTitle} onChange={(e) => setNewDeckTitle(e.target.value)} placeholder="e.g., Renal Physiology" />
                 </div>
               ) : (
                 <div className="space-y-2">
                   <Label>Select Deck</Label>
                   <Select value={selectedDeckId} onValueChange={setSelectedDeckId}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Choose a deck…" />
-                    </SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder="Choose a deck…" /></SelectTrigger>
                     <SelectContent>
                       {customDecks?.map((d) => (
-                        <SelectItem key={d.id} value={String(d.id)}>
-                          {d.title}
-                        </SelectItem>
+                        <SelectItem key={d.id} value={String(d.id)}>{d.title}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -1446,25 +1486,10 @@ export default function AIStudyHubPage() {
               )}
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setSaveDeckOpen(false)}>
-                Cancel
-              </Button>
-              <Button
-                className="bg-teal-600 hover:bg-teal-700 text-white"
-                onClick={confirmSaveToDeck}
-                disabled={saveFlashcardsMut.isPending}
-              >
-                {saveFlashcardsMut.isPending ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Saving…
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-4 h-4 mr-2" />
-                    Save Cards
-                  </>
-                )}
+              <Button variant="outline" onClick={() => setSaveDeckOpen(false)}>Cancel</Button>
+              <Button onClick={confirmSaveToDeck} disabled={saveFlashcardsMut.isPending} className="bg-teal-600 hover:bg-teal-700 text-white">
+                {saveFlashcardsMut.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
+                Save Cards
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -1476,50 +1501,30 @@ export default function AIStudyHubPage() {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <ClipboardList className="w-5 h-5 text-violet-500" />
-                Submit {quizQuestions.length} Questions to Question Bank
+                Save {quizQuestions.length} Questions to Question Bank
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-2">
               <p className="text-sm text-muted-foreground">
-                Questions will be submitted for admin review before being added to the official
-                question pool.
+                Questions will be submitted for admin review before appearing in the question bank.
               </p>
               <div className="space-y-2">
-                <Label>Topic</Label>
+                <Label>Select Topic</Label>
                 <Select value={selectedTopicId} onValueChange={setSelectedTopicId}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a topic…" />
-                  </SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder="Choose a topic…" /></SelectTrigger>
                   <SelectContent>
                     {allTopics?.map((t) => (
-                      <SelectItem key={t.id} value={String(t.id)}>
-                        {t.name}
-                      </SelectItem>
+                      <SelectItem key={t.id} value={String(t.id)}>{t.name}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setSaveQBOpen(false)}>
-                Cancel
-              </Button>
-              <Button
-                className="bg-violet-600 hover:bg-violet-700 text-white"
-                onClick={confirmSaveToQB}
-                disabled={saveQuizMut.isPending || !selectedTopicId}
-              >
-                {saveQuizMut.isPending ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Submitting…
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-4 h-4 mr-2" />
-                    Submit Questions
-                  </>
-                )}
+              <Button variant="outline" onClick={() => setSaveQBOpen(false)}>Cancel</Button>
+              <Button onClick={confirmSaveToQB} disabled={saveQuizMut.isPending || !selectedTopicId} className="bg-violet-600 hover:bg-violet-700 text-white">
+                {saveQuizMut.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
+                Submit Questions
               </Button>
             </DialogFooter>
           </DialogContent>
