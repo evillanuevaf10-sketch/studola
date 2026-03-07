@@ -1,3 +1,4 @@
+import React from "react";
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
@@ -621,41 +622,6 @@ function ClassStudyingDashboard() {
   const examDate = examDateData?.examDate ? new Date(examDateData.examDate) : null;
   const daysToExam = examDate ? Math.ceil((examDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : null;
 
-  const quickActions = [
-    {
-      icon: Upload,
-      label: "Upload & Study",
-      desc: "Drop notes → get flashcards, quizzes & summaries instantly",
-      color: "bg-teal-600 hover:bg-teal-700",
-      url: "/ai-study-hub",
-      primary: true,
-    },
-    {
-      icon: Brain,
-      label: "My Flashcard Decks",
-      desc: "Review your saved AI-generated decks",
-      color: "bg-teal-600 hover:bg-teal-700",
-      url: "/my-decks",
-      primary: false,
-    },
-    {
-      icon: CalendarDays,
-      label: "Daily Challenge",
-      desc: `${challenge?.alreadyCompleted ? "✓ Done today" : "10 questions · 1.5× XP bonus"} `,
-      color: challenge?.alreadyCompleted ? "bg-emerald-600 hover:bg-emerald-700" : "bg-amber-500 hover:bg-amber-600",
-      url: "/daily-challenge",
-      primary: false,
-    },
-    {
-      icon: Swords,
-      label: "Battle a Friend",
-      desc: "Quiz battle — winner gets bragging rights",
-      color: "bg-rose-600 hover:bg-rose-700",
-      url: "/battles",
-      primary: false,
-    },
-  ];
-
   return (
     <AppLayout>
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-6 lg:py-8">
@@ -763,22 +729,38 @@ function ClassStudyingDashboard() {
           </div>
         </div>
 
-        {/* Quick Actions grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-          {quickActions.map((action) => {
-            const Icon = action.icon;
-            return (
-              <button
-                key={action.label}
-                onClick={() => navigate(action.url)}
-                className={`flex flex-col items-start p-4 rounded-xl text-white text-left transition-all shadow-sm hover:shadow-md ${action.color}`}
-              >
-                <Icon className="w-6 h-6 mb-3 opacity-90" />
-                <div className="font-bold text-sm mb-0.5">{action.label}</div>
-                <div className="text-xs text-white/70 leading-snug">{action.desc}</div>
-              </button>
-            );
-          })}
+        {/* Quick Access — 3 uniform cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+          <button onClick={() => navigate("/daily-challenge")} className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group">
+            <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center shrink-0">
+              <Zap className="w-5 h-5 text-amber-500" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="font-semibold text-sm text-foreground">Daily Challenge</div>
+              <div className="text-xs text-muted-foreground">{challenge?.alreadyCompleted ? "Completed today" : "5 questions · Earn XP"}</div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
+          </button>
+          <button onClick={() => navigate("/chat")} className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+              <Sparkles className="w-5 h-5 text-primary" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="font-semibold text-sm text-foreground">AI Tutor</div>
+              <div className="text-xs text-muted-foreground">Ask any MCAT question</div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
+          </button>
+          <button onClick={() => navigate("/practice-exams")} className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group">
+            <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-900/20 flex items-center justify-center shrink-0">
+              <ClipboardList className="w-5 h-5 text-teal-600" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="font-semibold text-sm text-foreground">Practice Exam</div>
+              <div className="text-xs text-muted-foreground">Full-length · Timed & scored</div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
+          </button>
         </div>
 
         {/* My Decks preview */}
@@ -972,49 +954,25 @@ function ExamPrepDashboard() {
         />
       )}
 
-      {/* ── Exam Countdown Banner (full-width, above the grid) ── */}
-      {countdown !== null && (
-        <div className="w-full" style={{
-          background: countdown.total <= 0
-            ? "linear-gradient(135deg, #ef4444 0%, #f97316 100%)"
-            : countdown.days <= 7
-            ? "linear-gradient(135deg, #dc2626 0%, #ea580c 100%)"
-            : "linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0e7490 100%)"
-        }}>
-          <div className="max-w-screen-xl mx-auto px-4 sm:px-6 flex items-center justify-between py-3 sm:py-4">
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/50 mb-0.5">
-                {countdown.total <= 0 ? "Exam Day" : "MCAT Exam"}
-              </p>
-              <p className="text-white font-display font-bold text-base sm:text-lg leading-tight">
-                {countdown.total <= 0 ? "Good luck today" : countdown.days === 1 ? "1 day to go" : `${countdown.days} days to go`}
-              </p>
-            </div>
-            <div className="flex items-center gap-3 flex-shrink-0">
-              <div className="text-center">
-                <div className="text-3xl sm:text-5xl font-display font-black text-white tabular-nums leading-none">
-                  {countdown.total <= 0 ? "0" : String(countdown.days)}
-                </div>
-                <div className="text-[9px] font-bold uppercase tracking-widest text-white/40 mt-0.5">Days</div>
-              </div>
-              <button onClick={() => navigate("/profile")} className="text-[11px] font-semibold text-white/30 hover:text-white/70 transition-colors self-start mt-1">Edit</button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* ── Main page grid ── */}
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-8 lg:py-10 space-y-8">
 
         {/* Welcome row */}
         <div>
-          <h1 className="text-[28px] font-display font-bold text-foreground leading-[36px]">
-            Welcome back, {user?.name?.split(" ")[0] || "Student"}
-          </h1>
+          <div className="flex items-center gap-3 mb-1">
+            <h1 className="text-[28px] font-display font-bold text-foreground leading-[36px]">
+              Welcome back, {user?.name?.split(" ")[0] || "Student"}
+            </h1>
+            {countdown !== null && countdown.total > 0 && (
+              <span className="text-xs font-semibold text-muted-foreground bg-muted px-2.5 py-1 rounded-full border border-border">
+                MCAT · {countdown.days}d
+              </span>
+            )}
+          </div>
           {myWhyData?.myWhy ? (
-            <p className="text-secondary mt-2 text-base">"<span className="text-primary font-medium">{myWhyData.myWhy}</span>"</p>
+            <p className="text-secondary mt-1 text-base">"<span className="text-primary font-medium">{myWhyData.myWhy}</span>"</p>
           ) : (
-            <p className="text-secondary mt-2 text-base">Keep the momentum going. Every card counts.</p>
+            <p className="text-secondary mt-1 text-base">Keep the momentum going. Every card counts.</p>
           )}
         </div>
 
@@ -1032,33 +990,30 @@ function ExamPrepDashboard() {
 
             {/* Today View: Primary Action Card */}
             {nextAction && (() => {
-              const colorMap: Record<string, { bg: string; border: string; btn: string; badge: string }> = {
-                teal:   { bg: "bg-teal-50",   border: "border-teal-200",   btn: "bg-teal-600 hover:bg-teal-700",   badge: "bg-teal-100 text-teal-700" },
-                indigo: { bg: "bg-indigo-50", border: "border-indigo-200", btn: "bg-indigo-600 hover:bg-indigo-700", badge: "bg-indigo-100 text-indigo-700" },
-                violet: { bg: "bg-teal-50", border: "border-teal-200", btn: "bg-teal-600 hover:bg-teal-700", badge: "bg-teal-100 text-teal-700" },
-                blue:   { bg: "bg-blue-50",   border: "border-blue-200",   btn: "bg-blue-600 hover:bg-blue-700",   badge: "bg-blue-100 text-blue-700" },
-                orange: { bg: "bg-orange-50", border: "border-orange-200", btn: "bg-orange-600 hover:bg-orange-700", badge: "bg-orange-100 text-orange-700" },
-                green:  { bg: "bg-green-50",  border: "border-green-200",  btn: "bg-green-600 hover:bg-green-700",  badge: "bg-green-100 text-green-700" },
-                purple: { bg: "bg-teal-50", border: "border-teal-200", btn: "bg-teal-600 hover:bg-teal-700", badge: "bg-teal-100 text-teal-700" },
-                slate:  { bg: "bg-slate-50",  border: "border-slate-200",  btn: "bg-slate-600 hover:bg-slate-700",  badge: "bg-slate-100 text-slate-700" },
+              const typeIconMap: Record<string, React.ElementType> = {
+                srs_review:      Layers,
+                daily_challenge: CalendarDays,
+                plan_task:       Target,
+                continue_topic:  BookOpen,
+                start_studying:  BookOpen,
               };
-              const c = colorMap[nextAction.color] ?? colorMap.teal;
+              const NextIcon = typeIconMap[nextAction.type] ?? BookOpen;
               return (
-                <div id="tour-next-action" className={`rounded-xl border ${c.bg} ${c.border} p-5 shadow-sm`}>
+                <div id="tour-next-action" className="rounded-xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-shadow">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-4 min-w-0">
-                      <div className={`w-14 h-14 rounded-xl flex items-center justify-center text-3xl flex-shrink-0 ${c.badge}`}>
-                        {nextAction.emoji}
+                      <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <NextIcon className="w-6 h-6 text-primary" />
                       </div>
                       <div className="min-w-0">
                         <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-0.5">Up Next</p>
-                        <h2 className="text-base sm:text-lg font-display font-bold text-foreground leading-tight">{nextAction.label}</h2>
+                        <h2 className="text-base sm:text-lg font-semibold text-foreground leading-tight">{nextAction.label}</h2>
                         <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{nextAction.sublabel}</p>
                       </div>
                     </div>
                     <button
                       onClick={() => navigate(nextAction.url)}
-                      className={`flex-shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-white text-sm font-bold transition-colors ${c.btn}`}
+                      className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold transition-colors hover:bg-primary/90"
                     >
                       Start <ArrowRight className="w-4 h-4" />
                     </button>
@@ -1113,23 +1068,23 @@ function ExamPrepDashboard() {
             {lastStudied && (
               <button
                 onClick={() => navigate(`/exam/${lastStudied.examSlug}/subject/${lastStudied.subjectSlug}/topic/${lastStudied.topicId}/flashcards`)}
-                className="w-full bg-gradient-to-r from-teal-500 to-cyan-600 rounded-xl p-4 sm:p-5 text-left group hover:from-teal-600 hover:to-cyan-700 transition-all shadow-md hover:shadow-lg animate-banner-pulse"
+                className="w-full rounded-xl border border-border bg-card p-4 sm:p-5 text-left group hover:shadow-md transition-all"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-card/20 flex items-center justify-center flex-shrink-0">
-                      <PlayCircle className="w-6 h-6 text-white" />
+                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <PlayCircle className="w-6 h-6 text-primary" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-white uppercase tracking-widest mb-1 opacity-90">Continue where you left off</p>
-                      <h3 className="text-base sm:text-lg font-display font-700 text-white leading-tight truncate max-w-[200px] sm:max-w-none">{lastStudied.topicName}</h3>
-                      <p className="text-sm text-white/80 mt-0.5">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-0.5">Continue where you left off</p>
+                      <h3 className="text-base sm:text-lg font-semibold text-foreground leading-tight truncate max-w-[200px] sm:max-w-none">{lastStudied.topicName}</h3>
+                      <p className="text-sm text-muted-foreground mt-0.5">
                         {lastStudied.subjectName} · {lastStudied.examName}
-                        {lastStudied.lastCardIndex > 0 && <span className="ml-2 text-white/90 font-semibold">· Card {lastStudied.lastCardIndex + 1}</span>}
+                        {lastStudied.lastCardIndex > 0 && <span className="ml-2 text-foreground font-semibold">· Card {lastStudied.lastCardIndex + 1}</span>}
                       </p>
                     </div>
                   </div>
-                  <ArrowRight className="w-6 h-6 text-white/80 group-hover:text-white group-hover:translate-x-1 transition-all flex-shrink-0" />
+                  <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all flex-shrink-0" />
                 </div>
               </button>
             )}
@@ -1146,22 +1101,22 @@ function ExamPrepDashboard() {
                 <div className="p-4 text-center">
                   <Star className="w-5 h-5 mx-auto mb-2 text-amber-500" />
                   <div className="text-xl font-bold text-foreground">{xp.toLocaleString()}</div>
-                  <div className="text-xs text-secondary mt-1">{xp === 0 ? "Earn your first XP" : "Total XP"}</div>
+                  <div className="text-xs text-muted-foreground mt-1">{xp === 0 ? "Earn your first XP" : "Total XP"}</div>
                 </div>
                 <div className="p-4 text-center">
                   <Zap className="w-5 h-5 mx-auto mb-2 text-primary" />
                   <div className="text-xl font-bold text-foreground">Lv. {level}</div>
-                  <div className="text-xs text-secondary mt-1">Level</div>
+                  <div className="text-xs text-muted-foreground mt-1">Level</div>
                 </div>
                 <div className="p-4 text-center">
                   <Flame className="w-5 h-5 mx-auto mb-2 text-orange-500" />
                   <div className="text-xl font-bold text-foreground">{streakDays}</div>
-                  <div className="text-xs text-secondary mt-1">{streakDays === 0 ? "Start your streak today" : "Day Streak"}</div>
+                  <div className="text-xs text-muted-foreground mt-1">{streakDays === 0 ? "Start your streak today" : "Day Streak"}</div>
                 </div>
                 <div className="p-4 text-center">
                   <CheckCircle className="w-5 h-5 mx-auto mb-2 text-emerald-500" />
                   <div className="text-xl font-bold text-foreground">{totalPassed}</div>
-                  <div className="text-xs text-secondary mt-1">{totalPassed === 0 ? "Topics waiting for you" : "Topics Passed"}</div>
+                  <div className="text-xs text-muted-foreground mt-1">{totalPassed === 0 ? "Topics waiting for you" : "Topics Passed"}</div>
                 </div>
               </div>
             </div>
@@ -1268,69 +1223,51 @@ function ExamPrepDashboard() {
             {/* Today's Study Plan Tasks */}
             <TodayTasksWidget />
 
-            {/* ── Zone 3: Quick Actions ── */}
+            {/* ── Zone 3: Quick Access — 3 uniform white cards ── */}
             <div className="flex items-center gap-3">
-              <span className="text-[20px] font-semibold text-foreground leading-[28px]">Quick Actions</span>
+              <span className="text-[20px] font-semibold text-foreground leading-[28px]">Quick Access</span>
               <div className="flex-1 h-px bg-border" />
             </div>
 
-            {/* Daily Challenge + AI Tutor */}
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <button
                 id="tour-daily-challenge"
                 onClick={() => setShowChallenge(true)}
-                className={cn(
-                  "rounded-xl p-5 text-left border transition-all shadow-sm hover:shadow-md",
-                  challenge?.alreadyCompleted ? "bg-slate-50 border-border" : "bg-gradient-to-br from-teal-50 to-cyan-50 border-teal-200 hover:border-teal-300"
-                )}
+                className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group"
               >
-                <div className="flex items-center gap-3 mb-3">
-                  <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", challenge?.alreadyCompleted ? "bg-slate-200" : "bg-teal-500")}>
-                    <CalendarDays className={cn("w-5 h-5", challenge?.alreadyCompleted ? "text-slate-500" : "text-white")} />
-                  </div>
-                  <div>
-                    <p className="font-bold text-sm text-foreground">Daily Challenge</p>
-                    <p className="text-xs text-muted-foreground">{challenge?.alreadyCompleted ? `Completed · ${challenge.score}%` : "10 questions · 1.5× XP bonus"}</p>
-                  </div>
+                <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center shrink-0">
+                  <CalendarDays className="w-5 h-5 text-amber-500" />
                 </div>
-                {challenge?.alreadyCompleted ? (
-                  <p className="text-xs text-muted-foreground">Come back tomorrow for a new challenge!</p>
-                ) : (
-                  <div className="flex items-center gap-1 text-teal-600 text-xs font-semibold"><Zap className="w-3 h-3" /> Start today's challenge →</div>
-                )}
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold text-sm text-foreground">Daily Challenge</div>
+                  <div className="text-xs text-muted-foreground">{challenge?.alreadyCompleted ? `Completed · ${challenge.score}%` : "10 questions · 1.5× XP"}</div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
               </button>
-              <button onClick={() => navigate("/chat")} className="rounded-xl p-5 text-left border bg-gradient-to-br from-teal-50 to-cyan-50 border-teal-200 hover:border-teal-300 transition-all shadow-sm hover:shadow-md">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center">
-                    <Brain className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <p className="font-bold text-sm text-foreground">AI Tutor</p>
-                    <p className="text-xs text-muted-foreground">Personalized explanations · +5 XP/question</p>
-                  </div>
+              <button onClick={() => navigate("/chat")} className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                  <Sparkles className="w-5 h-5 text-primary" />
                 </div>
-                <div className="flex items-center gap-1 text-teal-600 text-xs font-semibold"><Sparkles className="w-3 h-3" /> Ask anything →</div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold text-sm text-foreground">AI Tutor</div>
+                  <div className="text-xs text-muted-foreground">Ask any MCAT question</div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
+              </button>
+              <button onClick={() => navigate("/practice-exams")} className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group">
+                <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-900/20 flex items-center justify-center shrink-0">
+                  <ClipboardList className="w-5 h-5 text-teal-600" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold text-sm text-foreground">Practice Exam</div>
+                  <div className="text-xs text-muted-foreground">Full-length · Timed & scored</div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
               </button>
             </div>
 
-            {/* Practice Exams CTA */}
-            <button onClick={() => navigate("/practice-exams")} className="w-full rounded-xl p-5 text-left border bg-gradient-to-r from-slate-900 to-slate-800 border-slate-700 hover:border-slate-500 transition-all shadow-sm hover:shadow-lg group">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-11 h-11 rounded-xl bg-card/10 flex items-center justify-center shrink-0">
-                    <ClipboardList className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <p className="font-bold text-sm text-white">Full-Length Practice Exams</p>
-                    <p className="text-xs text-slate-400">15 MCAT exams · 290–320 questions each · Timed & scored</p>
-                  </div>
-                </div>
-                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all shrink-0" />
-              </div>
-            </button>
-
-            {/* Exam Selection */}
-            <div>
+            {/* Exam Selection — REMOVED (moved to Study tab) */}
+            {false && <div>
               <h2 className="text-lg font-display font-700 text-foreground mb-4">Choose Your Exam</h2>
               <div className="grid sm:grid-cols-2 gap-4">
                 {exams?.map((exam) => {
@@ -1377,7 +1314,7 @@ function ExamPrepDashboard() {
                   );
                 })}
               </div>
-            </div>
+            </div>}
 
           </div>{/* end LEFT COLUMN */}
 
@@ -1484,40 +1421,31 @@ function ExamPrepDashboard() {
               </div>
             )}
 
-            {/* Mental Health + Weekly Hours in right column */}
-            <MentalHealthWidget />
+            {/* Weekly Study Hours (only shown when data exists) */}
             <WeeklyStudyHoursWidget />
 
-            {/* Badges */}
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-base font-display font-700 text-foreground">Recent Badges</h2>
-                <button onClick={() => navigate("/profile")} className="text-sm text-teal-600 hover:text-teal-700 font-semibold transition-colors">View all</button>
-              </div>
-              {myBadges && myBadges.length > 0 ? (
+            {/* Recent Badges — only shown when user has earned at least one */}
+            {myBadges && myBadges.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-base font-semibold text-foreground">Recent Badges</h2>
+                  <button onClick={() => navigate("/profile")} className="text-sm text-primary hover:text-primary/80 font-semibold transition-colors">View all</button>
+                </div>
                 <div className="space-y-2">
                   {myBadges.slice(0, 4).map(({ badge }) => (
-                    <div key={badge.id} className="bg-card border border-border rounded-xl flex items-center gap-3 p-3 shadow-sm">
+                    <div key={badge.id} className="bg-card border border-border rounded-xl flex items-center gap-3 p-3">
                       <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${badge.color || "#0d9488"}20` }}>
                         <Trophy className="w-4 h-4" style={{ color: badge.color || "#0d9488" }} />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="font-bold text-sm text-foreground">{badge.name}</div>
+                        <div className="font-semibold text-sm text-foreground">{badge.name}</div>
                         <div className="text-xs text-muted-foreground truncate">{badge.description}</div>
                       </div>
                     </div>
                   ))}
                 </div>
-              ) : (
-                <div className="bg-card border border-dashed border-border rounded-xl p-6 text-center">
-                  <Trophy className="w-8 h-8 text-amber-400 mx-auto mb-2" />
-                  <p className="text-sm text-muted-foreground mb-3">Complete quizzes to earn your first badge!</p>
-                  <button onClick={() => navigate("/exam/mcat")} className="btn-gradient px-4 py-2 text-sm font-bold text-white rounded-full inline-flex items-center gap-2">
-                    <BookOpen className="w-4 h-4" /> Start Studying
-                  </button>
-                </div>
-              )}
-            </div>
+              </div>
+            )}
 
             {/* Bookmarks */}
             {bookmarks && (bookmarks.flashcards.length > 0 || bookmarks.questions.length > 0) && (
