@@ -1181,3 +1181,20 @@
   - Root cause: YouTube blocks all transcript requests from data-center IPs (LOGIN_REQUIRED for all videos)
   - Fix: browser fetches transcript directly via YouTube innertube API (user's residential IP is not blocked)
   - Server procedure updated to accept optional clientTranscript input; non-YouTube URLs still use server-side Whisper
+
+## AI Study Hub Redesign (Mar 7, 2026 — Session 8)
+- [x] Raise transcript/content limit to 1M characters (effectively unlimited for users)
+- [x] Redesign AI Study Hub interface applying design principles from pasted_content_2.txt
+  - Replaced tab-based layout with progressive disclosure (input → output flow)
+  - Added gradient Brain icon header with clear subtitle
+  - Three distinct input cards: Upload Files, Video Link, Paste Text
+  - "Generate from your content" action panel with 3 styled CTA buttons (Study Notes, Flashcards, Quiz)
+  - Output views with "Back to Input" navigation and output selector bar
+  - Improved flashcard UI: cleaner cards with question/answer labels, hover reveal hint, dot indicators
+  - Improved quiz UI: numbered question circles, indented options with letter badges, blue explanation boxes
+  - End-of-quiz summary card with score, feedback message, and Retake button (Peak-End Rule)
+  - Animated loading overlay with spinning Sparkles icon and cycling messages
+  - Content-ready indicator (green checkmark banner when content is loaded)
+  - Calming blue/teal color palette (blues for primary actions, teal for save actions, violet for quiz bank)
+  - Tutor Chat: typing indicator with bouncing dots, blue suggestion chips on hover
+  - All 207 tests passing
