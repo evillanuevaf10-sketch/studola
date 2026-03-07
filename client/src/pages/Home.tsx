@@ -1,5 +1,4 @@
 import { useAuth } from "@/_core/hooks/useAuth";
-import { getLoginUrl } from "@/const";
 import { BookOpen, Brain, CheckCircle, ChevronRight, Flame, Star, TrendingUp, Zap, Swords, ClipboardList, BarChart3 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
@@ -154,7 +153,7 @@ export default function Home() {
             <span className="font-display font-800 text-lg tracking-tight text-foreground">MedPass</span>
           </div>
           <a
-            href={getLoginUrl()}
+            href="/login"
             className="btn-gradient px-5 py-2 text-sm font-semibold rounded-lg inline-flex items-center gap-1.5 transition-transform hover:scale-105 active:scale-95"
           >
             Get Started <ChevronRight className="w-4 h-4" />
@@ -181,7 +180,7 @@ export default function Home() {
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a
-              href={getLoginUrl()}
+              href="/login"
               className="btn-gradient px-8 py-3.5 text-base font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-transform hover:scale-105 active:scale-95 shadow-lg"
             >
               Start Studying Free <ChevronRight className="w-4 h-4" />
@@ -311,7 +310,7 @@ export default function Home() {
             Create a free account and begin your first topic today. No credit card required.
           </p>
           <a
-            href={getLoginUrl()}
+            href="/login"
             className="inline-flex items-center gap-2 bg-white text-teal-700 font-display font-700 px-8 py-3.5 rounded-xl hover:bg-teal-50 transition-all hover:scale-105 active:scale-95 shadow-lg"
           >
             Get Started Free <ChevronRight className="w-4 h-4" />

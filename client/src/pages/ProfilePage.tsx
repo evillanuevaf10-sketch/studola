@@ -212,6 +212,7 @@ export default function ProfilePage() {
   const [srsThreshold, setSrsThreshold] = useState<number | null>(null);
   const [examDaysThreshold, setExamDaysThreshold] = useState<number | null>(null);
 
+  usePageTitle("My Profile");
   const earnedBadgeIds = new Set(myBadges?.map((b) => b.badge.id) || []);
   const weeklyXp = stats?.weeklyXp ?? 0;
   const finishedBattles = myBattles?.filter((b) => b.status === "finished") ?? [];
@@ -230,7 +231,6 @@ export default function ProfilePage() {
       {badges?.map((badge) => {
         const earned = earnedBadgeIds.has(badge.id);
         const earnedData = myBadges?.find((b) => b.badge.id === badge.id);
-  usePageTitle("My Profile");
 
         return (
           <div
@@ -1065,6 +1065,15 @@ export default function ProfilePage() {
                   else if (entry.type === "streak") { icon = "🔥"; label = `${payload?.days ?? ""}-day streak!`; }
                   else if (entry.type === "topic_passed") { icon = "✅"; label = `Passed: ${payload?.topic ?? ""}`; }
                   else if (entry.type === "daily_challenge") { icon = "📅"; label = `Completed Daily Challenge (${payload?.score ?? ""}/${payload?.total ?? ""})`; }
+                  else if (entry.type === "spin_wheel") { icon = "🎡"; label = `Spun the Wheel — scored ${payload?.score ?? ""}/${payload?.total ?? ""}`; }
+                  else if (entry.type === "quiz_completed") { icon = "📝"; label = `Completed a Quiz (${payload?.score ?? ""}/${payload?.total ?? ""})`; }
+                  else if (entry.type === "flashcard_completed") { icon = "🃏"; label = `Reviewed Flashcards (${payload?.count ?? ""} cards)`; }
+                  else if (entry.type === "srs_review") { icon = "🔁"; label = `SRS Review session (${payload?.count ?? ""} cards)`; }
+                  else if (entry.type === "battle_won") { icon = "⚔️"; label = `Won a Study Battle!`; }
+                  else if (entry.type === "boss_battle_won") { icon = "🐉"; label = `Defeated a Boss Battle!`; }
+                  else if (entry.type === "feynman_completed") { icon = "🧠"; label = `Completed Feynman Technique`; }
+                  else if (entry.type === "practice_exam") { icon = "📋"; label = `Took a Practice Exam (${payload?.score ?? ""}%)`; }
+                  else { icon = "🏅"; label = entry.type.replace(/_/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase()); }
                   return (
                     <div key={entry.id} className="flex items-center gap-3 bg-white border border-border rounded-xl px-4 py-2.5">
                       <span className="text-base">{icon}</span>
