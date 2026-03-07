@@ -1245,3 +1245,9 @@
 - [x] Stagger the three generation calls (notes → flashcards → quiz) with delays to avoid hitting 8k token/min rate limit
 - [x] Add retry logic with exponential backoff for 429 errors
 - [x] Show user-friendly error message when rate limited (not raw JSON)
+
+## Rate Limit Fix Round 2 (Mar 7, 2026 — Session 17)
+- [x] Reduce MAX_TOKENS per Claude call from 8192 to 4096 so each call uses half the per-minute budget
+- [x] Increase stagger delays from 3s/6s to 10s/20s to give the rate limit window time to reset
+- [x] Reduce CHUNK_SIZE so fewer tokens are generated per chunk
+- [x] Add countdown timers on Flashcards/Quiz tabs so users see "Starting in Xs" instead of a blank spinner

@@ -2,13 +2,14 @@ import Anthropic from "@anthropic-ai/sdk";
 import { ENV } from "./_core/env";
 
 const MODEL = "claude-sonnet-4-6";
-// Each individual call stays under 8192 tokens output
-const MAX_TOKENS = 8192;
+// Keep each call well under the 8k output tokens/min rate limit.
+// With 3 staggered calls, each call should use at most ~2500 output tokens.
+// Using 4096 as a safe ceiling — well below the 8k/min limit per call.
+const MAX_TOKENS = 4096;
 
-// Maximum characters to send in a single Claude call for JSON-output tasks.
-// Above this threshold we chunk the input and merge results.
-// ~15k chars ≈ ~4k tokens input, which keeps each call under ~20s.
-const CHUNK_SIZE = 15000;
+// Smaller chunks = fewer tokens per call = less rate limit pressure.
+// ~8k chars ≈ ~2k tokens input, which keeps output well under 4096.
+const CHUNK_SIZE = 8000;
 
 function getClient() {
   if (!ENV.anthropicApiKey) throw new Error("ANTHROPIC_API_KEY is not set");

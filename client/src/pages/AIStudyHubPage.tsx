@@ -554,6 +554,9 @@ export default function AIStudyHubPage() {
   const [notesLoading, setNotesLoading] = useState(false);
   const [flashcardsLoading, setFlashcardsLoading] = useState(false);
   const [quizLoading, setQuizLoading] = useState(false);
+  // Countdown timers for staggered start (so users know it's intentional)
+  const [flashcardsCountdown, setFlashcardsCountdown] = useState<number | null>(null);
+  const [quizCountdown, setQuizCountdown] = useState<number | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   // ── Loading message cycling ─────────────────────────────────────────────────
@@ -796,12 +799,38 @@ export default function AIStudyHubPage() {
     setFlashcardsLoading(true);
     setQuizLoading(true);
     setActiveTab("notes");
-    // Stagger calls by 3s each to stay under the 8k token/min rate limit.
-    // Notes fires immediately, flashcards after 3s, quiz after 6s.
-    // Each call still resolves independently and unlocks its tab as it arrives.
+    // Stagger calls to stay under the 8k output token/min rate limit.
+    // Notes fires immediately, flashcards after 10s, quiz after 20s.
+    // Each call resolves independently and unlocks its tab as it arrives.
     generateNotesMut.mutate({ rawText: combinedText });
-    setTimeout(() => generateFlashcardsMut.mutate({ rawText: combinedText }), 3000);
-    setTimeout(() => generateQuizMut.mutate({ rawText: combinedText }), 6000);
+
+    // Start countdown for flashcards (10s)
+    setFlashcardsCountdown(10);
+    const fcInterval = setInterval(() => {
+      setFlashcardsCountdown((prev) => {
+        if (prev === null || prev <= 1) { clearInterval(fcInterval); return null; }
+        return prev - 1;
+      });
+    }, 1000);
+    setTimeout(() => {
+      clearInterval(fcInterval);
+      setFlashcardsCountdown(null);
+      generateFlashcardsMut.mutate({ rawText: combinedText });
+    }, 10000);
+
+    // Start countdown for quiz (20s)
+    setQuizCountdown(20);
+    const qzInterval = setInterval(() => {
+      setQuizCountdown((prev) => {
+        if (prev === null || prev <= 1) { clearInterval(qzInterval); return null; }
+        return prev - 1;
+      });
+    }, 1000);
+    setTimeout(() => {
+      clearInterval(qzInterval);
+      setQuizCountdown(null);
+      generateQuizMut.mutate({ rawText: combinedText });
+    }, 20000);
   }
 
   // ── Chat ─────────────────────────────────────────────────────────────────────
@@ -1013,8 +1042,32 @@ export default function AIStudyHubPage() {
               </Card>
             )}
 
-            {/* ── Flashcards Tab ─────────────────────────────────────────── */}
-            {activeTab === "flashcards" && (
+             {/* ── Flashcards Tab ──────────────────────────────────────── */}
+            {activeTab === "flashcards" && flashcardsCountdown !== null && (
+              <Card>
+                <CardContent className="p-6 flex flex-col items-center justify-center gap-3 py-12">
+                  <div className="w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                    <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">{flashcardsCountdown}</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground">Flashcards starting in {flashcardsCountdown}s…</p>
+                  <p className="text-xs text-muted-foreground/60">Spacing requests to stay within rate limits</p>
+                </CardContent>
+              </Card>
+            )}
+            {activeTab === "flashcards" && flashcardsCountdown === null && flashcardsLoading && (
+              <Card>
+                <CardContent className="p-6 space-y-3">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+                    <span className="text-sm text-muted-foreground">Generating flashcards…</span>
+                  </div>
+                  {[100, 80, 90, 60, 85, 70, 95, 55].map((w, i) => (
+                    <div key={i} className="h-3 rounded-full bg-muted animate-pulse" style={{ width: `${w}%`, animationDelay: `${i * 0.1}s` }} />
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+            {activeTab === "flashcards" && flashcardsCountdown === null && !flashcardsLoading && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div>
@@ -1086,8 +1139,32 @@ export default function AIStudyHubPage() {
               </div>
             )}
 
-            {/* ── Quiz Tab ───────────────────────────────────────────────── */}
-            {activeTab === "quiz" && (
+            {/* ── Quiz Tab ──────────────────────────────────────────────── */}
+            {activeTab === "quiz" && quizCountdown !== null && (
+              <Card>
+                <CardContent className="p-6 flex flex-col items-center justify-center gap-3 py-12">
+                  <div className="w-16 h-16 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
+                    <span className="text-2xl font-bold text-violet-600 dark:text-violet-400">{quizCountdown}</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground">Quiz starting in {quizCountdown}s…</p>
+                  <p className="text-xs text-muted-foreground/60">Spacing requests to stay within rate limits</p>
+                </CardContent>
+              </Card>
+            )}
+            {activeTab === "quiz" && quizCountdown === null && quizLoading && (
+              <Card>
+                <CardContent className="p-6 space-y-3">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Loader2 className="w-4 h-4 animate-spin text-violet-500" />
+                    <span className="text-sm text-muted-foreground">Generating quiz questions…</span>
+                  </div>
+                  {[100, 80, 90, 60, 85, 70, 95, 55].map((w, i) => (
+                    <div key={i} className="h-3 rounded-full bg-muted animate-pulse" style={{ width: `${w}%`, animationDelay: `${i * 0.1}s` }} />
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+            {activeTab === "quiz" && quizCountdown === null && !quizLoading && (
               <div className="space-y-4">
                 {/* Quiz header */}
                 <div className="flex items-center justify-between flex-wrap gap-3">
