@@ -318,7 +318,7 @@ function RegenerateModal({ onConfirm, onCancel, isLoading }: {
             <X className="w-5 h-5" />
           </button>
         </div>
-        <h2 className="text-lg font-bold text-gray-900 mb-2">Regenerate Study Plan?</h2>
+        <h2 className="text-lg font-bold text-gray-900 dark:text-foreground mb-2">Regenerate Study Plan?</h2>
         <p className="text-sm text-gray-600 mb-6">
           This will deactivate your current plan and restart the onboarding wizard so you can create a fresh plan. Your completed sessions and exam scores are preserved.
         </p>
@@ -467,7 +467,7 @@ export default function StudyPlanPage() {
           <div className="w-20 h-20 rounded-2xl bg-teal-100 flex items-center justify-center mx-auto mb-5 text-4xl">
             🗓️
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">No Study Plan Yet</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-foreground mb-2">No Study Plan Yet</h1>
           <p className="text-gray-500 mb-2">
             Your personalized MCAT study plan is generated during onboarding. It adapts to your exam date, availability, and diagnostic results.
           </p>
@@ -522,7 +522,7 @@ export default function StudyPlanPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-foreground flex items-center gap-2">
               <Sparkles className="w-6 h-6 text-teal-600" />
               My Study Plan
             </h1>
@@ -656,7 +656,7 @@ export default function StudyPlanPage() {
 
         {/* Score Trend Chart */}
         <div className="mt-8 bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
-          <h2 className="text-base font-semibold text-gray-900 mb-1 flex items-center gap-2">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-foreground mb-1 flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-indigo-600" />
             Score Progression
           </h2>
@@ -668,7 +668,7 @@ export default function StudyPlanPage() {
 
         {/* Upcoming practice exams */}
         <div className="mt-6">
-          <h2 className="text-base font-semibold text-gray-900 mb-3 flex items-center gap-2">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-foreground mb-3 flex items-center gap-2">
             <ClipboardList className="w-4 h-4 text-purple-600" />
             Upcoming Practice Exams
           </h2>
@@ -683,7 +683,7 @@ export default function StudyPlanPage() {
                   onClick={() => navigate(`/practice-exams/${task.contentId}/take`)}
                 >
                   <div>
-                    <p className="text-sm font-medium text-gray-900">{task.contentLabel}</p>
+                    <p className="text-sm font-medium text-gray-900 dark:text-foreground">{task.contentLabel}</p>
                     <p className="text-xs text-gray-500 mt-0.5">{formatDate(task.scheduledDate)}</p>
                   </div>
                   <Badge

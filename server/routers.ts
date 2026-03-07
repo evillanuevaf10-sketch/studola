@@ -2582,6 +2582,7 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         z.object({
           studyGoal: z.enum(["premed_classes", "mcat_prep", "med_student_classes", "step2_prep"]).optional(),
           examDate: z.string().optional(), // YYYY-MM-DD or "not_scheduled" (exam-prep tracks only)
+          classExamName: z.string().max(80).optional(), // class-track: name of the class/exam
           targetScore: z.number().min(472).max(528).optional(),
           diagnosticResults: z.record(z.string(), z.number()).optional(), // { CP, CARS, BB, PS }
           userAvailability: z.object({
@@ -2607,8 +2608,14 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         // For class-studying goals (premed_classes, med_student_classes), just mark onboarding complete
         const isClassStudying = input.studyGoal === "premed_classes" || input.studyGoal === "med_student_classes";
         if (isClassStudying || !input.examDate) {
-          if (_db) await _db.update(usersTable2).set({ onboardingCompleted: true }).where(eq2(usersTable2.id, me.id));
-          return { success: true, planGenerated: false };
+          if (_db) {
+            await _db.update(usersTable2).set({
+              onboardingCompleted: true,
+              // Save class exam date if provided (examDate is varchar YYYY-MM-DD)
+              ...(input.examDate && input.examDate !== "not_scheduled" ? { examDate: input.examDate } : {}),
+            }).where(eq2(usersTable2.id, me.id));
+          }
+          return { success: true, planGenerated: false, classExamName: input.classExamName ?? null };
         }
         // For exam-prep goals (mcat_prep, step2_prep), generate a study plan
         const examDate =
@@ -3114,7 +3121,7 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         userAnswer: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
-        const systemPrompt = `You are an expert MCAT/USMLE tutor. Your job is to explain medical concepts clearly and memorably. Use analogies, mnemonics, and clinical context. Keep explanations concise but thorough (3-5 paragraphs max). Format with markdown.`;
+        const systemPrompt = `You're that med student friend who actually gets it — the one people text at 11pm before an exam. Break this concept down like you're explaining it to a study buddy: why the right answer is right, a solid analogy or mnemonic to make it stick, and the clinical context so it actually makes sense. Keep it real, keep it useful. Format with markdown, 3-5 paragraphs max.`;
         const userMsg = `Question: ${input.question}\n\nCorrect Answer: ${input.correctAnswer}\n${input.explanation ? `Official Explanation: ${input.explanation}\n` : ""}${input.userAnswer ? `Student's Answer: ${input.userAnswer}\n` : ""}${input.topic ? `Topic: ${input.topic}\n` : ""}\n\nPlease explain this concept in depth. Include:\n1. Why the correct answer is right\n2. A memorable analogy or mnemonic\n3. Clinical context (when would a doctor see this?)\n4. Common traps or misconceptions`;
         const response = await invokeLLM({
           messages: [

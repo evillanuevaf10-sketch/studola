@@ -85,7 +85,7 @@ export default function LeaderboardPage() {
       {/* Monthly Ceremony Modal */}
       {showCeremony && seasonEnd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
+          <div className="bg-white dark:bg-card rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
             <div className="bg-gradient-to-br from-amber-400 to-orange-500 p-8 text-center">
               <PartyPopper className="w-16 h-16 text-white mx-auto mb-3" />
               <h2 className="text-2xl font-display font-black text-white mb-1">Season Ending Soon!</h2>
@@ -133,7 +133,7 @@ export default function LeaderboardPage() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by name or @username…"
-            className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent transition-all"
+            className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-border bg-white dark:bg-card text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent transition-all"
           />
           {searchInput && (
             <button
@@ -247,7 +247,7 @@ export default function LeaderboardPage() {
                     <button
                       key={s.id}
                       onClick={() => navigate(`/u/${s.username ?? s.id}`)}
-                      className="w-full flex items-center gap-3 bg-white border border-border rounded-2xl p-3 hover:border-teal-300 hover:shadow-sm transition-all text-left"
+                      className="w-full flex items-center gap-3 bg-white dark:bg-card border border-border rounded-2xl p-3 hover:border-teal-300 hover:shadow-sm transition-all text-left"
                     >
                       <div className="w-9 h-9 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
                         {(s.name ?? "?").charAt(0).toUpperCase()}
@@ -374,7 +374,7 @@ export default function LeaderboardPage() {
             })}
 
             {(!leaderboard || leaderboard.length === 0) && tab !== "friends" && tab !== "groups" && (
-              <div className="text-center py-16 text-muted-foreground bg-white border border-dashed border-border rounded-2xl">
+              <div className="text-center py-16 text-muted-foreground bg-white dark:bg-card border border-dashed border-border rounded-2xl">
                 <Trophy className="w-12 h-12 mx-auto mb-3 text-slate-300" />
                 <p className="font-semibold text-foreground mb-1">No rankings yet</p>
                 <p className="text-sm mb-4">Complete quizzes and flashcards to earn XP and appear here.</p>
@@ -396,7 +396,7 @@ export default function LeaderboardPage() {
             {loadingGroups ? (
               <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-teal-400 border-t-transparent rounded-full animate-spin" /></div>
             ) : (!groupsLb || groupsLb.length === 0) ? (
-              <div className="text-center py-16 text-muted-foreground bg-white border border-dashed border-border rounded-2xl">
+              <div className="text-center py-16 text-muted-foreground bg-white dark:bg-card border border-dashed border-border rounded-2xl">
                 <Trophy className="w-12 h-12 mx-auto mb-3 text-slate-300" />
                 <p className="font-semibold text-foreground mb-1">No groups yet</p>
                 <p className="text-sm mb-4">Create or join a study group to compete together.</p>
@@ -434,7 +434,7 @@ export default function LeaderboardPage() {
             {loadingPassages ? (
               <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" /></div>
             ) : (!hardestPassages || hardestPassages.length === 0) ? (
-              <div className="text-center py-16 text-muted-foreground bg-white border border-dashed border-border rounded-2xl">
+              <div className="text-center py-16 text-muted-foreground bg-white dark:bg-card border border-dashed border-border rounded-2xl">
                 <span className="text-5xl block mb-3">📖</span>
                 <p className="font-semibold text-foreground mb-1">No passage ratings yet</p>
                 <p className="text-sm">Rate passages after completing them to build this leaderboard.</p>
@@ -443,7 +443,7 @@ export default function LeaderboardPage() {
               const total = Number(p.totalRatings);
               const hardPct = total > 0 ? Math.round((Number(p.hardCount) / total) * 100) : 0;
               return (
-                <div key={p.passageId} className="flex items-center gap-3 p-4 rounded-2xl border bg-white border-border">
+                <div key={p.passageId} className="flex items-center gap-3 p-4 rounded-2xl border bg-white dark:bg-card border-border">
                   <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black flex-shrink-0",
                     idx === 0 ? "bg-red-500 text-white" : idx === 1 ? "bg-orange-500 text-white" : idx === 2 ? "bg-amber-500 text-white" : "bg-slate-100 text-muted-foreground"
                   )}>{idx + 1}</div>
@@ -476,7 +476,7 @@ export default function LeaderboardPage() {
             {loadingFeynman ? (
               <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-teal-400 border-t-transparent rounded-full animate-spin" /></div>
             ) : (!feynmanLb || feynmanLb.length === 0) ? (
-              <div className="text-center py-16 text-muted-foreground bg-white border border-dashed border-border rounded-2xl">
+              <div className="text-center py-16 text-muted-foreground bg-white dark:bg-card border border-dashed border-border rounded-2xl">
                 <span className="text-5xl block mb-3">🧠</span>
                 <p className="font-semibold text-foreground mb-1">No Feynman attempts yet</p>
                 <p className="text-sm mb-4">Use Feynman Mode to teach concepts back and earn a score.</p>

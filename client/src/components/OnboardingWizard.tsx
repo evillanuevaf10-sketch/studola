@@ -124,6 +124,12 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   const [studyDays, setStudyDays] = useState<string[]>(["Mon", "Tue", "Wed", "Thu", "Fri"]);
   const [planPreview, setPlanPreview] = useState<any>(null);
 
+  // Class track: exam/class info
+  const [classExamName, setClassExamName] = useState("");
+  const [classExamDate, setClassExamDate] = useState<Date | undefined>();
+  const [classCalendarOpen, setClassCalendarOpen] = useState(false);
+  const [classExamStep, setClassExamStep] = useState(false);
+
   // My Why (both tracks)
   const [myWhy, setMyWhy] = useState("");
   const [myWhyStep, setMyWhyStep] = useState(false);
@@ -215,12 +221,18 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   async function handleGoalSelected() {
     if (!studyGoal) return;
     if (isClassTrack) {
-      // Go straight to My Why
-      setMyWhyStep(true);
+      // Class track: go to class/exam info step
+      setClassExamStep(true);
     } else {
       // Exam track: go to exam date step
       setStep(1);
     }
+  }
+
+  async function handleClassExamNext() {
+    // Move from class exam step to My Why
+    setClassExamStep(false);
+    setMyWhyStep(true);
   }
 
   async function handleGeneratePlan() {
@@ -254,11 +266,13 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
       }
     }
     if (isClassTrack) {
-      // Complete onboarding for class track
+      // Complete onboarding for class track (save classExamName + classExamDate as examDate)
       try {
         await completeOnboarding.mutateAsync({
           studyGoal: studyGoal ?? undefined,
           myWhy: myWhy.trim() || undefined,
+          examDate: classExamDate ? format(classExamDate, "yyyy-MM-dd") : undefined,
+          classExamName: classExamName.trim() || undefined,
         });
       } catch {
         // Non-blocking
@@ -276,6 +290,8 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   let progressValue = 0;
   if (myWhyStep) {
     progressValue = isClassTrack ? 80 : 90;
+  } else if (classExamStep) {
+    progressValue = 40;
   } else if (step === 6) {
     progressValue = 100;
   } else if (step === 0) {
@@ -286,7 +302,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-white dark:bg-card dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="px-8 pt-8 pb-4">
           <div className="flex items-center justify-between mb-2">
@@ -301,8 +317,96 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
           <Progress value={progressValue} className="h-1.5" />
         </div>
 
+        {/* ── Class Track: Exam/Class Info Step ── */}
+        {classExamStep && !myWhyStep && (
+          <div className="px-8 pb-8">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                <BookOpen className="w-5 h-5 text-blue-600" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                  Tell us about your {studyGoal === "med_student_classes" ? "class" : "course"}
+                </h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">We'll personalize your AI Study Hub for it.</p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                  Class / Exam name <span className="text-gray-400">(optional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={classExamName}
+                  onChange={(e) => setClassExamName(e.target.value)}
+                  placeholder={studyGoal === "med_student_classes" ? "e.g. Biochemistry, Anatomy, Physiology" : "e.g. Orgo 2, Biochem, Physics"}
+                  maxLength={80}
+                  className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-4 py-3 text-sm text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                  Exam date <span className="text-gray-400">(optional)</span>
+                </label>
+                <Popover open={classCalendarOpen} onOpenChange={setClassCalendarOpen}>
+                  <PopoverTrigger asChild>
+                    <button
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 text-left transition-colors ${
+                        classExamDate
+                          ? "border-blue-500 bg-blue-50 text-blue-700"
+                          : "border-gray-200 dark:border-gray-700 hover:border-blue-300 text-gray-500 dark:text-gray-400"
+                      }`}
+                    >
+                      <CalendarIcon className="w-5 h-5 shrink-0" />
+                      <span className="font-medium">
+                        {classExamDate ? format(classExamDate, "MMMM d, yyyy") : "Select exam date (optional)"}
+                      </span>
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={classExamDate}
+                      onSelect={(d) => { setClassExamDate(d); setClassCalendarOpen(false); }}
+                      disabled={(d) => d < new Date()}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+                {classExamDate && (
+                  <button
+                    onClick={() => setClassExamDate(undefined)}
+                    className="mt-1.5 text-xs text-gray-400 hover:text-gray-600"
+                  >
+                    Clear date
+                  </button>
+                )}
+              </div>
+
+              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 text-sm text-blue-700 dark:text-blue-300">
+                <strong>How it helps:</strong> The AI Study Hub will use this context to generate notes, flashcards, and quizzes tuned to your specific class.
+              </div>
+            </div>
+
+            <div className="mt-8 flex justify-between">
+              <Button variant="ghost" onClick={() => { setClassExamStep(false); setStep(0); }}>
+                <ChevronLeft className="w-4 h-4 mr-1" /> Back
+              </Button>
+              <Button
+                onClick={handleClassExamNext}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-8"
+              >
+                Continue <ChevronRight className="w-4 h-4 ml-1" />
+              </Button>
+            </div>
+          </div>
+        )}
+
         {/* ── Step 0: Goal Selector ── */}
-        {step === 0 && !myWhyStep && (
+        {step === 0 && !myWhyStep && !classExamStep && (
           <div className="px-8 pb-8">
             <div className="mb-6">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">Hey! What are you studying for?</h2>
@@ -551,7 +655,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   </div>
                 )}
 
-                <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
+                <div className="bg-white dark:bg-card dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
                   <p className="text-sm font-semibold text-gray-500 mb-2">
                     Q{currentQuestionIdx + 1} · {currentQuestion.topic ?? "General"}
                   </p>

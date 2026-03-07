@@ -573,7 +573,7 @@ export default function FlashcardsPage() {
               <button onClick={() => setNoteOpen(false)} className="text-muted-foreground hover:text-foreground"><X className="w-3.5 h-3.5" /></button>
             </div>
             <textarea
-              className="w-full text-xs p-2 rounded-lg border border-blue-200 bg-white resize-none focus:outline-none focus:ring-1 focus:ring-blue-300"
+              className="w-full text-xs p-2 rounded-lg border border-blue-200 bg-white dark:bg-card resize-none focus:outline-none focus:ring-1 focus:ring-blue-300"
               rows={3}
               placeholder="Write a personal note for this card..."
               value={noteText}

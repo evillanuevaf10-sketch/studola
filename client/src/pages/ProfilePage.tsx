@@ -2,7 +2,7 @@ import AppLayout from "@/components/AppLayout";
 import SpotlightTour from "@/components/SpotlightTour";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Flame, Star, Trophy, Zap, CheckCircle, Lock, AlertTriangle, Target, Swords, FileText, ExternalLink, Pencil, X, Check, ShoppingBag, Gift, Copy, Users, Snowflake, BrainCircuit, Bell, ChevronDown, ChevronUp, RotateCcw } from "lucide-react";
+import { Flame, Star, Trophy, Zap, CheckCircle, Lock, AlertTriangle, Target, Swords, FileText, ExternalLink, Pencil, X, Check, ShoppingBag, Gift, Copy, Users, Snowflake, BrainCircuit, Bell, ChevronDown, ChevronUp, RotateCcw, GraduationCap } from "lucide-react";
 import { RadarChart, PolarGrid, PolarAngleAxis, Radar, ResponsiveContainer, Tooltip } from "recharts";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -84,6 +84,21 @@ export default function ProfilePage() {
     },
     onError: () => toast.error("Failed to save exam date"),
   });
+  // Study goal switcher
+  const updateStudyGoal = trpc.onboarding.updateStudyGoal.useMutation({
+    onSuccess: () => {
+      toast.success("Study track updated!");
+      utils.auth.me.invalidate();
+    },
+    onError: () => toast.error("Failed to update study track"),
+  });
+  const studyGoalOptions = [
+    { value: "premed_classes", label: "Pre-med Classes", emoji: "🔬", desc: "Undergrad science courses" },
+    { value: "mcat_prep", label: "MCAT Prep", emoji: "🧠", desc: "Full exam prep track" },
+    { value: "med_student_classes", label: "Med School Classes", emoji: "🎓", desc: "MS1/MS2 coursework" },
+    { value: "step2_prep", label: "Step 2 / Shelf Prep", emoji: "🏥", desc: "Clinical exam prep" },
+  ] as const;
+  const currentGoal = (user as any)?.studyGoal as string | undefined;
   const totalPassed = allProgress?.filter((p) => p.status === "passed").length || 0;
 
   // Instagram handle state
@@ -263,7 +278,7 @@ export default function ProfilePage() {
     <AppLayout>
       <div className="container py-8 max-w-3xl mx-auto">
         {/* Profile Header */}
-        <div className="bg-white border border-border rounded-2xl p-8 mb-6 text-center shadow-sm">
+        <div className="bg-white dark:bg-card border border-border rounded-2xl p-8 mb-6 text-center shadow-sm">
           <div className="w-20 h-20 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center mx-auto mb-4">
             <span className="text-3xl font-display font-bold text-white">
               {(user?.name || "?")[0].toUpperCase()}
@@ -285,7 +300,7 @@ export default function ProfilePage() {
         <div className="relative mb-6 rounded-2xl overflow-hidden shadow-sm">
           {/* Gradient border effect */}
           <div className="absolute inset-0 rounded-2xl p-[2px] bg-gradient-to-r from-[#f09433] via-[#e6683c] via-[#dc2743] via-[#cc2366] to-[#bc1888]" />
-          <div className="relative bg-white rounded-[14px] p-5">
+          <div className="relative bg-white dark:bg-card rounded-[14px] p-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 {/* IG gradient icon */}
@@ -373,7 +388,7 @@ export default function ProfilePage() {
         </div>
 
         {/* ── Bio / Tagline Card ── */}
-        <div className="bg-white rounded-2xl border border-border shadow-sm p-4 mb-4">
+        <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-400 to-purple-500 flex items-center justify-center flex-shrink-0">
@@ -420,7 +435,7 @@ export default function ProfilePage() {
           {/* Twitter/X Card */}
           <div className="relative rounded-2xl overflow-hidden shadow-sm">
             <div className="absolute inset-0 rounded-2xl p-[2px] bg-black" />
-            <div className="relative bg-white rounded-[14px] p-4">
+            <div className="relative bg-white dark:bg-card rounded-[14px] p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center flex-shrink-0">
@@ -476,7 +491,7 @@ export default function ProfilePage() {
           {/* LinkedIn Card */}
           <div className="relative rounded-2xl overflow-hidden shadow-sm">
             <div className="absolute inset-0 rounded-2xl p-[2px] bg-[#0A66C2]" />
-            <div className="relative bg-white rounded-[14px] p-4">
+            <div className="relative bg-white dark:bg-card rounded-[14px] p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-[#0A66C2] flex items-center justify-center flex-shrink-0">
@@ -528,7 +543,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Username Card */}
-        <div className="bg-white rounded-2xl border border-border shadow-sm p-4 mb-4">
+        <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center flex-shrink-0">
@@ -605,7 +620,7 @@ export default function ProfilePage() {
           const pct = Math.round((done / steps.length) * 100);
           if (pct === 100) return null;
           return (
-            <div className="bg-white rounded-2xl border border-border shadow-sm p-4 mb-4">
+            <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-sm font-bold text-foreground">Profile completion</p>
                 <span className="text-sm font-bold text-teal-600">{pct}%</span>
@@ -630,7 +645,7 @@ export default function ProfilePage() {
 
         {/* Review Activity Heatmap */}
         {heatmapData && heatmapData.length > 0 && (
-          <div className="bg-white rounded-2xl border border-border shadow-sm p-5 mb-4">
+          <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-5 mb-4">
             <div className="flex items-center gap-2 mb-4">
               <div className="w-8 h-8 rounded-xl bg-teal-100 flex items-center justify-center flex-shrink-0">
                 <span className="text-base">📅</span>
@@ -680,7 +695,7 @@ export default function ProfilePage() {
         )}
 
         {/* Exam Date Picker */}
-        <div className="bg-white rounded-2xl border border-border shadow-sm p-4 mb-4">
+        <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 flex-1 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0">
@@ -744,8 +759,46 @@ export default function ProfilePage() {
           )}
         </div>
 
+        {/* Study Track Switcher */}
+        <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
+              <GraduationCap className="w-4 h-4 text-violet-600" />
+            </div>
+            <div>
+              <p className="font-bold text-sm text-foreground">Study Track</p>
+              <p className="text-xs text-muted-foreground">Switch between exam prep and class studying modes</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {studyGoalOptions.map((opt) => (
+              <button
+                key={opt.value}
+                onClick={() => updateStudyGoal.mutate({ studyGoal: opt.value })}
+                disabled={updateStudyGoal.isPending}
+                className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all ${
+                  currentGoal === opt.value
+                    ? "border-violet-400 bg-violet-50 ring-1 ring-violet-300"
+                    : "border-border hover:border-violet-200 hover:bg-violet-50/50"
+                }`}
+              >
+                <span className="text-lg flex-shrink-0">{opt.emoji}</span>
+                <div className="min-w-0">
+                  <div className={`text-xs font-bold truncate ${currentGoal === opt.value ? "text-violet-700" : "text-foreground"}`}>{opt.label}</div>
+                  <div className="text-[10px] text-muted-foreground truncate">{opt.desc}</div>
+                </div>
+                {currentGoal === opt.value && (
+                  <div className="ml-auto flex-shrink-0 w-4 h-4 rounded-full bg-violet-500 flex items-center justify-center">
+                    <Check className="w-2.5 h-2.5 text-white" />
+                  </div>
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Replay Tour */}
-        <div className="bg-white rounded-2xl border border-border shadow-sm p-4 mb-4">
+        <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-teal-100 flex items-center justify-center flex-shrink-0">
@@ -766,7 +819,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Email Notification Preferences */}
-        <div className="bg-white rounded-2xl border border-border shadow-sm p-4 mb-4">
+        <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center flex-shrink-0">
@@ -795,7 +848,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Push Notification Preferences */}
-        <div className="bg-white rounded-2xl border border-border shadow-sm p-4 mb-4">
+        <div className="bg-white dark:bg-card rounded-2xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
@@ -854,7 +907,7 @@ export default function ProfilePage() {
             { label: "Badges Earned", value: `${myBadges?.length || 0}`, icon: Trophy, iconCls: "text-violet-500", bg: "bg-violet-50 border-violet-200" },
           ].map((stat) => (
             <div key={stat.label} className={`rounded-2xl border p-4 text-center ${stat.bg}`}>
-              <div className="w-10 h-10 rounded-lg bg-white/60 flex items-center justify-center mx-auto mb-2">
+              <div className="w-10 h-10 rounded-lg bg-white dark:bg-card/60 flex items-center justify-center mx-auto mb-2">
                 <stat.icon className={cn("w-5 h-5", stat.iconCls)} />
               </div>
               <div className="text-xl font-display font-bold text-foreground">{stat.value}</div>
@@ -865,7 +918,7 @@ export default function ProfilePage() {
 
         {/* XP Progress */}
         {stats && (
-          <div className="bg-white border border-border rounded-2xl p-5 mb-6 shadow-sm">
+          <div className="bg-white dark:bg-card border border-border rounded-2xl p-5 mb-6 shadow-sm">
             <div className="flex items-center justify-between mb-3">
               <span className="font-semibold text-foreground">Level {stats.level} Progress</span>
               <span className="text-sm text-muted-foreground">{stats.xpToNextLevel} XP to Level {stats.level + 1}</span>
@@ -890,7 +943,7 @@ export default function ProfilePage() {
             <p className="text-xs text-muted-foreground mb-3">These topics have your lowest quiz scores. The AI Tutor can help!</p>
             <div className="space-y-2">
               {weakTopics.map((t) => (
-                <div key={t.topicId} className="flex items-center justify-between bg-white rounded-xl border border-amber-200 px-4 py-3">
+                <div key={t.topicId} className="flex items-center justify-between bg-white dark:bg-card rounded-xl border border-amber-200 px-4 py-3">
                   <div className="flex items-center gap-2">
                     <Target className="w-4 h-4 text-amber-500" />
                     <span className="text-sm font-semibold text-foreground">{t.topicName}</span>
@@ -973,7 +1026,7 @@ export default function ProfilePage() {
             {/* Recent battles list */}
             <div className="space-y-2">
               {myBattles.slice(0, 5).map((b) => (
-                <div key={b.id} className="flex items-center gap-3 bg-white border border-border rounded-xl px-4 py-3">
+                <div key={b.id} className="flex items-center gap-3 bg-white dark:bg-card border border-border rounded-xl px-4 py-3">
                   <div className={cn(
                     "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0",
                     b.status !== "finished" ? "bg-yellow-100 text-yellow-600"
@@ -1037,7 +1090,7 @@ export default function ProfilePage() {
           )}
 
           {(!allBadges || allBadges.length === 0) && (
-            <div className="text-center py-12 text-muted-foreground bg-white border border-dashed border-border rounded-2xl">
+            <div className="text-center py-12 text-muted-foreground bg-white dark:bg-card border border-dashed border-border rounded-2xl">
               <div className="text-4xl mb-3">🏅</div>
               <p className="font-semibold text-foreground mb-1">No badges yet</p>
               <p className="text-sm mb-4">Complete your first quiz or daily challenge to unlock your first badge.</p>
@@ -1075,7 +1128,7 @@ export default function ProfilePage() {
                   else if (entry.type === "practice_exam") { icon = "📋"; label = `Took a Practice Exam (${payload?.score ?? ""}%)`; }
                   else { icon = "🏅"; label = entry.type.replace(/_/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase()); }
                   return (
-                    <div key={entry.id} className="flex items-center gap-3 bg-white border border-border rounded-xl px-4 py-2.5">
+                    <div key={entry.id} className="flex items-center gap-3 bg-white dark:bg-card border border-border rounded-xl px-4 py-2.5">
                       <span className="text-base">{icon}</span>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm text-foreground">{label}</p>
@@ -1100,7 +1153,7 @@ export default function ProfilePage() {
             <span className="text-sm text-muted-foreground">{stats?.xp ?? 0} XP available</span>
           </div>
           {!shopItems || shopItems.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground bg-white border border-dashed border-border rounded-2xl">
+            <div className="text-center py-8 text-muted-foreground bg-white dark:bg-card border border-dashed border-border rounded-2xl">
               <ShoppingBag className="w-10 h-10 mx-auto mb-2 text-slate-300" />
               <p className="text-sm">Shop items coming soon!</p>
             </div>
@@ -1138,7 +1191,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Referral Program */}
-        <div className="mb-6 bg-white border border-green-200 rounded-2xl p-6 shadow-sm">
+        <div className="mb-6 bg-white dark:bg-card border border-green-200 rounded-2xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
               <Gift className="w-5 h-5 text-green-600" />
@@ -1176,7 +1229,7 @@ export default function ProfilePage() {
 
         {/* Topic Weakness Radar Chart */}
         {radarData && radarData.length > 0 && (
-          <div className="mb-6 bg-white border border-border rounded-2xl p-6 shadow-sm">
+          <div className="mb-6 bg-white dark:bg-card border border-border rounded-2xl p-6 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center">
                 <BrainCircuit className="w-5 h-5 text-teal-600" />
@@ -1198,7 +1251,7 @@ export default function ProfilePage() {
         )}
         {/* Feynman History */}
         {feynmanHistory && feynmanHistory.length > 0 && (
-          <div className="mb-6 bg-white border border-border rounded-2xl p-6 shadow-sm">
+          <div className="mb-6 bg-white dark:bg-card border border-border rounded-2xl p-6 shadow-sm">
             <button
               className="flex items-center gap-3 w-full mb-3"
               onClick={() => setShowFeynmanHistory(v => !v)}
@@ -1234,7 +1287,7 @@ export default function ProfilePage() {
           </div>
         )}
         {/* SRS & Exam Notification Preferences */}
-        <div className="mb-6 bg-white border border-border rounded-2xl p-6 shadow-sm">
+        <div className="mb-6 bg-white dark:bg-card border border-border rounded-2xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center">
               <Bell className="w-5 h-5 text-indigo-600" />
@@ -1314,7 +1367,7 @@ export default function ProfilePage() {
           </div>
         </div>
         {/* Streak Freeze */}
-        <div className="mb-6 bg-white border border-border rounded-2xl p-6 shadow-sm">
+        <div className="mb-6 bg-white dark:bg-card border border-border rounded-2xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
               <Snowflake className="w-5 h-5 text-blue-500" />

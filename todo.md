@@ -1080,7 +1080,15 @@
 - [x] MCAT + Step 2 track: existing exam-prep flow (steps 1-6)
 - [x] Class-studying track: skips diagnostic/plan, goes to My Why then dashboard
 - [x] studyGoal field added to users table and saved on onboarding
-- [ ] Class-studying dashboard: AI Study Hub as primary feature
-- [ ] Goal changeable from Profile/Settings
+- [x] Class-studying dashboard: AI Study Hub as primary feature
+- [x] Goal changeable from Profile/Settings
 - [x] Study Group Leaderboard (already built-in to Groups page leaderboard tab)
 - [x] Live Arena vs Battles: already distinct (Live Arena = real-time multiplayer, Battles = async 1v1)
+
+## Full Backlog Sweep (Mar 7, 2026 — Session 3)
+- [x] Fix explainConcept system prompt to use cool med student personality
+- [x] Class-studying onboarding: add exam step (class name + exam date)
+- [x] Class-studying dashboard: AI Study Hub as primary feature for class-track users
+- [x] Goal switcher in Profile/Settings: UI wired to updateStudyGoal procedure
+- [x] AI Hub: Save to My Decks one-click button (already existed — confirmed)
+- [x] Dark mode audit: added dark:bg-card to 100+ hardcoded bg-white across all key pages

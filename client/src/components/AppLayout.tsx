@@ -93,7 +93,7 @@ function MoreDropdown({
       </button>
 
       {open && (
-        <div className="absolute top-full right-0 mt-2 w-64 bg-white border border-border rounded-2xl shadow-xl z-50 py-2 overflow-hidden">
+        <div className="absolute top-full right-0 mt-2 w-64 bg-white dark:bg-card border border-border rounded-2xl shadow-xl z-50 py-2 overflow-hidden">
           {groups.map((group) => (
             <div key={group}>
               <p className="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
@@ -156,7 +156,7 @@ function MobileDrawer({
     <div className="fixed inset-0 z-50 md:hidden" onClick={onClose}>
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
       <div
-        className="absolute top-0 right-0 bottom-0 w-[82vw] max-w-xs bg-white shadow-2xl flex flex-col"
+        className="absolute top-0 right-0 bottom-0 w-[82vw] max-w-xs bg-white dark:bg-card shadow-2xl flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* User header */}
@@ -251,7 +251,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col bg-background">
 
       {/* ── Desktop + Mobile Top Header ── */}
-      <header className="fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-border">
+      <header className="fixed top-0 left-0 right-0 z-40 bg-white dark:bg-card/95 backdrop-blur-md border-b border-border">
         <div className="max-w-screen-xl mx-auto px-4 sm:px-6 h-[60px] flex items-center justify-between gap-3">
 
           {/* Logo */}
@@ -377,7 +377,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <FeedbackWidget />
 
       {/* ── Mobile Bottom Tab Bar ── */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-border safe-area-bottom">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-card/95 backdrop-blur-md border-t border-border safe-area-bottom">
         <div className="flex items-stretch h-[64px]">
           {MOBILE_TABS.map((tab) => {
             const active = location === tab.href || (tab.href !== "/dashboard" && location.startsWith(tab.href));

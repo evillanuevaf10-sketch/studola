@@ -337,7 +337,7 @@ export default function QuizPage() {
           </p>
 
           <div className="grid grid-cols-3 gap-4 mb-8">
-            <div className="bg-white border border-border rounded-2xl p-4 text-center shadow-sm">
+            <div className="bg-white dark:bg-card border border-border rounded-2xl p-4 text-center shadow-sm">
               <div className={cn("text-3xl font-display font-800", passed ? "text-teal-600" : "text-red-500")}>
                 {Math.round(result.score)}%
               </div>
@@ -448,7 +448,7 @@ export default function QuizPage() {
         </div>
 
         {/* Question card */}
-        <div className="bg-white border border-border rounded-2xl p-6 mb-5 shadow-sm">
+        <div className="bg-white dark:bg-card border border-border rounded-2xl p-6 mb-5 shadow-sm">
           <p className="text-foreground leading-relaxed text-base font-medium">{currentQuestion?.question}</p>
         </div>
 
