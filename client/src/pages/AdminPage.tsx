@@ -3,7 +3,7 @@ import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, Calendar, TrendingDown, CheckCircle, AlertTriangle, BookOpen, Zap, ShieldOff, Pencil, Trash2, ChevronDown, ChevronUp, X, Save, Plus, Upload, FileText, Image, Flag, MessageSquare, Bell, Trash } from "lucide-react";
+import { RefreshCw, Calendar, TrendingDown, CheckCircle, AlertTriangle, BookOpen, Zap, ShieldOff, Pencil, Trash2, ChevronDown, ChevronUp, X, Save, Plus, Upload, FileText, Image, Flag, MessageSquare, Bell, Trash, ThumbsUp, ThumbsDown, Tag } from "lucide-react";
 import { useState, useRef } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -38,7 +38,7 @@ export default function AdminPage() {
   const today = new Date().toISOString().split("T")[0];
 
   // ── Admin panel tabs ─────────────────────────────────────────────────────────
-  const [activeTab, setActiveTab] = useState<"system" | "questions" | "flashcards" | "csv" | "flags" | "feedback" | "changelog">("system");
+  const [activeTab, setActiveTab] = useState<"system" | "questions" | "flashcards" | "csv" | "flags" | "feedback" | "changelog" | "community">("system");
   const { data: openFlags, isLoading: flagsLoading } = trpc.contentFlags.getOpen.useQuery(undefined, { enabled: isAdmin && activeTab === "flags" });
   const resolveFlag = trpc.contentFlags.resolve.useMutation({
     onSuccess: () => { toast.success("Flag resolved!"); utils.contentFlags.getOpen.invalidate(); },
@@ -220,12 +220,12 @@ export default function AdminPage() {
         {/* Tab navigation */}
         <div className="overflow-x-auto -mx-4 px-4">
           <div className="flex gap-1 bg-slate-100 rounded-2xl p-1 min-w-[420px]">
-            {(["system", "questions", "flashcards", "csv", "flags", "feedback", "changelog"] as const).map(tab => (
+            {(["system", "questions", "flashcards", "csv", "flags", "feedback", "changelog", "community"] as const).map(tab => (
               <button key={tab} onClick={() => setActiveTab(tab as typeof activeTab)}
                 className={cn("flex-1 text-xs sm:text-sm font-semibold py-2 rounded-xl transition-all capitalize whitespace-nowrap",
                   activeTab === tab ? "bg-white shadow text-foreground" : "text-muted-foreground hover:text-foreground"
                 )}>
-                {tab === "csv" ? "CSV" : tab === "questions" ? "Questions" : tab === "flashcards" ? "Flashcards" : tab === "flags" ? "Flags" : tab === "feedback" ? "Feedback" : tab === "changelog" ? "Changelog" : "System"}
+                {tab === "csv" ? "CSV" : tab === "questions" ? "Questions" : tab === "flashcards" ? "Flashcards" : tab === "flags" ? "Flags" : tab === "feedback" ? "Feedback" : tab === "changelog" ? "Changelog" : tab === "community" ? "Community Q" : "System"}
               </button>
             ))}
           </div>
@@ -737,6 +737,11 @@ export default function AdminPage() {
         {activeTab === "changelog" && (
           <ChangelogAdminTab isAdmin={isAdmin} />
         )}
+
+        {/* ── COMMUNITY QUESTIONS TAB ── */}
+        {activeTab === "community" && (
+          <CommunityQuestionsAdminTab isAdmin={isAdmin} />
+        )}
       </div>
     </AppLayout>
   );
@@ -957,6 +962,192 @@ function ChangelogAdminTab({ isAdmin }: { isAdmin: boolean }) {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// ── Community Questions Admin Tab ─────────────────────────────────────────────
+function CommunityQuestionsAdminTab({ isAdmin }: { isAdmin: boolean }) {
+  const utils = trpc.useUtils();
+  const [statusFilter, setStatusFilter] = useState<"pending" | "approved" | "rejected">("pending");
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editForm, setEditForm] = useState({ question: "", optionA: "", optionB: "", optionC: "", optionD: "", correctOption: "A" as "A"|"B"|"C"|"D", explanation: "", tags: "" });
+
+  const { data: questions = [], isLoading } = trpc.communityQuestions.adminList.useQuery(
+    { status: statusFilter },
+    { enabled: isAdmin }
+  );
+
+  const reviewMut = trpc.communityQuestions.review.useMutation({
+    onSuccess: (_, vars) => {
+      toast.success(vars.action === "approve" ? "Question approved!" : "Question rejected.");
+      utils.communityQuestions.adminList.invalidate();
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const statusCounts = {
+    pending: questions.length,
+  };
+
+  return (
+    <div className="space-y-4">
+      <Card className="border-2">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-violet-500" />
+              Community Question Bank
+            </CardTitle>
+            <div className="flex gap-1">
+              {(["pending", "approved", "rejected"] as const).map(s => (
+                <button
+                  key={s}
+                  onClick={() => setStatusFilter(s)}
+                  className={cn(
+                    "px-3 py-1 rounded-full text-xs font-semibold capitalize transition-colors",
+                    statusFilter === s
+                      ? s === "pending" ? "bg-yellow-500 text-white" : s === "approved" ? "bg-green-500 text-white" : "bg-red-500 text-white"
+                      : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                  )}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <p className="text-sm text-muted-foreground text-center py-8">Loading questions...</p>
+          ) : questions.length === 0 ? (
+            <div className="text-center py-12">
+              <CheckCircle className="w-10 h-10 text-green-400 mx-auto mb-3" />
+              <p className="text-sm font-medium text-muted-foreground">No {statusFilter} questions</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {(questions as Array<{
+                id: number;
+                question: string;
+                optionA: string;
+                optionB: string;
+                optionC: string;
+                optionD: string;
+                correctOption: string;
+                explanation: string | null;
+                status: string;
+                upvotes: number;
+                downvotes: number;
+                submitterName: string | null;
+                submitterUsername: string | null;
+                topicName: string | null;
+                createdAt: Date | number;
+              }>).map((q) => {
+                const isExpanded = expandedId === q.id;
+                const isEditing = editingId === q.id;
+                return (
+                  <div key={q.id} className="border rounded-xl overflow-hidden">
+                    {/* Question header */}
+                    <div
+                      className="flex items-start gap-3 p-4 cursor-pointer hover:bg-slate-50 transition-colors"
+                      onClick={() => setExpandedId(isExpanded ? null : q.id)}
+                    >
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1 flex-wrap">
+                          {q.topicName && (
+                            <span className="text-xs bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full font-medium">{q.topicName}</span>
+                          )}
+                          <span className="text-xs text-muted-foreground">
+                            by {q.submitterName ?? q.submitterUsername ?? "Unknown"}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {new Date(q.createdAt as number).toLocaleDateString()}
+                          </span>
+                          <span className="flex items-center gap-1 text-xs text-green-600">
+                            <ThumbsUp className="w-3 h-3" />{q.upvotes}
+                          </span>
+                          <span className="flex items-center gap-1 text-xs text-red-500">
+                            <ThumbsDown className="w-3 h-3" />{q.downvotes}
+                          </span>
+                        </div>
+                        <p className="text-sm font-medium text-foreground line-clamp-2">{q.question}</p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {statusFilter === "pending" && (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7 px-2 text-xs border-green-300 text-green-700 hover:bg-green-50"
+                              onClick={(e) => { e.stopPropagation(); reviewMut.mutate({ questionId: q.id, action: "approve" }); }}
+                              disabled={reviewMut.isPending}
+                            >
+                              <CheckCircle className="w-3.5 h-3.5 mr-1" />Approve
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7 px-2 text-xs border-red-300 text-red-700 hover:bg-red-50"
+                              onClick={(e) => { e.stopPropagation(); reviewMut.mutate({ questionId: q.id, action: "reject" }); }}
+                              disabled={reviewMut.isPending}
+                            >
+                              <X className="w-3.5 h-3.5 mr-1" />Reject
+                            </Button>
+                          </>
+                        )}
+                        {isExpanded ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+                      </div>
+                    </div>
+
+                    {/* Expanded detail */}
+                    {isExpanded && (
+                      <div className="border-t bg-slate-50 p-4 space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {(["A", "B", "C", "D"] as const).map((letter) => {
+                            const optKey = `option${letter}` as "optionA" | "optionB" | "optionC" | "optionD";
+                            const isCorrect = q.correctOption === letter;
+                            return (
+                              <div key={letter} className={cn(
+                                "flex items-start gap-2 p-2 rounded-lg text-sm",
+                                isCorrect ? "bg-green-100 border border-green-300 text-green-800 font-medium" : "bg-white border border-slate-200 text-slate-700"
+                              )}>
+                                <span className="font-bold shrink-0">{letter}.</span>
+                                <span>{q[optKey]}</span>
+                                {isCorrect && <CheckCircle className="w-3.5 h-3.5 ml-auto shrink-0 text-green-600" />}
+                              </div>
+                            );
+                          })}
+                        </div>
+                        {q.explanation && (
+                          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                            <p className="text-xs font-semibold text-blue-700 mb-1">Explanation</p>
+                            <p className="text-sm text-blue-800">{q.explanation}</p>
+                          </div>
+                        )}
+                        {statusFilter === "approved" && (
+                          <div className="flex items-center gap-2 pt-1">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7 px-2 text-xs border-red-300 text-red-700 hover:bg-red-50"
+                              onClick={() => reviewMut.mutate({ questionId: q.id, action: "reject" })}
+                              disabled={reviewMut.isPending}
+                            >
+                              <X className="w-3.5 h-3.5 mr-1" />Revoke Approval
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </CardContent>

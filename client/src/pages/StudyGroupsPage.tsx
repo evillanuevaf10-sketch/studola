@@ -2,7 +2,8 @@ import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { useState, useRef, useEffect } from "react";
-import { Users, Plus, MessageCircle, Trophy, ArrowLeft, Send, Crown, LogOut, Flame, Zap, Link2, Globe, Lock, Settings, Copy, Check, Pin, PinOff, Timer, TimerOff, Swords, ChevronRight, Share2, BookOpen, X } from "lucide-react";
+import { Users, Plus, MessageCircle, Trophy, ArrowLeft, Send, Crown, LogOut, Flame, Zap, Link2, Globe, Lock, Settings, Copy, Check, Pin, PinOff, Timer, TimerOff, Swords, ChevronRight, Share2, BookOpen, X, Target } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -861,27 +862,13 @@ export default function StudyGroupsPage() {
                     <p className="text-sm text-muted-foreground">No study challenges yet</p>
                     {isOwner && <p className="text-xs text-muted-foreground">Create one above to motivate the group!</p>}
                   </div>
-                ) : groupStudyChallenges.map((ch) => {
-                  const deadline = new Date(ch.deadline);
-                  const expired = deadline < new Date();
-                  const pct = Math.min(100, 0); // progress would need per-user tracking
-                  return (
-                    <div key={ch.id} className={cn("bg-white border rounded-2xl p-4 space-y-2", expired ? "border-slate-200 opacity-60" : "border-violet-200")}>
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <p className="text-sm font-bold text-foreground">{ch.title}</p>
-                          {ch.description && <p className="text-xs text-muted-foreground">{ch.description}</p>}
-                        </div>
-                        <span className={cn("text-[10px] px-2 py-0.5 rounded-full font-semibold flex-shrink-0", expired ? "bg-slate-100 text-slate-500" : "bg-violet-100 text-violet-700")}>{expired ? "Ended" : "Active"}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <span className="font-semibold text-foreground">{ch.targetCount} {ch.targetType}</span>
-                        <span>·</span>
-                        <span>{expired ? "Ended" : `Due ${deadline.toLocaleDateString()}`}</span>
-                      </div>
-                    </div>
-                  );
-                })}
+                ) : (
+                  <div className="space-y-3">
+                    {groupStudyChallenges.map((ch) => (
+                      <ChallengeQuestCard key={ch.id} ch={ch} groupId={selectedGroupId!} />
+                    ))}
+                  </div>
+                )}
               </div>
             )}
             {lbTab === "xp" && (
@@ -1351,5 +1338,95 @@ export default function StudyGroupsPage() {
         )}
       </div>
     </AppLayout>
+  );
+}
+
+// ── ChallengeQuestCard ────────────────────────────────────────────────────────
+// Renders a single group study challenge with real progress tracking.
+
+interface GroupStudyChallengeRow {
+  id: number;
+  groupId: number;
+  createdBy: number;
+  title: string;
+  description: string | null;
+  targetType: "cards" | "quizzes" | "xp";
+  targetCount: number;
+  deadline: Date | string;
+  createdAt: Date | string;
+}
+
+function ChallengeQuestCard({ ch, groupId }: { ch: GroupStudyChallengeRow; groupId: number }) {
+  const { data: progressRows } = trpc.studyGroups.challengeProgress.useQuery(
+    { challengeId: ch.id },
+    { enabled: !!ch.id, refetchInterval: 15000 }
+  );
+
+  const deadline = new Date(ch.deadline);
+  const expired = deadline < new Date();
+  const totalProgress = (progressRows ?? []).reduce((sum: number, r: { progress: number }) => sum + r.progress, 0);
+  const pct = Math.min(100, Math.round((totalProgress / ch.targetCount) * 100));
+  const completed = pct >= 100;
+
+  return (
+    <div className={cn(
+      "bg-white border-2 rounded-2xl p-4 space-y-3",
+      completed ? "border-green-300 bg-green-50" :
+      expired ? "border-slate-200 opacity-60" :
+      "border-violet-200"
+    )}>
+      {/* Header */}
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-start gap-2">
+          <Target className={cn("w-4 h-4 mt-0.5 shrink-0", completed ? "text-green-500" : expired ? "text-slate-400" : "text-violet-500")} />
+          <div>
+            <p className="text-sm font-bold text-foreground">{ch.title}</p>
+            {ch.description && <p className="text-xs text-muted-foreground">{ch.description}</p>}
+          </div>
+        </div>
+        <span className={cn(
+          "text-[10px] px-2 py-0.5 rounded-full font-semibold flex-shrink-0",
+          completed ? "bg-green-100 text-green-700" :
+          expired ? "bg-slate-100 text-slate-500" :
+          "bg-violet-100 text-violet-700"
+        )}>
+          {completed ? "Done ✓" : expired ? "Ended" : "Active"}
+        </span>
+      </div>
+
+      {/* Progress bar */}
+      <div className="space-y-1">
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-muted-foreground">Group progress</span>
+          <span className={cn("font-bold", completed ? "text-green-600" : "text-violet-600")}>
+            {totalProgress.toLocaleString()} / {ch.targetCount.toLocaleString()} {ch.targetType}
+          </span>
+        </div>
+        <Progress
+          value={pct}
+          className={cn("h-2", completed ? "[&>div]:bg-green-500" : "[&>div]:bg-violet-500")}
+        />
+      </div>
+
+      {/* Footer */}
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <span>{expired ? `Ended ${deadline.toLocaleDateString()}` : `Due ${deadline.toLocaleDateString()}`}</span>
+        {(progressRows ?? []).length > 0 && (
+          <span>{(progressRows ?? []).length} contributor{(progressRows ?? []).length !== 1 ? "s" : ""}</span>
+        )}
+      </div>
+
+      {/* Top contributors */}
+      {(progressRows ?? []).length > 0 && (
+        <div className="flex items-center gap-1 flex-wrap">
+          {(progressRows as Array<{ userId: number; name: string | null; progress: number }>).slice(0, 5).map((r) => (
+            <div key={r.userId} className="flex items-center gap-1 bg-slate-100 rounded-full px-2 py-0.5 text-xs">
+              <span className="font-medium text-foreground">{r.name ?? "User"}</span>
+              <span className="text-muted-foreground">{r.progress}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
