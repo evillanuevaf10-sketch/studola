@@ -1175,3 +1175,9 @@
   - Root cause: httpBatchLink was batching large file uploads with other requests, causing body parser issues
   - Fix 1: splitLink routes ai.extractFile and ai.extractVideoLink through a non-batched httpLink
   - Fix 2: Added Express JSON error handler on /api routes to prevent HTML fallback on server errors
+
+## Bug Fixes (Mar 7, 2026 — Session 7)
+- [x] AI Study Hub: YouTube transcript extraction moved to client-side to bypass server IP bot-detection block
+  - Root cause: YouTube blocks all transcript requests from data-center IPs (LOGIN_REQUIRED for all videos)
+  - Fix: browser fetches transcript directly via YouTube innertube API (user's residential IP is not blocked)
+  - Server procedure updated to accept optional clientTranscript input; non-YouTube URLs still use server-side Whisper

@@ -210,6 +210,47 @@ async function startServer() {
     }
   });
 
+  // YouTube page proxy — fetches the YouTube watch page from the server so the
+  // client can extract caption track URLs without hitting CORS restrictions.
+  // The actual caption XML/JSON is fetched directly by the browser (no CORS issue).
+  app.get("/api/youtube-proxy", async (req, res) => {
+    try {
+      const videoId = req.query.v as string;
+      if (!videoId || !/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+        res.status(400).json({ error: "Invalid video ID" }); return;
+      }
+      const https = await import("https");
+      const options = {
+        hostname: "www.youtube.com",
+        path: `/watch?v=${videoId}&hl=en`,
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          "Accept-Language": "en-US,en;q=0.9",
+          "Accept-Encoding": "identity",
+          "Cookie": "CONSENT=YES+1; SOCS=CAISHAgBEhJnd3NfMjAyMzA4MDktMF9SQzEaAmVuIAEaBgiAo_CmBg",
+        },
+      };
+      const pageHtml = await new Promise<string>((resolve, reject) => {
+        const reqYt = (https as typeof import("https")).get(options as import("https").RequestOptions, (ytRes) => {
+          let data = "";
+          ytRes.on("data", (chunk: Buffer) => { data += chunk.toString(); });
+          ytRes.on("end", () => resolve(data));
+        });
+        reqYt.on("error", reject);
+        reqYt.setTimeout(10000, () => { reqYt.destroy(); reject(new Error("Timeout")); });
+      });
+      // Only return the portion of the page containing the player response to
+      // avoid sending the full HTML (reduces response size significantly).
+      const start = pageHtml.indexOf("ytInitialPlayerResponse");
+      const snippet = start >= 0 ? pageHtml.slice(Math.max(0, start - 10), start + 200000) : pageHtml.slice(0, 50000);
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.send(snippet);
+    } catch (err) {
+      console.error("[youtube-proxy] error:", err);
+      res.status(500).json({ error: "Failed to fetch YouTube page" });
+    }
+  });
+
   // tRPC API
   app.use(
     "/api/trpc",

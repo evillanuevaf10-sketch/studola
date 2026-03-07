@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { fetchYouTubeTranscriptClientSide } from "@/lib/youtubeTranscript";
 import {
   FileText,
   Zap,
@@ -344,12 +345,29 @@ export default function AIStudyHubPage() {
     setVideoUrlStatus("extracting");
     setVideoUrlError("");
     try {
-      const result = await extractVideoMut.mutateAsync({ url });
-      // Append transcript to rawText
+      const isYouTube = /youtube\.com|youtu\.be/.test(url);
+      let text: string;
+
+      if (isYouTube) {
+        // Client-side extraction: browser fetches transcript directly using the
+        // user's own IP, bypassing YouTube's server-side bot detection.
+        const clientResult = await fetchYouTubeTranscriptClientSide(url);
+        // Send the pre-fetched transcript to the server (skips server-side fetch)
+        const result = await extractVideoMut.mutateAsync({
+          url,
+          clientTranscript: clientResult.text,
+        });
+        text = result.text;
+      } else {
+        // Non-YouTube URLs: server handles transcription via Whisper
+        const result = await extractVideoMut.mutateAsync({ url });
+        text = result.text;
+      }
+
       setRawText((prev) =>
         prev
-          ? `${prev}\n\n---\n\n[Video Transcript from ${url}]\n${result.text}`
-          : `[Video Transcript from ${url}]\n${result.text}`
+          ? `${prev}\n\n---\n\n[Video Transcript from ${url}]\n${text}`
+          : `[Video Transcript from ${url}]\n${text}`
       );
       setVideoUrl("");
       setVideoUrlStatus("done");
@@ -358,7 +376,7 @@ export default function AIStudyHubPage() {
       const msg = err instanceof Error ? err.message : "Extraction failed";
       setVideoUrlStatus("error");
       setVideoUrlError(msg);
-      toast.error(`Video extraction failed: ${msg}`);
+      // Don't show toast for expected errors (already shown in UI)
     }
   }
 
