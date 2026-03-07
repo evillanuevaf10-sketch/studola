@@ -781,7 +781,7 @@ export default function AIStudyHubPage() {
     }
   }
 
-  // ── Generate all (progressive) ─────────────────────────────────────────────────────────────
+  // ── Generate all (staggered to avoid rate limits) ────────────────────────────
   function handleGenerateAll() {
     if (!canGenerate) return toast.error("Please add at least 20 characters of content first.");
     // Reset previous results
@@ -792,14 +792,16 @@ export default function AIStudyHubPage() {
     setShowExplanations(new Set());
     setFlippedCards(new Set());
     setHasGenerated(false);
-    // Fire all three in parallel — each unlocks its tab as soon as it's ready
     setNotesLoading(true);
     setFlashcardsLoading(true);
     setQuizLoading(true);
     setActiveTab("notes");
+    // Stagger calls by 3s each to stay under the 8k token/min rate limit.
+    // Notes fires immediately, flashcards after 3s, quiz after 6s.
+    // Each call still resolves independently and unlocks its tab as it arrives.
     generateNotesMut.mutate({ rawText: combinedText });
-    generateFlashcardsMut.mutate({ rawText: combinedText });
-    generateQuizMut.mutate({ rawText: combinedText });
+    setTimeout(() => generateFlashcardsMut.mutate({ rawText: combinedText }), 3000);
+    setTimeout(() => generateQuizMut.mutate({ rawText: combinedText }), 6000);
   }
 
   // ── Chat ─────────────────────────────────────────────────────────────────────

@@ -1240,3 +1240,8 @@
 - [x] Fix Learn mode: never end session after one wrong answer — keep going until mastery
 - [x] Add Learn mode explainer at the top of the Learn tab so students know what it is
 - [ ] Make quiz questions generate from flashcards (not independently from raw content)
+
+## Rate Limit Fix (Mar 7, 2026 — Session 16)
+- [x] Stagger the three generation calls (notes → flashcards → quiz) with delays to avoid hitting 8k token/min rate limit
+- [x] Add retry logic with exponential backoff for 429 errors
+- [x] Show user-friendly error message when rate limited (not raw JSON)

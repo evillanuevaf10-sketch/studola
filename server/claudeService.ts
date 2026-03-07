@@ -15,7 +15,31 @@ function getClient() {
   return new Anthropic({ apiKey: ENV.anthropicApiKey });
 }
 
-// ─── Helper: strip markdown code fences from Claude JSON responses ────────────
+// ─── Helper: retry with exponential backoff for rate limit errors ───────────────
+async function withRetry<T>(fn: () => Promise<T>, maxRetries = 3, baseDelayMs = 8000): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch (err: unknown) {
+      lastError = err;
+      const isRateLimit =
+        (err instanceof Error && err.message.includes("rate_limit")) ||
+        (err instanceof Error && err.message.includes("429")) ||
+        (typeof err === "object" && err !== null && "status" in err && (err as { status: number }).status === 429);
+      if (isRateLimit && attempt < maxRetries) {
+        const delay = baseDelayMs * Math.pow(2, attempt); // 8s, 16s, 32s
+        console.log(`[Claude] Rate limited. Retrying in ${delay / 1000}s (attempt ${attempt + 1}/${maxRetries})...`);
+        await new Promise((r) => setTimeout(r, delay));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastError;
+}
+
+// ─── Helper: strip markdown code fences from Claude JSON responses ──────────────────
 function stripCodeFences(text: string): string {
   return text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/i, "").trim();
 }
@@ -74,7 +98,7 @@ export async function generateNotes(rawText: string): Promise<string> {
 
   if (rawText.length <= CHUNK_SIZE * 2) {
     // Single call — comprehensive notes
-    const response = await client.messages.create({
+    const response = await withRetry(() => client.messages.create({
       model: MODEL,
       max_tokens: MAX_TOKENS,
       system: `You are an expert medical educator and note-taker. Your job is to convert raw study material into COMPREHENSIVE, DETAILED study notes that cover EVERY concept, fact, mechanism, definition, and clinical pearl in the source material — nothing should be left out.
@@ -88,7 +112,7 @@ Format requirements:
 - Do NOT summarize or condense — be thorough and complete
 - Do NOT add information not present in the source material`,
       messages: [{ role: "user", content: rawText }],
-    });
+    }));
     const block = response.content[0];
     if (block.type !== "text") throw new Error("Unexpected response type from Claude");
     return block.text;
@@ -98,12 +122,12 @@ Format requirements:
   const chunks = chunkText(rawText, CHUNK_SIZE * 2);
   const chunkNotes = await Promise.all(
     chunks.map((chunk, i) =>
-      client.messages.create({
+      withRetry(() => client.messages.create({
         model: MODEL,
         max_tokens: MAX_TOKENS,
         system: `You are an expert medical note-taker. Convert this section of study material (part ${i + 1} of ${chunks.length}) into detailed notes covering EVERY concept. Use ## headings, **bold** for key terms, bullet points, and tables where helpful. Be thorough — do not summarize.`,
         messages: [{ role: "user", content: chunk }],
-      }).then(r => {
+      })).then(r => {
         const b = r.content[0];
         if (b.type !== "text") throw new Error("Unexpected response type");
         return b.text;
@@ -112,12 +136,12 @@ Format requirements:
   );
 
   // Merge: combine all chunk notes into one organized document
-  const mergeResponse = await client.messages.create({
+  const mergeResponse = await withRetry(() => client.messages.create({
     model: MODEL,
     max_tokens: MAX_TOKENS,
     system: `You are an expert medical educator. You have been given notes from multiple sections of the same study material. Merge them into one cohesive, well-organized study document. Remove duplicates, fix any overlapping content, and ensure logical flow. Keep ALL content — do not remove or condense any facts. Use ## for major sections, ### for subsections, **bold** for key terms.`,
     messages: [{ role: "user", content: chunkNotes.join("\n\n---\n\n") }],
-  });
+  }));
   const mergeBlock = mergeResponse.content[0];
   if (mergeBlock.type !== "text") throw new Error("Unexpected response type from Claude");
   return mergeBlock.text;
@@ -133,12 +157,12 @@ export async function generateFlashcards(
   const chunkResults = await Promise.all(
     chunks.map((chunk) => {
       const count = estimateCardCountForChunk(chunk);
-      return client.messages.create({
+      return withRetry(() => client.messages.create({
         model: MODEL,
         max_tokens: MAX_TOKENS,
         system: `You are making flashcards for a medical student. Generate exactly ${count} high-yield flashcards from this content. Cover every important concept, mechanism, definition, drug, and clinical fact. Each card tests ONE concept — front is a clear question or prompt, back is a concise answer (1–3 sentences max). You MUST respond with ONLY a valid JSON object, no other text. Schema: { "flashcards": [ { "front": "Question", "back": "Answer" } ] }`,
         messages: [{ role: "user", content: chunk }],
-      }).then(r => {
+      })).then(r => {
         const b = r.content[0];
         if (b.type !== "text") throw new Error("Unexpected response type");
         try {
@@ -179,12 +203,12 @@ export async function generateQuiz(notesText: string): Promise<QuizQuestion[]> {
   const chunkResults = await Promise.all(
     chunks.map((chunk) => {
       const count = estimateQuizCountForChunk(chunk);
-      return client.messages.create({
+      return withRetry(() => client.messages.create({
         model: MODEL,
         max_tokens: MAX_TOKENS,
         system: `You are writing multiple-choice practice questions for a medical student. Generate exactly ${count} high-yield questions from this content. Questions should require actual clinical reasoning — not just recall. Cover every major concept. You MUST respond with ONLY a valid JSON object, no other text. Schema: { "quizzes": [ { "question": "...", "options": ["A. ...", "B. ...", "C. ...", "D. ..."], "correct_answer": "A", "explanation": "Why A is correct and why the others are wrong." } ] }`,
         messages: [{ role: "user", content: chunk }],
-      }).then(r => {
+      })).then(r => {
         const b = r.content[0];
         if (b.type !== "text") throw new Error("Unexpected response type");
         try {
