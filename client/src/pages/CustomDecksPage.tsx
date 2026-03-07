@@ -1,12 +1,12 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, ChevronLeft, ChevronRight, RotateCcw, Check } from "lucide-react";
+import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, RotateCcw, Check, Brain, Clock, Zap, Star } from "lucide-react";
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
@@ -19,6 +19,21 @@ type DeckCard = {
   backImageUrl?: string | null;
 };
 
+type SRSDueCard = {
+  id: number;
+  customDeckCardId: number | null;
+  easeFactor: number;
+  interval: number;
+  repetitions: number;
+  nextReviewAt: Date;
+  lastReviewedAt: Date | null;
+  front: string;
+  back: string;
+  frontImageUrl?: string | null;
+  backImageUrl?: string | null;
+  deckId: number;
+};
+
 type Deck = {
   id: number;
   title: string;
@@ -27,14 +42,222 @@ type Deck = {
   updatedAt: Date;
 };
 
-// ─── Study Mode ───────────────────────────────────────────────────────────────
-function StudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () => void }) {
+// SM-2 quality labels
+const QUALITY_BUTTONS = [
+  { quality: 0, label: "Again", sublabel: "< 1 min", color: "border-red-400 text-red-700 bg-red-50 hover:bg-red-100", key: "1" },
+  { quality: 2, label: "Hard", sublabel: "~1 day", color: "border-orange-400 text-orange-700 bg-orange-50 hover:bg-orange-100", key: "2" },
+  { quality: 4, label: "Good", sublabel: "~3 days", color: "border-teal-400 text-teal-700 bg-teal-50 hover:bg-teal-100", key: "3" },
+  { quality: 5, label: "Easy", sublabel: "~7 days", color: "border-blue-400 text-blue-700 bg-blue-50 hover:bg-blue-100", key: "4" },
+] as const;
+
+// ─── SRS Study Mode ───────────────────────────────────────────────────────────
+function SRSStudyMode({ deckId, deckTitle, onClose }: { deckId: number; deckTitle: string; onClose: () => void }) {
+  const [flipped, setFlipped] = useState(false);
+  const [sessionStats, setSessionStats] = useState({ reviewed: 0, correct: 0, xpGained: 0 });
+  const [done, setDone] = useState(false);
+  const [currentCardIndex, setCurrentCardIndex] = useState(0);
+  const utils = trpc.useUtils();
+
+  const { data: dueCards, isLoading } = trpc.customDecks.getDueCards.useQuery({ deckId, limit: 50 });
+  const reviewCard = trpc.customDecks.reviewCard.useMutation({
+    onSuccess: (result) => {
+      setSessionStats((s) => ({
+        reviewed: s.reviewed + 1,
+        correct: s.correct + (result.xpGain >= 10 ? 1 : 0),
+        xpGained: s.xpGained + result.xpGain,
+      }));
+      utils.customDecks.getDueCount.invalidate();
+    },
+  });
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.code === "Space") { e.preventDefault(); setFlipped((f) => !f); }
+      if (flipped) {
+        const btn = QUALITY_BUTTONS.find((b) => b.key === e.key);
+        if (btn) handleRate(btn.quality);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [flipped, currentCardIndex, dueCards]);
+
+  const handleRate = (quality: number) => {
+    if (!dueCards) return;
+    const card = dueCards[currentCardIndex];
+    if (!card || card.customDeckCardId === null) return;
+
+    reviewCard.mutate({ customDeckCardId: card.customDeckCardId, quality });
+    setFlipped(false);
+    setTimeout(() => {
+      if (currentCardIndex + 1 >= dueCards.length) {
+        setDone(true);
+      } else {
+        setCurrentCardIndex((i) => i + 1);
+      }
+    }, 150);
+  };
+
+  usePageTitle(`Study: ${deckTitle}`);
+
+  if (isLoading) {
+    return (
+      <div className="fixed inset-0 z-50 bg-background flex items-center justify-center">
+        <div className="text-muted-foreground animate-pulse">Loading due cards...</div>
+      </div>
+    );
+  }
+
+  if (!dueCards || dueCards.length === 0) {
+    return (
+      <div className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center gap-6 p-6">
+        <div className="w-20 h-20 rounded-full bg-teal-100 flex items-center justify-center">
+          <Check className="w-10 h-10 text-teal-600" />
+        </div>
+        <h2 className="text-2xl font-bold">All Caught Up!</h2>
+        <p className="text-muted-foreground text-center max-w-sm">
+          No cards are due for review right now. Come back later or study all cards.
+        </p>
+        <div className="flex gap-3">
+          <Button variant="outline" onClick={onClose}>Back to Deck</Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (done) {
+    return (
+      <div className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center gap-6 p-6">
+        <div className="w-20 h-20 rounded-full bg-teal-100 flex items-center justify-center">
+          <Star className="w-10 h-10 text-teal-600" />
+        </div>
+        <h2 className="text-2xl font-bold">Session Complete!</h2>
+        <div className="grid grid-cols-3 gap-4 text-center">
+          <div className="bg-card border rounded-xl p-4">
+            <p className="text-2xl font-bold text-teal-600">{sessionStats.reviewed}</p>
+            <p className="text-xs text-muted-foreground mt-1">Cards reviewed</p>
+          </div>
+          <div className="bg-card border rounded-xl p-4">
+            <p className="text-2xl font-bold text-blue-600">{sessionStats.correct}</p>
+            <p className="text-xs text-muted-foreground mt-1">Correct</p>
+          </div>
+          <div className="bg-card border rounded-xl p-4">
+            <p className="text-2xl font-bold text-yellow-600">+{sessionStats.xpGained}</p>
+            <p className="text-xs text-muted-foreground mt-1">XP earned</p>
+          </div>
+        </div>
+        <div className="flex gap-3">
+          <Button variant="outline" onClick={() => { setCurrentCardIndex(0); setFlipped(false); setSessionStats({ reviewed: 0, correct: 0, xpGained: 0 }); setDone(false); }}>
+            <RotateCcw className="w-4 h-4 mr-2" />Study Again
+          </Button>
+          <Button onClick={onClose}>Back to Deck</Button>
+        </div>
+      </div>
+    );
+  }
+
+  const card = dueCards[currentCardIndex];
+  const progress = ((currentCardIndex) / dueCards.length) * 100;
+
+  return (
+    <div className="fixed inset-0 z-50 bg-background flex flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-3 border-b">
+        <Button variant="ghost" size="sm" onClick={onClose}><ArrowLeft className="w-4 h-4 mr-1" />Exit</Button>
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-medium text-muted-foreground">{currentCardIndex + 1} / {dueCards.length}</span>
+          <Badge variant="outline" className="text-yellow-600 border-yellow-300 bg-yellow-50">
+            <Zap className="w-3 h-3 mr-1" />+{sessionStats.xpGained} XP
+          </Badge>
+        </div>
+        <Badge variant="secondary" className="text-xs">
+          <Brain className="w-3 h-3 mr-1" />SRS
+        </Badge>
+      </div>
+
+      {/* Progress bar */}
+      <div className="h-1 bg-muted">
+        <div className="h-full bg-teal-500 transition-all duration-300" style={{ width: `${progress}%` }} />
+      </div>
+
+      {/* Card */}
+      <div className="flex-1 flex flex-col items-center justify-center p-6 gap-6">
+        <div
+          className={cn(
+            "w-full max-w-lg min-h-[240px] rounded-2xl border-2 bg-card shadow-lg flex flex-col items-center justify-center p-8 cursor-pointer select-none transition-all",
+            flipped ? "border-teal-400" : "border-border hover:border-teal-300"
+          )}
+          onClick={() => setFlipped(!flipped)}
+        >
+          {!flipped ? (
+            <>
+              <span className="text-xs font-semibold text-teal-600 mb-4 uppercase tracking-wide">Question</span>
+              {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-3" />}
+              <p className="text-lg font-semibold text-center">{card.front}</p>
+              <p className="text-xs text-muted-foreground mt-6">Space or tap to reveal</p>
+            </>
+          ) : (
+            <>
+              <span className="text-xs font-semibold text-teal-600 mb-4 uppercase tracking-wide">Answer</span>
+              {card.backImageUrl && <img src={card.backImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-3" />}
+              <p className="text-base text-center">{card.back}</p>
+            </>
+          )}
+        </div>
+
+        {/* SRS Rating Buttons */}
+        {flipped && (
+          <div className="w-full max-w-lg space-y-2">
+            <p className="text-xs text-center text-muted-foreground mb-3">How well did you know this? (keys 1–4)</p>
+            <div className="grid grid-cols-4 gap-2">
+              {QUALITY_BUTTONS.map((btn) => (
+                <button
+                  key={btn.quality}
+                  onClick={() => handleRate(btn.quality)}
+                  disabled={reviewCard.isPending}
+                  className={cn(
+                    "flex flex-col items-center py-3 px-2 rounded-xl border-2 font-bold transition-all active:scale-95 disabled:opacity-50",
+                    btn.color
+                  )}
+                >
+                  <span className="text-sm font-bold">{btn.label}</span>
+                  <span className="text-xs opacity-70 mt-0.5">{btn.sublabel}</span>
+                  <span className="text-xs opacity-50 mt-1">[{btn.key}]</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Card interval info */}
+        {card.repetitions > 0 && (
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Clock className="w-3 h-3" />
+            <span>Last interval: {card.interval} day{card.interval !== 1 ? "s" : ""} · Ease: {card.easeFactor.toFixed(1)}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Browse Study Mode (all cards, no SRS) ────────────────────────────────────
+function BrowseStudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () => void }) {
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [known, setKnown] = useState<Set<number>>(new Set());
   const [done, setDone] = useState(false);
 
   const card = cards[idx];
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.code === "Space") { e.preventDefault(); setFlipped((f) => !f); }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
 
   const handleAnswer = (correct: boolean) => {
     if (correct) setKnown((s) => { const n = new Set(s); n.add(card.id); return n; });
@@ -59,26 +282,22 @@ function StudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () => void 
           <Button variant="outline" onClick={() => { setIdx(0); setFlipped(false); setKnown(new Set()); setDone(false); }}>
             <RotateCcw className="w-4 h-4 mr-2" />Restart
           </Button>
-          <Button onClick={onClose}>Back to Decks</Button>
+          <Button onClick={onClose}>Back to Deck</Button>
         </div>
       </div>
     );
   }
 
-  usePageTitle("Custom Decks");
   return (
     <div className="fixed inset-0 z-50 bg-background flex flex-col">
-      {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b">
         <Button variant="ghost" size="sm" onClick={onClose}><ArrowLeft className="w-4 h-4 mr-1" />Exit</Button>
         <span className="text-sm font-medium text-muted-foreground">{idx + 1} / {cards.length}</span>
         <Badge variant="outline">{known.size} known</Badge>
       </div>
-
-      {/* Card */}
       <div className="flex-1 flex flex-col items-center justify-center p-6 gap-6">
         <div
-          className="w-full max-w-lg min-h-[220px] rounded-2xl border-2 border-border bg-card shadow-lg flex flex-col items-center justify-center p-8 cursor-pointer select-none transition-all"
+          className="w-full max-w-lg min-h-[220px] rounded-2xl border-2 border-border bg-card shadow-lg flex flex-col items-center justify-center p-8 cursor-pointer select-none transition-all hover:border-teal-300"
           onClick={() => setFlipped(!flipped)}
         >
           {!flipped ? (
@@ -86,7 +305,7 @@ function StudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () => void 
               <span className="text-xs font-semibold text-teal-600 mb-4 uppercase tracking-wide">Question</span>
               {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-3" />}
               <p className="text-lg font-semibold text-center">{card.front}</p>
-              <p className="text-xs text-muted-foreground mt-6">Tap to reveal</p>
+              <p className="text-xs text-muted-foreground mt-6">Space or tap to reveal</p>
             </>
           ) : (
             <>
@@ -96,19 +315,12 @@ function StudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () => void 
             </>
           )}
         </div>
-
         {flipped && (
           <div className="flex gap-4 w-full max-w-lg">
-            <button
-              onClick={() => handleAnswer(false)}
-              className="flex-1 py-3 rounded-2xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 font-bold transition-all active:scale-95"
-            >
+            <button onClick={() => handleAnswer(false)} className="flex-1 py-3 rounded-2xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 font-bold transition-all active:scale-95">
               Struggled
             </button>
-            <button
-              onClick={() => handleAnswer(true)}
-              className="flex-1 py-3 rounded-2xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 font-bold transition-all active:scale-95"
-            >
+            <button onClick={() => handleAnswer(true)} className="flex-1 py-3 rounded-2xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 font-bold transition-all active:scale-95">
               Got It
             </button>
           </div>
@@ -174,7 +386,6 @@ function CardEditor({
   return (
     <div className="border rounded-xl p-4 bg-card space-y-3">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {/* Front */}
         <div className="space-y-2">
           <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Front</label>
           <Textarea value={front} onChange={(e) => setFront(e.target.value)} placeholder="Question or term..." rows={3} />
@@ -192,7 +403,6 @@ function CardEditor({
             <input ref={frontInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], "front")} />
           </div>
         </div>
-        {/* Back */}
         <div className="space-y-2">
           <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Back</label>
           <Textarea value={back} onChange={(e) => setBack(e.target.value)} placeholder="Answer or definition..." rows={3} />
@@ -224,9 +434,10 @@ function CardEditor({
 // ─── Deck Detail View ─────────────────────────────────────────────────────────
 function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) {
   const { data: deck, isLoading } = trpc.customDecks.get.useQuery({ deckId });
+  const { data: dueCount } = trpc.customDecks.getDueCards.useQuery({ deckId, limit: 1 });
   const [addingCard, setAddingCard] = useState(false);
   const [editingCardId, setEditingCardId] = useState<number | null>(null);
-  const [studyMode, setStudyMode] = useState(false);
+  const [studyMode, setStudyMode] = useState<"srs" | "browse" | null>(null);
   const utils = trpc.useUtils();
 
   const deleteCard = trpc.customDecks.deleteCard.useMutation({
@@ -244,14 +455,19 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
 
   if (!deck) return null;
 
-  if (studyMode && deck.cards.length > 0) {
-    return <StudyMode cards={deck.cards} onClose={() => setStudyMode(false)} />;
+  if (studyMode === "srs") {
+    return <SRSStudyMode deckId={deckId} deckTitle={deck.title} onClose={() => setStudyMode(null)} />;
   }
+
+  if (studyMode === "browse") {
+    return <BrowseStudyMode cards={deck.cards} onClose={() => setStudyMode(null)} />;
+  }
+
+  const dueCardCount = dueCount?.length ?? 0;
 
   return (
     <AppLayout>
       <div className="container py-6 max-w-3xl">
-        {/* Header */}
         <div className="flex items-center gap-3 mb-6">
           <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft className="w-4 h-4 mr-1" />My Decks</Button>
         </div>
@@ -259,12 +475,47 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
           <div>
             <h1 className="text-2xl font-bold">{deck.title}</h1>
             {deck.description && <p className="text-muted-foreground mt-1">{deck.description}</p>}
-            <Badge variant="secondary" className="mt-2">{deck.cards.length} cards</Badge>
+            <div className="flex items-center gap-2 mt-2">
+              <Badge variant="secondary">{deck.cards.length} cards</Badge>
+              {dueCardCount > 0 && (
+                <Badge className="bg-teal-100 text-teal-700 border-teal-300">
+                  <Clock className="w-3 h-3 mr-1" />{dueCardCount} due
+                </Badge>
+              )}
+            </div>
           </div>
-          <Button onClick={() => setStudyMode(true)} disabled={deck.cards.length === 0} className="btn-gradient">
-            <BookOpen className="w-4 h-4 mr-2" />Study
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setStudyMode("browse")}
+              disabled={deck.cards.length === 0}
+              size="sm"
+            >
+              Browse All
+            </Button>
+            <Button
+              onClick={() => setStudyMode("srs")}
+              disabled={deck.cards.length === 0}
+              className="btn-gradient"
+            >
+              <Brain className="w-4 h-4 mr-2" />
+              {dueCardCount > 0 ? `Study (${dueCardCount} due)` : "Study"}
+            </Button>
+          </div>
         </div>
+
+        {/* SRS info banner */}
+        {deck.cards.length > 0 && (
+          <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 mb-4 flex items-start gap-3">
+            <Brain className="w-4 h-4 text-teal-600 mt-0.5 shrink-0" />
+            <div>
+              <p className="text-sm font-medium text-teal-800">Smart Spaced Repetition</p>
+              <p className="text-xs text-teal-600 mt-0.5">
+                Cards are scheduled using the SM-2 algorithm. Rate each card (Again/Hard/Good/Easy) and the system will show it again at the optimal time.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Card list */}
         <div className="space-y-3 mb-4">
@@ -293,7 +544,6 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
           ))}
         </div>
 
-        {/* Add card */}
         {addingCard ? (
           <CardEditor deckId={deckId} onSave={() => setAddingCard(false)} onCancel={() => setAddingCard(false)} />
         ) : (
@@ -309,12 +559,15 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function CustomDecksPage() {
   const { data: decks, isLoading } = trpc.customDecks.list.useQuery();
+  const { data: totalDueCount } = trpc.customDecks.getDueCount.useQuery();
   const [selectedDeckId, setSelectedDeckId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
   const [editingDeck, setEditingDeck] = useState<Deck | null>(null);
   const [newTitle, setNewTitle] = useState("");
   const [newDesc, setNewDesc] = useState("");
   const utils = trpc.useUtils();
+
+  usePageTitle("My Decks");
 
   const createDeck = trpc.customDecks.create.useMutation({
     onSuccess: (data) => {
@@ -347,12 +600,24 @@ export default function CustomDecksPage() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold">My Decks</h1>
-            <p className="text-muted-foreground text-sm mt-1">Create and study your own custom flashcard decks</p>
+            <p className="text-muted-foreground text-sm mt-1">
+              Create and study your own custom flashcard decks with spaced repetition
+            </p>
           </div>
           <Button onClick={() => setCreating(true)} className="btn-gradient">
             <Plus className="w-4 h-4 mr-2" />New Deck
           </Button>
         </div>
+
+        {/* Due count banner */}
+        {totalDueCount !== undefined && totalDueCount > 0 && (
+          <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 mb-4 flex items-center gap-3">
+            <Clock className="w-4 h-4 text-teal-600 shrink-0" />
+            <p className="text-sm text-teal-800">
+              <span className="font-bold">{totalDueCount} card{totalDueCount !== 1 ? "s" : ""}</span> due for review across all decks
+            </p>
+          </div>
+        )}
 
         {/* Create form */}
         {creating && (

@@ -7,7 +7,7 @@ import {
   Flame, Star, LogOut, X, ChevronDown,
   Swords, ShieldCheck, Users, Rss, Dices, HelpCircle, Sparkles,
   CalendarDays, ClipboardList, Calendar, Heart, TrendingUp, Lightbulb,
-  Moon, Sun, Zap, MoreHorizontal, Home, Menu, Building2
+  Moon, Sun, Zap, MoreHorizontal, Home, Menu, Building2, Layers
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -25,6 +25,7 @@ const PRIMARY_NAV = [
   { href: "/leaderboard",     icon: Trophy,       label: "Ranks",     badge: false },
   { href: "/ai-study-hub",    icon: Zap,          label: "AI Hub",    badge: false, tourId: "tour-ai-study-hub" },
   { href: "/feynman-home",    icon: Lightbulb,    label: "Feynman",   badge: false },
+  { href: "/my-decks",        icon: Layers,       label: "My Decks",  badge: false },
   { href: "/profile",         icon: User,         label: "Profile",   badge: false },
 ];
 

@@ -208,6 +208,9 @@ import {
   addCustomDeckCard,
   updateCustomDeckCard,
   deleteCustomDeckCard,
+  getDueCustomDeckCards,
+  getDueCustomDeckCount,
+  updateCustomDeckSRCard,
   searchFlashcards,
   getGroupLeaderboard,
   createGroupStudyChallenge,
@@ -2263,6 +2266,38 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const { url } = await storagePut(key, buffer, input.mimeType);
         return { url };
       }),
+    reviewCard: protectedProcedure
+      .input(z.object({ customDeckCardId: z.number(), quality: z.number().min(0).max(5) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await updateCustomDeckSRCard(me.id, input.customDeckCardId, input.quality);
+        const correct = input.quality >= 3;
+        const baseXp = correct ? 10 : 2;
+        const result = await addXPWithCombo(me.id, baseXp, correct);
+        await updateStreakWithFreeze(me.id);
+        await checkAndAwardBadges(me.id);
+        return {
+          success: true,
+          xpGain: result?.xpEarned || baseXp,
+          combo: result?.combo || 0,
+          multiplier: result?.multiplier || 1,
+          xp: result?.xp || 0,
+          level: result?.level || 1,
+        };
+      }),
+    getDueCards: protectedProcedure
+      .input(z.object({ deckId: z.number().optional(), limit: z.number().optional() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getDueCustomDeckCards(me.id, input.deckId, input.limit ?? 50);
+      }),
+    getDueCount: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return getDueCustomDeckCount(me.id);
+    }),
   }),
   // ── Monthly Wrapped ───────────────────────────────────────────────────────
   wrapped: router({
