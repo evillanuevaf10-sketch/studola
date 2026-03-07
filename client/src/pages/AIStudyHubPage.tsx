@@ -262,8 +262,10 @@ export default function AIStudyHubPage() {
     .join("\n\n---\n\n");
 
   const notesSource = notes || combinedText;
-  const canGenerate = combinedText.trim().length > 20;
-  const canGenerateFromNotes = notesSource.trim().length > 20;
+  const canGenerate = combinedText.trim().length > 20 && combinedText.trim().length <= 200000;
+  const canGenerateFromNotes = notesSource.trim().length > 20 && notesSource.trim().length <= 200000;
+  const isContentTooLarge = combinedText.trim().length > 200000;
+  const isContentLarge = combinedText.trim().length > 80000;
 
   // ── File upload handling ─────────────────────────────────────────────────────
   const processFile = useCallback(async (file: File) => {
@@ -655,9 +657,21 @@ export default function AIStudyHubPage() {
                   value={rawText}
                   onChange={(e) => setRawText(e.target.value)}
                 />
+                {isContentTooLarge && (
+                  <div className="text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-md px-3 py-2">
+                    Content is too large ({combinedText.length.toLocaleString()} / 200,000 chars). Please remove some content before generating.
+                  </div>
+                )}
+                {isContentLarge && !isContentTooLarge && (
+                  <div className="text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-md px-3 py-2">
+                    Large content ({combinedText.length.toLocaleString()} chars) — generation may take 30–60 seconds.
+                  </div>
+                )}
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                    <span>{rawText.length.toLocaleString()} chars typed</span>
+                    <span className={isContentTooLarge ? "text-red-600 dark:text-red-400 font-medium" : ""}>
+                      {rawText.length.toLocaleString()} chars typed
+                    </span>
                     {extractedFileTexts && (
                       <span className="text-teal-600 dark:text-teal-400">
                         + {extractedFileTexts.length.toLocaleString()} from files

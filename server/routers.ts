@@ -3138,21 +3138,21 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         return { explanation: content };
       }),
     generateNotes: protectedProcedure
-      .input(z.object({ rawText: z.string().min(1).max(50000) }))
+      .input(z.object({ rawText: z.string().min(1).max(200000) }))
       .mutation(async ({ input }) => {
         const { generateNotes } = await import("./claudeService");
         const notes = await generateNotes(input.rawText);
         return { notes };
       }),
     generateFlashcards: protectedProcedure
-      .input(z.object({ notesText: z.string().min(1).max(50000) }))
+      .input(z.object({ notesText: z.string().min(1).max(200000) }))
       .mutation(async ({ input }) => {
         const { generateFlashcards } = await import("./claudeService");
         const flashcards = await generateFlashcards(input.notesText);
         return { flashcards };
       }),
     generateQuiz: protectedProcedure
-      .input(z.object({ notesText: z.string().min(1).max(50000) }))
+      .input(z.object({ notesText: z.string().min(1).max(200000) }))
       .mutation(async ({ input }) => {
         const { generateQuiz } = await import("./claudeService");
         const quizzes = await generateQuiz(input.notesText);
@@ -3161,7 +3161,7 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
     chat: protectedProcedure
       .input(z.object({
         userMessage: z.string().min(1).max(4000),
-        notesContext: z.string().max(50000).default(""),
+        notesContext: z.string().max(200000).default(""),
         chatHistory: z.array(z.object({
           role: z.enum(["user", "assistant"]),
           content: z.string(),
