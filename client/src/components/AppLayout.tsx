@@ -7,7 +7,7 @@ import {
   Flame, Star, LogOut, X, ChevronDown,
   Swords, ShieldCheck, Users, Rss, Dices, HelpCircle, Sparkles,
   CalendarDays, ClipboardList, Calendar, Heart, TrendingUp, Lightbulb,
-  Moon, Sun, Zap, MoreHorizontal, Home, Menu, Building2
+  Moon, Sun, Zap, MoreHorizontal, Home, Menu, Building2, Layers
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,8 @@ const PRIMARY_NAV = [
   { href: "/daily-challenge", icon: CalendarDays, label: "Challenge", badge: false },
   { href: "/leaderboard",     icon: Trophy,       label: "Ranks",     badge: false },
   { href: "/ai-study-hub",    icon: Zap,          label: "AI Hub",    badge: false, tourId: "tour-ai-study-hub" },
+  { href: "/feynman-home",    icon: Lightbulb,    label: "Feynman",   badge: false },
+  { href: "/my-decks",        icon: Layers,       label: "My Decks",  badge: false },
   { href: "/profile",         icon: User,         label: "Profile",   badge: false },
 ];
 
@@ -45,7 +47,7 @@ const MORE_ITEMS: MoreItem[] = [
   { href: "/spin",                icon: Dices,         label: "Spin & Study",      group: "Study" },
   { href: "/chat",                icon: MessageSquare, label: "AI Tutor",          group: "Study" },
   { href: "/study-rooms",         icon: Users,         label: "Study Rooms",       group: "Study" },
-  { href: "/feynman-home",        icon: Lightbulb,     label: "Feynman Mode",      group: "Study" },
+  // Feynman Mode moved to primary nav
   { href: "/feed",                icon: Rss,           label: "Feed",              group: "Community" },
   { href: "/battles",             icon: Swords,        label: "Battles",           group: "Community" },
   { href: "/groups",              icon: Users,         label: "Groups",            group: "Community" },

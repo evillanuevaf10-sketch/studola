@@ -292,7 +292,8 @@ export type UserTopicProgress = typeof userTopicProgress.$inferSelect;
 export const spacedRepetitionCards = mysqlTable("spaced_repetition_cards", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull(),
-  flashcardId: int("flashcardId").notNull(),
+  flashcardId: int("flashcardId"),
+  customDeckCardId: int("customDeckCardId"),
   // SM-2 algorithm fields
   easeFactor: float("easeFactor").default(2.5).notNull(),
   interval: int("interval").default(1).notNull(), // days

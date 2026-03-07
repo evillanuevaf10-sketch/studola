@@ -164,6 +164,30 @@ export default function FlashcardsPage() {
     }
   }, [topic, currentIndex]);
 
+  // ─── Keyboard shortcuts ──────────────────────────────────────────────────
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't fire if user is typing in a textarea or input
+      if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return;
+      if (completed) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (!isFlipped) {
+          playCardFlip();
+          setIsFlipped(true);
+        }
+      } else if (e.key === "1" && isFlipped) {
+        handleAnswer(false, 1); // Struggled
+      } else if (e.key === "2" && isFlipped) {
+        handleAnswer(true, 4); // Got It
+      } else if (e.key === "3" && isFlipped) {
+        handleAnswer(true, 5); // Easy
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isFlipped, completed, handleAnswer]);
+
   // Check time-based badges on first card interaction
   const timeBadgeChecked = useRef(false);
   const handleTimeBadgeCheck = useCallback(() => {
@@ -682,7 +706,7 @@ export default function FlashcardsPage() {
               <ChevronLeft className="w-4 h-4" />
             </Button>
             <Button className="btn-gradient px-6" onClick={() => setIsFlipped(true)}>
-              Reveal Answer
+              Reveal Answer <span className="ml-2 text-xs opacity-60 font-normal">[Space]</span>
             </Button>
             <Button
               variant="outline"
@@ -702,6 +726,7 @@ export default function FlashcardsPage() {
               >
                 <span className="text-sm font-bold leading-none">Struggled</span>
                 <span className="text-[10px] mt-1 opacity-70 leading-none">Review soon</span>
+                <span className="text-[9px] mt-0.5 opacity-50 leading-none">[1]</span>
               </button>
               <button
                 onClick={() => handleAnswer(true, 4)}
@@ -709,6 +734,7 @@ export default function FlashcardsPage() {
               >
                 <span className="text-sm font-bold leading-none">Got It</span>
                 <span className="text-[10px] mt-1 opacity-70 leading-none">Good interval</span>
+                <span className="text-[9px] mt-0.5 opacity-50 leading-none">[2]</span>
               </button>
               <button
                 onClick={() => handleAnswer(true, 5)}
@@ -717,6 +743,7 @@ export default function FlashcardsPage() {
               >
                 <span className="text-sm font-bold leading-none">Easy</span>
                 <span className="text-[10px] mt-1 opacity-70 leading-none">Long interval</span>
+                <span className="text-[9px] mt-0.5 opacity-50 leading-none">[3]</span>
               </button>
             </div>
             {lastReviewInterval !== null && (

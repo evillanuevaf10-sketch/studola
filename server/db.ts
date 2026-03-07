@@ -339,6 +339,95 @@ export async function updateSRCard(userId: number, flashcardId: number, quality:
   await db.update(spacedRepetitionCards).set({ easeFactor, interval, repetitions, nextReviewAt, lastReviewedAt: new Date() }).where(and(eq(spacedRepetitionCards.userId, userId), eq(spacedRepetitionCards.flashcardId, flashcardId)));
 }
 
+// ─── Custom Deck SRS ──────────────────────────────────────────────────────────
+export async function getOrCreateCustomDeckSRCard(userId: number, customDeckCardId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  const existing = await db.select().from(spacedRepetitionCards)
+    .where(and(eq(spacedRepetitionCards.userId, userId), eq(spacedRepetitionCards.customDeckCardId, customDeckCardId)))
+    .limit(1);
+  if (existing.length > 0) return existing[0];
+  await db.insert(spacedRepetitionCards).values({ userId, customDeckCardId, nextReviewAt: new Date() } as any);
+  const created = await db.select().from(spacedRepetitionCards)
+    .where(and(eq(spacedRepetitionCards.userId, userId), eq(spacedRepetitionCards.customDeckCardId, customDeckCardId)))
+    .limit(1);
+  return created[0] ?? null;
+}
+
+export async function updateCustomDeckSRCard(userId: number, customDeckCardId: number, quality: number) {
+  const db = await getDb();
+  if (!db) return;
+  const card = await getOrCreateCustomDeckSRCard(userId, customDeckCardId);
+  if (!card) return;
+  let { easeFactor, interval, repetitions } = card;
+  if (quality >= 3) {
+    if (repetitions === 0) interval = 1;
+    else if (repetitions === 1) interval = 6;
+    else interval = Math.round(interval * easeFactor);
+    repetitions += 1;
+    easeFactor = Math.max(1.3, easeFactor + 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
+  } else {
+    repetitions = 0;
+    interval = 1;
+  }
+  const nextReviewAt = new Date();
+  nextReviewAt.setDate(nextReviewAt.getDate() + interval);
+  await db.update(spacedRepetitionCards)
+    .set({ easeFactor, interval, repetitions, nextReviewAt, lastReviewedAt: new Date() })
+    .where(and(eq(spacedRepetitionCards.userId, userId), eq(spacedRepetitionCards.customDeckCardId, customDeckCardId)));
+}
+
+export async function getDueCustomDeckCards(userId: number, deckId?: number, limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  const now = new Date();
+  const rows = await db
+    .select({
+      id: spacedRepetitionCards.id,
+      customDeckCardId: spacedRepetitionCards.customDeckCardId,
+      easeFactor: spacedRepetitionCards.easeFactor,
+      interval: spacedRepetitionCards.interval,
+      repetitions: spacedRepetitionCards.repetitions,
+      nextReviewAt: spacedRepetitionCards.nextReviewAt,
+      lastReviewedAt: spacedRepetitionCards.lastReviewedAt,
+      front: customDeckCards.front,
+      back: customDeckCards.back,
+      frontImageUrl: customDeckCards.frontImageUrl,
+      backImageUrl: customDeckCards.backImageUrl,
+      deckId: customDeckCards.deckId,
+    })
+    .from(spacedRepetitionCards)
+    .innerJoin(customDeckCards, eq(spacedRepetitionCards.customDeckCardId, customDeckCards.id))
+    .where(
+      and(
+        eq(spacedRepetitionCards.userId, userId),
+        lte(spacedRepetitionCards.nextReviewAt, now),
+        isNotNull(spacedRepetitionCards.customDeckCardId),
+        deckId !== undefined ? eq(customDeckCards.deckId, deckId) : undefined
+      )
+    )
+    .orderBy(asc(spacedRepetitionCards.nextReviewAt))
+    .limit(limit);
+  return rows;
+}
+
+export async function getDueCustomDeckCount(userId: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  const now = new Date();
+  const [row] = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(spacedRepetitionCards)
+    .where(
+      and(
+        eq(spacedRepetitionCards.userId, userId),
+        lte(spacedRepetitionCards.nextReviewAt, now),
+        isNotNull(spacedRepetitionCards.customDeckCardId)
+      )
+    );
+  return Number(row?.count ?? 0);
+}
+
 export async function getDueCards(userId: number, topicId: number) {
   const db = await getDb();
   if (!db) return [];
@@ -347,7 +436,7 @@ export async function getDueCards(userId: number, topicId: number) {
   if (flashcardIds.length === 0) return [];
   const now = new Date();
   const srCards = await db.select().from(spacedRepetitionCards).where(and(eq(spacedRepetitionCards.userId, userId), gte(sql`1`, sql`0`))).orderBy(asc(spacedRepetitionCards.nextReviewAt));
-  const dueCards = srCards.filter((c) => flashcardIds.includes(c.flashcardId) && c.nextReviewAt <= now);
+  const dueCards = srCards.filter((c) => c.flashcardId !== null && flashcardIds.includes(c.flashcardId) && c.nextReviewAt <= now);
   return dueCards;
 }
 
@@ -746,7 +835,7 @@ export async function getTopicMastery(userId: number, topicId: number) {
   );
   const topicFlashcards = await getFlashcardsByTopic(topicId);
   const topicCardIds = new Set(topicFlashcards.map((f) => f.id));
-  const topicSRCards = allCards.filter((c) => topicCardIds.has(c.flashcardId));
+  const topicSRCards = allCards.filter((c) => c.flashcardId !== null && topicCardIds.has(c.flashcardId));
   const masteredCards = topicSRCards.filter((c) => c.repetitions >= 2).length;
   const srScore = topicFlashcards.length > 0 ? (masteredCards / topicFlashcards.length) * 100 : 0;
   return Math.round(quizScore * 0.6 + srScore * 0.4);

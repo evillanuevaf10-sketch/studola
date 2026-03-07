@@ -1,8 +1,8 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "9dfb7aba-fbcb-478e-9338-06b2c658b0df",
-  "prevId": "2ab4e526-d423-473e-b308-8f3a4a247229",
+  "id": "0038_custom_deck_srs",
+  "prevId": "0038_custom_deck_srs",
   "tables": {
     "audio_recordings": {
       "name": "audio_recordings",
@@ -3642,7 +3642,7 @@
           "name": "flashcardId",
           "type": "int",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "easeFactor": {
@@ -3700,6 +3700,13 @@
           "autoincrement": false,
           "onUpdate": true,
           "default": "(now())"
+        },
+        "customDeckCardId": {
+          "name": "customDeckCardId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {},
@@ -5357,13 +5364,6 @@
           "notNull": true,
           "autoincrement": false,
           "default": "(now())"
-        },
-        "passwordHash": {
-          "name": "passwordHash",
-          "type": "varchar(256)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
         }
       },
       "indexes": {},

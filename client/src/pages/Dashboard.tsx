@@ -6,7 +6,7 @@ import { useState, useRef, useEffect as _useEffect } from "react";
 import {
   BookOpen, Flame, Star, Trophy, ChevronRight, CheckCircle, Zap, Brain,
   Sparkles, PlayCircle, ArrowRight, Lock, CalendarDays, Swords, X, ChevronLeft, Bookmark,
-  AlertTriangle, Target, TrendingUp, BarChart3, ClipboardList
+  AlertTriangle, Target, TrendingUp, BarChart3, ClipboardList, Layers
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -620,6 +620,7 @@ export default function Dashboard() {
   const { data: scoreHistory } = trpc.scorePrediction.history.useQuery();
   const { data: myWhyData } = trpc.myWhy.get.useQuery();
   const { data: nextAction } = trpc.dashboard.nextAction.useQuery();
+  const { data: customDeckDueCount } = trpc.customDecks.getDueCount.useQuery();
   // Spotlight tour — show once after onboarding completes
   const [showTour, setShowTour] = useState(false);
   useEffect(() => {
@@ -969,6 +970,25 @@ export default function Dashboard() {
                       <p className="text-xs font-bold text-white uppercase tracking-widest mb-1 opacity-90">🧠 Spaced Repetition</p>
                       <h3 className="text-lg font-display font-700 text-white leading-tight">{dueCount} card{dueCount !== 1 ? "s" : ""} due for review</h3>
                       <p className="text-sm text-white/80 mt-0.5">Review now to lock in your memory</p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-6 h-6 text-white/80 group-hover:text-white group-hover:translate-x-1 transition-all flex-shrink-0" />
+                </div>
+              </button>
+            )}
+
+            {/* Custom Deck Due Banner */}
+            {customDeckDueCount !== undefined && customDeckDueCount > 0 && (
+              <button onClick={() => navigate("/my-decks")} className="w-full bg-gradient-to-r from-teal-500 to-cyan-600 rounded-2xl p-5 text-left group hover:from-teal-600 hover:to-cyan-700 transition-all shadow-md hover:shadow-lg">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+                      <Layers className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-white uppercase tracking-widest mb-1 opacity-90">📚 My Decks</p>
+                      <h3 className="text-lg font-display font-700 text-white leading-tight">{customDeckDueCount} custom card{customDeckDueCount !== 1 ? "s" : ""} due for review</h3>
+                      <p className="text-sm text-white/80 mt-0.5">Study your custom decks now</p>
                     </div>
                   </div>
                   <ArrowRight className="w-6 h-6 text-white/80 group-hover:text-white group-hover:translate-x-1 transition-all flex-shrink-0" />

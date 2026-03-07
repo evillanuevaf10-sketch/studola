@@ -163,6 +163,42 @@ export default function AIStudyHubPage() {
   const [activeTab, setActiveTab] = useState("input");
   const chatEndRef = useRef<HTMLDivElement>(null);
 
+  // ── Dynamic loading messages ─────────────────────────────────────────────────
+  const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
+  const NOTES_LOADING_MSGS = [
+    "Reading your notes...",
+    "Identifying key MCAT concepts...",
+    "Structuring the material...",
+    "Almost done — polishing the output...",
+  ];
+  const FLASHCARD_LOADING_MSGS = [
+    "Analyzing your notes...",
+    "Crafting question-answer pairs...",
+    "Optimizing for spaced repetition...",
+    "Building your deck...",
+  ];
+  const QUIZ_LOADING_MSGS = [
+    "Reading the material...",
+    "Writing MCAT-style questions...",
+    "Adding answer explanations...",
+    "Finalizing your quiz...",
+  ];
+
+  const activeLoadingMsgs = generateNotesMut.isPending
+    ? NOTES_LOADING_MSGS
+    : generateFlashcardsMut.isPending
+    ? FLASHCARD_LOADING_MSGS
+    : QUIZ_LOADING_MSGS;
+
+  useEffect(() => {
+    const isAnyLoading = generateNotesMut.isPending || generateFlashcardsMut.isPending || generateQuizMut.isPending;
+    if (!isAnyLoading) { setLoadingMsgIndex(0); return; }
+    const interval = setInterval(() => {
+      setLoadingMsgIndex((i) => (i + 1) % activeLoadingMsgs.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [generateNotesMut.isPending, generateFlashcardsMut.isPending, generateQuizMut.isPending]);
+
   // ── Save-to-deck dialog ──────────────────────────────────────────────────────
   const [saveDeckOpen, setSaveDeckOpen] = useState(false);
   const [saveDeckMode, setSaveDeckMode] = useState<"new" | "existing">("new");
@@ -657,7 +693,7 @@ export default function AIStudyHubPage() {
                       className="bg-violet-600 hover:bg-violet-700 text-white"
                     >
                       {generateNotesMut.isPending ? (
-                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating Notes…</>
+                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {activeLoadingMsgs[loadingMsgIndex]}</>
                       ) : (
                         <><FileText className="w-4 h-4 mr-2" /> Generate Notes</>
                       )}
@@ -668,7 +704,7 @@ export default function AIStudyHubPage() {
                       disabled={!canGenerate || isLoading}
                     >
                       {generateFlashcardsMut.isPending ? (
-                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating…</>
+                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {activeLoadingMsgs[loadingMsgIndex]}</>
                       ) : (
                         <><BookOpen className="w-4 h-4 mr-2" /> Flashcards</>
                       )}
@@ -679,7 +715,7 @@ export default function AIStudyHubPage() {
                       disabled={!canGenerate || isLoading}
                     >
                       {generateQuizMut.isPending ? (
-                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating…</>
+                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {activeLoadingMsgs[loadingMsgIndex]}</>
                       ) : (
                         <><Zap className="w-4 h-4 mr-2" /> Quiz</>
                       )}
