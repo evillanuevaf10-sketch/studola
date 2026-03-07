@@ -69,6 +69,8 @@ export default function BattlesPage() {
 
   // Cleanup polling on unmount
   useEffect(() => {
+  usePageTitle("Study Battles");
+
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
       if (timerRef.current) clearInterval(timerRef.current);
@@ -787,7 +789,6 @@ function TopicPicker({ selectedTopicId, onSelect }: { selectedTopicId: number | 
     { enabled: !!selectedSubjectSlug && !!selectedExamSlug }
   );
 
-  usePageTitle("Study Battles");
   return (
     <div className="space-y-3">
       {exams && (

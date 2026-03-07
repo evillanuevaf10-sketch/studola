@@ -230,6 +230,8 @@ export default function ProfilePage() {
       {badges?.map((badge) => {
         const earned = earnedBadgeIds.has(badge.id);
         const earnedData = myBadges?.find((b) => b.badge.id === badge.id);
+  usePageTitle("My Profile");
+
         return (
           <div
             key={badge.id}
@@ -257,7 +259,6 @@ export default function ProfilePage() {
     </div>
   );
 
-  usePageTitle("My Profile");
   return (
     <AppLayout>
       <div className="container py-8 max-w-3xl mx-auto">

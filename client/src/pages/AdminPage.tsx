@@ -192,6 +192,8 @@ export default function AdminPage() {
   }
 
   // ── Role guard ───────────────────────────────────────────────────────────────
+  usePageTitle("Admin Panel");
+
   if (isAuthenticated && user && !isAdmin) {
     return (
       <AppLayout>
@@ -207,7 +209,6 @@ export default function AdminPage() {
     );
   }
 
-  usePageTitle("Admin Panel");
   return (
     <AppLayout>
       <div className="container py-8 max-w-4xl mx-auto space-y-6">

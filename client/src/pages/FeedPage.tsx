@@ -91,6 +91,7 @@ export default function FeedPage() {
     },
     onSettled: () => utils.feed.list.invalidate(),
   });
+  usePageTitle("Activity Feed");
 
   if (isLoading) {
     return (
@@ -104,7 +105,6 @@ export default function FeedPage() {
     );
   }
 
-  usePageTitle("Activity Feed");
   return (
     <AppLayout>
       <div className="max-w-xl mx-auto px-4 py-8">
