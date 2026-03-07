@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/sonner";
 import React from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Route, Switch, Redirect } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
@@ -166,6 +166,11 @@ function Router() {
       <Route path="/forgot-password" component={ForgotPasswordPage} />
       <Route path="/reset-password" component={ResetPasswordPage} />
       <Route path="/login" component={LoginPage} />
+      {/* Redirect broken/legacy routes */}
+      <Route path="/live-arena">{() => <Redirect to="/arena" />}</Route>
+      <Route path="/feynman">{() => <Redirect to="/feynman-home" />}</Route>
+      <Route path="/custom-practice">{() => <Redirect to="/practice-test" />}</Route>
+      <Route path="/passages">{() => <Redirect to="/exam/mcat" />}</Route>
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

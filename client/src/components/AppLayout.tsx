@@ -2,229 +2,196 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
 import {
-  Brain, BookOpen, Trophy, User, MessageSquare,
-  Flame, Star, LogOut, X, ChevronDown,
-  Swords, ShieldCheck, Users, Sparkles,
+  Brain, BookOpen, Trophy, User,
+  Flame, Star, LogOut,
+  Swords, Users, Sparkles,
   CalendarDays, ClipboardList, Calendar, Heart, TrendingUp, Lightbulb,
-  Moon, Sun, Zap, MoreHorizontal, Home, Menu, Layers
+  Moon, Sun, Zap, Home, Layers, Target, MessageSquare, ShieldCheck,
+  FlaskConical
 } from "lucide-react";
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/contexts/ThemeContext";
 import { FeedbackWidget } from "@/components/FeedbackWidget";
 import { ChangelogModal } from "@/components/ChangelogModal";
 
-// ─── Route definitions ────────────────────────────────────────────────────────
+// ─── Navigation Architecture ──────────────────────────────────────────────────
+// 5 primary tabs. No "More" menu. Every feature has a logical home.
 
-// Primary nav — 5 items max on desktop + mobile
-const PRIMARY_NAV = [
-  { href: "/dashboard",    icon: Home,     label: "Home",    badge: false },
-  { href: "/exam/mcat",    icon: BookOpen, label: "Study",   badge: true, tourId: "tour-study" },
-  { href: "/leaderboard",  icon: Trophy,   label: "Ranks",   badge: false },
-  { href: "/ai-study-hub", icon: Zap,      label: "AI Hub",  badge: false, tourId: "tour-ai-study-hub" },
-  { href: "/profile",      icon: User,     label: "Profile", badge: false },
+interface NavItem {
+  href: string;
+  icon: React.ElementType;
+  label: string;
+  badge?: boolean;
+  tourId?: string;
+}
+
+interface SubNavItem {
+  href: string;
+  label: string;
+  icon?: React.ElementType;
+}
+
+// Primary 5 tabs
+const PRIMARY_NAV: NavItem[] = [
+  { href: "/dashboard",   icon: Home,    label: "Home" },
+  { href: "/exam/mcat",   icon: BookOpen, label: "Study",     badge: true, tourId: "tour-study" },
+  { href: "/practice-exams", icon: Target,  label: "Practice" },
+  { href: "/leaderboard", icon: Trophy,  label: "Community" },
+  { href: "/profile",     icon: User,    label: "Profile" },
 ];
 
-// Mobile bottom tab bar — same 5 tabs
-const MOBILE_TABS = [
-  { href: "/dashboard",    icon: Home,     label: "Home"    },
-  { href: "/exam/mcat",    icon: BookOpen, label: "Study",  badge: true },
-  { href: "/leaderboard",  icon: Trophy,   label: "Ranks"   },
-  { href: "/ai-study-hub", icon: Zap,      label: "AI Hub"  },
-  { href: "/profile",      icon: User,     label: "Profile" },
-];
+// Sub-navigation per tab — only shown when inside that tab
+const SUB_NAV: Record<string, SubNavItem[]> = {
+  "/exam/mcat": [
+    { href: "/exam/mcat",       label: "Subjects" },
+    { href: "/flashcard-search", label: "Flashcards" },
+    { href: "/feynman-home",    label: "Feynman Mode" },
+    { href: "/my-decks",        label: "My Decks" },
+    { href: "/study-plan",      label: "Study Plan" },
+    { href: "/calendar",        label: "Calendar" },
+    { href: "/review",          label: "SRS Review" },
+    { href: "/chat",            label: "AI Tutor",  icon: MessageSquare },
+  ],
+  "/practice-exams": [
+    { href: "/daily-challenge",  label: "Daily Challenge" },
+    { href: "/practice-exams",   label: "Practice Exams" },
+    { href: "/practice-test",    label: "Custom Test" },
+    { href: "/battles",          label: "Battles" },
+  ],
+  "/leaderboard": [
+    { href: "/leaderboard",  label: "Leaderboard" },
+    { href: "/groups",       label: "Study Groups" },
+    { href: "/study-rooms",  label: "Study Rooms" },
+    { href: "/arena",        label: "Live Arena" },
+  ],
+  "/profile": [
+    { href: "/profile",          label: "Stats" },
+    { href: "/score-predictor",  label: "Score Predictor" },
+    { href: "/my-why",           label: "My Why" },
+    { href: "/wrapped",          label: "Wrapped" },
+  ],
+};
 
-// Everything else goes in the "More" drawer — reorganized into 3 groups
-interface MoreItem { href: string; icon: React.ElementType; label: string; group: string }
-const MORE_ITEMS: MoreItem[] = [
-  // Study Tools
-  { href: "/daily-challenge",  icon: CalendarDays,  label: "Daily Challenge",    group: "Study Tools" },
-  { href: "/practice-exams",   icon: ClipboardList, label: "Practice Exams",     group: "Study Tools" },
-  { href: "/study-plan",       icon: Calendar,      label: "Study Plan",         group: "Study Tools" },
-  { href: "/feynman-home",     icon: Lightbulb,     label: "Feynman Mode",       group: "Study Tools" },
-  { href: "/my-decks",         icon: Layers,        label: "My Decks",           group: "Study Tools" },
-  { href: "/chat",             icon: MessageSquare, label: "AI Tutor",           group: "Study Tools" },
-  { href: "/practice-test",    icon: ClipboardList, label: "Custom Practice Test", group: "Study Tools" },
-  // Community
-  { href: "/battles",          icon: Swords,        label: "Battles",            group: "Community" },
-  { href: "/study-rooms",      icon: Users,         label: "Study Rooms",        group: "Community" },
-  { href: "/groups",           icon: Users,         label: "Groups",             group: "Community" },
-  { href: "/arena",            icon: Zap,           label: "Live Arena",         group: "Community" },
-  // Progress
-  { href: "/score-predictor",  icon: TrendingUp,    label: "Score Predictor",   group: "Progress" },
-  { href: "/calendar",         icon: CalendarDays,  label: "Study Calendar",    group: "Progress" },
-  { href: "/my-why",           icon: Heart,         label: "My Why",            group: "Progress" },
-  { href: "/wrapped",          icon: Sparkles,      label: "Wrapped",           group: "Progress" },
-  { href: "/admin",            icon: ShieldCheck,   label: "Admin Panel",       group: "Admin" },
-];
+// Determine which primary tab is active based on current location
+function getActiveTab(location: string): string | null {
+  // Exact match first
+  for (const tab of PRIMARY_NAV) {
+    if (location === tab.href) return tab.href;
+  }
+  // Prefix match (most specific first)
+  const prefixMap: Array<[string, string]> = [
+    ["/exam/mcat", "/exam/mcat"],
+    ["/feynman-home", "/exam/mcat"],
+    ["/feynman/", "/exam/mcat"],
+    ["/flashcard-search", "/exam/mcat"],
+    ["/my-decks", "/exam/mcat"],
+    ["/decks", "/exam/mcat"],
+    ["/study-plan", "/exam/mcat"],
+    ["/calendar", "/exam/mcat"],
+    ["/review", "/exam/mcat"],
+    ["/chat", "/exam/mcat"],
+    ["/ai-study-hub", "/exam/mcat"],
+    ["/daily-challenge", "/practice-exams"],
+    ["/practice-exams", "/practice-exams"],
+    ["/practice-test", "/practice-exams"],
+    ["/battles", "/practice-exams"],
+    ["/boss-battle", "/practice-exams"],
+    ["/test-day", "/practice-exams"],
+    ["/leaderboard", "/leaderboard"],
+    ["/groups", "/leaderboard"],
+    ["/study-rooms", "/leaderboard"],
+    ["/arena", "/leaderboard"],
+    ["/profile", "/profile"],
+    ["/score-predictor", "/profile"],
+    ["/my-why", "/profile"],
+    ["/wrapped", "/profile"],
+    ["/u/", "/profile"],
+  ];
+  for (const [prefix, tab] of prefixMap) {
+    if (location.startsWith(prefix)) return tab;
+  }
+  return null;
+}
 
-// ─── Desktop "More" Dropdown ──────────────────────────────────────────────────
-function MoreDropdown({
-  location,
-  navigate,
-}: {
+// ─── Sub-Navigation Bar ───────────────────────────────────────────────────────
+function SubNav({ activeTab, location, navigate }: {
+  activeTab: string | null;
   location: string;
   navigate: (href: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    function handler(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    }
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [open]);
-
-  const groups = Array.from(new Set(MORE_ITEMS.map((i) => i.group)));
+  if (!activeTab || !SUB_NAV[activeTab]) return null;
+  const items = SUB_NAV[activeTab];
 
   return (
-    <div className="relative" ref={ref}>
-      <button
-        onClick={() => setOpen((o) => !o)}
-        className={cn(
-          "flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-150",
-          open ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted"
-        )}
-      >
-        <MoreHorizontal className="w-4 h-4" />
-        More
-        <ChevronDown className={cn("w-3 h-3 transition-transform duration-200", open && "rotate-180")} />
-      </button>
-
-      {open && (
-        <div className="absolute top-full right-0 mt-2 w-64 bg-card border border-border rounded-xl shadow-xl z-50 py-2 overflow-hidden">
-          {groups.map((group) => (
-            <div key={group}>
-              <p className="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
-                {group}
-              </p>
-              {MORE_ITEMS.filter((i) => i.group === group).map((item) => {
-                const active = location === item.href || (item.href !== "/dashboard" && location.startsWith(item.href));
-                return (
-                  <button
-                    key={item.href}
-                    onClick={() => { navigate(item.href); setOpen(false); }}
-                    className={cn(
-                      "w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors",
-                      active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                    )}
-                  >
-                    <item.icon className="w-4 h-4 shrink-0" />
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+    <div className="border-b border-border bg-background">
+      <div className="max-w-screen-xl mx-auto px-4 sm:px-6">
+        <div className="flex items-center gap-0 overflow-x-auto scrollbar-none -mb-px">
+          {items.map((item) => {
+            const active = location === item.href || (item.href !== "/exam/mcat" && location.startsWith(item.href));
+            return (
+              <button
+                key={item.href}
+                onClick={() => navigate(item.href)}
+                className={cn(
+                  "flex items-center gap-1.5 px-3 py-3 text-[13px] font-medium whitespace-nowrap border-b-2 transition-colors",
+                  active
+                    ? "border-primary text-primary"
+                    : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
+                )}
+              >
+                {item.icon && <item.icon className="w-3.5 h-3.5 shrink-0" />}
+                {item.label}
+              </button>
+            );
+          })}
         </div>
-      )}
+      </div>
     </div>
   );
 }
 
-// ─── Mobile Side Drawer ───────────────────────────────────────────────────────
-function MobileDrawer({
-  open,
-  onClose,
-  location,
-  navigate,
-  user,
-  xp,
-  level,
-  streak,
-  logout,
-  toggleTheme,
-  theme,
-}: {
-  open: boolean;
-  onClose: () => void;
+// ─── Mobile Bottom Tab Bar ────────────────────────────────────────────────────
+function MobileTabBar({ location, navigate, activeTab, dueCount }: {
   location: string;
   navigate: (href: string) => void;
-  user: any;
-  xp: number;
-  level: number;
-  streak: number;
-  logout: () => void;
-  toggleTheme?: () => void;
-  theme?: string;
+  activeTab: string | null;
+  dueCount: number;
 }) {
-  if (!open) return null;
-  const groups = Array.from(new Set(MORE_ITEMS.map((i) => i.group)));
-
   return (
-    <div className="fixed inset-0 z-50 md:hidden" onClick={onClose}>
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
-      <div
-        className="absolute top-0 right-0 bottom-0 w-[82vw] max-w-xs bg-card shadow-2xl flex flex-col"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* User header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-primary/5 flex-shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
-              {user?.name?.[0]?.toUpperCase() ?? "U"}
-            </div>
-            <div className="min-w-0">
-              <p className="font-bold text-sm text-foreground truncate">{user?.name ?? "Student"}</p>
-              <p className="text-xs text-muted-foreground">{xp.toLocaleString()} XP · Lv.{level}{streak > 0 ? ` · ${streak}d streak` : ""}</p>
-            </div>
-          </div>
-          <button onClick={onClose} className="p-2 rounded-xl hover:bg-black/5 transition-colors flex-shrink-0">
-            <X className="w-5 h-5 text-muted-foreground" />
-          </button>
-        </div>
-
-        {/* Nav items */}
-        <div className="flex-1 overflow-y-auto py-2">
-          {groups.map((group) => (
-            <div key={group} className="mb-1">
-              <p className="px-5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
-                {group}
-              </p>
-              {MORE_ITEMS.filter((i) => i.group === group).map((item) => {
-                const active = location === item.href || (item.href !== "/dashboard" && location.startsWith(item.href));
-                return (
-                  <button
-                    key={item.href}
-                    onClick={() => { navigate(item.href); onClose(); }}
-                    className={cn(
-                      "w-full flex items-center gap-3 px-5 py-3 text-sm font-semibold transition-colors",
-                      active
-                        ? "bg-primary/10 text-primary border-r-[3px] border-primary"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                    )}
-                  >
-                    <item.icon className="w-4 h-4 shrink-0" />
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-
-        {/* Footer */}
-        <div className="border-t border-border px-3 py-3 space-y-1 flex-shrink-0">
-          <button
-            onClick={() => toggleTheme?.()}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-slate-50 transition-colors"
-          >
-            {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            {theme === "dark" ? "Light mode" : "Dark mode"}
-          </button>
-          <button
-            onClick={() => logout()}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-destructive hover:bg-destructive/10 transition-colors"
-          >
-            <LogOut className="w-4 h-4" />
-            Sign out
-          </button>
-        </div>
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-border safe-area-bottom">
+      <div className="flex items-stretch h-[60px]">
+        {PRIMARY_NAV.map((tab) => {
+          const active = activeTab === tab.href;
+          const showBadge = tab.badge && dueCount > 0;
+          return (
+            <button
+              key={tab.href}
+              onClick={() => navigate(tab.href)}
+              className={cn(
+                "flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors relative pt-1",
+                active ? "text-primary" : "text-muted-foreground"
+              )}
+            >
+              {active && (
+                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-primary" />
+              )}
+              <div className="relative">
+                <tab.icon className={cn("w-[20px] h-[20px] transition-transform duration-150", active && "scale-110")} />
+                {showBadge && (
+                  <span className="absolute -top-1 -right-1.5 min-w-[14px] h-3.5 px-0.5 rounded-full bg-red-500 text-white text-[8px] font-bold flex items-center justify-center">
+                    {dueCount > 99 ? "99+" : dueCount}
+                  </span>
+                )}
+              </div>
+              <span className={cn("text-[10px] font-semibold leading-none", active ? "text-primary" : "text-muted-foreground/70")}>
+                {tab.label}
+              </span>
+            </button>
+          );
+        })}
       </div>
-    </div>
+    </nav>
   );
 }
 
@@ -233,17 +200,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, loading, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [location, navigate] = useLocation();
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   const { data: stats } = trpc.gamification.stats.useQuery(undefined, { enabled: isAuthenticated });
 
-  // Wait for auth check to complete before redirecting
+  const activeTab = getActiveTab(location);
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center shadow-lg animate-pulse">
-            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            <Brain className="w-5 h-5 text-white" />
           </div>
           <p className="text-sm text-muted-foreground">Loading...</p>
         </div>
@@ -263,10 +230,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const xpForNextLevel = level * 200;
   const xpProgress = Math.min((xp % xpForNextLevel) / xpForNextLevel, 1);
 
+  const hasSubNav = activeTab !== null && SUB_NAV[activeTab] !== undefined;
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
 
-      {/* ── Desktop + Mobile Top Header ── */}
+      {/* ── Top Header ── */}
       <header className="fixed top-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-b border-border">
         <div className="max-w-screen-xl mx-auto px-4 sm:px-6 h-[60px] flex items-center justify-between gap-3">
 
@@ -278,13 +247,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
               <Brain className="w-4 h-4 text-white" />
             </div>
-            <span className="font-display font-bold text-base text-foreground hidden sm:block">MedPass</span>
+            <span className="font-bold text-base text-foreground hidden sm:block tracking-tight">MedPass</span>
           </button>
 
-          {/* Desktop flat nav */}
+          {/* Desktop primary nav — 5 tabs */}
           <nav className="hidden md:flex items-center gap-0.5 flex-1 justify-center">
             {PRIMARY_NAV.map((item) => {
-              const active = location === item.href || (item.href !== "/dashboard" && location.startsWith(item.href));
+              const active = activeTab === item.href;
               const showBadge = item.badge && dueCount > 0;
               return (
                 <button
@@ -292,7 +261,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   id={(item as any).tourId}
                   onClick={() => navigate(item.href)}
                   className={cn(
-                    "relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-150",
+                    "relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13px] font-semibold transition-all duration-150",
                     active
                       ? "bg-primary/10 text-primary"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -308,10 +277,24 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 </button>
               );
             })}
-            <MoreDropdown location={location} navigate={navigate} />
+            {/* Admin Panel — only for admin users */}
+            {user?.role === "admin" && (
+              <button
+                onClick={() => navigate("/admin")}
+                className={cn(
+                  "relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13px] font-semibold transition-all duration-150",
+                  location === "/admin"
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                )}
+              >
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                Admin
+              </button>
+            )}
           </nav>
 
-          {/* Right side chips */}
+          {/* Right side */}
           <div className="flex items-center gap-2 flex-shrink-0">
             {/* XP chip */}
             <button
@@ -331,61 +314,45 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             )}
             {/* Changelog bell */}
             <ChangelogModal />
-            {/* Theme toggle — desktop only */}
+            {/* Theme toggle */}
             <button
               onClick={() => toggleTheme?.()}
-              className="hidden md:flex p-2 rounded-xl hover:bg-slate-100 transition-colors text-muted-foreground"
+              className="hidden md:flex p-2 rounded-xl hover:bg-muted transition-colors text-muted-foreground"
               aria-label="Toggle theme"
             >
               {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
-            {/* Sign out — desktop */}
+            {/* User avatar + sign out */}
             <button
               onClick={() => logout()}
-              className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-slate-100 transition-colors text-muted-foreground hover:text-foreground text-sm font-semibold"
+              className="hidden md:flex items-center gap-1.5 px-2 py-1.5 rounded-xl hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
               title="Sign out"
             >
-              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-white font-bold text-[10px]">
+              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-white font-bold text-[11px]">
                 {user?.name?.[0]?.toUpperCase() ?? "U"}
               </div>
-            </button>
-            {/* Mobile hamburger */}
-            <button
-              className="md:hidden p-2 rounded-xl hover:bg-slate-100 transition-colors text-muted-foreground"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open menu"
-            >
-              <Menu className="w-5 h-5" />
             </button>
           </div>
         </div>
 
         {/* XP progress bar */}
-        <div className="h-[2px] bg-slate-100">
+        <div className="h-[2px] bg-slate-100 dark:bg-slate-800">
           <div
             className="h-full bg-gradient-to-r from-teal-400 to-cyan-500 transition-all duration-700"
             style={{ width: `${xpProgress * 100}%` }}
           />
         </div>
+
+        {/* Sub-navigation — only shown when inside a tab that has sub-items */}
+        <SubNav activeTab={activeTab} location={location} navigate={navigate} />
       </header>
 
-      {/* ── Mobile Side Drawer ── */}
-      <MobileDrawer
-        open={mobileOpen}
-        onClose={() => setMobileOpen(false)}
-        location={location}
-        navigate={navigate}
-        user={user}
-        xp={xp}
-        level={level}
-        streak={streak}
-        logout={logout}
-        toggleTheme={toggleTheme}
-        theme={theme}
-      />
-
       {/* ── Page Content ── */}
-      <main className="flex-1 pt-[62px] pb-[72px] md:pb-0">
+      {/* pt accounts for: 60px header + 2px XP bar + 44px sub-nav (when present) */}
+      <main className={cn(
+        "flex-1 pb-[72px] md:pb-0",
+        hasSubNav ? "pt-[108px]" : "pt-[64px]"
+      )}>
         {children}
       </main>
 
@@ -393,47 +360,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <FeedbackWidget />
 
       {/* ── Mobile Bottom Tab Bar ── */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-border safe-area-bottom">
-        <div className="flex items-stretch h-[64px]">
-          {MOBILE_TABS.map((tab) => {
-            const active = location === tab.href || (tab.href !== "/dashboard" && location.startsWith(tab.href));
-            const showBadge = (tab as any).badge && dueCount > 0;
-            return (
-              <button
-                key={tab.href}
-                onClick={() => navigate(tab.href)}
-                className={cn(
-                  "flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors relative pt-1",
-                  active ? "text-primary" : "text-muted-foreground"
-                )}
-              >
-                {active && (
-                  <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-primary" />
-                )}
-                <div className="relative">
-                  <tab.icon className={cn("w-[22px] h-[22px] transition-transform duration-150", active && "scale-110")} />
-                  {showBadge && (
-                    <span className="absolute -top-1 -right-1.5 min-w-[14px] h-3.5 px-0.5 rounded-full bg-red-500 text-white text-[8px] font-bold flex items-center justify-center">
-                      {dueCount > 99 ? "99+" : dueCount}
-                    </span>
-                  )}
-                </div>
-                <span className={cn("text-[10px] font-semibold leading-none", active ? "text-primary" : "text-muted-foreground/70")}>
-                  {tab.label}
-                </span>
-              </button>
-            );
-          })}
-          {/* More tab */}
-          <button
-            onClick={() => setMobileOpen(true)}
-            className="flex-1 flex flex-col items-center justify-center gap-0.5 text-muted-foreground pt-1"
-          >
-            <MoreHorizontal className="w-[22px] h-[22px]" />
-            <span className="text-[10px] font-semibold leading-none text-muted-foreground/70">More</span>
-          </button>
-        </div>
-      </nav>
+      <MobileTabBar
+        location={location}
+        navigate={navigate}
+        activeTab={activeTab}
+        dueCount={dueCount}
+      />
 
     </div>
   );
