@@ -13,9 +13,9 @@ export default function FeynmanHomePage() {
 
   // Get all topics
   const { data: allTopicsRaw, isLoading } = trpc.topics.listAll.useQuery();
-  // feynman.history requires topicId; we get all attempts via a different approach
-  // We'll just show topics without score history for the home page
-  const feynmanHistory: Array<{ topicId: number; aiScore: number | null }> = [];
+  // Fetch user's full Feynman history to show scores on each topic
+  const { data: feynmanHistoryData } = trpc.feynmanHistory.mine.useQuery();
+  const feynmanHistory: Array<{ topicId: number; aiScore: number | null }> = feynmanHistoryData ?? [];
 
   // Build a map of topicId → best Feynman score
   const bestScoreByTopic = new Map<number, number>();
