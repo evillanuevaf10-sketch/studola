@@ -1251,3 +1251,7 @@
 - [x] Increase stagger delays from 3s/6s to 10s/20s to give the rate limit window time to reset
 - [x] Reduce CHUNK_SIZE so fewer tokens are generated per chunk
 - [x] Add countdown timers on Flashcards/Quiz tabs so users see "Starting in Xs" instead of a blank spinner
+
+## Rate Limit Fix Round 3 (Mar 7, 2026 — Session 18)
+- [x] Switch generation model (notes, flashcards, quiz) from claude-sonnet-4-6 to claude-haiku-4-5 for higher rate limits
+- [x] Keep claude-sonnet-4-6 for AI tutor chat where quality matters more

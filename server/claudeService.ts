@@ -1,10 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { ENV } from "./_core/env";
 
-const MODEL = "claude-sonnet-4-6";
-// Keep each call well under the 8k output tokens/min rate limit.
-// With 3 staggered calls, each call should use at most ~2500 output tokens.
-// Using 4096 as a safe ceiling — well below the 8k/min limit per call.
+// Use Haiku for bulk generation (notes, flashcards, quiz) — much higher rate limits.
+// Use Sonnet only for the AI tutor chat where conversational quality matters more.
+const GENERATION_MODEL = "claude-haiku-4-5";
+const CHAT_MODEL = "claude-sonnet-4-6";
+// Haiku has a much higher output token rate limit, so 4096 per call is safe.
 const MAX_TOKENS = 4096;
 
 // Smaller chunks = fewer tokens per call = less rate limit pressure.
@@ -100,7 +101,7 @@ export async function generateNotes(rawText: string): Promise<string> {
   if (rawText.length <= CHUNK_SIZE * 2) {
     // Single call — comprehensive notes
     const response = await withRetry(() => client.messages.create({
-      model: MODEL,
+      model: GENERATION_MODEL,
       max_tokens: MAX_TOKENS,
       system: `You are an expert medical educator and note-taker. Your job is to convert raw study material into COMPREHENSIVE, DETAILED study notes that cover EVERY concept, fact, mechanism, definition, and clinical pearl in the source material — nothing should be left out.
 
@@ -124,7 +125,7 @@ Format requirements:
   const chunkNotes = await Promise.all(
     chunks.map((chunk, i) =>
       withRetry(() => client.messages.create({
-        model: MODEL,
+        model: GENERATION_MODEL,
         max_tokens: MAX_TOKENS,
         system: `You are an expert medical note-taker. Convert this section of study material (part ${i + 1} of ${chunks.length}) into detailed notes covering EVERY concept. Use ## headings, **bold** for key terms, bullet points, and tables where helpful. Be thorough — do not summarize.`,
         messages: [{ role: "user", content: chunk }],
@@ -138,7 +139,7 @@ Format requirements:
 
   // Merge: combine all chunk notes into one organized document
   const mergeResponse = await withRetry(() => client.messages.create({
-    model: MODEL,
+    model: GENERATION_MODEL,
     max_tokens: MAX_TOKENS,
     system: `You are an expert medical educator. You have been given notes from multiple sections of the same study material. Merge them into one cohesive, well-organized study document. Remove duplicates, fix any overlapping content, and ensure logical flow. Keep ALL content — do not remove or condense any facts. Use ## for major sections, ### for subsections, **bold** for key terms.`,
     messages: [{ role: "user", content: chunkNotes.join("\n\n---\n\n") }],
@@ -159,7 +160,7 @@ export async function generateFlashcards(
     chunks.map((chunk) => {
       const count = estimateCardCountForChunk(chunk);
       return withRetry(() => client.messages.create({
-        model: MODEL,
+        model: GENERATION_MODEL,
         max_tokens: MAX_TOKENS,
         system: `You are making flashcards for a medical student. Generate exactly ${count} high-yield flashcards from this content. Cover every important concept, mechanism, definition, drug, and clinical fact. Each card tests ONE concept — front is a clear question or prompt, back is a concise answer (1–3 sentences max). You MUST respond with ONLY a valid JSON object, no other text. Schema: { "flashcards": [ { "front": "Question", "back": "Answer" } ] }`,
         messages: [{ role: "user", content: chunk }],
@@ -205,7 +206,7 @@ export async function generateQuiz(notesText: string): Promise<QuizQuestion[]> {
     chunks.map((chunk) => {
       const count = estimateQuizCountForChunk(chunk);
       return withRetry(() => client.messages.create({
-        model: MODEL,
+        model: GENERATION_MODEL,
         max_tokens: MAX_TOKENS,
         system: `You are writing multiple-choice practice questions for a medical student. Generate exactly ${count} high-yield questions from this content. Questions should require actual clinical reasoning — not just recall. Cover every major concept. You MUST respond with ONLY a valid JSON object, no other text. Schema: { "quizzes": [ { "question": "...", "options": ["A. ...", "B. ...", "C. ...", "D. ..."], "correct_answer": "A", "explanation": "Why A is correct and why the others are wrong." } ] }`,
         messages: [{ role: "user", content: chunk }],
@@ -275,7 +276,7 @@ ${notesContext}
   ];
 
   const response = await client.messages.create({
-    model: MODEL,
+    model: CHAT_MODEL,
     max_tokens: 1024,
     system: [
       {
