@@ -29,6 +29,7 @@ import WrappedPage from "./pages/WrappedPage";
 import SRSReviewPage from "./pages/SRSReviewPage";
 import SharedDeckPage from "./pages/SharedDeckPage";
 import CustomDecksPage from "./pages/CustomDecksPage";
+import CustomDeckReviewPage from "./pages/CustomDeckReviewPage";
 import FlashcardSearchPage from "./pages/FlashcardSearchPage";
 import PracticeExamsPage from "./pages/PracticeExamsPage";
 import PracticeExamTakePage from "./pages/PracticeExamTakePage";
@@ -134,6 +135,8 @@ function Router() {
       <Route path="/review" component={SRSReviewPage} />
       <Route path="/deck/:token" component={SharedDeckPage} />
       <Route path="/my-decks" component={CustomDecksPage} />
+      <Route path="/decks" component={CustomDecksPage} />
+      <Route path="/decks/:deckId/review" component={CustomDeckReviewPage} />
       <Route path="/flashcard-search" component={FlashcardSearchPage} />
       <Route path="/practice-exams" component={PracticeExamsPage} />
       <Route path="/practice-exams/:examId/take" component={PracticeExamTakePage} />

@@ -1051,3 +1051,10 @@
 - [x] Backend: /api/auth/login and /api/auth/register endpoints (bcrypt hashing)
 - [x] Add email/password login form to Home/login page alongside OAuth
 - [x] Seed alex@test.com / TestPass123! test account
+
+## Phase 2 — Custom Deck SRS Review UI
+- [x] CustomDeckReviewPage: full flip-card review session using customDecks.reviewCard procedure
+- [x] Due-card count badge on each deck card in My Decks page
+- [x] Mastery % progress bar on each deck card in My Decks page
+- [x] Route /decks/:deckId/review wired in App.tsx
+- [x] "Start Review" button on My Decks page linking to review route

@@ -2204,7 +2204,18 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
     list: protectedProcedure.query(async ({ ctx }) => {
       const me = await getUserByOpenId(ctx.user.openId);
       if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
-      return getCustomDecks(me.id);
+      const decks = await getCustomDecks(me.id);
+      // Attach per-deck due count and mastery % for the My Decks page
+      const enriched = await Promise.all(decks.map(async (deck) => {
+        const dueCards = await getDueCustomDeckCards(me.id, deck.id, 200);
+        const dueCount = dueCards.length;
+        // Mastery = % of cards that have been reviewed at least once (repetitions >= 1)
+        const allSrCards = await getDueCustomDeckCards(me.id, deck.id, 9999);
+        const reviewedCount = allSrCards.filter((c) => c.repetitions >= 1).length;
+        const masteryPct = Number(deck.cardCount) > 0 ? Math.round((reviewedCount / Number(deck.cardCount)) * 100) : 0;
+        return { ...deck, dueCount, masteryPct };
+      }));
+      return enriched;
     }),
     get: protectedProcedure
       .input(z.object({ deckId: z.number() }))

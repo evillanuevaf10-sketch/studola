@@ -6,9 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, RotateCcw, Check, Brain, Clock, Zap, Star } from "lucide-react";
+import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, RotateCcw, Check, Brain, Clock, Zap, Star, PlayCircle, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useLocation } from "wouter";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type DeckCard = {
@@ -566,6 +567,7 @@ export default function CustomDecksPage() {
   const [newTitle, setNewTitle] = useState("");
   const [newDesc, setNewDesc] = useState("");
   const utils = trpc.useUtils();
+  const [, navigate] = useLocation();
 
   usePageTitle("My Decks");
 
@@ -656,26 +658,63 @@ export default function CustomDecksPage() {
           </div>
         ) : decks && decks.length > 0 ? (
           <div className="space-y-3">
-            {decks.map((deck) => (
-              <div key={deck.id} className="border rounded-xl p-4 bg-card hover:shadow-md transition-shadow flex items-center gap-4 cursor-pointer" onClick={() => setSelectedDeckId(deck.id)}>
-                <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center shrink-0">
-                  <BookOpen className="w-5 h-5 text-teal-600" />
+            {decks.map((deck) => {
+              const dueCount = (deck as any).dueCount ?? 0;
+              const masteryPct = (deck as any).masteryPct ?? 0;
+              return (
+                <div key={deck.id} className="border rounded-xl p-4 bg-card hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSelectedDeckId(deck.id)}>
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center shrink-0">
+                      <BookOpen className="w-5 h-5 text-teal-600" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="font-semibold truncate">{deck.title}</p>
+                        {dueCount > 0 && (
+                          <Badge className="bg-orange-100 text-orange-700 border border-orange-200 text-[10px] px-1.5 py-0 shrink-0">
+                            {dueCount} due
+                          </Badge>
+                        )}
+                      </div>
+                      {deck.description && <p className="text-sm text-muted-foreground truncate">{deck.description}</p>}
+                      <p className="text-xs text-muted-foreground mt-0.5">{deck.cardCount} cards</p>
+                    </div>
+                    <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      {dueCount > 0 && (
+                        <Button
+                          size="sm"
+                          className="h-8 px-2 btn-gradient text-xs"
+                          onClick={(e) => { e.stopPropagation(); navigate(`/decks/${deck.id}/review`); }}
+                        >
+                          <PlayCircle className="w-3.5 h-3.5 mr-1" />Review
+                        </Button>
+                      )}
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditingDeck(deck as Deck); setNewTitle(deck.title); setNewDesc(deck.description ?? ""); }}>
+                        <Pencil className="w-3.5 h-3.5" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:text-red-600" onClick={() => { if (confirm("Delete this deck and all its cards?")) deleteDeck.mutate({ deckId: deck.id }); }}>
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                  {/* Mastery progress bar */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                        <TrendingUp className="w-3 h-3" />Mastery
+                      </span>
+                      <span className="text-[10px] font-semibold text-teal-700">{masteryPct}%</span>
+                    </div>
+                    <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-teal-500 rounded-full transition-all duration-500"
+                        style={{ width: `${masteryPct}%` }}
+                      />
+                    </div>
+                  </div>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold truncate">{deck.title}</p>
-                  {deck.description && <p className="text-sm text-muted-foreground truncate">{deck.description}</p>}
-                  <p className="text-xs text-muted-foreground mt-0.5">{deck.cardCount} cards</p>
-                </div>
-                <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditingDeck(deck as Deck); setNewTitle(deck.title); setNewDesc(deck.description ?? ""); }}>
-                    <Pencil className="w-3.5 h-3.5" />
-                  </Button>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:text-red-600" onClick={() => { if (confirm("Delete this deck and all its cards?")) deleteDeck.mutate({ deckId: deck.id }); }}>
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </Button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-20 text-center">
