@@ -1,58 +1,21 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { ENV } from "./_core/env";
+/**
+ * AI generation service — powered by Manus built-in LLM (Gemini 2.5 Flash).
+ * No external API keys required. No rate limit issues.
+ */
+import { invokeLLM } from "./_core/llm";
 
-// Use Haiku for bulk generation (notes, flashcards, quiz) — much higher rate limits.
-// Use Sonnet only for the AI tutor chat where conversational quality matters more.
-const GENERATION_MODEL = "claude-haiku-4-5";
-const CHAT_MODEL = "claude-sonnet-4-6";
+// Input cap: truncate to this many chars before sending to the LLM.
+// ~12k chars ≈ ~3k tokens input — fast single call, plenty of content.
+const INPUT_CAP = 12000;
 
-// Keep output tokens low for speed — 2048 is plenty for a focused single call.
-const MAX_TOKENS = 2048;
-
-// Hard cap on input: truncate to this many chars before sending to Claude.
-// ~8k chars ≈ ~2k tokens input → single fast call, no chunking needed.
-// This is ~10 minutes of dense lecture content — more than enough for quality output.
-const INPUT_CAP = 8000;
-
-function getClient() {
-  if (!ENV.anthropicApiKey) throw new Error("ANTHROPIC_API_KEY is not set");
-  return new Anthropic({ apiKey: ENV.anthropicApiKey });
-}
-
-// ─── Helper: retry with exponential backoff for rate limit errors ───────────────
-async function withRetry<T>(fn: () => Promise<T>, maxRetries = 2, baseDelayMs = 5000): Promise<T> {
-  let lastError: unknown;
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    try {
-      return await fn();
-    } catch (err: unknown) {
-      lastError = err;
-      const isRateLimit =
-        (err instanceof Error && err.message.includes("rate_limit")) ||
-        (err instanceof Error && err.message.includes("429")) ||
-        (typeof err === "object" && err !== null && "status" in err && (err as { status: number }).status === 429);
-      if (isRateLimit && attempt < maxRetries) {
-        const delay = baseDelayMs * Math.pow(2, attempt); // 5s, 10s
-        console.log(`[Claude] Rate limited. Retrying in ${delay / 1000}s (attempt ${attempt + 1}/${maxRetries})...`);
-        await new Promise((r) => setTimeout(r, delay));
-        continue;
-      }
-      throw err;
-    }
-  }
-  throw lastError;
-}
-
-// ─── Helper: strip markdown code fences from Claude JSON responses ───────────
+// ─── Helper: strip markdown code fences from JSON responses ─────────────────
 function stripCodeFences(text: string): string {
   return text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/i, "").trim();
 }
 
 // ─── Helper: truncate text to INPUT_CAP at a sentence boundary ───────────────
-// Returns { text, truncated } so callers can surface a notice to the user.
 export function truncateInput(rawText: string): { text: string; truncated: boolean } {
   if (rawText.length <= INPUT_CAP) return { text: rawText, truncated: false };
-  // Try to break at a sentence boundary near the cap
   const slice = rawText.slice(0, INPUT_CAP);
   const lastPeriod = slice.lastIndexOf(". ");
   const breakAt = lastPeriod > INPUT_CAP * 0.7 ? lastPeriod + 1 : INPUT_CAP;
@@ -61,13 +24,13 @@ export function truncateInput(rawText: string): { text: string; truncated: boole
 
 // ─── 1. Generate Study Notes ─────────────────────────────────────────────────
 export async function generateNotes(rawText: string): Promise<{ notes: string; truncated: boolean }> {
-  const client = getClient();
   const { text, truncated } = truncateInput(rawText);
 
-  const response = await withRetry(() => client.messages.create({
-    model: GENERATION_MODEL,
-    max_tokens: MAX_TOKENS,
-    system: `You are an expert medical educator. Convert this study material into clear, well-organized study notes.
+  const result = await invokeLLM({
+    messages: [
+      {
+        role: "system",
+        content: `You are an expert medical educator. Convert this study material into clear, well-organized study notes.
 
 Format:
 - Use ## for major sections, ### for subsections
@@ -76,28 +39,30 @@ Format:
 - Use tables when comparing multiple items (e.g., drug classes, disease features)
 - Cover every concept in the source — do not skip anything important
 - Be concise but complete — no filler, no repetition`,
-    messages: [{ role: "user", content: text }],
-  }));
+      },
+      { role: "user", content: text },
+    ],
+  });
 
-  const block = response.content[0];
-  if (block.type !== "text") throw new Error("Unexpected response type from Claude");
-  return { notes: block.text, truncated };
+  const notes = result.choices[0]?.message?.content;
+  if (typeof notes !== "string") throw new Error("Unexpected LLM response type");
+  return { notes, truncated };
 }
 
 // ─── 2. Generate Flashcards ───────────────────────────────────────────────────
 export async function generateFlashcards(
   rawText: string
 ): Promise<{ flashcards: { front: string; back: string }[]; truncated: boolean }> {
-  const client = getClient();
   const { text, truncated } = truncateInput(rawText);
 
-  // Estimate card count: ~1 card per 200 chars, capped at 40
-  const count = Math.min(40, Math.max(8, Math.round(text.length / 200)));
+  // Estimate card count: ~1 card per 200 chars, capped at 50
+  const count = Math.min(50, Math.max(8, Math.round(text.length / 200)));
 
-  const response = await withRetry(() => client.messages.create({
-    model: GENERATION_MODEL,
-    max_tokens: MAX_TOKENS,
-    system: `You are making flashcards for a medical student. Generate exactly ${count} high-yield flashcards from this content.
+  const result = await invokeLLM({
+    messages: [
+      {
+        role: "system",
+        content: `You are making flashcards for a medical student. Generate exactly ${count} high-yield flashcards from this content.
 
 Rules:
 - Each card tests ONE concept
@@ -106,16 +71,19 @@ Rules:
 - Cover every important concept, mechanism, definition, and clinical fact
 - You MUST respond with ONLY a valid JSON object, no other text
 - Schema: { "flashcards": [ { "front": "Question", "back": "Answer" } ] }`,
-    messages: [{ role: "user", content: text }],
-  }));
+      },
+      { role: "user", content: text },
+    ],
+    response_format: { type: "json_object" },
+  });
 
-  const block = response.content[0];
-  if (block.type !== "text") throw new Error("Unexpected response type");
+  const raw = result.choices[0]?.message?.content;
+  if (typeof raw !== "string") throw new Error("Unexpected LLM response type");
   try {
-    const parsed = JSON.parse(stripCodeFences(block.text)) as { flashcards: { front: string; back: string }[] };
-    return { flashcards: parsed.flashcards, truncated };
+    const parsed = JSON.parse(stripCodeFences(raw)) as { flashcards: { front: string; back: string }[] };
+    return { flashcards: parsed.flashcards ?? [], truncated };
   } catch {
-    console.error("Failed to parse flashcards JSON:", block.text.slice(0, 200));
+    console.error("Failed to parse flashcards JSON:", raw.slice(0, 200));
     return { flashcards: [], truncated };
   }
 }
@@ -129,32 +97,35 @@ export interface QuizQuestion {
 }
 
 export async function generateQuiz(rawText: string): Promise<{ quizzes: QuizQuestion[]; truncated: boolean }> {
-  const client = getClient();
   const { text, truncated } = truncateInput(rawText);
 
-  // Estimate question count: ~1 question per 400 chars, capped at 20
-  const count = Math.min(20, Math.max(5, Math.round(text.length / 400)));
+  // Estimate question count: ~1 question per 400 chars, capped at 25
+  const count = Math.min(25, Math.max(5, Math.round(text.length / 400)));
 
-  const response = await withRetry(() => client.messages.create({
-    model: GENERATION_MODEL,
-    max_tokens: MAX_TOKENS,
-    system: `You are writing multiple-choice practice questions for a medical student. Generate exactly ${count} high-yield questions.
+  const result = await invokeLLM({
+    messages: [
+      {
+        role: "system",
+        content: `You are writing multiple-choice practice questions for a medical student. Generate exactly ${count} high-yield questions.
 
 Rules:
 - Questions should require actual reasoning — not just recall
 - Cover every major concept in the content
 - You MUST respond with ONLY a valid JSON object, no other text
 - Schema: { "quizzes": [ { "question": "...", "options": ["A. ...", "B. ...", "C. ...", "D. ..."], "correct_answer": "A", "explanation": "Why A is correct and why the others are wrong." } ] }`,
-    messages: [{ role: "user", content: text }],
-  }));
+      },
+      { role: "user", content: text },
+    ],
+    response_format: { type: "json_object" },
+  });
 
-  const block = response.content[0];
-  if (block.type !== "text") throw new Error("Unexpected response type");
+  const raw = result.choices[0]?.message?.content;
+  if (typeof raw !== "string") throw new Error("Unexpected LLM response type");
   try {
-    const parsed = JSON.parse(stripCodeFences(block.text)) as { quizzes: QuizQuestion[] };
-    return { quizzes: parsed.quizzes, truncated };
+    const parsed = JSON.parse(stripCodeFences(raw)) as { quizzes: QuizQuestion[] };
+    return { quizzes: parsed.quizzes ?? [], truncated };
   } catch {
-    console.error("Failed to parse quiz JSON:", block.text.slice(0, 200));
+    console.error("Failed to parse quiz JSON:", raw.slice(0, 200));
     return { quizzes: [], truncated };
   }
 }
@@ -181,7 +152,7 @@ export async function generateAll(rawText: string): Promise<GenerateAllResult> {
   };
 }
 
-// ─── 5. AI Tutor Chat (with prompt caching) ───────────────────────────────────
+// ─── 5. AI Tutor Chat ─────────────────────────────────────────────────────────
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
@@ -192,33 +163,21 @@ export async function chatWithTutor(
   notesContext: string,
   chatHistory: ChatMessage[]
 ): Promise<string> {
-  const client = getClient();
-
   const systemPrompt = `You're a med student who happens to be really good at explaining things — like that friend who somehow makes everything click. Answer questions based on the notes below. If something isn't in the notes, just say "that's not in your notes, but here's the deal:" and give a quick, accurate answer. Keep it conversational, clear, and actually helpful. No need to be overly formal — just talk like a real person who knows their stuff.
 
 --- STUDENT'S NOTES ---
 ${notesContext}
 --- END OF NOTES ---`;
 
-  const messages: Anthropic.MessageParam[] = [
-    ...chatHistory.map((m) => ({ role: m.role, content: m.content } as Anthropic.MessageParam)),
-    { role: "user", content: userMessage },
-  ];
-
-  const response = await client.messages.create({
-    model: CHAT_MODEL,
-    max_tokens: 1024,
-    system: [
-      {
-        type: "text",
-        text: systemPrompt,
-        cache_control: { type: "ephemeral" },
-      },
+  const result = await invokeLLM({
+    messages: [
+      { role: "system", content: systemPrompt },
+      ...chatHistory.map((m) => ({ role: m.role as "user" | "assistant", content: m.content })),
+      { role: "user", content: userMessage },
     ],
-    messages,
   });
 
-  const block = response.content[0];
-  if (block.type !== "text") throw new Error("Unexpected response type from Claude");
-  return block.text;
+  const content = result.choices[0]?.message?.content;
+  if (typeof content !== "string") throw new Error("Unexpected LLM response type");
+  return content;
 }

@@ -1261,3 +1261,9 @@
 - [x] Reduce max_tokens to 2048 — enough for quality output, half the current ceiling
 - [x] Remove chunking entirely — single fast call for all inputs
 - [x] Show a "Content truncated for speed" notice when content is capped
+
+## Switch to Gemini (Mar 7, 2026 — Session 20)
+- [x] Install @google/generative-ai package (installed but not used — free tier quota exhausted)
+- [x] Rewrite claudeService.ts to use Manus built-in invokeLLM (Gemini 2.5 Flash via Manus)
+- [x] Keep AI tutor chat on Manus LLM as well (no more Claude dependency)
+- [x] Validate Manus LLM works for generation
