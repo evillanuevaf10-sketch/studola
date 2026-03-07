@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
+import { Streamdown } from "streamdown";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -115,30 +116,7 @@ const ACCEPTED_TYPES = [
 
 // ─── Markdown renderer ────────────────────────────────────────────────────────
 function SimpleMarkdown({ text }: { text: string }) {
-  const lines = text.split("\n");
-  return (
-    <div className="prose prose-sm max-w-none dark:prose-invert space-y-1 text-sm leading-relaxed">
-      {lines.map((line, i) => {
-        if (line.startsWith("## "))
-          return <h2 key={i} className="text-base font-bold mt-3 mb-1 text-foreground">{line.slice(3)}</h2>;
-        if (line.startsWith("### "))
-          return <h3 key={i} className="text-sm font-semibold mt-2 mb-0.5 text-foreground">{line.slice(4)}</h3>;
-        if (line.startsWith("- ") || line.startsWith("* "))
-          return <li key={i} className="ml-4 list-disc text-muted-foreground">{line.slice(2)}</li>;
-        if (line.trim() === "") return <div key={i} className="h-1" />;
-        const parts = line.split(/(\*\*[^*]+\*\*)/g);
-        return (
-          <p key={i} className="text-muted-foreground">
-            {parts.map((p, j) =>
-              p.startsWith("**") && p.endsWith("**")
-                ? <strong key={j} className="text-foreground font-semibold">{p.slice(2, -2)}</strong>
-                : p
-            )}
-          </p>
-        );
-      })}
-    </div>
-  );
+  return <Streamdown className="prose prose-sm max-w-none dark:prose-invert text-sm leading-relaxed">{text}</Streamdown>;
 }
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
