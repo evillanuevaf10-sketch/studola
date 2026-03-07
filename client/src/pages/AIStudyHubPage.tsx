@@ -177,27 +177,31 @@ function GeneratingOverlay({ msgIndex }: { msgIndex: number }) {
 }
 
 // ─── Learn Mode ───────────────────────────────────────────────────────────────
+// Proper Leitner-box SRS:
+//   Box 1 (unseen):   multiple choice. Correct → Box 2. Wrong → stays Box 1, re-queued immediately.
+//   Box 2 (learning): written recall.  Correct → mastered. Wrong → back to Box 1, re-queued immediately.
+//   Session ends ONLY when every card reaches mastered.
 function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
-  // Build initial queue: all cards start as unseen, multiple_choice
   const [cards, setCards] = useState<LearnCard[]>(() =>
     flashcards.map((_, i) => ({ index: i, state: "unseen" as CardState, mode: "multiple_choice", wrongCount: 0 }))
   );
-  const [queue, setQueue] = useState<number[]>(() => flashcards.map((_, i) => i)); // indices into cards[]
-  const [currentQueuePos, setCurrentQueuePos] = useState(0);
-  const [answer, setAnswer] = useState<string | null>(null); // selected MC option or typed answer
+  // queue holds card indices in order; wrong answers are inserted at position 2 (not front, not back)
+  const [queue, setQueue] = useState<number[]>(() => [...flashcards.map((_, i) => i)]);
+  const [queuePos, setQueuePos] = useState(0);
+  const [answer, setAnswer] = useState<string | null>(null);
   const [writtenInput, setWrittenInput] = useState("");
   const [showResult, setShowResult] = useState(false);
   const [sessionComplete, setSessionComplete] = useState(false);
+  const [showExplainer, setShowExplainer] = useState(true);
 
   const masteredCount = cards.filter((c) => c.state === "mastered").length;
   const masteryPct = Math.round((masteredCount / flashcards.length) * 100);
 
-  // Current card
-  const currentCardIdx = queue[currentQueuePos];
+  const currentCardIdx = queue[queuePos];
   const currentCard = currentCardIdx !== undefined ? cards[currentCardIdx] : null;
-  const currentFlashcard = currentCard !== null && currentCard !== undefined ? flashcards[currentCard.index] : null;
+  const currentFlashcard = currentCard != null ? flashcards[currentCard.index] : null;
 
-  // Generate wrong options for MC from other cards' backs
+  // Generate stable MC options for current card
   const mcOptions = useCallback(
     (correctAnswer: string, cardIndex: number): string[] => {
       const others = flashcards
@@ -205,8 +209,7 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
         .map((f) => f.back)
         .sort(() => Math.random() - 0.5)
         .slice(0, 3);
-      const opts = [...others, correctAnswer].sort(() => Math.random() - 0.5);
-      return opts;
+      return [...others, correctAnswer].sort(() => Math.random() - 0.5);
     },
     [flashcards]
   );
@@ -220,74 +223,66 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
     setAnswer(null);
     setWrittenInput("");
     setShowResult(false);
-  }, [currentQueuePos, queue]);
+  }, [queuePos, queue.length]);
 
-  function checkWrittenAnswer(typed: string, correct: string): boolean {
-    const normalize = (s: string) =>
-      s.toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
+  function normalize(s: string) {
+    return s.toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  function checkWritten(typed: string, correct: string): boolean {
     return normalize(typed) === normalize(correct);
   }
 
   function handleSubmit() {
     if (!currentCard || !currentFlashcard) return;
-    const isCorrect =
-      currentCard.mode === "multiple_choice"
-        ? answer === currentFlashcard.back
-        : checkWrittenAnswer(writtenInput, currentFlashcard.back);
-
     setShowResult(true);
-
-    setCards((prev) =>
-      prev.map((c, i) => {
-        if (i !== currentCardIdx) return c;
-        if (isCorrect) {
-          // Escalate: unseen/learning + correct → mastered if written, else escalate to written
-          if (c.mode === "written" || c.wrongCount === 0) {
-            return { ...c, state: "mastered", mode: "written" };
-          }
-          return { ...c, state: "learning", mode: "written" };
-        } else {
-          // Wrong: demote back to multiple_choice, increment wrongCount
-          return { ...c, state: "learning", mode: "multiple_choice", wrongCount: c.wrongCount + 1 };
-        }
-      })
-    );
   }
 
   function handleNext() {
-    if (!currentCard || !currentFlashcard) return;
+    if (!currentCard || !currentFlashcard || currentCardIdx === undefined) return;
+
     const isCorrect =
       currentCard.mode === "multiple_choice"
         ? answer === currentFlashcard.back
-        : checkWrittenAnswer(writtenInput, currentFlashcard.back);
+        : checkWritten(writtenInput, currentFlashcard.back);
 
-    // Build next queue: remaining unseen + learning cards, re-add wrong ones immediately
     setCards((prev) => {
       const updated = prev.map((c, i) => {
         if (i !== currentCardIdx) return c;
         if (isCorrect) {
-          if (c.mode === "written" || c.wrongCount === 0) return { ...c, state: "mastered" as CardState };
+          // Correct on MC → escalate to written (Box 2)
+          // Correct on written → mastered
+          if (c.mode === "written") return { ...c, state: "mastered" as CardState };
           return { ...c, state: "learning" as CardState, mode: "written" as const };
+        } else {
+          // Wrong on either mode → back to Box 1 (multiple choice)
+          return { ...c, state: "learning" as CardState, mode: "multiple_choice" as const, wrongCount: c.wrongCount + 1 };
         }
-        return { ...c, state: "learning" as CardState, mode: "multiple_choice" as const, wrongCount: c.wrongCount + 1 };
       });
 
-      const remaining = updated
-        .map((c, i) => ({ c, i }))
-        .filter(({ c }) => c.state !== "mastered")
-        .map(({ i }) => i);
-
-      if (remaining.length === 0) {
+      // Check if all mastered
+      if (updated.every((c) => c.state === "mastered")) {
         setSessionComplete(true);
         return updated;
       }
 
-      // Wrong cards go to front of queue, others shuffled at back
-      const wrongCards = isCorrect ? [] : [currentCardIdx!];
-      const otherCards = remaining.filter((i) => i !== currentCardIdx).sort(() => Math.random() - 0.5);
-      const newQueue = [...wrongCards, ...otherCards];
-      setQueue(newQueue);
-      setCurrentQueuePos(0);
+      // Rebuild queue: remove current position, insert wrong card near front (position 1)
+      setQueue((prevQueue) => {
+        const withoutCurrent = prevQueue.filter((_, idx) => idx !== queuePos);
+        if (!isCorrect) {
+          // Re-insert wrong card at position 1 (after the very next card so it's seen soon)
+          const insertAt = Math.min(1, withoutCurrent.length);
+          const newQ = [...withoutCurrent.slice(0, insertAt), currentCardIdx, ...withoutCurrent.slice(insertAt)];
+          // Don't advance queuePos — the next card slides into position 0
+          return newQ;
+        }
+        // Correct: just remove from queue, don't re-add
+        return withoutCurrent;
+      });
+      // After removing current from queue, position 0 is now the next card
+      // (we don't need to advance since we removed the current element)
+      setQueuePos(0);
+
       return updated;
     });
 
@@ -304,8 +299,8 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
       wrongCount: 0,
     }));
     setCards(reset);
-    setQueue(flashcards.map((_, i) => i).sort(() => Math.random() - 0.5));
-    setCurrentQueuePos(0);
+    setQueue([...flashcards.map((_, i) => i)].sort(() => Math.random() - 0.5));
+    setQueuePos(0);
     setAnswer(null);
     setWrittenInput("");
     setShowResult(false);
@@ -321,15 +316,13 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
         <div>
           <h2 className="text-2xl font-bold text-foreground">All {flashcards.length} cards mastered!</h2>
           <p className="text-muted-foreground mt-1">
-            You've proven you know every concept in this set. Great work.
+            You answered every card correctly. Your brain has locked this in.
           </p>
         </div>
-        <div className="flex gap-3">
-          <Button onClick={restartSession} variant="outline">
-            <RotateCcw className="w-4 h-4 mr-2" />
-            Study Again
-          </Button>
-        </div>
+        <Button onClick={restartSession} variant="outline">
+          <RotateCcw className="w-4 h-4 mr-2" />
+          Study Again
+        </Button>
       </div>
     );
   }
@@ -339,10 +332,35 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
   const isCorrectAnswer =
     currentCard.mode === "multiple_choice"
       ? answer === currentFlashcard.back
-      : checkWrittenAnswer(writtenInput, currentFlashcard.back);
+      : checkWritten(writtenInput, currentFlashcard.back);
+
+  const remainingInQueue = queue.length;
 
   return (
     <div className="space-y-5">
+      {/* Learn mode explainer — dismissible */}
+      {showExplainer && (
+        <div className="rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 p-4 flex gap-3">
+          <Brain className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-blue-800 dark:text-blue-200 mb-1">How Learn mode works</p>
+            <p className="text-xs text-blue-700 dark:text-blue-300 leading-relaxed">
+              Every card starts as <strong>multiple choice</strong>. Get it right → it upgrades to <strong>written recall</strong>.
+              Get the written answer right → the card is <strong>mastered</strong> and removed from the queue.
+              Get anything wrong → the card comes back in a few cards so you can try again.
+              The session only ends when <strong>every single card is mastered</strong>.
+            </p>
+          </div>
+          <button
+            onClick={() => setShowExplainer(false)}
+            className="text-blue-400 hover:text-blue-600 shrink-0 self-start"
+            aria-label="Dismiss"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Progress header */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm">
@@ -351,7 +369,8 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
           </span>
           <span className="text-muted-foreground text-xs">
             {cards.filter((c) => c.state === "learning").length} in progress ·{" "}
-            {cards.filter((c) => c.state === "unseen").length} unseen
+            {cards.filter((c) => c.state === "unseen").length} unseen ·{" "}
+            {remainingInQueue} left in queue
           </span>
         </div>
         <Progress value={masteryPct} className="h-2" />
@@ -392,8 +411,8 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
 
       {/* Question card */}
       <Card className="border-2 border-blue-100 dark:border-blue-900/40">
-        <CardContent className="p-6">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">Question</p>
+        <CardContent className="pt-5 pb-5">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">Question</p>
           <p className="text-base font-medium text-foreground leading-relaxed">{currentFlashcard.front}</p>
         </CardContent>
       </Card>
@@ -497,7 +516,7 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
             ) : (
               <>
                 <RotateCcw className="w-4 h-4 mr-2" />
-                Study Again
+                Keep Going
               </>
             )}
           </Button>

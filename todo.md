@@ -1233,3 +1233,10 @@
 ## AI Study Hub Bug Fixes (Mar 7, 2026 — Session 14)
 - [x] Fix: flashcards and quiz keep loading indefinitely after notes complete
 - [x] Fix: notes prompt should generate comprehensive notes (not a quick summary) — cover every concept, mechanism, and fact in the source material
+
+## Learn Mode Fix + Quiz Improvement (Mar 7, 2026 — Session 15)
+- [x] Fix Learn mode: implement proper Leitner box SRS — wrong answers re-queue immediately, session only ends when ALL cards mastered
+- [x] Fix Learn mode: start with multiple choice, escalate to written recall after first correct answer
+- [x] Fix Learn mode: never end session after one wrong answer — keep going until mastery
+- [x] Add Learn mode explainer at the top of the Learn tab so students know what it is
+- [ ] Make quiz questions generate from flashcards (not independently from raw content)
