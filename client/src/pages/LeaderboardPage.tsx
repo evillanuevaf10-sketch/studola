@@ -25,11 +25,10 @@ export default function LeaderboardPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  usePageTitle("Leaderboard");
   useEffect(() => {
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     searchTimerRef.current = setTimeout(() => setSearchQuery(searchInput.trim()), 300);
-  usePageTitle("Leaderboard");
-
     return () => { if (searchTimerRef.current) clearTimeout(searchTimerRef.current); };
   }, [searchInput]);
 
