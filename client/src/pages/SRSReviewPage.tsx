@@ -78,7 +78,7 @@ export default function SRSReviewPage() {
 
     try {
       const result = await reviewCard.mutateAsync({
-        flashcardId: currentCard.flashcardId,
+        flashcardId: currentCard.flashcardId ?? 0,
         quality,
         topicId: currentCard.topicId,
       });

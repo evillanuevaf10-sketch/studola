@@ -164,30 +164,6 @@ export default function FlashcardsPage() {
     }
   }, [topic, currentIndex]);
 
-  // ─── Keyboard shortcuts ──────────────────────────────────────────────────
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't fire if user is typing in a textarea or input
-      if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return;
-      if (completed) return;
-      if (e.code === "Space") {
-        e.preventDefault();
-        if (!isFlipped) {
-          playCardFlip();
-          setIsFlipped(true);
-        }
-      } else if (e.key === "1" && isFlipped) {
-        handleAnswer(false, 1); // Struggled
-      } else if (e.key === "2" && isFlipped) {
-        handleAnswer(true, 4); // Got It
-      } else if (e.key === "3" && isFlipped) {
-        handleAnswer(true, 5); // Easy
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isFlipped, completed, handleAnswer]);
-
   // Check time-based badges on first card interaction
   const timeBadgeChecked = useRef(false);
   const handleTimeBadgeCheck = useCallback(() => {
@@ -341,6 +317,29 @@ export default function FlashcardsPage() {
       }
     }, 400);
   }, [currentCard, currentIndex, totalCards, swipeClass, reviewCard, markComplete, savePosition, topicId, triggerGotIt]);
+
+  // ─── Keyboard shortcuts (must be after handleAnswer is declared) ─────────────
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return;
+      if (completed) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (!isFlipped) {
+          playCardFlip();
+          setIsFlipped(true);
+        }
+      } else if (e.key === "1" && isFlipped) {
+        handleAnswer(false, 1);
+      } else if (e.key === "2" && isFlipped) {
+        handleAnswer(true, 4);
+      } else if (e.key === "3" && isFlipped) {
+        handleAnswer(true, 5);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isFlipped, completed, handleAnswer]);
 
   const goToIndex = useCallback((idx: number, dir: "left" | "right" = "right") => {
     setCardEnterClass(dir === "right" ? "animate-card-enter-right" : "animate-card-enter-left");

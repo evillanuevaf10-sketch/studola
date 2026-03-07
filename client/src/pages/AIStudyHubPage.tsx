@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -184,21 +184,6 @@ export default function AIStudyHubPage() {
     "Finalizing your quiz...",
   ];
 
-  const activeLoadingMsgs = generateNotesMut.isPending
-    ? NOTES_LOADING_MSGS
-    : generateFlashcardsMut.isPending
-    ? FLASHCARD_LOADING_MSGS
-    : QUIZ_LOADING_MSGS;
-
-  useEffect(() => {
-    const isAnyLoading = generateNotesMut.isPending || generateFlashcardsMut.isPending || generateQuizMut.isPending;
-    if (!isAnyLoading) { setLoadingMsgIndex(0); return; }
-    const interval = setInterval(() => {
-      setLoadingMsgIndex((i) => (i + 1) % activeLoadingMsgs.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [generateNotesMut.isPending, generateFlashcardsMut.isPending, generateQuizMut.isPending]);
-
   // ── Save-to-deck dialog ──────────────────────────────────────────────────────
   const [saveDeckOpen, setSaveDeckOpen] = useState(false);
   const [saveDeckMode, setSaveDeckMode] = useState<"new" | "existing">("new");
@@ -266,6 +251,22 @@ export default function AIStudyHubPage() {
     },
     onError: (e) => toast.error(`Save failed: ${e.message}`),
   });
+
+  // ── Dynamic loading messages (must be after mutations are declared) ──────────
+  const activeLoadingMsgs = generateNotesMut.isPending
+    ? NOTES_LOADING_MSGS
+    : generateFlashcardsMut.isPending
+    ? FLASHCARD_LOADING_MSGS
+    : QUIZ_LOADING_MSGS;
+
+  useEffect(() => {
+    const isAnyLoading = generateNotesMut.isPending || generateFlashcardsMut.isPending || generateQuizMut.isPending;
+    if (!isAnyLoading) { setLoadingMsgIndex(0); return; }
+    const interval = setInterval(() => {
+      setLoadingMsgIndex((i) => (i + 1) % activeLoadingMsgs.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [generateNotesMut.isPending, generateFlashcardsMut.isPending, generateQuizMut.isPending, activeLoadingMsgs.length]);
 
   // ── tRPC queries ─────────────────────────────────────────────────────────────
   const { data: customDecks } = trpc.customDecks.list.useQuery();
