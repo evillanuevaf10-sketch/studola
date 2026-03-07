@@ -3141,29 +3141,28 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       .input(z.object({ rawText: z.string().min(1).max(1000000) }))
       .mutation(async ({ input }) => {
         const { generateNotes } = await import("./claudeService");
-        const notes = await generateNotes(input.rawText);
-        return { notes };
+        const result = await generateNotes(input.rawText);
+        return { notes: result.notes, truncated: result.truncated };
       }),
     generateFlashcards: protectedProcedure
       .input(z.object({ notesText: z.string().min(1).max(1000000) }))
       .mutation(async ({ input }) => {
         const { generateFlashcards } = await import("./claudeService");
-        const flashcards = await generateFlashcards(input.notesText);
-        return { flashcards };
+        const result = await generateFlashcards(input.notesText);
+        return { flashcards: result.flashcards, truncated: result.truncated };
       }),
     generateQuiz: protectedProcedure
       .input(z.object({ notesText: z.string().min(1).max(1000000) }))
       .mutation(async ({ input }) => {
         const { generateQuiz } = await import("./claudeService");
-        const quizzes = await generateQuiz(input.notesText);
-        return { quizzes };
+        const result = await generateQuiz(input.notesText);
+        return { quizzes: result.quizzes, truncated: result.truncated };
       }),
     generateAll: protectedProcedure
       .input(z.object({ rawText: z.string().min(1).max(1000000) }))
       .mutation(async ({ input }) => {
         const { generateAll } = await import("./claudeService");
-        const result = await generateAll(input.rawText);
-        return result;
+        return await generateAll(input.rawText);
       }),
     // ── Progressive generation: each part fires independently so the frontend
     // can unlock tabs as soon as each section is ready.
@@ -3171,22 +3170,22 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       .input(z.object({ rawText: z.string().min(1).max(1000000) }))
       .mutation(async ({ input }) => {
         const { generateNotes } = await import("./claudeService");
-        const notes = await generateNotes(input.rawText);
-        return { notes };
+        const result = await generateNotes(input.rawText);
+        return { notes: result.notes, truncated: result.truncated };
       }),
     generateFlashcardsPart: protectedProcedure
       .input(z.object({ rawText: z.string().min(1).max(1000000) }))
       .mutation(async ({ input }) => {
         const { generateFlashcards } = await import("./claudeService");
-        const flashcards = await generateFlashcards(input.rawText);
-        return { flashcards };
+        const result = await generateFlashcards(input.rawText);
+        return { flashcards: result.flashcards, truncated: result.truncated };
       }),
     generateQuizPart: protectedProcedure
       .input(z.object({ rawText: z.string().min(1).max(1000000) }))
       .mutation(async ({ input }) => {
         const { generateQuiz } = await import("./claudeService");
-        const quizzes = await generateQuiz(input.rawText);
-        return { quizzes };
+        const result = await generateQuiz(input.rawText);
+        return { quizzes: result.quizzes, truncated: result.truncated };
       }),
     chat: protectedProcedure
       .input(z.object({

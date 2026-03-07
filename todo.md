@@ -1255,3 +1255,9 @@
 ## Rate Limit Fix Round 3 (Mar 7, 2026 — Session 18)
 - [x] Switch generation model (notes, flashcards, quiz) from claude-sonnet-4-6 to claude-haiku-4-5 for higher rate limits
 - [x] Keep claude-sonnet-4-6 for AI tutor chat where quality matters more
+
+## Speed Optimization (Mar 7, 2026 — Session 19)
+- [x] Cap input to 8,000 chars max before sending to Claude (truncate with smart sentence boundary)
+- [x] Reduce max_tokens to 2048 — enough for quality output, half the current ceiling
+- [x] Remove chunking entirely — single fast call for all inputs
+- [x] Show a "Content truncated for speed" notice when content is capped
