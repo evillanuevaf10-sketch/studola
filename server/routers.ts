@@ -326,6 +326,7 @@ import {
   upsertUser,
   getUserByEmail,
   updatePasswordHash,
+  updateTopicDescription,
 } from "./db";
 import { storagePut } from "./storage";
 import { sdk } from "./_core/sdk";
@@ -1185,6 +1186,20 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
     runDecay: adminProcedure.mutation(async () => {
       return runMasteryDecay();
     }),
+    // Update topic description (admin use)
+    updateTopicDesc: adminProcedure
+      .input(z.object({ topicId: z.number(), description: z.string() }))
+      .mutation(async ({ input }) => {
+        await updateTopicDescription(input.topicId, input.description);
+        return { success: true };
+      }),
+    // Bulk update topic descriptions (admin use)
+    bulkUpdateTopicDescs: adminProcedure
+      .input(z.array(z.object({ topicId: z.number(), description: z.string() })))
+      .mutation(async ({ input }) => {
+        await Promise.all(input.map((item) => updateTopicDescription(item.topicId, item.description)));
+        return { updated: input.length };
+      }),
   }),
   passages: router({
     // Get all passages for a topic (with completion status)

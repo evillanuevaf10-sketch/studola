@@ -125,7 +125,24 @@ async function startServer() {
     console.log(`Server running on http://localhost:${port}/`);
     // Start background jobs (daily challenge seeder + mastery decay)
     startScheduler();
+    // Run startup data migrations
+    runStartupMigrations().catch(err => console.error('[startup-migration] failed', err));
   });
+}
+
+async function runStartupMigrations() {
+  // Fix missing topic descriptions for topics seeded without descriptions
+  const topicDescriptions: Array<{ id: number; description: string }> = [
+    { id: 30040, description: 'Explore how the nervous system detects and interprets sensory information, including vision, hearing, taste, smell, and touch. Covers signal transduction, receptor types, and perceptual processing.' },
+    { id: 30041, description: 'Deep dive into the CARS section with timed passage practice and strategic approaches. Covers pacing, passage mapping, question type recognition, and process of elimination.' },
+    { id: 30042, description: 'Comprehensive coverage of the digestive, immune, and reproductive systems. Includes digestion and absorption, immune cell types and responses, and reproductive physiology.' },
+    { id: 30044, description: 'Mid-phase CARS review focusing on strategy consolidation. Covers advanced passage mapping, trap answer identification, mixed question sets, and timing optimization.' },
+    { id: 30045, description: 'Continued timed CARS practice with emphasis on applying all learned strategies under exam conditions. Builds speed, accuracy, and confidence for the real MCAT.' },
+  ];
+  for (const { id, description } of topicDescriptions) {
+    await db.updateTopicDescription(id, description);
+  }
+  console.log('[startup-migration] Topic descriptions updated.');
 }
 
 startServer().catch(console.error);

@@ -251,6 +251,12 @@ export async function getTopicById(topicId: number) {
   return result[0];
 }
 
+export async function updateTopicDescription(topicId: number, description: string) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(topics).set({ description }).where(eq(topics.id, topicId));
+}
+
 // ─── Flashcards ───────────────────────────────────────────────────────────────
 export async function getFlashcardsByTopic(topicId: number) {
   const db = await getDb();
