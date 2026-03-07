@@ -4036,16 +4036,21 @@ import { fileURLToPath } from "url";
 const _dbFilename = fileURLToPath(import.meta.url);
 const _dbDirname = path.dirname(_dbFilename);
 export function loadExamData(examId: string) {
-  const filePath = path.join(_dbDirname, "data/exams", `medpass_${examId}.json`);
-  if (!fs.existsSync(filePath)) return null;
-  const raw = fs.readFileSync(filePath, "utf-8");
-  return JSON.parse(raw);
+  const examsDir = path.join(_dbDirname, "data/exams");
+  if (!fs.existsSync(examsDir)) return null;
+  // Search all exam files for matching exam_id field
+  const files = fs.readdirSync(examsDir).filter(f => f.endsWith(".json"));
+  for (const f of files) {
+    const raw = JSON.parse(fs.readFileSync(path.join(examsDir, f), "utf-8"));
+    if (raw.exam_id === examId) return raw;
+  }
+  return null;
 }
 
 export function loadAllExamMeta() {
   const examsDir = path.join(_dbDirname, "data/exams");
-  const files = fs.readdirSync(examsDir).filter(f => f.endsWith(".json")).sort();
-  return files.map(f => {
+  const files = fs.readdirSync(examsDir).filter(f => f.endsWith(".json"));
+  const exams = files.map(f => {
     const raw = JSON.parse(fs.readFileSync(path.join(examsDir, f), "utf-8"));
     return {
       examId: raw.exam_id as string,
@@ -4059,6 +4064,12 @@ export function loadAllExamMeta() {
         totalQuestions: s.total_questions,
       })),
     };
+  });
+  // Sort numerically by exam number extracted from examId (e.g. MEDPASS_FL1 → 1)
+  return exams.sort((a, b) => {
+    const numA = parseInt(a.examId.replace(/\D/g, ""), 10) || 0;
+    const numB = parseInt(b.examId.replace(/\D/g, ""), 10) || 0;
+    return numA - numB;
   });
 }
 

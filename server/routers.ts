@@ -554,7 +554,11 @@ export const appRouter = router({
       const topic = await getTopicById(input.topicId);
       if (!topic) return undefined;
       const progress = await getUserTopicProgress(ctx.user.id, input.topicId);
-      return { ...topic, progress };
+      // Also fetch topicUrl for back navigation (e.g. from Feynman page)
+      const rawUrl = await getTopicUrl(input.topicId);
+      // topicUrl from getTopicUrl ends with /flashcards — strip that to get the topic page URL
+      const topicPageUrl = rawUrl ? rawUrl.replace(/\/flashcards$/, "") : null;
+      return { ...topic, progress, topicPageUrl };
     }),
     mastery: protectedProcedure.input(z.object({ topicId: z.number() })).query(async ({ input, ctx }) => {
       return getTopicMastery(ctx.user.id, input.topicId);
