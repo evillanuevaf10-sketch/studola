@@ -1062,6 +1062,9 @@
 - [x] Enrich getTodayTasks router to return topicUrl for topic/review/feynman tasks (enables Dashboard navigation)
 - [x] Add password to Alex Chen test account (Alex@test.com / MedPass2026!) via startup migration
 
+## Bug Fixes (Mar 7, 2026 — Session 6)
+- [x] AI Study Hub: handle "Transcript is disabled" YouTube error with user-friendly message
+
 ## Bug Fixes (Mar 7, 2026 — Session 2)
 - [x] Fix OnboardingWizard step 1: selecting a date should deselect "I haven't scheduled my exam yet" and vice versa (mutual exclusion)
 

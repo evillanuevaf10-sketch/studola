@@ -84,7 +84,22 @@ export async function extractYouTubeTranscript(url: string): Promise<string> {
   }
   if (!videoId) throw new Error("Could not extract YouTube video ID from URL: " + url);
   const { YoutubeTranscript } = await import("youtube-transcript");
-  const segments = await YoutubeTranscript.fetchTranscript(videoId);
+  let segments: { text: string }[];
+  try {
+    segments = await YoutubeTranscript.fetchTranscript(videoId);
+  } catch (err: unknown) {
+    const raw = err instanceof Error ? err.message : String(err);
+    if (/disabled/i.test(raw) || /no.*transcript/i.test(raw) || /transcript.*disabled/i.test(raw)) {
+      throw new Error(
+        "This video doesn't have captions enabled. Try a different video, or paste the transcript text directly into the text box below."
+      );
+    }
+    if (/not.*found/i.test(raw) || /404/i.test(raw)) {
+      throw new Error("Video not found. Please check the URL and try again.");
+    }
+    // Re-throw other errors with a cleaner prefix
+    throw new Error("Could not fetch transcript: " + raw.replace(/^\[YoutubeTranscript\]\s*🚨?\s*/i, "").trim());
+  }
   if (!segments || segments.length === 0) {
     throw new Error("No transcript available for this video. Try a video with captions enabled.");
   }
