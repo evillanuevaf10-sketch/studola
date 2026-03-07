@@ -497,12 +497,12 @@ export default function QuizPage() {
 
         {/* Explanation */}
         {showExplanation && currentQuestion?.explanation && (
-          <div className="rounded-xl border border-blue-200 bg-blue-50 p-5 mb-5">
+          <div className="rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 p-5 mb-5">
             <div className="flex items-start justify-between gap-3 mb-2">
-              <p className="text-sm font-semibold text-blue-700">Explanation</p>
+              <p className="text-sm font-semibold text-blue-700 dark:text-blue-300">Explanation</p>
               <button
                 onClick={() => setShowDeepDive(true)}
-                className="flex items-center gap-1.5 text-xs text-purple-600 bg-purple-50 border border-purple-200 px-2.5 py-1 rounded-lg hover:bg-purple-100 transition-colors flex-shrink-0"
+                className="flex items-center gap-1.5 text-xs text-purple-600 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/30 border border-purple-200 dark:border-purple-700 px-2.5 py-1 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/50 transition-colors flex-shrink-0"
               >
                 <Sparkles className="w-3 h-3" />
                 Explain This to Me

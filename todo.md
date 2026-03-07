@@ -1092,3 +1092,15 @@
 - [x] Goal switcher in Profile/Settings: UI wired to updateStudyGoal procedure
 - [x] AI Hub: Save to My Decks one-click button (already existed — confirmed)
 - [x] Dark mode audit: added dark:bg-card to 100+ hardcoded bg-white across all key pages
+
+## 10 Improvements Pass (Mar 7, 2026 — Session 4)
+- [ ] Study Plan for class-track users: AI-generated weekly plan from class name + exam date
+- [ ] File upload UX: add visible "Click to browse" button alongside drag-and-drop
+- [ ] Onboarding exam date nudge: dashboard reminder card until exam date is set
+- [ ] Mnemonic generator: add visible entry point in UI (it exists in backend)
+- [ ] Recent Activity: filter out "Spun the Wheel" entries from deleted feature
+- [ ] Dark mode quiz explanation contrast: fix low-contrast text in explanation box
+- [ ] Empty My Decks state: add direct "Create from AI Hub" button with link
+- [ ] Battles empty state: add "Challenge random opponent" or "Challenge from Leaderboard" shortcut
+- [ ] Score Predictor empty state: add explainer text for new users with no quiz data
+- [ ] Live Arena: test real-time multiplayer with two accounts, fix any WebSocket issues

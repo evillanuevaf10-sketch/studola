@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useLocation } from "wouter";
 import { playQuizCorrect, playQuizWrong } from "@/lib/sounds";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 type BattleView = "lobby" | "create" | "waiting" | "battle" | "result";
 
 export default function BattlesPage() {
+  const [, navigate] = useLocation();
   const [view, setView] = useState<BattleView>("lobby");
   const [challengeOpponent, setChallengeOpponent] = useState<string | null>(null);
   const [battleId, setBattleId] = useState<number | null>(null);
@@ -420,10 +422,24 @@ export default function BattlesPage() {
             </div>
           )}
           {(!myBattles || myBattles.length === 0) && (!openBattles || openBattles.length === 0) && (
-            <div className="text-center py-12 text-muted-foreground">
-              <Swords className="w-12 h-12 mx-auto mb-3 opacity-20" />
-              <p className="font-medium">No battles yet</p>
-              <p className="text-sm mt-1">Create a live challenge or send an async challenge to a classmate!</p>
+            <div className="text-center py-10">
+              <Swords className="w-12 h-12 mx-auto mb-3 text-muted-foreground/30" />
+              <p className="font-semibold text-foreground mb-1">No battles yet</p>
+              <p className="text-sm text-muted-foreground mb-5">Create a live challenge or send an async challenge to a classmate!</p>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <button
+                  onClick={() => setView("create")}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-medium transition-colors"
+                >
+                  <Swords className="w-4 h-4" /> Start a Live Battle
+                </button>
+                <button
+                  onClick={() => navigate("/leaderboard")}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border hover:bg-muted text-sm font-medium text-foreground transition-colors"
+                >
+                  <Trophy className="w-4 h-4 text-amber-500" /> Challenge from Leaderboard
+                </button>
+              </div>
             </div>
           )}
 

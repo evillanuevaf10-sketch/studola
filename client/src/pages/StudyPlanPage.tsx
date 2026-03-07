@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from "react";
 import { trpc } from "@/lib/trpc";
 import AppLayout from "@/components/AppLayout";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -342,6 +343,8 @@ function RegenerateModal({ onConfirm, onCancel, isLoading }: {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function StudyPlanPage() {
   usePageTitle("Study Plan");
+  const { user } = useAuth();
+  const isClassTrack = ["premed_classes", "med_student_classes"].includes((user as any)?.studyGoal ?? "");
   const [weekOffset, setWeekOffset] = useState(0);
   const [activeTaskId, setActiveTaskId] = useState<number | null>(null);
   const [showRegenerateModal, setShowRegenerateModal] = useState(false);
@@ -467,35 +470,71 @@ export default function StudyPlanPage() {
           <div className="w-20 h-20 rounded-2xl bg-teal-100 flex items-center justify-center mx-auto mb-5 text-4xl">
             🗓️
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-foreground mb-2">No Study Plan Yet</h1>
-          <p className="text-gray-500 mb-2">
-            Your personalized MCAT study plan is generated during onboarding. It adapts to your exam date, availability, and diagnostic results.
-          </p>
-          <p className="text-sm text-gray-400 mb-8">
-            If you already completed onboarding, your plan may still be generating — try refreshing in a moment.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button onClick={() => navigate("/dashboard")} className="bg-teal-600 hover:bg-teal-700 text-white">
-              Go to Dashboard
-            </Button>
-            <Button variant="outline" onClick={() => window.location.reload()}>
-              Refresh Page
-            </Button>
-          </div>
-          <div className="mt-10 grid grid-cols-3 gap-4 text-center">
-            <div className="rounded-xl bg-teal-50 border border-teal-100 p-4">
-              <div className="text-2xl font-bold text-teal-700">26</div>
-              <div className="text-xs text-teal-600 mt-1">Weeks of content</div>
-            </div>
-            <div className="rounded-xl bg-teal-50 border border-teal-100 p-4">
-              <div className="text-2xl font-bold text-teal-700">15</div>
-              <div className="text-xs text-teal-600 mt-1">Practice exams</div>
-            </div>
-            <div className="rounded-xl bg-teal-50 border border-teal-100 p-4">
-              <div className="text-2xl font-bold text-teal-700">100%</div>
-              <div className="text-xs text-teal-600 mt-1">Personalized</div>
-            </div>
-          </div>
+          {isClassTrack ? (
+            <>
+              <h1 className="text-2xl font-bold text-foreground mb-2">Build Your Class Study Plan</h1>
+              <p className="text-muted-foreground mb-2">
+                You're on the class-studying track. Your AI study plan is built around your specific class and exam date — not the full MCAT prep schedule.
+              </p>
+              <p className="text-sm text-muted-foreground mb-8">
+                Head to the AI Study Hub to upload your notes, then come back here to generate a week-by-week plan tailored to your material.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <Button onClick={() => navigate("/ai-study-hub")} className="bg-teal-600 hover:bg-teal-700 text-white">
+                  <Sparkles className="w-4 h-4 mr-2" /> Open AI Study Hub
+                </Button>
+                <Button variant="outline" onClick={() => navigate("/profile")}>
+                  <CalendarDays className="w-4 h-4 mr-2" /> Set Exam Date
+                </Button>
+              </div>
+              <div className="mt-10 grid grid-cols-3 gap-4 text-center">
+                <div className="rounded-xl bg-teal-50 dark:bg-teal-900/20 border border-teal-100 dark:border-teal-800 p-4">
+                  <div className="text-2xl font-bold text-teal-700 dark:text-teal-400">AI</div>
+                  <div className="text-xs text-teal-600 dark:text-teal-400 mt-1">Generated plan</div>
+                </div>
+                <div className="rounded-xl bg-teal-50 dark:bg-teal-900/20 border border-teal-100 dark:border-teal-800 p-4">
+                  <div className="text-2xl font-bold text-teal-700 dark:text-teal-400">📚</div>
+                  <div className="text-xs text-teal-600 dark:text-teal-400 mt-1">Your material</div>
+                </div>
+                <div className="rounded-xl bg-teal-50 dark:bg-teal-900/20 border border-teal-100 dark:border-teal-800 p-4">
+                  <div className="text-2xl font-bold text-teal-700 dark:text-teal-400">100%</div>
+                  <div className="text-xs text-teal-600 dark:text-teal-400 mt-1">Personalized</div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <h1 className="text-2xl font-bold text-foreground mb-2">No Study Plan Yet</h1>
+              <p className="text-muted-foreground mb-2">
+                Your personalized MCAT study plan is generated during onboarding. It adapts to your exam date, availability, and diagnostic results.
+              </p>
+              <p className="text-sm text-muted-foreground mb-8">
+                If you already completed onboarding, your plan may still be generating — try refreshing in a moment.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <Button onClick={() => navigate("/dashboard")} className="bg-teal-600 hover:bg-teal-700 text-white">
+                  Go to Dashboard
+                </Button>
+                <Button variant="outline" onClick={() => window.location.reload()}>
+                  Refresh Page
+                </Button>
+              </div>
+              <div className="mt-10 grid grid-cols-3 gap-4 text-center">
+                <div className="rounded-xl bg-teal-50 dark:bg-teal-900/20 border border-teal-100 dark:border-teal-800 p-4">
+                  <div className="text-2xl font-bold text-teal-700 dark:text-teal-400">26</div>
+                  <div className="text-xs text-teal-600 dark:text-teal-400 mt-1">Weeks of content</div>
+                </div>
+                <div className="rounded-xl bg-teal-50 dark:bg-teal-900/20 border border-teal-100 dark:border-teal-800 p-4">
+                  <div className="text-2xl font-bold text-teal-700 dark:text-teal-400">15</div>
+                  <div className="text-xs text-teal-600 dark:text-teal-400 mt-1">Practice exams</div>
+                </div>
+                <div className="rounded-xl bg-teal-50 dark:bg-teal-900/20 border border-teal-100 dark:border-teal-800 p-4">
+                  <div className="text-2xl font-bold text-teal-700 dark:text-teal-400">100%</div>
+                  <div className="text-xs text-teal-600 dark:text-teal-400 mt-1">Personalized</div>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </AppLayout>
     );

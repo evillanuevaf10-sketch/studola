@@ -709,6 +709,21 @@ function ClassStudyingDashboard() {
           </div>
         </div>
 
+        {/* Exam date nudge — only shown when no exam date set */}
+        {!examDate && (
+          <div
+            className="flex items-center gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-2xl px-5 py-3.5 mb-5 cursor-pointer hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-colors"
+            onClick={() => navigate("/profile")}
+          >
+            <CalendarDays className="w-5 h-5 text-amber-600 flex-shrink-0" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">Set your exam date</p>
+              <p className="text-xs text-amber-600 dark:text-amber-400">Add your upcoming exam so we can show a countdown and help you pace your studying.</p>
+            </div>
+            <ChevronRight className="w-4 h-4 text-amber-500 flex-shrink-0" />
+          </div>
+        )}
+
         {/* Hero: AI Study Hub CTA */}
         <div
           className="relative rounded-3xl overflow-hidden mb-6 cursor-pointer group"

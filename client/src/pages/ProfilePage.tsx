@@ -1118,7 +1118,7 @@ export default function ProfilePage() {
                   else if (entry.type === "streak") { icon = "🔥"; label = `${payload?.days ?? ""}-day streak!`; }
                   else if (entry.type === "topic_passed") { icon = "✅"; label = `Passed: ${payload?.topic ?? ""}`; }
                   else if (entry.type === "daily_challenge") { icon = "📅"; label = `Completed Daily Challenge (${payload?.score ?? ""}/${payload?.total ?? ""})`; }
-                  else if (entry.type === "spin_wheel") { icon = "🎡"; label = `Spun the Wheel — scored ${payload?.score ?? ""}/${payload?.total ?? ""}`; }
+                  else if (entry.type === "spin_wheel") { return null; /* feature removed */ }
                   else if (entry.type === "quiz_completed") { icon = "📝"; label = `Completed a Quiz (${payload?.score ?? ""}/${payload?.total ?? ""})`; }
                   else if (entry.type === "flashcard_completed") { icon = "🃏"; label = `Reviewed Flashcards (${payload?.count ?? ""} cards)`; }
                   else if (entry.type === "srs_review") { icon = "🔁"; label = `SRS Review session (${payload?.count ?? ""} cards)`; }
