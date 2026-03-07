@@ -48,6 +48,7 @@ import {
   ArrowLeft,
   Sparkles,
   ChevronRight,
+  Clipboard,
   Brain,
   ClipboardList,
   StickyNote,
@@ -530,6 +531,10 @@ export default function AIStudyHubPage() {
   const [showExplanations, setShowExplanations] = useState<Set<number>>(new Set());
   const [activeTab, setActiveTab] = useState<OutputTab>("notes");
   const [hasGenerated, setHasGenerated] = useState(false);
+  // Progressive unlock: track which sections are still loading
+  const [notesLoading, setNotesLoading] = useState(false);
+  const [flashcardsLoading, setFlashcardsLoading] = useState(false);
+  const [quizLoading, setQuizLoading] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   // ── Loading message cycling ─────────────────────────────────────────────────
@@ -549,22 +554,40 @@ export default function AIStudyHubPage() {
   const extractFileMut = trpc.ai.extractFile.useMutation();
   const extractVideoMut = trpc.ai.extractVideoLink.useMutation();
 
-  const generateAllMut = trpc.ai.generateAll.useMutation({
+  // Progressive generation mutations — fire all three in parallel, unlock tabs as each arrives
+  const generateNotesMut = trpc.ai.generateNotesPart.useMutation({
     onSuccess: (data) => {
       setNotes(data.notes);
+      setNotesLoading(false);
+      setHasGenerated(true);
+      setActiveTab((prev) => prev); // keep current tab if user already switched
+    },
+    onError: (e) => { setNotesLoading(false); toast.error(`Notes failed: ${e.message}`); },
+  });
+
+  const generateFlashcardsMut = trpc.ai.generateFlashcardsPart.useMutation({
+    onSuccess: (data) => {
       setFlashcards(data.flashcards);
       setFlippedCards(new Set());
+      setFlashcardsLoading(false);
+      toast.success(`${data.flashcards.length} flashcards ready!`);
+    },
+    onError: (e) => { setFlashcardsLoading(false); toast.error(`Flashcards failed: ${e.message}`); },
+  });
+
+  const generateQuizMut = trpc.ai.generateQuizPart.useMutation({
+    onSuccess: (data) => {
       setQuizQuestions(data.quizzes);
       setQuizAnswers({});
       setShowExplanations(new Set());
-      setHasGenerated(true);
-      setActiveTab("notes");
-      toast.success(
-        `Study set ready — ${data.flashcards.length} flashcards · ${data.quizzes.length} quiz questions`
-      );
+      setQuizLoading(false);
+      toast.success(`${data.quizzes.length} quiz questions ready!`);
     },
-    onError: (e) => toast.error(`Generation failed: ${e.message}`),
+    onError: (e) => { setQuizLoading(false); toast.error(`Quiz failed: ${e.message}`); },
   });
+
+  // Keep generateAllMut as a fallback reference (unused but keeps type safety)
+  const generateAllMut = trpc.ai.generateAll.useMutation({ onError: () => {} });
 
   const chatMut = trpc.ai.chat.useMutation({
     onSuccess: (data) => {
@@ -591,8 +614,9 @@ export default function AIStudyHubPage() {
   });
 
   // ── Loading message cycling ─────────────────────────────────────────────────
+  const anyLoading = notesLoading || flashcardsLoading || quizLoading;
   useEffect(() => {
-    if (!generateAllMut.isPending) {
+    if (!anyLoading) {
       setLoadingMsgIndex(0);
       return;
     }
@@ -600,7 +624,7 @@ export default function AIStudyHubPage() {
       setLoadingMsgIndex((i) => i + 1);
     }, 4000);
     return () => clearInterval(interval);
-  }, [generateAllMut.isPending]);
+  }, [anyLoading]);
 
   // ── tRPC queries ─────────────────────────────────────────────────────────────
   const { data: customDecks } = trpc.customDecks.list.useQuery();
@@ -616,7 +640,7 @@ export default function AIStudyHubPage() {
   const canGenerate = combinedText.trim().length > 20 && combinedText.trim().length <= 1000000;
   const isContentTooLarge = combinedText.trim().length > 200000;
   const isContentLarge = combinedText.trim().length > 80000;
-  const isLoading = generateAllMut.isPending;
+  const isLoading = anyLoading;
   const extractingCount = uploadedFiles.filter((f) => f.status === "extracting").length;
 
   const hasContent = combinedText.trim().length > 20;
@@ -625,7 +649,7 @@ export default function AIStudyHubPage() {
     (hiddenTranscript.trim().length > 0 ? 1 : 0) +
     uploadedFiles.filter((f) => f.status === "done").length;
 
-  // ── File upload handling ─────────────────────────────────────────────────────
+  // ── File upload handling ───────────────────────────────────────────────────
   const processFile = useCallback(
     async (file: File) => {
       const MAX_SIZE = 16 * 1024 * 1024;
@@ -633,6 +657,18 @@ export default function AIStudyHubPage() {
         toast.error(`${file.name} exceeds the 16 MB limit.`);
         return;
       }
+      // Deduplication: skip if a file with the same name AND size is already added
+      setUploadedFiles((prev) => {
+        const isDuplicate = prev.some((f) => f.name === file.name && f.size === file.size);
+        if (isDuplicate) {
+          toast.info(`${file.name} is already added.`);
+        }
+        return prev; // don't mutate yet, just check
+      });
+      // Re-check synchronously via a ref approach — use a flag
+      // We'll check after the state update using a local variable captured in closure
+      const isDuplicate = uploadedFiles.some((f) => f.name === file.name && f.size === file.size);
+      if (isDuplicate) return;
       const reader = new FileReader();
       reader.onload = async (e) => {
         const dataUrl = e.target?.result as string;
@@ -726,10 +762,25 @@ export default function AIStudyHubPage() {
     }
   }
 
-  // ── Generate all ─────────────────────────────────────────────────────────────
+  // ── Generate all (progressive) ─────────────────────────────────────────────────────────────
   function handleGenerateAll() {
     if (!canGenerate) return toast.error("Please add at least 20 characters of content first.");
-    generateAllMut.mutate({ rawText: combinedText });
+    // Reset previous results
+    setNotes("");
+    setFlashcards([]);
+    setQuizQuestions([]);
+    setQuizAnswers({});
+    setShowExplanations(new Set());
+    setFlippedCards(new Set());
+    setHasGenerated(false);
+    // Fire all three in parallel — each unlocks its tab as soon as it's ready
+    setNotesLoading(true);
+    setFlashcardsLoading(true);
+    setQuizLoading(true);
+    setActiveTab("notes");
+    generateNotesMut.mutate({ rawText: combinedText });
+    generateFlashcardsMut.mutate({ rawText: combinedText });
+    generateQuizMut.mutate({ rawText: combinedText });
   }
 
   // ── Chat ─────────────────────────────────────────────────────────────────────
@@ -813,11 +864,11 @@ export default function AIStudyHubPage() {
     saveQuizMut.mutate({ topicId, questions });
   }
 
-  // ── Tab definitions ──────────────────────────────────────────────────────────
-  const tabs: { id: OutputTab; label: string; icon: React.ReactNode; count?: number }[] = [
-    { id: "notes", label: "Notes", icon: <StickyNote className="w-4 h-4" /> },
-    { id: "flashcards", label: "Flashcards", icon: <BookOpen className="w-4 h-4" />, count: flashcards.length },
-    { id: "quiz", label: "Quiz", icon: <ClipboardList className="w-4 h-4" />, count: quizQuestions.length },
+  // ── Tab definitions ─────────────────────────────────────────────────────────────────────
+  const tabs: { id: OutputTab; label: string; icon: React.ReactNode; count?: number; isLoading?: boolean }[] = [
+    { id: "notes", label: "Notes", icon: <StickyNote className="w-4 h-4" />, isLoading: notesLoading },
+    { id: "flashcards", label: "Flashcards", icon: <BookOpen className="w-4 h-4" />, count: flashcards.length, isLoading: flashcardsLoading },
+    { id: "quiz", label: "Quiz", icon: <ClipboardList className="w-4 h-4" />, count: quizQuestions.length, isLoading: quizLoading },
     { id: "learn", label: "Learn", icon: <Brain className="w-4 h-4" /> },
     { id: "chat", label: "AI Tutor", icon: <MessageCircle className="w-4 h-4" /> },
   ];
@@ -840,8 +891,8 @@ export default function AIStudyHubPage() {
           </div>
         </div>
 
-        {/* ── Loading State ────────────────────────────────────────────────── */}
-        {isLoading && (
+        {/* ── Loading State (initial — shown before any tab is ready) ───────────────────────────────── */}
+        {anyLoading && !hasGenerated && (
           <Card className="border-blue-100 dark:border-blue-900/30 mb-6">
             <CardContent className="p-0">
               <GeneratingOverlay msgIndex={loadingMsgIndex} />
@@ -849,8 +900,8 @@ export default function AIStudyHubPage() {
           </Card>
         )}
 
-        {/* ── Output Section (tabs) ─────────────────────────────────────────── */}
-        {hasGenerated && !isLoading && (
+        {/* ── Output Section (tabs) ──────────────────────────────────────────────────────────── */}
+        {hasGenerated && (
           <div className="mb-6">
             {/* Tab bar */}
             <div className="flex items-center gap-1 mb-4 border-b border-border pb-0 overflow-x-auto">
@@ -864,9 +915,18 @@ export default function AIStudyHubPage() {
                       : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
                   }`}
                 >
-                  {tab.icon}
+                  {tab.isLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+                  ) : (
+                    tab.icon
+                  )}
                   {tab.label}
-                  {tab.count !== undefined && tab.count > 0 && (
+                  {tab.isLoading && (
+                    <span className="text-xs px-1.5 py-0.5 rounded-full font-semibold bg-blue-100 dark:bg-blue-900/40 text-blue-500 dark:text-blue-400 animate-pulse">
+                      …
+                    </span>
+                  )}
+                  {!tab.isLoading && tab.count !== undefined && tab.count > 0 && (
                     <span
                       className={`text-xs px-1.5 py-0.5 rounded-full font-semibold ${
                         activeTab === tab.id
@@ -892,8 +952,21 @@ export default function AIStudyHubPage() {
               </div>
             </div>
 
-            {/* ── Notes Tab ──────────────────────────────────────────────── */}
-            {activeTab === "notes" && (
+            {/* ── Notes Tab ──────────────────────────────────────────────────────── */}
+            {activeTab === "notes" && notesLoading && (
+              <Card>
+                <CardContent className="p-6 space-y-3">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+                    <span className="text-sm text-muted-foreground">Writing your study notes…</span>
+                  </div>
+                  {[100, 80, 90, 60, 85, 70, 95, 55].map((w, i) => (
+                    <div key={i} className={`h-3 rounded-full bg-muted animate-pulse`} style={{ width: `${w}%`, animationDelay: `${i * 0.1}s` }} />
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+            {activeTab === "notes" && !notesLoading && (
               <Card>
                 <CardHeader className="pb-3 flex flex-row items-center justify-between">
                   <CardTitle className="text-base font-semibold flex items-center gap-2">
@@ -1209,8 +1282,8 @@ export default function AIStudyHubPage() {
           </div>
         )}
 
-        {/* ── Input Section ─────────────────────────────────────────────────── */}
-        {!hasGenerated && !isLoading && (
+        {/* ── Input Section ───────────────────────────────────────────────────────── */}
+        {!hasGenerated && (
           <div className="space-y-4">
             {/* Content ready banner */}
             {hasContent && (
@@ -1426,22 +1499,43 @@ export default function AIStudyHubPage() {
                     </span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-3">
                   <Textarea
                     placeholder="Paste your lecture notes, textbook excerpt, or any study material here…"
                     className="min-h-[180px] font-mono text-sm resize-y"
                     value={rawText}
                     onChange={(e) => setRawText(e.target.value)}
                   />
-                  <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span className={isContentTooLarge ? "text-rose-600 dark:text-rose-400 font-medium" : ""}>
-                      {rawText.length.toLocaleString()} chars typed
-                    </span>
-                    {extractedFileTexts && (
-                      <span className="text-teal-600 dark:text-teal-400">
-                        + {extractedFileTexts.length.toLocaleString()} from files
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <span className={isContentTooLarge ? "text-rose-600 dark:text-rose-400 font-medium" : ""}>
+                        {rawText.length.toLocaleString()} chars
                       </span>
-                    )}
+                      {extractedFileTexts && (
+                        <span className="text-teal-600 dark:text-teal-400">
+                          + {extractedFileTexts.length.toLocaleString()} from files
+                        </span>
+                      )}
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="shrink-0 text-xs gap-1.5"
+                      onClick={async () => {
+                        try {
+                          const text = await navigator.clipboard.readText();
+                          if (!text.trim()) return toast.info("Clipboard is empty.");
+                          setRawText((prev) => prev ? prev + "\n\n" + text : text);
+                          toast.success(`Pasted ${text.length.toLocaleString()} characters from clipboard.`);
+                        } catch {
+                          toast.error("Clipboard access denied. Try Ctrl+V directly in the text box.");
+                        }
+                      }}
+                    >
+                      <Clipboard className="w-3.5 h-3.5" />
+                      Paste from Clipboard
+                    </Button>
                   </div>
                 </CardContent>
               </Card>

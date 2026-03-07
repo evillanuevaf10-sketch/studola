@@ -3165,6 +3165,29 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const result = await generateAll(input.rawText);
         return result;
       }),
+    // ── Progressive generation: each part fires independently so the frontend
+    // can unlock tabs as soon as each section is ready.
+    generateNotesPart: protectedProcedure
+      .input(z.object({ rawText: z.string().min(1).max(1000000) }))
+      .mutation(async ({ input }) => {
+        const { generateNotes } = await import("./claudeService");
+        const notes = await generateNotes(input.rawText);
+        return { notes };
+      }),
+    generateFlashcardsPart: protectedProcedure
+      .input(z.object({ rawText: z.string().min(1).max(1000000) }))
+      .mutation(async ({ input }) => {
+        const { generateFlashcards } = await import("./claudeService");
+        const flashcards = await generateFlashcards(input.rawText);
+        return { flashcards };
+      }),
+    generateQuizPart: protectedProcedure
+      .input(z.object({ rawText: z.string().min(1).max(1000000) }))
+      .mutation(async ({ input }) => {
+        const { generateQuiz } = await import("./claudeService");
+        const quizzes = await generateQuiz(input.rawText);
+        return { quizzes };
+      }),
     chat: protectedProcedure
       .input(z.object({
         userMessage: z.string().min(1).max(4000),

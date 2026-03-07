@@ -1221,3 +1221,8 @@
 - [ ] Backend: stream partial results back as each parallel call completes (notes first, then flashcards, then quiz)
 - [ ] Frontend: show progressive tab unlock as each section arrives
 - [x] Frontend: improve multi-file drop zone UX — show file count badge, accept more files at once
+
+## AI Study Hub UX Improvements (Mar 7, 2026 — Session 12)
+- [x] Progressive tab unlock: show tabs as each parallel call completes instead of waiting for all three
+- [x] Paste from clipboard button in the text input section
+- [x] File deduplication: skip files already added (same name + size)
