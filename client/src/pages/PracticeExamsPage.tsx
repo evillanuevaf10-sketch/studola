@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
+import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -115,6 +116,7 @@ export default function PracticeExamsPage() {
 
   usePageTitle("Practice Exams");
   return (
+    <AppLayout>
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="border-b border-border/50 bg-card/30 backdrop-blur-sm sticky top-0 z-10">
@@ -389,5 +391,6 @@ export default function PracticeExamsPage() {
         </div>
       </div>
     </div>
+    </AppLayout>
   );
 }

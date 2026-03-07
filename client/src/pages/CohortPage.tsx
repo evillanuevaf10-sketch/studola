@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -82,16 +83,19 @@ export default function CohortPage() {
 
   if (cohortLoading) {
     return (
+      <AppLayout>
       <div className="container py-8">
         <div className="h-8 w-48 bg-muted animate-pulse rounded mb-4" />
         <div className="h-32 bg-muted animate-pulse rounded" />
       </div>
+      </AppLayout>
     );
   }
 
   // No cohort yet — show options to create or join
   if (!myCohort) {
     return (
+      <AppLayout>
       <div className="container py-8 max-w-2xl">
         <div className="mb-8">
           <h1 className="text-3xl font-bold flex items-center gap-2">
@@ -199,14 +203,15 @@ export default function CohortPage() {
           </Card>
         )}
       </div>
+      </AppLayout>
     );
   }
-
-  // Has a cohort — show the dashboard
+  // Has a cohortt — show the dashboard
   const isAdmin = myCohort.adminId === (user as any)?.id;
   const sortedMembers = [...(members ?? [])].sort((a, b) => (b.xp ?? 0) - (a.xp ?? 0));
 
   return (
+    <AppLayout>
     <div className="container py-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-8">
@@ -374,5 +379,6 @@ export default function CohortPage() {
         </CardContent>
       </Card>
     </div>
+    </AppLayout>
   );
 }
