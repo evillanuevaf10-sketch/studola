@@ -73,6 +73,21 @@ function SRSStudyMode({ deckId, deckTitle, onClose }: { deckId: number; deckTitl
     },
   });
 
+    const handleRate = useCallback((quality: number) => {
+    if (!dueCards) return;
+    const card = dueCards[currentCardIndex];
+    if (!card || card.customDeckCardId === null) return;
+    reviewCard.mutate({ customDeckCardId: card.customDeckCardId, quality });
+    setFlipped(false);
+    setTimeout(() => {
+      if (currentCardIndex + 1 >= dueCards.length) {
+        setDone(true);
+      } else {
+        setCurrentCardIndex((i) => i + 1);
+      }
+    }, 150);
+  }, [dueCards, currentCardIndex, reviewCard]);
+
   // Keyboard shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -84,23 +99,7 @@ function SRSStudyMode({ deckId, deckTitle, onClose }: { deckId: number; deckTitl
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [flipped, currentCardIndex, dueCards]);
-
-  const handleRate = (quality: number) => {
-    if (!dueCards) return;
-    const card = dueCards[currentCardIndex];
-    if (!card || card.customDeckCardId === null) return;
-
-    reviewCard.mutate({ customDeckCardId: card.customDeckCardId, quality });
-    setFlipped(false);
-    setTimeout(() => {
-      if (currentCardIndex + 1 >= dueCards.length) {
-        setDone(true);
-      } else {
-        setCurrentCardIndex((i) => i + 1);
-      }
-    }, 150);
-  };
+  }, [flipped, currentCardIndex, dueCards, handleRate]);
 
   usePageTitle(`Study: ${deckTitle}`);
 
@@ -254,6 +253,15 @@ function BrowseStudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () =>
 
   const card = cards[idx];
 
+  const handleAnswer = useCallback((correct: boolean) => {
+    if (correct) setKnown((s) => { const n = new Set(s); n.add(cards[idx]?.id); return n; });
+    setFlipped(false);
+    setTimeout(() => {
+      if (idx + 1 >= cards.length) setDone(true);
+      else setIdx((i) => i + 1);
+    }, 150);
+  }, [idx, cards]);
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.code === "Space") { e.preventDefault(); setFlipped((f) => !f); }
@@ -264,16 +272,7 @@ function BrowseStudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () =>
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [flipped, idx]);
-
-  const handleAnswer = (correct: boolean) => {
-    if (correct) setKnown((s) => { const n = new Set(s); n.add(card.id); return n; });
-    setFlipped(false);
-    setTimeout(() => {
-      if (idx + 1 >= cards.length) setDone(true);
-      else setIdx((i) => i + 1);
-    }, 150);
-  };
+  }, [flipped, idx, handleAnswer]);
 
   if (done) {
     return (

@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
+import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -477,6 +478,7 @@ export default function AIStudyHubPage() {
   const extractingCount = uploadedFiles.filter((f) => f.status === "extracting").length;
 
   return (
+    <AppLayout>
     <div className="container py-6 max-w-5xl">
       {/* Header */}
       <div className="mb-6">
@@ -1072,5 +1074,6 @@ export default function AIStudyHubPage() {
         </DialogContent>
       </Dialog>
     </div>
+    </AppLayout>
   );
 }

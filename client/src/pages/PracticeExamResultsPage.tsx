@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
+import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -169,6 +170,7 @@ export default function PracticeExamResultsPage() {
     : (reviewFilter === "wrong" ? wrongQuestions : allQuestions);
 
   return (
+    <AppLayout>
     <div className="min-h-screen bg-background">
       {/* ── Header ── */}
       <div className="sticky top-0 z-10 bg-card/95 backdrop-blur border-b border-border/50 px-4 py-3 flex items-center gap-3">
@@ -362,5 +364,6 @@ export default function PracticeExamResultsPage() {
         )}
       </div>
     </div>
+    </AppLayout>
   );
 }

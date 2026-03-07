@@ -1,5 +1,6 @@
 import { useParams, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
+import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Flame, Star, Zap, Trophy, ExternalLink, ArrowLeft, Share2, Check, UserPlus, UserMinus, Eye, Heart } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -128,6 +129,7 @@ export default function PublicProfilePage() {
 
   usePageTitle("Profile");
   return (
+    <AppLayout>
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50/30">
       {/* Top bar */}
       <div className="sticky top-0 z-10 bg-white/80 backdrop-blur-sm border-b border-border">
@@ -367,5 +369,6 @@ export default function PublicProfilePage() {
         </div>
       </div>
     </div>
+    </AppLayout>
   );
 }

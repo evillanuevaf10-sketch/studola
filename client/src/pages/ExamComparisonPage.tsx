@@ -1,5 +1,6 @@
 import { useParams, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
+import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -55,6 +56,7 @@ export default function ExamComparisonPage() {
 
   usePageTitle("Exam Comparison");
   return (
+    <AppLayout>
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-card/95 backdrop-blur border-b border-border/50 px-4 py-3 flex items-center gap-3">
@@ -185,5 +187,6 @@ export default function ExamComparisonPage() {
         </div>
       </div>
     </div>
+    </AppLayout>
   );
 }

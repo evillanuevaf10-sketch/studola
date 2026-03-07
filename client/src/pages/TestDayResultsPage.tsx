@@ -1,5 +1,6 @@
 import { useParams, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
+import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -51,6 +52,7 @@ export default function TestDayResultsPage() {
   const fatigue = getFatigueLabel(fatigueDropPct);
 
   return (
+    <AppLayout>
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-4 md:p-8">
       <div className="max-w-3xl mx-auto space-y-6 animate-fade-in-up">
         {/* Header */}
@@ -155,5 +157,6 @@ export default function TestDayResultsPage() {
         </div>
       </div>
     </div>
+    </AppLayout>
   );
 }
