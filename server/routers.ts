@@ -2609,7 +2609,18 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
     getTodayTasks: protectedProcedure.query(async ({ ctx }) => {
       const me = ctx.user;
       if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
-      return getTodayTasks(me.id);
+      const tasks = await getTodayTasks(me.id);
+      // Enrich topic/review/feynman tasks with topicUrl for direct navigation
+      return Promise.all(
+        tasks.map(async (task) => {
+          if ((task.taskType === "topic" || task.taskType === "review" || task.taskType === "feynman") && task.contentId) {
+            const url = await getTopicUrl(Number(task.contentId));
+            const topicPageUrl = url ? url.replace(/\/flashcards$/, "") : null;
+            return { ...task, topicUrl: topicPageUrl };
+          }
+          return { ...task, topicUrl: null };
+        })
+      );
     }),
     getWeeklyView: protectedProcedure
       .input(z.object({ weekOffset: z.number().default(0) }))

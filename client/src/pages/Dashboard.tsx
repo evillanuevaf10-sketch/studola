@@ -541,9 +541,13 @@ function TodayTasksWidget() {
             }`}>
               {task.contentLabel}
             </span>
-            {task.status !== "completed" && task.taskType === "practice_exam" && (
+            {task.status !== "completed" && (
               <button
-                onClick={() => navigate(`/practice-exams/${task.contentId}/take`)}
+                onClick={() => {
+                  if (task.taskType === "practice_exam") navigate(`/practice-exams/${task.contentId}/take`);
+                  else if (task.taskType === "feynman" && task.contentId) navigate(`/feynman/${task.contentId}`);
+                  else if ((task.taskType === "topic" || task.taskType === "review") && (task as any).topicUrl) navigate((task as any).topicUrl);
+                }}
                 className="text-xs text-purple-600 font-semibold hover:text-purple-700 shrink-0"
               >
                 Start →
