@@ -69,6 +69,7 @@ export default function BossBattlePage() {
       else playQuizWrong();
     }
   };
+  usePageTitle("Boss Battle");
   // Per-question countdown timer — resets on question change, auto-selects on timeout
   useEffect(() => {
     if (phase !== "battle" || !question || selected !== null) return;
@@ -84,8 +85,6 @@ export default function BossBattlePage() {
         return t - 1;
       });
     }, 1000);
-  usePageTitle("Boss Battle");
-
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentQ, phase]);

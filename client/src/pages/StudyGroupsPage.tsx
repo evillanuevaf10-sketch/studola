@@ -39,11 +39,10 @@ export default function StudyGroupsPage() {
 
   const utils = trpc.useUtils();
 
+  usePageTitle("Study Groups");
   // Tick every second for Pomodoro countdown
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
-  usePageTitle("Study Groups");
-
     return () => clearInterval(id);
   }, []);
 

@@ -67,10 +67,10 @@ export default function BattlesPage() {
     }
   }, [battleState, view]);
 
-  // Cleanup polling on unmount
-  useEffect(() => {
   usePageTitle("Study Battles");
 
+  // Cleanup polling on unmount
+  useEffect(() => {
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
       if (timerRef.current) clearInterval(timerRef.current);
