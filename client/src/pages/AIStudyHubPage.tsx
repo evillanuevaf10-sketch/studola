@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { fetchYouTubeTranscriptClientSide } from "@/lib/youtubeTranscript";
+
 import {
   FileText,
   Zap,
@@ -338,32 +338,16 @@ export default function AIStudyHubPage() {
     setUploadedFiles((prev) => prev.filter((f) => f.name !== name));
   };
 
-  // ── Video URL extraction ─────────────────────────────────────────────────────
+  // Video URL extraction
   async function handleExtractVideoUrl() {
     const url = videoUrl.trim();
     if (!url) return;
     setVideoUrlStatus("extracting");
     setVideoUrlError("");
     try {
-      const isYouTube = /youtube\.com|youtu\.be/.test(url);
-      let text: string;
-
-      if (isYouTube) {
-        // Client-side extraction: browser fetches transcript directly using the
-        // user's own IP, bypassing YouTube's server-side bot detection.
-        const clientResult = await fetchYouTubeTranscriptClientSide(url);
-        // Send the pre-fetched transcript to the server (skips server-side fetch)
-        const result = await extractVideoMut.mutateAsync({
-          url,
-          clientTranscript: clientResult.text,
-        });
-        text = result.text;
-      } else {
-        // Non-YouTube URLs: server handles transcription via Whisper
-        const result = await extractVideoMut.mutateAsync({ url });
-        text = result.text;
-      }
-
+      // Server handles all URL types: YouTube via Supadata API, other videos via Whisper
+      const result = await extractVideoMut.mutateAsync({ url });
+      const text = result.text;
       setRawText((prev) =>
         prev
           ? `${prev}\n\n---\n\n[Video Transcript from ${url}]\n${text}`
@@ -380,7 +364,6 @@ export default function AIStudyHubPage() {
     }
   }
 
-  // ── AI generation ────────────────────────────────────────────────────────────
   function handleGenerateNotes() {
     if (!canGenerate) return toast.error("Please add at least 20 characters of content first.");
     generateNotesMut.mutate({ rawText: combinedText });

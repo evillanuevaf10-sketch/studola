@@ -3189,17 +3189,12 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
     extractVideoLink: protectedProcedure
       .input(z.object({
         url: z.string().url(),
-        // Optional: transcript pre-fetched client-side (bypasses server-side YouTube bot detection)
-        clientTranscript: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
-        // If the client already fetched the transcript (client-side YouTube extraction),
-        // skip server-side fetching entirely to avoid bot-detection blocks.
-        if (input.clientTranscript && input.clientTranscript.trim().length > 0) {
-          return { text: input.clientTranscript.trim(), method: "youtube_transcript_client" };
-        }
         const { extractYouTubeTranscript, extractVideoUrl } = await import("./fileExtractor");
         const isYouTube = /youtube\.com|youtu\.be/.test(input.url);
+        // YouTube: uses Supadata API (works from server IPs, bypasses bot detection)
+        // Other URLs: uses Whisper transcription
         const text = isYouTube
           ? await extractYouTubeTranscript(input.url)
           : await extractVideoUrl(input.url);

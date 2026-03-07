@@ -83,27 +83,38 @@ export async function extractYouTubeTranscript(url: string): Promise<string> {
     if (match) { videoId = match[1]; break; }
   }
   if (!videoId) throw new Error("Could not extract YouTube video ID from URL: " + url);
-  const { YoutubeTranscript } = await import("youtube-transcript");
-  let segments: { text: string }[];
-  try {
-    segments = await YoutubeTranscript.fetchTranscript(videoId);
-  } catch (err: unknown) {
-    const raw = err instanceof Error ? err.message : String(err);
-    if (/disabled/i.test(raw) || /no.*transcript/i.test(raw) || /transcript.*disabled/i.test(raw)) {
+
+  // Use Supadata API — works from server IPs (bypasses YouTube bot-detection)
+  const supadataKey = ENV.supadataApiKey;
+  if (!supadataKey) throw new Error("SUPADATA_API_KEY not configured. Contact support.");
+
+  const apiUrl = `https://api.supadata.ai/v1/youtube/transcript?videoId=${videoId}&text=true`;
+  const response = await fetch(apiUrl, {
+    headers: { "x-api-key": supadataKey },
+  });
+
+  if (!response.ok) {
+    const body = await response.text().catch(() => "");
+    if (response.status === 404 || /not found/i.test(body)) {
+      throw new Error("Video not found. Please check the URL and try again.");
+    }
+    if (response.status === 422 || /no.*transcript|disabled/i.test(body)) {
       throw new Error(
         "This video doesn't have captions enabled. Try a different video, or paste the transcript text directly into the text box below."
       );
     }
-    if (/not.*found/i.test(raw) || /404/i.test(raw)) {
-      throw new Error("Video not found. Please check the URL and try again.");
+    if (response.status === 401 || response.status === 403) {
+      throw new Error("Transcript service authentication failed. Please contact support.");
     }
-    // Re-throw other errors with a cleaner prefix
-    throw new Error("Could not fetch transcript: " + raw.replace(/^\[YoutubeTranscript\]\s*🚨?\s*/i, "").trim());
+    throw new Error(`Transcript service error (${response.status}). Please try again.`);
   }
-  if (!segments || segments.length === 0) {
+
+  const data = await response.json() as { content?: string; lang?: string };
+  const text = data.content;
+  if (!text || text.trim().length === 0) {
     throw new Error("No transcript available for this video. Try a video with captions enabled.");
   }
-  return segments.map((s: { text: string }) => s.text).join(" ").trim();
+  return text.trim();
 }
 
 // ─── Generic video URL (non-YouTube) — upload to S3 then transcribe ───────────
