@@ -22,9 +22,7 @@ import PassagesListPage from "./pages/PassagesListPage";
 import PassageReaderPage from "./pages/PassageReaderPage";
 import PublicProfilePage from "./pages/PublicProfilePage";
 import StudyGroupsPage from "./pages/StudyGroupsPage";
-import FeedPage from "./pages/FeedPage";
-import SpinWheelPage from "./pages/SpinWheelPage";
-import CommunityQuestionsPage from "./pages/CommunityQuestionsPage";
+
 import WrappedPage from "./pages/WrappedPage";
 import SRSReviewPage from "./pages/SRSReviewPage";
 import SharedDeckPage from "./pages/SharedDeckPage";
@@ -38,7 +36,7 @@ import TestDayResultsPage from "./pages/TestDayResultsPage";
 import PracticeExamResultsPage from "./pages/PracticeExamResultsPage";
 import ExamComparisonPage from "./pages/ExamComparisonPage";
 import StudyPlanPage from "./pages/StudyPlanPage";
-import StudyPlanTemplatesPage from "./pages/StudyPlanTemplatesPage";
+
 import DailyChallengePage from "./pages/DailyChallengePage";
 import StudyRoomsPage from "./pages/StudyRoomsPage";
 import FeynmanPage from "./pages/FeynmanPage";
@@ -49,7 +47,7 @@ import CalendarPage from "./pages/CalendarPage";
 import AIStudyHubPage from "./pages/AIStudyHubPage";
 import InterleavedStudyPage from "./pages/InterleavedStudyPage";
 import MasteryHeatmapPage from "./pages/MasteryHeatmapPage";
-import CohortPage from "./pages/CohortPage";
+
 import CustomPracticeTestPage from "./pages/CustomPracticeTestPage";
 import LiveArenaPage from "./pages/LiveArenaPage";
 import LoginPage from "./pages/LoginPage";
@@ -138,9 +136,7 @@ function Router() {
       <Route path="/admin" component={AdminPage} />
       <Route path="/groups" component={StudyGroupsPage} />
       <Route path="/u/:userId" component={PublicProfilePage} />
-      <Route path="/feed" component={FeedPage} />
-      <Route path="/spin" component={SpinWheelPage} />
-      <Route path="/community-questions" component={CommunityQuestionsPage} />
+
       <Route path="/practice-test" component={CustomPracticeTestPage} />
       <Route path="/arena" component={LiveArenaPage} />
       <Route path="/wrapped" component={WrappedPage} />
@@ -157,7 +153,6 @@ function Router() {
       <Route path="/test-day/results/:attemptId" component={TestDayResultsPage} />
       <Route path="/test-day/:examId" component={TestDayModePage} />
       <Route path="/study-plan" component={StudyPlanPage} />
-      <Route path="/plan-templates" component={StudyPlanTemplatesPage} />
       <Route path="/daily-challenge" component={DailyChallengePage} />
       <Route path="/study-rooms" component={StudyRoomsPage} />
       <Route path="/feynman/:topicId" component={FeynmanPage} />
@@ -168,7 +163,6 @@ function Router() {
       <Route path="/ai-study-hub" component={AIStudyHubPage} />
       <Route path="/exam/:examSlug/subject/:subjectSlug/interleaved" component={InterleavedStudyPage} />
       <Route path="/exam/:examSlug/heatmap" component={MasteryHeatmapPage} />
-      <Route path="/cohort" component={CohortPage} />
       <Route path="/forgot-password" component={ForgotPasswordPage} />
       <Route path="/reset-password" component={ResetPasswordPage} />
       <Route path="/login" component={LoginPage} />

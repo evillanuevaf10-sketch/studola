@@ -2580,19 +2580,37 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
     completeOnboarding: protectedProcedure
       .input(
         z.object({
-          examDate: z.string(), // YYYY-MM-DD or "not_scheduled"
-          targetScore: z.number().min(472).max(528),
-          diagnosticResults: z.record(z.string(), z.number()), // { CP, CARS, BB, PS }
+          studyGoal: z.enum(["premed_classes", "mcat_prep", "med_student_classes", "step2_prep"]).optional(),
+          examDate: z.string().optional(), // YYYY-MM-DD or "not_scheduled" (exam-prep tracks only)
+          targetScore: z.number().min(472).max(528).optional(),
+          diagnosticResults: z.record(z.string(), z.number()).optional(), // { CP, CARS, BB, PS }
           userAvailability: z.object({
             hoursPerDay: z.number().min(0.5).max(12),
             days: z.array(z.string()),
-          }),
+          }).optional(),
+          myWhy: z.string().optional(),
         })
       )
       .mutation(async ({ ctx, input }) => {
         const me = ctx.user;
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
-        // If no exam date, use 16 weeks from now
+        // Save studyGoal immediately
+        const _db = await (await import("./db")).getDb();
+        const { users: usersTable2 } = await import("../drizzle/schema");
+        const { eq: eq2 } = await import("drizzle-orm");
+        if (_db && input.studyGoal) {
+          await _db.update(usersTable2).set({ studyGoal: input.studyGoal }).where(eq2(usersTable2.id, me.id));
+        }
+        if (_db && input.myWhy) {
+          await _db.update(usersTable2).set({ myWhy: input.myWhy }).where(eq2(usersTable2.id, me.id));
+        }
+        // For class-studying goals (premed_classes, med_student_classes), just mark onboarding complete
+        const isClassStudying = input.studyGoal === "premed_classes" || input.studyGoal === "med_student_classes";
+        if (isClassStudying || !input.examDate) {
+          if (_db) await _db.update(usersTable2).set({ onboardingCompleted: true }).where(eq2(usersTable2.id, me.id));
+          return { success: true, planGenerated: false };
+        }
+        // For exam-prep goals (mcat_prep, step2_prep), generate a study plan
         const examDate =
           input.examDate === "not_scheduled"
             ? new Date(Date.now() + 16 * 7 * 24 * 60 * 60 * 1000)
@@ -2602,11 +2620,24 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const result = await generateStudyPlan(
           me.id,
           examDate,
-          input.targetScore,
-          input.diagnosticResults,
-          input.userAvailability
+          input.targetScore ?? 510,
+          input.diagnosticResults ?? { CP: 0.5, CARS: 0.5, BB: 0.5, PS: 0.5 },
+          input.userAvailability ?? { hoursPerDay: 2, days: ["Mon", "Tue", "Wed", "Thu", "Fri"] }
         );
-        return result;
+        return { ...result, planGenerated: true };
+      }),
+    updateStudyGoal: protectedProcedure
+      .input(z.object({
+        studyGoal: z.enum(["premed_classes", "mcat_prep", "med_student_classes", "step2_prep"]),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const me = ctx.user;
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const _db2 = await (await import("./db")).getDb();
+        const { users: usersTable3 } = await import("../drizzle/schema");
+        const { eq: eq3 } = await import("drizzle-orm");
+        if (_db2) await _db2.update(usersTable3).set({ studyGoal: input.studyGoal }).where(eq3(usersTable3.id, me.id));
+        return { success: true };
       }),
   }),
 
@@ -3040,7 +3071,7 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
           messages: [
             {
               role: "system",
-              content: `You are an MCAT tutor evaluating a student's Feynman technique explanation. Score the response 0-100 based on: accuracy (40%), clarity/simplicity (30%), completeness (30%). Return JSON only: {"score": number, "feedback": string, "gaps": string[]}`
+              content: `You're a med student who's good at knowing when someone actually understands something vs. when they're just reciting words. Evaluate this Feynman explanation and score it 0-100 based on: accuracy (40%), clarity/simplicity (30%), completeness (30%). Give honest, helpful feedback — be real about what's missing. Return JSON only: {"score": number, "feedback": string, "gaps": string[]}`
             },
             {
               role: "user",
@@ -3210,7 +3241,7 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       .mutation(async ({ input }) => {
         const resp = await invokeLLM({
           messages: [
-            { role: "system", content: "You are a medical memory expert. Create one short, vivid mnemonic or memory trick (max 2 sentences) to help a student remember the answer to the given flashcard. Be creative — use acronyms, rhymes, visual stories, or word associations. Output only the mnemonic, no preamble." },
+            { role: "system", content: "You're a med student who's great at making stuff stick. Create one short, vivid mnemonic or memory trick (max 2 sentences) to help remember the answer to this flashcard. Get creative — acronyms, rhymes, weird visual stories, whatever works. Output only the mnemonic, nothing else." },
             { role: "user", content: `Concept: ${input.front}\nAnswer: ${input.back}` },
           ],
         });
@@ -3223,7 +3254,7 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       .mutation(async ({ input }) => {
         const resp = await invokeLLM({
           messages: [
-            { role: "system", content: "You are a strict but fair medical exam grader. Compare the student's spoken answer to the correct answer and return a JSON object with: { correct: boolean, score: number (0-5), feedback: string (1 sentence) }. Be lenient on exact wording but strict on medical accuracy." },
+            { role: "system", content: "You're a med student grading a friend's answer. Compare their spoken answer to the correct answer and return a JSON object: { correct: boolean, score: number (0-5), feedback: string (1 sentence) }. Don't be picky about exact wording, but do be honest about medical accuracy." },
             { role: "user", content: `Question: ${input.front}\nCorrect Answer: ${input.correctBack}\nStudent Said: ${input.spokenAnswer}` },
           ],
           response_format: {

@@ -274,6 +274,13 @@
       "when": 1741300000000,
       "tag": "0038_custom_deck_srs",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "5",
+      "when": 1772894376298,
+      "tag": "0039_clammy_glorian",
+      "breakpoints": true
     }
   ]
 }

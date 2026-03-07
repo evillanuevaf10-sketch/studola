@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE `users` ADD `studyGoal` enum('premed_classes','mcat_prep','med_student_classes','step2_prep');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute ALTER TABLE `users` ADD `studyGoal` enum('premed_classes','mcat_prep','med_student_classes','step2_prep');",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 368
+}

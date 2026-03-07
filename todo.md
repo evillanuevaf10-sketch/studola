@@ -1064,3 +1064,23 @@
 
 ## Bug Fixes (Mar 7, 2026 — Session 2)
 - [x] Fix OnboardingWizard step 1: selecting a date should deselect "I haven't scheduled my exam yet" and vice versa (mutual exclusion)
+
+## Big Cleanup + AI Fix + Onboarding Overhaul (Mar 7, 2026)
+- [x] Fix AI Study Hub file upload + generation (pdf-parse v2 API fix: new PDFParse({data:buffer}).getText())
+- [x] Update Claude system prompts: cool med student friend personality
+- [x] Delete Spinning Wheel page and nav entry
+- [x] Delete XP Shop page and nav entry
+- [x] Delete Pomodoro Timer
+- [x] Delete Study Plan Templates section
+- [x] Delete Study Feed page and nav entry
+- [x] Delete Cohorts page and nav entry
+- [x] Delete Community Q&A page and nav entry
+- [x] Fix dark mode toggle (added .dark CSS variable block to index.css)
+- [x] Onboarding overhaul: Step 0 goal selector (Premed Classes / MCAT / Med Student Classes / Step 2)
+- [x] MCAT + Step 2 track: existing exam-prep flow (steps 1-6)
+- [x] Class-studying track: skips diagnostic/plan, goes to My Why then dashboard
+- [x] studyGoal field added to users table and saved on onboarding
+- [ ] Class-studying dashboard: AI Study Hub as primary feature
+- [ ] Goal changeable from Profile/Settings
+- [x] Study Group Leaderboard (already built-in to Groups page leaderboard tab)
+- [x] Live Arena vs Battles: already distinct (Live Arena = real-time multiplayer, Battles = async 1v1)

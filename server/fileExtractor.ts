@@ -7,10 +7,11 @@ import { ENV } from "./_core/env";
 
 // ─── PDF ─────────────────────────────────────────────────────────────────────
 export async function extractPdf(buffer: Buffer): Promise<string> {
-  // pdf-parse is a CommonJS module; use require to avoid .default issues
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const pdfParse = require("pdf-parse") as (buf: Buffer) => Promise<{ text: string }>;
-  const result = await pdfParse(buffer);
+  // pdf-parse v2 uses class-based API: new PDFParse({ data: buffer })
+  const { PDFParse } = await import("pdf-parse");
+  const parser = new PDFParse({ data: buffer });
+  const result = await parser.getText();
+  await parser.destroy();
   return result.text.trim();
 }
 

@@ -4,9 +4,9 @@ import { useLocation } from "wouter";
 import {
   Brain, BookOpen, Trophy, User, MessageSquare,
   Flame, Star, LogOut, X, ChevronDown,
-  Swords, ShieldCheck, Users, Rss, Dices, HelpCircle, Sparkles,
+  Swords, ShieldCheck, Users, Sparkles,
   CalendarDays, ClipboardList, Calendar, Heart, TrendingUp, Lightbulb,
-  Moon, Sun, Zap, MoreHorizontal, Home, Menu, Building2, Layers
+  Moon, Sun, Zap, MoreHorizontal, Home, Menu, Layers
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -40,25 +40,20 @@ const MOBILE_TABS = [
 // Everything else goes in the "More" drawer
 interface MoreItem { href: string; icon: React.ElementType; label: string; group: string }
 const MORE_ITEMS: MoreItem[] = [
-  { href: "/practice-exams",      icon: ClipboardList, label: "Practice Exams",   group: "Study" },
-  { href: "/study-plan",          icon: Calendar,      label: "Study Plan",        group: "Study" },
-  { href: "/plan-templates",      icon: ClipboardList, label: "Plan Templates",    group: "Study" },
-  { href: "/spin",                icon: Dices,         label: "Spin & Study",      group: "Study" },
-  { href: "/chat",                icon: MessageSquare, label: "AI Tutor",          group: "Study" },
-  { href: "/study-rooms",         icon: Users,         label: "Study Rooms",       group: "Study" },
-  // Feynman Mode moved to primary nav
-  { href: "/feed",                icon: Rss,           label: "Feed",              group: "Community" },
-  { href: "/arena",               icon: Zap,           label: "Live Arena",        group: "Community" },
-  { href: "/battles",             icon: Swords,        label: "Battles",           group: "Community" },
-  { href: "/groups",              icon: Users,         label: "Groups",            group: "Community" },
-  { href: "/community-questions", icon: HelpCircle,    label: "Community Q&A",     group: "Community" },
+  { href: "/practice-exams",      icon: ClipboardList, label: "Practice Exams",      group: "Study" },
+  { href: "/study-plan",          icon: Calendar,      label: "Study Plan",          group: "Study" },
+  { href: "/chat",                icon: MessageSquare, label: "AI Tutor",            group: "Study" },
+  { href: "/study-rooms",         icon: Users,         label: "Study Rooms",         group: "Study" },
   { href: "/practice-test",       icon: ClipboardList, label: "Custom Practice Test", group: "Study" },
-  { href: "/cohort",              icon: Building2,     label: "Cohort / School",   group: "Community" },
-  { href: "/score-predictor",     icon: TrendingUp,    label: "Score Predictor",   group: "Progress" },
-  { href: "/calendar",            icon: CalendarDays,  label: "Study Calendar",    group: "Progress" },
-  { href: "/my-why",              icon: Heart,         label: "My Why",            group: "Progress" },
-  { href: "/wrapped",             icon: Sparkles,      label: "Wrapped",           group: "Progress" },
-  { href: "/admin",               icon: ShieldCheck,   label: "Admin Panel",       group: "Admin" },
+  // Feynman Mode moved to primary nav
+  { href: "/arena",               icon: Zap,           label: "Live Arena",          group: "Community" },
+  { href: "/battles",             icon: Swords,        label: "Battles",             group: "Community" },
+  { href: "/groups",              icon: Users,         label: "Groups",              group: "Community" },
+  { href: "/score-predictor",     icon: TrendingUp,    label: "Score Predictor",     group: "Progress" },
+  { href: "/calendar",            icon: CalendarDays,  label: "Study Calendar",      group: "Progress" },
+  { href: "/my-why",              icon: Heart,         label: "My Why",              group: "Progress" },
+  { href: "/wrapped",             icon: Sparkles,      label: "Wrapped",             group: "Progress" },
+  { href: "/admin",               icon: ShieldCheck,   label: "Admin Panel",         group: "Admin" },
 ];
 
 // ─── Desktop "More" Dropdown ──────────────────────────────────────────────────

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -13,19 +13,25 @@ import {
   ChevronLeft,
   CheckCircle2,
   XCircle,
-  BookOpen,
   Target,
   ClipboardList,
   BarChart3,
   Sparkles,
   Clock,
+  BookOpen,
+  GraduationCap,
+  FlaskConical,
+  Stethoscope,
+  Brain,
 } from "lucide-react";
 
 interface OnboardingWizardProps {
   onComplete: () => void;
 }
 
+type StudyGoal = "premed_classes" | "mcat_prep" | "med_student_classes" | "step2_prep";
 type Section = "CP" | "CARS" | "BB" | "PS";
+
 const SECTIONS: { id: Section; label: string; color: string }[] = [
   { id: "CP", label: "Chem/Phys", color: "bg-blue-500" },
   { id: "CARS", label: "CARS", color: "bg-purple-500" },
@@ -42,42 +48,92 @@ const SCORE_MILESTONES = [
   { score: 520, label: "97th %ile", color: "text-purple-600" },
 ];
 
+const GOAL_OPTIONS: {
+  id: StudyGoal;
+  icon: React.ElementType;
+  title: string;
+  subtitle: string;
+  color: string;
+  bgColor: string;
+  borderColor: string;
+  track: "class" | "exam";
+}[] = [
+  {
+    id: "premed_classes",
+    icon: FlaskConical,
+    title: "Pre-med Classes",
+    subtitle: "Crushing orgo, bio, physics & more",
+    color: "text-blue-600",
+    bgColor: "bg-blue-50",
+    borderColor: "border-blue-500",
+    track: "class",
+  },
+  {
+    id: "mcat_prep",
+    icon: Brain,
+    title: "MCAT Prep",
+    subtitle: "Building a personalized study plan",
+    color: "text-teal-600",
+    bgColor: "bg-teal-50",
+    borderColor: "border-teal-500",
+    track: "exam",
+  },
+  {
+    id: "med_student_classes",
+    icon: GraduationCap,
+    title: "Med School Classes",
+    subtitle: "Surviving M1/M2 with your sanity intact",
+    color: "text-purple-600",
+    bgColor: "bg-purple-50",
+    borderColor: "border-purple-500",
+    track: "class",
+  },
+  {
+    id: "step2_prep",
+    icon: Stethoscope,
+    title: "Step 2 / Shelf Prep",
+    subtitle: "Targeting a competitive score",
+    color: "text-orange-600",
+    bgColor: "bg-orange-50",
+    borderColor: "border-orange-500",
+    track: "exam",
+  },
+];
+
 export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
-  const [step, setStep] = useState(1);
-  const totalSteps = 6;
+  // Step 0 = goal selector (always first)
+  // Class track: 0 → myWhy → done
+  // Exam track: 0 → 1 (exam date) → 2 (target score) → 3 (diagnostic) → 4 (availability) → myWhy → 6 (plan preview) → done
+  const [step, setStep] = useState(0);
+  const [studyGoal, setStudyGoal] = useState<StudyGoal | null>(null);
 
-  // Step 5: My Why
-  const [myWhy, setMyWhy] = useState("");
+  const selectedGoalOption = GOAL_OPTIONS.find(g => g.id === studyGoal);
+  const isClassTrack = selectedGoalOption?.track === "class";
+  const isExamTrack = selectedGoalOption?.track === "exam";
 
-  // Step 1: Exam date
+  // Exam-prep steps only
   const [examDate, setExamDate] = useState<Date | undefined>();
   const [notScheduled, setNotScheduled] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
-
-  // Step 2: Target score
   const [targetScore, setTargetScore] = useState(510);
-
-  // Step 3: Diagnostic exam
   const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [showExplanation, setShowExplanation] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-
-  // Step 4: Availability
   const [hoursPerDay, setHoursPerDay] = useState(2);
   const [studyDays, setStudyDays] = useState<string[]>(["Mon", "Tue", "Wed", "Thu", "Fri"]);
-
-  // Step 5: Plan preview
   const [planPreview, setPlanPreview] = useState<any>(null);
 
-  // Data
+  // My Why (both tracks)
+  const [myWhy, setMyWhy] = useState("");
+  const [myWhyStep, setMyWhyStep] = useState(false);
+
+  // Diagnostic data
   const { data: diagnosticData, isLoading: diagnosticLoading, isError: diagnosticError } = trpc.onboarding.getDiagnosticQuestions.useQuery(
     undefined,
-    { retry: 1, retryDelay: 1000 }
+    { retry: 1, retryDelay: 1000, enabled: isExamTrack }
   );
-
-  // Auto-skip diagnostic if it fails to load after 8 seconds
-  const [diagnosticTimedOut, setDiagnosticTimedOut] = React.useState(false);
+  const [diagnosticTimedOut, setDiagnosticTimedOut] = useState(false);
   useEffect(() => {
     if (step !== 3) return;
     const timer = setTimeout(() => {
@@ -85,16 +141,16 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
     }, 8000);
     return () => clearTimeout(timer);
   }, [step, diagnosticData]);
-  const completeOnboarding = trpc.onboarding.completeOnboarding.useMutation();
 
-  // Flatten all questions from all sections (5 per section = 20 total)
-  const allQuestions = React.useMemo(() => {
+  const completeOnboarding = trpc.onboarding.completeOnboarding.useMutation();
+  const setMyWhyMutation = trpc.myWhy.set.useMutation();
+
+  const allQuestions = useMemo(() => {
     if (!diagnosticData?.diagnostic_exam?.sections) return [];
     return diagnosticData.diagnostic_exam.sections.flatMap((s: any) => s.questions ?? []);
   }, [diagnosticData]);
 
-  // Compute diagnostic results from answers
-  const diagnosticResults = React.useMemo(() => {
+  const diagnosticResults = useMemo(() => {
     if (!diagnosticData?.diagnostic_exam?.sections) return { CP: 0.5, CARS: 0.5, BB: 0.5, PS: 0.5 };
     const results: Record<string, { correct: number; total: number }> = {
       CP: { correct: 0, total: 0 },
@@ -145,40 +201,6 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
     );
   }
 
-  const setMyWhyMutation = trpc.myWhy.set.useMutation();
-
-  async function handleGeneratePlan() {
-    const dateStr = notScheduled
-      ? "not_scheduled"
-      : examDate
-      ? format(examDate, "yyyy-MM-dd")
-      : "not_scheduled";
-
-    try {
-      const result = await completeOnboarding.mutateAsync({
-        examDate: dateStr,
-        targetScore,
-        diagnosticResults,
-        userAvailability: { hoursPerDay, days: studyDays },
-      });
-      setPlanPreview(result);
-      setStep(5); // Go to My Why step
-    } catch (e) {
-      console.error(e);
-    }
-  }
-
-  async function handleMyWhyNext() {
-    if (myWhy.trim()) {
-      try {
-        await setMyWhyMutation.mutateAsync({ myWhy: myWhy.trim() });
-      } catch {
-        // Non-blocking — proceed even if save fails
-      }
-    }
-    setStep(6);
-  }
-
   function getSectionScore(sectionId: string) {
     return Math.round((diagnosticResults[sectionId] ?? 0.5) * 100);
   }
@@ -190,34 +212,159 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
     return { label: "Focus Area", color: "text-red-600" };
   }
 
+  async function handleGoalSelected() {
+    if (!studyGoal) return;
+    if (isClassTrack) {
+      // Go straight to My Why
+      setMyWhyStep(true);
+    } else {
+      // Exam track: go to exam date step
+      setStep(1);
+    }
+  }
+
+  async function handleGeneratePlan() {
+    const dateStr = notScheduled
+      ? "not_scheduled"
+      : examDate
+      ? format(examDate, "yyyy-MM-dd")
+      : "not_scheduled";
+
+    try {
+      const result = await completeOnboarding.mutateAsync({
+        studyGoal: studyGoal ?? undefined,
+        examDate: dateStr,
+        targetScore,
+        diagnosticResults,
+        userAvailability: { hoursPerDay, days: studyDays },
+      });
+      setPlanPreview(result);
+      setMyWhyStep(true);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  async function handleMyWhyNext() {
+    if (myWhy.trim()) {
+      try {
+        await setMyWhyMutation.mutateAsync({ myWhy: myWhy.trim() });
+      } catch {
+        // Non-blocking
+      }
+    }
+    if (isClassTrack) {
+      // Complete onboarding for class track
+      try {
+        await completeOnboarding.mutateAsync({
+          studyGoal: studyGoal ?? undefined,
+          myWhy: myWhy.trim() || undefined,
+        });
+      } catch {
+        // Non-blocking
+      }
+      onComplete();
+    } else {
+      setStep(6);
+    }
+  }
+
   const weeksUntilExam = planPreview?.weeksUntilExam ?? 16;
   const totalTasks = planPreview?.totalTasks ?? 0;
 
+  // Progress calculation
+  let progressValue = 0;
+  if (myWhyStep) {
+    progressValue = isClassTrack ? 80 : 90;
+  } else if (step === 6) {
+    progressValue = 100;
+  } else if (step === 0) {
+    progressValue = 10;
+  } else {
+    progressValue = 10 + step * 16;
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="px-8 pt-8 pb-4">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-teal-600" />
-              <span className="text-sm font-medium text-gray-500">Setting up your study plan</span>
+              <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                {myWhyStep ? "Almost there!" : step === 6 ? "You're all set!" : "Setting up your experience"}
+              </span>
             </div>
-            <span className="text-sm text-gray-400">{step} of {totalSteps}</span>
+            <span className="text-sm text-gray-400">{Math.round(progressValue)}%</span>
           </div>
-          <Progress value={(step / totalSteps) * 100} className="h-1.5" />
+          <Progress value={progressValue} className="h-1.5" />
         </div>
 
-        {/* Step 1: Exam Date */}
-        {step === 1 && (
+        {/* ── Step 0: Goal Selector ── */}
+        {step === 0 && !myWhyStep && (
+          <div className="px-8 pb-8">
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">Hey! What are you studying for?</h2>
+              <p className="text-sm text-gray-500 dark:text-gray-400">We'll set up the right experience for you.</p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
+              {GOAL_OPTIONS.map(goal => {
+                const Icon = goal.icon;
+                const isSelected = studyGoal === goal.id;
+                return (
+                  <button
+                    key={goal.id}
+                    onClick={() => setStudyGoal(goal.id)}
+                    className={`flex items-start gap-4 p-4 rounded-xl border-2 text-left transition-all ${
+                      isSelected
+                        ? `${goal.borderColor} ${goal.bgColor}`
+                        : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
+                    }`}
+                  >
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isSelected ? goal.bgColor : "bg-gray-100 dark:bg-gray-800"}`}>
+                      <Icon className={`w-5 h-5 ${isSelected ? goal.color : "text-gray-500"}`} />
+                    </div>
+                    <div>
+                      <div className={`font-semibold text-sm ${isSelected ? "text-gray-900 dark:text-white" : "text-gray-800 dark:text-gray-200"}`}>
+                        {goal.title}
+                      </div>
+                      <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{goal.subtitle}</div>
+                      {goal.track === "exam" && (
+                        <span className="inline-block mt-1.5 text-xs px-2 py-0.5 rounded-full bg-teal-100 text-teal-700 font-medium">Includes study plan</span>
+                      )}
+                    </div>
+                    {isSelected && (
+                      <CheckCircle2 className={`w-5 h-5 ml-auto shrink-0 ${goal.color}`} />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <Button
+              onClick={handleGoalSelected}
+              disabled={!studyGoal}
+              className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 text-base font-semibold"
+            >
+              Let's go <ChevronRight className="w-4 h-4 ml-1" />
+            </Button>
+          </div>
+        )}
+
+        {/* ── Step 1: Exam Date (exam track only) ── */}
+        {step === 1 && !myWhyStep && (
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center">
                 <CalendarIcon className="w-5 h-5 text-teal-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">When is your MCAT?</h2>
-                <p className="text-sm text-gray-500">We'll build your plan around your test date.</p>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                  When is your {studyGoal === "step2_prep" ? "Step 2" : "MCAT"}?
+                </h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">We'll build your plan around your test date.</p>
               </div>
             </div>
 
@@ -228,7 +375,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 text-left transition-colors ${
                       examDate
                         ? "border-teal-500 bg-teal-50 text-teal-700"
-                        : "border-gray-200 hover:border-teal-300 text-gray-500"
+                        : "border-gray-200 dark:border-gray-700 hover:border-teal-300 text-gray-500 dark:text-gray-400"
                     }`}
                     onClick={() => { if (notScheduled) setNotScheduled(false); }}
                   >
@@ -254,7 +401,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 text-left transition-colors ${
                   notScheduled
                     ? "border-teal-500 bg-teal-50 text-teal-700"
-                    : "border-gray-200 hover:border-gray-300 text-gray-600"
+                    : "border-gray-200 dark:border-gray-700 hover:border-gray-300 text-gray-600 dark:text-gray-400"
                 }`}
               >
                 <div className={`w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 ${notScheduled ? "border-teal-500 bg-teal-500" : "border-gray-300"}`}>
@@ -264,13 +411,16 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               </button>
 
               {notScheduled && (
-                <p className="text-sm text-gray-500 bg-gray-50 rounded-lg px-4 py-3">
+                <p className="text-sm text-gray-500 bg-gray-50 dark:bg-gray-800 rounded-lg px-4 py-3">
                   No problem! We'll create a 16-week plan. You can update your exam date anytime.
                 </p>
               )}
             </div>
 
-            <div className="mt-8 flex justify-end">
+            <div className="mt-8 flex justify-between">
+              <Button variant="ghost" onClick={() => setStep(0)}>
+                <ChevronLeft className="w-4 h-4 mr-1" /> Back
+              </Button>
               <Button
                 onClick={() => setStep(2)}
                 disabled={!examDate && !notScheduled}
@@ -282,21 +432,21 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
           </div>
         )}
 
-        {/* Step 2: Target Score */}
-        {step === 2 && (
+        {/* ── Step 2: Target Score (exam track only) ── */}
+        {step === 2 && !myWhyStep && (
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
                 <Target className="w-5 h-5 text-blue-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">What's your target score?</h2>
-                <p className="text-sm text-gray-500">We'll tailor the difficulty and pacing to your goal.</p>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">What's your target score?</h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">We'll tailor the difficulty and pacing to your goal.</p>
               </div>
             </div>
 
             <div className="text-center mb-8">
-              <div className="text-6xl font-bold text-gray-900 mb-1">{targetScore}</div>
+              <div className="text-6xl font-bold text-gray-900 dark:text-white mb-1">{targetScore}</div>
               <div className="text-sm text-gray-500">out of 528</div>
             </div>
 
@@ -323,10 +473,10 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   className={`px-4 py-3 rounded-xl border-2 text-left transition-colors ${
                     targetScore === m.score
                       ? "border-teal-500 bg-teal-50"
-                      : "border-gray-200 hover:border-gray-300"
+                      : "border-gray-200 dark:border-gray-700 hover:border-gray-300"
                   }`}
                 >
-                  <div className="font-bold text-gray-900">{m.score}</div>
+                  <div className="font-bold text-gray-900 dark:text-white">{m.score}</div>
                   <div className={`text-xs font-medium ${m.color}`}>{m.label}</div>
                 </button>
               ))}
@@ -343,37 +493,31 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
           </div>
         )}
 
-        {/* Step 3: Diagnostic Exam */}
-        {step === 3 && (
+        {/* ── Step 3: Diagnostic Exam (exam track only) ── */}
+        {step === 3 && !myWhyStep && (
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
                 <ClipboardList className="w-5 h-5 text-purple-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Diagnostic Assessment</h2>
-                <p className="text-sm text-gray-500">20 questions · No time limit · Identifies your weak areas</p>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">Quick Diagnostic</h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">20 questions · No time limit · Finds your weak spots</p>
               </div>
             </div>
 
-            {/* Progress bar */}
             <div className="flex items-center gap-2 mb-6">
               <Progress value={((currentQuestionIdx + 1) / Math.max(allQuestions.length, 1)) * 100} className="flex-1 h-2" />
               <span className="text-xs text-gray-500 shrink-0">{currentQuestionIdx + 1}/{allQuestions.length}</span>
             </div>
 
-            {/* Section badges */}
             <div className="flex gap-2 mb-4 flex-wrap">
-              {SECTIONS.map(s => {
-                const sectionQs = allQuestions.filter((q: any) => q.topic?.includes(s.id === "CP" ? "Chem" : s.id === "BB" ? "Bio" : s.id === "PS" ? "Psych" : "Critical"));
-                const answered = sectionQs.filter((q: any) => answers[q.question_id]).length;
-                return (
-                  <div key={s.id} className="flex items-center gap-1 text-xs bg-gray-100 rounded-full px-2 py-1">
-                    <div className={`w-2 h-2 rounded-full ${s.color}`} />
-                    <span className="text-gray-600">{s.label}</span>
-                  </div>
-                );
-              })}
+              {SECTIONS.map(s => (
+                <div key={s.id} className="flex items-center gap-1 text-xs bg-gray-100 dark:bg-gray-800 rounded-full px-2 py-1">
+                  <div className={`w-2 h-2 rounded-full ${s.color}`} />
+                  <span className="text-gray-600 dark:text-gray-400">{s.label}</span>
+                </div>
+              ))}
             </div>
 
             {(diagnosticError || diagnosticTimedOut) ? (
@@ -381,8 +525,8 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 <div className="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center mx-auto mb-4">
                   <ClipboardList className="w-6 h-6 text-orange-500" />
                 </div>
-                <p className="text-gray-700 font-semibold mb-2">Couldn't load diagnostic questions</p>
-                <p className="text-sm text-gray-500 mb-6">No worries — you can skip this and start studying right away. We'll calibrate your plan as you go.</p>
+                <p className="text-gray-700 dark:text-gray-300 font-semibold mb-2">Couldn't load diagnostic questions</p>
+                <p className="text-sm text-gray-500 mb-6">No worries — you can skip this and we'll calibrate your plan as you go.</p>
                 <Button onClick={() => setStep(4)} className="bg-teal-600 hover:bg-teal-700 text-white px-8">
                   Continue Without Diagnostic →
                 </Button>
@@ -391,48 +535,44 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               <div className="text-center py-8">
                 <div className="w-8 h-8 border-2 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
                 <p className="text-sm text-gray-500 mb-4">Loading questions...</p>
-                <p className="text-xs text-gray-400 mb-4">Taking too long? You can skip this step.</p>
                 <Button variant="outline" onClick={() => setStep(4)} className="text-gray-600 border-gray-300 hover:bg-gray-50">
                   Skip Diagnostic →
                 </Button>
               </div>
             ) : currentQuestion ? (
               <div className="space-y-4">
-                {/* Passage (if present) */}
                 {currentQuestion.passage_text && (
-                  <div className="bg-gray-50 rounded-xl p-4 max-h-48 overflow-y-auto">
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 max-h-48 overflow-y-auto">
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Passage</p>
-                    <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+                    <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
                       {currentQuestion.passage_text.slice(0, 600)}
                       {currentQuestion.passage_text.length > 600 && "..."}
                     </p>
                   </div>
                 )}
 
-                {/* Question */}
-                <div className="bg-white border border-gray-200 rounded-xl p-4">
+                <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
                   <p className="text-sm font-semibold text-gray-500 mb-2">
                     Q{currentQuestionIdx + 1} · {currentQuestion.topic ?? "General"}
                   </p>
-                  <p className="text-base font-medium text-gray-900 leading-relaxed">
+                  <p className="text-base font-medium text-gray-900 dark:text-white leading-relaxed">
                     {currentQuestion.question_text}
                   </p>
                 </div>
 
-                {/* Choices */}
                 <div className="space-y-2">
                   {Object.entries(currentQuestion.choices ?? {}).map(([key, text]) => {
                     const isCorrect = key === currentQuestion.correct_answer;
                     const isSelected = key === selectedAnswer;
                     let cls = "w-full text-left px-4 py-3 rounded-xl border-2 text-sm transition-all ";
                     if (!showExplanation) {
-                      cls += "border-gray-200 hover:border-teal-300 hover:bg-teal-50 text-gray-700";
+                      cls += "border-gray-200 dark:border-gray-700 hover:border-teal-300 hover:bg-teal-50 text-gray-700 dark:text-gray-300";
                     } else if (isCorrect) {
                       cls += "border-teal-500 bg-teal-50 text-teal-800 font-medium";
                     } else if (isSelected) {
                       cls += "border-red-400 bg-red-50 text-red-800";
                     } else {
-                      cls += "border-gray-200 text-gray-400";
+                      cls += "border-gray-200 dark:border-gray-700 text-gray-400";
                     }
                     return (
                       <button key={key} className={cls} onClick={() => handleSelectAnswer(key)}>
@@ -445,11 +585,10 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   })}
                 </div>
 
-                {/* Explanation */}
                 {showExplanation && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                  <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
                     <p className="text-xs font-semibold text-blue-600 mb-1">Explanation</p>
-                    <p className="text-sm text-blue-900">{currentQuestion.explanation}</p>
+                    <p className="text-sm text-blue-900 dark:text-blue-200">{currentQuestion.explanation}</p>
                   </div>
                 )}
 
@@ -474,54 +613,49 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
           </div>
         )}
 
-        {/* Step 4: Results + Availability */}
-        {step === 4 && (
+        {/* ── Step 4: Results + Availability (exam track only) ── */}
+        {step === 4 && !myWhyStep && (
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
                 <BarChart3 className="w-5 h-5 text-orange-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Your Diagnostic Results</h2>
-                <p className="text-sm text-gray-500">We'll prioritize your weakest sections.</p>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">Your Diagnostic Results</h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">We'll prioritize your weakest sections.</p>
               </div>
             </div>
 
-            {/* Section scores */}
             <div className="grid grid-cols-2 gap-3 mb-8">
               {SECTIONS.map(s => {
                 const score = getSectionScore(s.id);
                 const { label, color } = getSectionScoreLabel(score);
                 return (
-                  <div key={s.id} className="bg-gray-50 rounded-xl p-4">
+                  <div key={s.id} className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
                     <div className="flex justify-between items-start mb-2">
-                      <span className="text-sm font-medium text-gray-700">{s.label}</span>
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{s.label}</span>
                       <span className={`text-xs font-bold ${color}`}>{label}</span>
                     </div>
                     <div className="flex items-end gap-2">
-                      <span className="text-2xl font-bold text-gray-900">{score}%</span>
+                      <span className="text-2xl font-bold text-gray-900 dark:text-white">{score}%</span>
                     </div>
-                    <div className="mt-2 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${s.color}`}
-                        style={{ width: `${score}%` }}
-                      />
+                    <div className="mt-2 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                      <div className={`h-full rounded-full ${s.color}`} style={{ width: `${score}%` }} />
                     </div>
                   </div>
                 );
               })}
             </div>
 
-            {/* Study availability */}
-            <div className="border-t pt-6">
+            <div className="border-t dark:border-gray-700 pt-6">
               <div className="flex items-center gap-2 mb-4">
                 <Clock className="w-4 h-4 text-gray-500" />
-                <h3 className="font-semibold text-gray-900">Study Availability</h3>
+                <h3 className="font-semibold text-gray-900 dark:text-white">Study Availability</h3>
               </div>
 
               <div className="mb-4">
                 <div className="flex justify-between items-center mb-2">
-                  <label className="text-sm text-gray-600">Hours per study day</label>
+                  <label className="text-sm text-gray-600 dark:text-gray-400">Hours per study day</label>
                   <span className="font-bold text-teal-600">{hoursPerDay}h</span>
                 </div>
                 <Slider
@@ -538,7 +672,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               </div>
 
               <div>
-                <label className="text-sm text-gray-600 block mb-2">Study days</label>
+                <label className="text-sm text-gray-600 dark:text-gray-400 block mb-2">Study days</label>
                 <div className="flex gap-2 flex-wrap">
                   {DAYS_OF_WEEK.map(day => (
                     <button
@@ -547,7 +681,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                       className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                         studyDays.includes(day)
                           ? "bg-teal-600 text-white"
-                          : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                          : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
                       }`}
                     >
                       {day}
@@ -572,24 +706,23 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
           </div>
         )}
 
-        {/* Step 5: My Why */}
-        {step === 5 && (
+        {/* ── My Why (both tracks) ── */}
+        {myWhyStep && step !== 6 && (
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center">
                 <span className="text-xl">💪</span>
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">What's Your Why?</h2>
-                <p className="text-sm text-gray-500">Your motivation will keep you going on tough days.</p>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">What's Your Why?</h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Your motivation will keep you going on tough days.</p>
               </div>
             </div>
 
-            <p className="text-sm text-gray-600 mb-4">
-              Write a sentence or two about <strong>why you're pursuing medicine</strong>. We'll surface this on your dashboard to keep you anchored when studying feels hard.
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+              Write a sentence or two about <strong>why you're pursuing medicine</strong>. We'll surface this on your dashboard to keep you anchored.
             </p>
 
-            {/* Inspiration prompts */}
             <div className="flex flex-wrap gap-2 mb-4">
               {[
                 "I want to help underserved communities",
@@ -613,31 +746,33 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               placeholder="e.g. I want to become a doctor to give back to my community and honour my grandmother's memory…"
               rows={4}
               maxLength={500}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-800 resize-none focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent"
+              className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 p-4 text-sm text-gray-800 dark:text-gray-200 resize-none focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent"
             />
             <div className="text-right text-xs text-gray-400 mt-1">{myWhy.length}/500</div>
 
-            <div className="mt-6 flex justify-between">
-              <Button variant="ghost" onClick={() => setStep(4)}>
-                <ChevronLeft className="w-4 h-4 mr-1" /> Back
+            <div className="mt-6 flex justify-end gap-2">
+              <Button variant="ghost" className="text-gray-400" onClick={async () => {
+                if (isClassTrack) {
+                  try { await completeOnboarding.mutateAsync({ studyGoal: studyGoal ?? undefined }); } catch {}
+                  onComplete();
+                } else {
+                  setStep(6);
+                }
+              }}>
+                Skip
               </Button>
-              <div className="flex gap-2">
-                <Button variant="ghost" className="text-gray-400" onClick={() => setStep(6)}>
-                  Skip
-                </Button>
-                <Button
-                  onClick={handleMyWhyNext}
-                  disabled={setMyWhyMutation.isPending}
-                  className="bg-teal-600 hover:bg-teal-700 text-white px-8"
-                >
-                  {setMyWhyMutation.isPending ? "Saving..." : "Save & Continue →"}
-                </Button>
-              </div>
+              <Button
+                onClick={handleMyWhyNext}
+                disabled={setMyWhyMutation.isPending || completeOnboarding.isPending}
+                className="bg-teal-600 hover:bg-teal-700 text-white px-8"
+              >
+                {(setMyWhyMutation.isPending || completeOnboarding.isPending) ? "Saving..." : "Save & Continue →"}
+              </Button>
             </div>
           </div>
         )}
 
-        {/* Step 6: Plan Preview */}
+        {/* ── Step 6: Plan Preview (exam track only) ── */}
         {step === 6 && (
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-6">
@@ -645,30 +780,28 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 <Sparkles className="w-5 h-5 text-teal-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Your Study Plan is Ready!</h2>
-                <p className="text-sm text-gray-500">Personalized to your strengths and schedule.</p>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">Your Study Plan is Ready!</h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Personalized to your strengths and schedule.</p>
               </div>
             </div>
 
-            {/* Plan stats */}
             <div className="grid grid-cols-3 gap-4 mb-6">
-              <div className="bg-teal-50 rounded-xl p-4 text-center">
-                <div className="text-2xl font-bold text-teal-700">{weeksUntilExam}</div>
-                <div className="text-xs text-teal-600 mt-1">Weeks to Exam</div>
+              <div className="bg-teal-50 dark:bg-teal-900/30 rounded-xl p-4 text-center">
+                <div className="text-2xl font-bold text-teal-700 dark:text-teal-400">{weeksUntilExam}</div>
+                <div className="text-xs text-teal-600 dark:text-teal-500 mt-1">Weeks to Exam</div>
               </div>
-              <div className="bg-blue-50 rounded-xl p-4 text-center">
-                <div className="text-2xl font-bold text-blue-700">{totalTasks}</div>
-                <div className="text-xs text-blue-600 mt-1">Study Sessions</div>
+              <div className="bg-blue-50 dark:bg-blue-900/30 rounded-xl p-4 text-center">
+                <div className="text-2xl font-bold text-blue-700 dark:text-blue-400">{totalTasks}</div>
+                <div className="text-xs text-blue-600 dark:text-blue-500 mt-1">Study Sessions</div>
               </div>
-              <div className="bg-purple-50 rounded-xl p-4 text-center">
-                <div className="text-2xl font-bold text-purple-700">{targetScore}</div>
-                <div className="text-xs text-purple-600 mt-1">Target Score</div>
+              <div className="bg-purple-50 dark:bg-purple-900/30 rounded-xl p-4 text-center">
+                <div className="text-2xl font-bold text-purple-700 dark:text-purple-400">{targetScore}</div>
+                <div className="text-xs text-purple-600 dark:text-purple-500 mt-1">Target Score</div>
               </div>
             </div>
 
-            {/* Priority sections */}
-            <div className="bg-gray-50 rounded-xl p-4 mb-6">
-              <h3 className="text-sm font-semibold text-gray-700 mb-3">Priority Focus Areas</h3>
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 mb-6">
+              <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Priority Focus Areas</h3>
               <div className="space-y-2">
                 {SECTIONS
                   .map(s => ({ ...s, score: getSectionScore(s.id) }))
@@ -677,14 +810,13 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   .map(s => (
                     <div key={s.id} className="flex items-center gap-3">
                       <div className={`w-2 h-2 rounded-full ${s.color}`} />
-                      <span className="text-sm text-gray-700 flex-1">{s.label}</span>
-                      <Badge variant="secondary" className="text-xs">{s.score}% diagnostic</Badge>
+                      <span className="text-sm text-gray-700 dark:text-gray-300 flex-1">{s.label}</span>
+                      <Badge variant="secondary" className="text-xs">{getSectionScore(s.id)}% diagnostic</Badge>
                     </div>
                   ))}
               </div>
             </div>
 
-            {/* What's included */}
             <div className="space-y-2 mb-8">
               {[
                 "48 MCAT topics organized by priority",
@@ -692,7 +824,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 "Daily study sessions tailored to your schedule",
                 "Automatic rescheduling if you fall behind",
               ].map((item, i) => (
-                <div key={i} className="flex items-center gap-2 text-sm text-gray-700">
+                <div key={i} className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
                   <CheckCircle2 className="w-4 h-4 text-teal-500 shrink-0" />
                   {item}
                 </div>
