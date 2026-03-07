@@ -90,8 +90,10 @@ export default function SpinWheelPage() {
     setSelected(null);
   };
 
-  const canSpin = status?.canSpin ?? false;
+    const canSpin = status?.canSpin ?? false;
   const todayAttempt = status?.todayAttempt;
+
+  usePageTitle("Spin the Wheel");
 
   if (!status) {
     return (
@@ -104,8 +106,6 @@ export default function SpinWheelPage() {
       </AppLayout>
     );
   }
-
-  usePageTitle("Spin the Wheel");
   return (
     <AppLayout>
       <div className="max-w-lg mx-auto px-4 py-8">
