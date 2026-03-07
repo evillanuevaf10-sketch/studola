@@ -58,6 +58,8 @@ import OnboardingWizard from "./components/OnboardingWizard";
 import { useAuth } from "./_core/hooks/useAuth";
 import { trpc } from "./lib/trpc";
 import { useLocation } from "wouter";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 function ReferralHandler() {
   const { user, loading } = useAuth();
@@ -93,7 +95,7 @@ function OnboardingGate({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
 
   // Don't show onboarding on auth/public pages
-  const isPublicPage = location === "/login" || location === "/" || location.startsWith("/u/") || location.startsWith("/deck/");
+  const isPublicPage = location === "/login" || location === "/" || location === "/forgot-password" || location.startsWith("/reset-password") || location.startsWith("/u/") || location.startsWith("/deck/");
 
   React.useEffect(() => {
     if (!loading && user && !(user as any).onboardingCompleted && !isPublicPage) {
@@ -167,6 +169,8 @@ function Router() {
       <Route path="/exam/:examSlug/subject/:subjectSlug/interleaved" component={InterleavedStudyPage} />
       <Route path="/exam/:examSlug/heatmap" component={MasteryHeatmapPage} />
       <Route path="/cohort" component={CohortPage} />
+      <Route path="/forgot-password" component={ForgotPasswordPage} />
+      <Route path="/reset-password" component={ResetPasswordPage} />
       <Route path="/login" component={LoginPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />

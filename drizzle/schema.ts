@@ -10,6 +10,7 @@ import {
   json,
   date,
   index,
+  bigint,
 } from "drizzle-orm/mysql-core";
 
 // ─── Users ────────────────────────────────────────────────────────────────────
@@ -953,3 +954,14 @@ export const changelogReads = mysqlTable("changelog_reads", {
   lastReadAt: timestamp("lastReadAt").defaultNow().notNull(),
 });
 export type ChangelogRead = typeof changelogReads.$inferSelect;
+
+// ─── Password Reset Tokens ────────────────────────────────────────────────────
+export const passwordResetTokens = mysqlTable("password_reset_tokens", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  token: varchar("token", { length: 128 }).notNull().unique(),
+  expiresAt: bigint("expiresAt", { mode: "number" }).notNull(),
+  usedAt: bigint("usedAt", { mode: "number" }),
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(),
+});
+export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;

@@ -84,6 +84,77 @@ async function startServer() {
     }
   });
 
+  // Forgot password — generate reset token and notify owner with link
+  app.post("/api/auth/forgot-password", async (req, res) => {
+    try {
+      const { email, origin } = req.body as { email: string; origin?: string };
+      if (!email) { res.status(400).json({ error: "Email required" }); return; }
+      const user = await db.getUserByEmail(email.toLowerCase().trim());
+      // Always return success to prevent email enumeration
+      if (!user) { res.json({ ok: true }); return; }
+      const crypto = await import("crypto");
+      const token = crypto.randomBytes(48).toString("hex");
+      const expiresAt = Date.now() + 60 * 60 * 1000; // 1 hour
+      const now = Date.now();
+      const { sql } = await import("drizzle-orm");
+      const { getDb } = await import("../db");
+      const dbConn = await getDb();
+      if (dbConn) {
+        await dbConn.execute(
+          sql`INSERT INTO password_reset_tokens (userId, token, expiresAt, createdAt) VALUES (${user.id}, ${token}, ${expiresAt}, ${now})`
+        );
+      }
+      const baseUrl = (origin || "https://medpassapp-trvcrgyj.manus.space").replace(/\/$/, "");
+      const resetUrl = `${baseUrl}/reset-password?token=${token}`;
+      // Notify owner so they can forward the link to the user during beta
+      try {
+        const { notifyOwner } = await import("./notification");
+        await notifyOwner({
+          title: `🔑 Password Reset — ${user.name ?? user.email}`,
+          content: `${user.name ?? ""} (${user.email}) requested a password reset.\n\nReset link (expires in 1 hour):\n${resetUrl}`,
+        });
+      } catch (_) { /* notification failure is non-fatal */ }
+      res.json({ ok: true });
+    } catch (err) {
+      console.error("[auth/forgot-password] error", err);
+      res.status(500).json({ error: "Failed to process request" });
+    }
+  });
+
+  // Reset password — validate token and update hash
+  app.post("/api/auth/reset-password", async (req, res) => {
+    try {
+      const { token, password } = req.body as { token: string; password: string };
+      if (!token || !password) { res.status(400).json({ error: "Token and password required" }); return; }
+      if (password.length < 8) { res.status(400).json({ error: "Password must be at least 8 characters" }); return; }
+      const { eq, and, isNull, gt } = await import("drizzle-orm");
+      const { getDb } = await import("../db");
+      const { users: usersTable, passwordResetTokens } = await import("../../drizzle/schema");
+      const dbConn = await getDb();
+      if (!dbConn) { res.status(500).json({ error: "DB unavailable" }); return; }
+      const now = Date.now();
+      const tokenRows = await dbConn
+        .select({ id: passwordResetTokens.id, userId: passwordResetTokens.userId })
+        .from(passwordResetTokens)
+        .where(and(
+          eq(passwordResetTokens.token, token),
+          isNull(passwordResetTokens.usedAt),
+          gt(passwordResetTokens.expiresAt, now)
+        ))
+        .limit(1);
+      const row = tokenRows[0];
+      if (!row) { res.status(400).json({ error: "Reset link is invalid or has expired" }); return; }
+      const bcrypt = await import("bcryptjs");
+      const passwordHash = await bcrypt.hash(password, 12);
+      await dbConn.update(usersTable).set({ passwordHash }).where(eq(usersTable.id, row.userId));
+      await dbConn.update(passwordResetTokens).set({ usedAt: now }).where(eq(passwordResetTokens.id, row.id));
+      res.json({ ok: true });
+    } catch (err) {
+      console.error("[auth/reset-password] error", err);
+      res.status(500).json({ error: "Failed to reset password" });
+    }
+  });
+
   // Dev-login bypass (test accounts only — no OAuth required)
   const ALLOWED_TEST_IDS: Record<string, string> = {
     "test-alex-chen-001": "test-alex-chen-001",

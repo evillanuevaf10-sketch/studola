@@ -1053,3 +1053,12 @@
 - [x] Add startup migration to fix missing topic descriptions for topics 30040-30045 (Sensation & Perception, CARS timed practice, Organ Systems II, etc.)
 - [x] Add updateTopicDescription function to db.ts
 - [x] Add admin.bulkUpdateTopicDescs procedure to routers.ts
+
+## Forgot Password Flow
+- [x] password_reset_tokens table in schema + DB migration
+- [x] Backend: POST /api/auth/forgot-password (generate token, notify owner with link)
+- [x] Backend: POST /api/auth/reset-password (validate token via Drizzle ORM, update hash)
+- [x] ForgotPasswordPage UI (/forgot-password)
+- [x] ResetPasswordPage UI (/reset-password?token=...)
+- [x] "Forgot password?" link on LoginPage
+- [x] Routes wired in App.tsx

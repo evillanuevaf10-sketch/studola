@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE IF NOT EXISTS `password_reset_tokens` (\n  `id` int NOT NULL AUTO_INCREMENT,\n  `userId` int NOT NULL,\n  `token` varchar(128) NOT NULL,\n  `expiresAt` bigint NOT NULL,\n  `usedAt` bigint NULL,\n  `createdAt` bigint NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `token_unique` (`token`),\n  KEY `userId_idx` (`userId`)\n);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute CREATE TABLE IF NOT EXISTS `password_reset_tokens` (\n  `id` int NOT NULL AUTO_INCREMENT,\n  `userId` int NOT NULL,\n  `token` varchar(128) NOT NULL,\n  `expiresAt` bigint NOT NULL,\n  `usedAt` bigint NULL,\n  `createdAt` bigint NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `token_unique` (`token`),\n  KEY `userId_idx` (`userId`)\n);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 173
+}
