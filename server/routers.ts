@@ -797,6 +797,86 @@ export const appRouter = router({
     }),
   }),
 
+  // ─── Anki Import ─────────────────────────────────────────────────────────────
+  anki: router({
+    preview: protectedProcedure
+      .input(z.object({
+        fileBase64: z.string(),
+        fileName: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { parseAnkiApkg } = await import("./anki.js");
+        const buffer = Buffer.from(input.fileBase64, "base64");
+        if (buffer.length > 52_428_800) {
+          throw new TRPCError({ code: "PAYLOAD_TOO_LARGE", message: "File must be under 50 MB." });
+        }
+        const parsed = await parseAnkiApkg(buffer);
+        return {
+          decks: parsed.decks.map((d) => ({ name: d.name, cardCount: d.cards.length })),
+          totalCards: parsed.totalCards,
+          warnings: parsed.warnings,
+        };
+      }),
+
+    importDeck: protectedProcedure
+      .input(z.object({
+        fileBase64: z.string(),
+        deckName: z.string().min(1).max(100),
+        examDate: z.string().optional(),
+        examName: z.string().optional(),
+        selectedDeckNames: z.array(z.string()).optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const { parseAnkiApkg } = await import("./anki.js");
+        const buffer = Buffer.from(input.fileBase64, "base64");
+        if (buffer.length > 52_428_800) {
+          throw new TRPCError({ code: "PAYLOAD_TOO_LARGE", message: "File must be under 50 MB." });
+        }
+        const parsed = await parseAnkiApkg(buffer);
+        if (parsed.totalCards === 0) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "No cards found in this .apkg file." });
+        }
+        let decksToImport = parsed.decks;
+        if (input.selectedDeckNames && input.selectedDeckNames.length > 0) {
+          decksToImport = parsed.decks.filter((d) => input.selectedDeckNames!.includes(d.name));
+        }
+        const allCards = decksToImport.flatMap((d) => d.cards);
+        if (allCards.length === 0) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "No cards found in the selected decks." });
+        }
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const deckId = await createCustomDeck(
+          me.id,
+          input.deckName,
+          `Imported from Anki (• ${allCards.length} cards)`,
+        );
+        if (!deckId) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to create deck." });
+        // Set exam metadata if provided
+        if (input.examDate || input.examName) {
+          const { getDb } = await import("./db");
+          const { customDecks: customDecksTable } = await import("../drizzle/schema");
+          const { eq } = await import("drizzle-orm");
+          const db = await getDb();
+          if (db) {
+            await db.update(customDecksTable)
+              .set({ examName: input.examName ?? null, examDate: input.examDate ?? null })
+              .where(eq(customDecksTable.id, deckId));
+          }
+        }
+        let imported = 0;
+        for (const card of allCards) {
+          if (!card.front && !card.back) continue;
+          const front = card.front || "(empty)";
+          const back = card.back || "(empty)";
+          await addCustomDeckCard(deckId, front, back);
+          imported++;
+        }
+        await updateUserXP(me.id, Math.min(imported, 50));
+        return { deckId, deckName: input.deckName, imported, warnings: parsed.warnings };
+      }),
+  }),
+
   // ─── Daily Challenge ─────────────────────────────────────────────────────────
   dailyChallenge: router({
     today: protectedProcedure.query(async ({ ctx }) => {

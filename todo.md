@@ -1507,3 +1507,14 @@
 - [x] Readiness threshold alert: green banner ≥80% ("You're ready!"), amber nudge ≤40% in DeckStats
 - [x] AI-generated study plan from deck: "Generate Plan" button in Stats tab → LLM creates day-by-day schedule to exam date, prioritizing weak spots
 - [x] Timed quiz mode: configurable countdown (10/15/20/30s) in IntroScreen toggle; countdown bar in QuizCard header (amber→red urgency); auto-submit on timeout; +2 XP bonus per card answered under pressure; pressure XP shown in CompleteScreen
+
+## Anki Deck Import (Mar 08, 2026)
+- [x] Server: install better-sqlite3 + adm-zip for .apkg parsing
+- [x] Server: parseAnkiApkg helper — unzip .apkg, open collection.anki2 SQLite, extract notes (front/back from fields), strip HTML tags
+- [x] Server: anki.importDeck tRPC procedure — base64 file upload, parse .apkg, create custom deck + cards, return deckId + imported count
+- [x] Server: anki.preview tRPC procedure — returns deck list + card counts before committing import
+- [x] Frontend: AnkiImportModal — drag-and-drop .apkg upload, file size limit (50MB), multi-step flow (pick → preview decks → configure name/exam → import → done)
+- [x] Frontend: "Import Anki" button on deck list page header (teal outline style)
+- [x] Handle Anki field separators (\x1f), strip HTML/cloze syntax from card text
+- [x] Write vitest tests for the Anki parser logic (9 tests for stripAnkiHtml, all passing)
+- [x] Fixed dailyChallenge router (was accidentally renamed to dailyGoal during previous Anki router insertion)
