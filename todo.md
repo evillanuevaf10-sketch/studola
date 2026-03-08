@@ -1328,3 +1328,12 @@
 - [x] 6.4 — Post-onboarding first win: add getFirstWinCards procedure, create FirstWinFlow component (5-card mini-session + celebration with confetti)
 - [x] Update test: "each section has exactly 3 questions" (was 5)
 - [x] All 207 tests passing, 0 TypeScript errors
+
+## AI Study Hub Chat UI Redesign (Mar 8 2026)
+- [x] Redesign AI Study Hub as chat-first UI: inline input bar with Upload Files / Video Link / Paste Text chips
+- [x] Source pills shown above input bar (files, video transcript, pasted text with remove buttons)
+- [x] Attach panels expand inline (no separate card sections) — file drop zone, video URL input, text textarea
+- [x] Generate Study Set button embedded in the bottom bar of the input card
+- [x] All output tabs (Notes, Flashcards, Quiz, Learn, AI Assistant) preserved exactly as-is
+- [x] "New Material" button in tab bar to go back to input view
+- [x] 207 tests passing, 0 TypeScript errors

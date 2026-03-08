@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import { trpc } from "@/lib/trpc";
 import { Streamdown } from "streamdown";
 import AppLayout from "@/components/AppLayout";
@@ -47,7 +47,6 @@ import {
   Youtube,
   ArrowLeft,
   Sparkles,
-  ChevronRight,
   Clipboard,
   Brain,
   ClipboardList,
@@ -55,7 +54,9 @@ import {
   Trophy,
   Target,
   Zap,
+  Paperclip,
   ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -89,13 +90,14 @@ interface UploadedFile {
 // Learn mode card states
 type CardState = "unseen" | "learning" | "mastered";
 interface LearnCard {
-  index: number; // index into flashcards array
+  index: number;
   state: CardState;
   mode: "multiple_choice" | "written";
   wrongCount: number;
 }
 
 type OutputTab = "notes" | "flashcards" | "quiz" | "learn" | "chat";
+type AttachPanel = "none" | "file" | "video" | "text";
 
 // ─── File type helpers ────────────────────────────────────────────────────────
 function getFileIcon(mimeType: string) {
@@ -149,7 +151,7 @@ const GENERATING_MSGS = [
 
 function GeneratingOverlay({ msgIndex }: { msgIndex: number }) {
   return (
-    <div className="flex flex-col items-center justify-center py-24 gap-6">
+    <div className="flex flex-col items-center justify-center py-20 gap-6">
       <div className="relative">
         <div className="w-20 h-20 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
           <Sparkles className="w-10 h-10 text-blue-500 animate-pulse" />
@@ -177,15 +179,10 @@ function GeneratingOverlay({ msgIndex }: { msgIndex: number }) {
 }
 
 // ─── Learn Mode ───────────────────────────────────────────────────────────────
-// Proper Leitner-box SRS:
-//   Box 1 (unseen):   multiple choice. Correct → Box 2. Wrong → stays Box 1, re-queued immediately.
-//   Box 2 (learning): written recall.  Correct → mastered. Wrong → back to Box 1, re-queued immediately.
-//   Session ends ONLY when every card reaches mastered.
 function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
   const [cards, setCards] = useState<LearnCard[]>(() =>
     flashcards.map((_, i) => ({ index: i, state: "unseen" as CardState, mode: "multiple_choice", wrongCount: 0 }))
   );
-  // queue holds card indices in order; wrong answers are inserted at position 2 (not front, not back)
   const [queue, setQueue] = useState<number[]>(() => [...flashcards.map((_, i) => i)]);
   const [queuePos, setQueuePos] = useState(0);
   const [answer, setAnswer] = useState<string | null>(null);
@@ -201,7 +198,6 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
   const currentCard = currentCardIdx !== undefined ? cards[currentCardIdx] : null;
   const currentFlashcard = currentCard != null ? flashcards[currentCard.index] : null;
 
-  // Generate stable MC options for current card
   const mcOptions = useCallback(
     (correctAnswer: string, cardIndex: number): string[] => {
       const others = flashcards
@@ -223,7 +219,7 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
     setAnswer(null);
     setWrittenInput("");
     setShowResult(false);
-  }, [queuePos, queue.length]);
+  }, [queuePos, queue.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function normalize(s: string) {
     return s.toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
@@ -250,37 +246,27 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
       const updated = prev.map((c, i) => {
         if (i !== currentCardIdx) return c;
         if (isCorrect) {
-          // Correct on MC → escalate to written (Box 2)
-          // Correct on written → mastered
           if (c.mode === "written") return { ...c, state: "mastered" as CardState };
           return { ...c, state: "learning" as CardState, mode: "written" as const };
         } else {
-          // Wrong on either mode → back to Box 1 (multiple choice)
           return { ...c, state: "learning" as CardState, mode: "multiple_choice" as const, wrongCount: c.wrongCount + 1 };
         }
       });
 
-      // Check if all mastered
       if (updated.every((c) => c.state === "mastered")) {
         setSessionComplete(true);
         return updated;
       }
 
-      // Rebuild queue: remove current position, insert wrong card near front (position 1)
       setQueue((prevQueue) => {
         const withoutCurrent = prevQueue.filter((_, idx) => idx !== queuePos);
         if (!isCorrect) {
-          // Re-insert wrong card at position 1 (after the very next card so it's seen soon)
           const insertAt = Math.min(1, withoutCurrent.length);
           const newQ = [...withoutCurrent.slice(0, insertAt), currentCardIdx, ...withoutCurrent.slice(insertAt)];
-          // Don't advance queuePos — the next card slides into position 0
           return newQ;
         }
-        // Correct: just remove from queue, don't re-add
         return withoutCurrent;
       });
-      // After removing current from queue, position 0 is now the next card
-      // (we don't need to advance since we removed the current element)
       setQueuePos(0);
 
       return updated;
@@ -338,7 +324,6 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
 
   return (
     <div className="space-y-5">
-      {/* Learn mode explainer — dismissible */}
       {showExplainer && (
         <div className="rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 p-4 flex gap-3">
           <Brain className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
@@ -361,7 +346,6 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
         </div>
       )}
 
-      {/* Progress header */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground font-medium">
@@ -390,7 +374,6 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
         </div>
       </div>
 
-      {/* Mode badge */}
       <div className="flex items-center gap-2">
         <Badge
           variant="outline"
@@ -409,15 +392,13 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
         )}
       </div>
 
-      {/* Question card */}
       <Card className="border-2 border-blue-100 dark:border-blue-900/40">
         <CardContent className="pt-5 pb-5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">Question</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">Question</p>
           <p className="text-base font-medium text-foreground leading-relaxed">{currentFlashcard.front}</p>
         </CardContent>
       </Card>
 
-      {/* Answer area */}
       {currentCard.mode === "multiple_choice" ? (
         <div className="grid grid-cols-1 gap-2">
           {mcOpts.map((opt, i) => {
@@ -489,7 +470,6 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
         </div>
       )}
 
-      {/* Action buttons */}
       <div className="flex gap-3 justify-end">
         {!showResult ? (
           <Button
@@ -539,6 +519,9 @@ export default function AIStudyHubPage() {
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // ── Chat-UI state ────────────────────────────────────────────────────────────
+  const [attachPanel, setAttachPanel] = useState<AttachPanel>("none");
+
   // ── Generated content state ──────────────────────────────────────────────────
   const [notes, setNotes] = useState("");
   const [flashcards, setFlashcards] = useState<Flashcard[]>([]);
@@ -550,16 +533,12 @@ export default function AIStudyHubPage() {
   const [showExplanations, setShowExplanations] = useState<Set<number>>(new Set());
   const [activeTab, setActiveTab] = useState<OutputTab>("notes");
   const [hasGenerated, setHasGenerated] = useState(false);
-  // Progressive unlock: track which sections are still loading
   const [notesLoading, setNotesLoading] = useState(false);
   const [flashcardsLoading, setFlashcardsLoading] = useState(false);
   const [quizLoading, setQuizLoading] = useState(false);
-  // Countdown timers for staggered start (so users know it's intentional)
   const [flashcardsCountdown, setFlashcardsCountdown] = useState<number | null>(null);
   const [quizCountdown, setQuizCountdown] = useState<number | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
-
-  // ── Loading message cycling ─────────────────────────────────────────────────
   const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
 
   // ── Save-to-deck dialog ──────────────────────────────────────────────────────
@@ -576,13 +555,11 @@ export default function AIStudyHubPage() {
   const extractFileMut = trpc.ai.extractFile.useMutation();
   const extractVideoMut = trpc.ai.extractVideoLink.useMutation();
 
-  // Progressive generation mutations — fire all three in parallel, unlock tabs as each arrives
   const generateNotesMut = trpc.ai.generateNotesPart.useMutation({
     onSuccess: (data) => {
       setNotes(data.notes);
       setNotesLoading(false);
       setHasGenerated(true);
-      setActiveTab((prev) => prev); // keep current tab if user already switched
     },
     onError: (e) => { setNotesLoading(false); toast.error(`Notes failed: ${e.message}`); },
   });
@@ -608,7 +585,7 @@ export default function AIStudyHubPage() {
     onError: (e) => { setQuizLoading(false); toast.error(`Quiz failed: ${e.message}`); },
   });
 
-  // Keep generateAllMut as a fallback reference (unused but keeps type safety)
+  // Keep as fallback reference
   const generateAllMut = trpc.ai.generateAll.useMutation({ onError: () => {} });
 
   const chatMut = trpc.ai.chat.useMutation({
@@ -638,13 +615,8 @@ export default function AIStudyHubPage() {
   // ── Loading message cycling ─────────────────────────────────────────────────
   const anyLoading = notesLoading || flashcardsLoading || quizLoading;
   useEffect(() => {
-    if (!anyLoading) {
-      setLoadingMsgIndex(0);
-      return;
-    }
-    const interval = setInterval(() => {
-      setLoadingMsgIndex((i) => i + 1);
-    }, 4000);
+    if (!anyLoading) { setLoadingMsgIndex(0); return; }
+    const interval = setInterval(() => { setLoadingMsgIndex((i) => i + 1); }, 4000);
     return () => clearInterval(interval);
   }, [anyLoading]);
 
@@ -652,7 +624,7 @@ export default function AIStudyHubPage() {
   const { data: customDecks } = trpc.customDecks.list.useQuery();
   const { data: allTopics } = trpc.topics.listAll.useQuery();
 
-  // ── Combined text from all sources ──────────────────────────────────────────
+  // ── Combined text ────────────────────────────────────────────────────────────
   const extractedFileTexts = uploadedFiles
     .filter((f) => f.status === "done" && f.extractedText)
     .map((f) => `[From: ${f.name}]\n${f.extractedText}`)
@@ -664,8 +636,8 @@ export default function AIStudyHubPage() {
   const isContentLarge = combinedText.trim().length > 80000;
   const isLoading = anyLoading;
   const extractingCount = uploadedFiles.filter((f) => f.status === "extracting").length;
-
   const hasContent = combinedText.trim().length > 20;
+
   const sourceCount =
     (rawText.trim().length > 0 ? 1 : 0) +
     (hiddenTranscript.trim().length > 0 ? 1 : 0) +
@@ -675,63 +647,39 @@ export default function AIStudyHubPage() {
   const processFile = useCallback(
     async (file: File) => {
       const MAX_SIZE = 16 * 1024 * 1024;
-      if (file.size > MAX_SIZE) {
-        toast.error(`${file.name} exceeds the 16 MB limit.`);
-        return;
-      }
-      // Deduplication: skip if a file with the same name AND size is already added
-      setUploadedFiles((prev) => {
-        const isDuplicate = prev.some((f) => f.name === file.name && f.size === file.size);
-        if (isDuplicate) {
-          toast.info(`${file.name} is already added.`);
-        }
-        return prev; // don't mutate yet, just check
-      });
-      // Re-check synchronously via a ref approach — use a flag
-      // We'll check after the state update using a local variable captured in closure
+      if (file.size > MAX_SIZE) { toast.error(`${file.name} exceeds the 16 MB limit.`); return; }
       const isDuplicate = uploadedFiles.some((f) => f.name === file.name && f.size === file.size);
-      if (isDuplicate) return;
+      if (isDuplicate) { toast.info(`${file.name} is already added.`); return; }
       const reader = new FileReader();
       reader.onload = async (e) => {
         const dataUrl = e.target?.result as string;
         const base64 = dataUrl.split(",")[1];
         const newFile: UploadedFile = {
-          name: file.name,
-          mimeType: file.type || "application/octet-stream",
-          base64,
-          size: file.size,
-          status: "extracting",
+          name: file.name, mimeType: file.type || "application/octet-stream",
+          base64, size: file.size, status: "extracting",
         };
         setUploadedFiles((prev) => [...prev, newFile]);
         try {
           const result = await extractFileMut.mutateAsync({
-            fileBase64: base64,
-            mimeType: file.type || "application/octet-stream",
-            filename: file.name,
+            fileBase64: base64, mimeType: file.type || "application/octet-stream", filename: file.name,
           });
           setUploadedFiles((prev) =>
-            prev.map((f) =>
-              f.name === file.name && f.status === "extracting"
-                ? { ...f, status: "done", extractedText: result.text }
-                : f
-            )
+            prev.map((f) => f.name === file.name && f.status === "extracting"
+              ? { ...f, status: "done", extractedText: result.text } : f)
           );
           toast.success(`Extracted text from ${file.name}`);
         } catch (err) {
           const msg = err instanceof Error ? err.message : "Extraction failed";
           setUploadedFiles((prev) =>
-            prev.map((f) =>
-              f.name === file.name && f.status === "extracting"
-                ? { ...f, status: "error", errorMsg: msg }
-                : f
-            )
+            prev.map((f) => f.name === file.name && f.status === "extracting"
+              ? { ...f, status: "error", errorMsg: msg } : f)
           );
           toast.error(`Failed to extract ${file.name}: ${msg}`);
         }
       };
       reader.readAsDataURL(file);
     },
-    [extractFileMut]
+    [extractFileMut, uploadedFiles]
   );
 
   const handleFileInputChange = useCallback(
@@ -776,6 +724,7 @@ export default function AIStudyHubPage() {
       }
       setVideoUrl("");
       setVideoUrlStatus("done");
+      setAttachPanel("none");
       toast.success("Video transcript ready — generate below!");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Extraction failed";
@@ -784,10 +733,9 @@ export default function AIStudyHubPage() {
     }
   }
 
-  // ── Generate all (staggered to avoid rate limits) ────────────────────────────
+  // ── Generate all ─────────────────────────────────────────────────────────────
   function handleGenerateAll() {
     if (!canGenerate) return toast.error("Please add at least 20 characters of content first.");
-    // Reset previous results
     setNotes("");
     setFlashcards([]);
     setQuizQuestions([]);
@@ -799,12 +747,10 @@ export default function AIStudyHubPage() {
     setFlashcardsLoading(true);
     setQuizLoading(true);
     setActiveTab("notes");
-    // Stagger calls to stay under the 8k output token/min rate limit.
-    // Notes fires immediately, flashcards after 10s, quiz after 20s.
-    // Each call resolves independently and unlocks its tab as it arrives.
+    setAttachPanel("none");
+
     generateNotesMut.mutate({ rawText: combinedText });
 
-    // Start countdown for flashcards (10s)
     setFlashcardsCountdown(10);
     const fcInterval = setInterval(() => {
       setFlashcardsCountdown((prev) => {
@@ -818,7 +764,6 @@ export default function AIStudyHubPage() {
       generateFlashcardsMut.mutate({ rawText: combinedText });
     }, 10000);
 
-    // Start countdown for quiz (20s)
     setQuizCountdown(20);
     const qzInterval = setInterval(() => {
       setQuizCountdown((prev) => {
@@ -858,7 +803,7 @@ export default function AIStudyHubPage() {
   function handleQuizAnswer(qi: number, option: string) {
     if (quizAnswers[qi]) return;
     setQuizAnswers((prev) => ({ ...prev, [qi]: option }));
-    setShowExplanations((prev) => new Set(Array.from(prev).concat(qi)));
+    setShowExplanations((prev) => { const n = new Set(prev); n.add(qi); return n; });
   }
 
   const quizCorrect = Object.entries(quizAnswers).filter(
@@ -914,7 +859,7 @@ export default function AIStudyHubPage() {
     saveQuizMut.mutate({ topicId, questions });
   }
 
-  // ── Tab definitions ─────────────────────────────────────────────────────────────────────
+  // ── Tab definitions ──────────────────────────────────────────────────────────
   const tabs: { id: OutputTab; label: string; icon: React.ReactNode; count?: number; isLoading?: boolean }[] = [
     { id: "notes", label: "Notes", icon: <StickyNote className="w-4 h-4" />, isLoading: notesLoading },
     { id: "flashcards", label: "Flashcards", icon: <BookOpen className="w-4 h-4" />, count: flashcards.length, isLoading: flashcardsLoading },
@@ -923,25 +868,295 @@ export default function AIStudyHubPage() {
     { id: "chat", label: "AI Assistant", icon: <MessageCircle className="w-4 h-4" /> },
   ];
 
+  // ── Attach panel toggle ──────────────────────────────────────────────────────
+  function toggleAttachPanel(panel: AttachPanel) {
+    setAttachPanel((prev) => prev === panel ? "none" : panel);
+  }
+
   return (
     <AppLayout>
-      <div className="container py-6 max-w-5xl">
+      <div className="container py-6 max-w-3xl">
+
         {/* ── Page Header ──────────────────────────────────────────────────── */}
-        <div className="mb-6">
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-teal-500 flex items-center justify-center shadow-sm shrink-0">
-              <Brain className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-foreground tracking-tight">AI Study Hub</h1>
-              <p className="text-sm text-muted-foreground mt-0.5">
-                Add your material, generate a complete study set, then master it with Learn mode.
-              </p>
-            </div>
+        <div className="mb-8 text-center">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-teal-500 flex items-center justify-center shadow-sm mx-auto mb-3">
+            <Brain className="w-6 h-6 text-white" />
           </div>
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">AI Study Hub</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Add your material, generate a complete study set, then master it with Learn mode.
+          </p>
         </div>
 
-        {/* ── Loading State (initial — shown before any tab is ready) ───────────────────────────────── */}
+        {/* ── Chat Input Box (always visible at top) ───────────────────────── */}
+        {!hasGenerated && !anyLoading && (
+          <div className="mb-6">
+            {/* Source pills */}
+            {(uploadedFiles.length > 0 || hiddenTranscript || rawText.trim()) && (
+              <div className="flex flex-wrap gap-2 mb-3">
+                {uploadedFiles.map((f) => (
+                  <div
+                    key={f.name}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
+                      f.status === "extracting"
+                        ? "border-blue-200 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400"
+                        : f.status === "done"
+                        ? "border-emerald-200 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300"
+                        : "border-rose-200 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400"
+                    }`}
+                  >
+                    {f.status === "extracting" ? (
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                    ) : (
+                      getFileIcon(f.mimeType)
+                    )}
+                    <span className="max-w-[120px] truncate">{f.name}</span>
+                    <button onClick={() => removeFile(f.name)} className="ml-0.5 hover:opacity-70">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+                {hiddenTranscript && (
+                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border border-rose-200 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300">
+                    <Youtube className="w-3 h-3" />
+                    <span>{videoTitle || "Video transcript"}</span>
+                    <button
+                      onClick={() => { setHiddenTranscript(""); setVideoTitle(""); setVideoUrlStatus("idle"); }}
+                      className="ml-0.5 hover:opacity-70"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                )}
+                {rawText.trim() && (
+                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border border-teal-200 bg-teal-50 dark:bg-teal-900/20 text-teal-700 dark:text-teal-300">
+                    <FileText className="w-3 h-3" />
+                    <span>{rawText.length.toLocaleString()} chars of text</span>
+                    <button onClick={() => setRawText("")} className="ml-0.5 hover:opacity-70">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Main input card */}
+            <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
+              {/* Attach panels */}
+              {attachPanel === "file" && (
+                <div className="border-b border-border p-4">
+                  <div
+                    className={`border-2 border-dashed rounded-xl transition-all ${
+                      isDragOver
+                        ? "border-blue-400 bg-blue-50 dark:bg-blue-900/20 p-8"
+                        : "border-border hover:border-blue-300 dark:hover:border-blue-700 hover:bg-muted/30 p-5"
+                    }`}
+                    onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+                    onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setIsDragOver(false); }}
+                    onDrop={handleDrop}
+                  >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      multiple
+                      accept={ACCEPTED_TYPES}
+                      className="hidden"
+                      onChange={handleFileInputChange}
+                    />
+                    {isDragOver ? (
+                      <div className="text-center">
+                        <Upload className="w-8 h-8 text-blue-500 mx-auto mb-2" />
+                        <p className="text-sm font-semibold text-blue-600 dark:text-blue-400">Drop to add files</p>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-4">
+                        <div className="flex gap-2 text-muted-foreground shrink-0">
+                          <FileText className="w-4 h-4" />
+                          <Music className="w-4 h-4" />
+                          <Image className="w-4 h-4" />
+                          <Video className="w-4 h-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm text-muted-foreground font-medium">Drag &amp; drop files here</p>
+                          <p className="text-xs text-muted-foreground/70 mt-0.5">PDF · DOCX · TXT · Images · Audio · Video · Max 16 MB</p>
+                        </div>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="shrink-0"
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          <Upload className="w-3.5 h-3.5 mr-1.5" />
+                          Browse
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {attachPanel === "video" && (
+                <div className="border-b border-border p-4">
+                  <div className="flex gap-2">
+                    <div className="flex-1 relative">
+                      <Link className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        placeholder="https://youtube.com/watch?v=..."
+                        className="pl-9"
+                        value={videoUrl}
+                        onChange={(e) => { setVideoUrl(e.target.value); setVideoUrlStatus("idle"); setVideoUrlError(""); }}
+                        onKeyDown={(e) => { if (e.key === "Enter") handleExtractVideoUrl(); }}
+                        autoFocus
+                      />
+                    </div>
+                    <Button
+                      onClick={handleExtractVideoUrl}
+                      disabled={!videoUrl.trim() || videoUrlStatus === "extracting"}
+                      variant="outline"
+                      className="shrink-0"
+                    >
+                      {videoUrlStatus === "extracting" ? (
+                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Extracting…</>
+                      ) : (
+                        <><FileText className="w-4 h-4 mr-2" />Get Transcript</>
+                      )}
+                    </Button>
+                  </div>
+                  {videoUrlStatus === "error" && (
+                    <p className="text-xs text-rose-500 mt-2">{videoUrlError}</p>
+                  )}
+                </div>
+              )}
+
+              {attachPanel === "text" && (
+                <div className="border-b border-border p-4 space-y-2">
+                  <Textarea
+                    placeholder="Paste your lecture notes, textbook excerpt, or any study material here…"
+                    className="min-h-[160px] font-mono text-sm resize-y border-0 focus-visible:ring-0 p-0 shadow-none"
+                    value={rawText}
+                    onChange={(e) => setRawText(e.target.value)}
+                    autoFocus
+                  />
+                  <div className="flex items-center justify-between">
+                    <span className={`text-xs text-muted-foreground ${isContentTooLarge ? "text-rose-600 dark:text-rose-400 font-medium" : ""}`}>
+                      {rawText.length.toLocaleString()} chars
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="text-xs gap-1.5 h-7"
+                      onClick={async () => {
+                        try {
+                          const text = await navigator.clipboard.readText();
+                          if (!text.trim()) return toast.info("Clipboard is empty.");
+                          setRawText((prev) => prev ? prev + "\n\n" + text : text);
+                          toast.success(`Pasted ${text.length.toLocaleString()} characters.`);
+                        } catch {
+                          toast.error("Clipboard access denied. Try Ctrl+V directly in the text box.");
+                        }
+                      }}
+                    >
+                      <Clipboard className="w-3 h-3" />
+                      Paste from Clipboard
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Bottom bar: action chips + generate button */}
+              <div className="flex items-center gap-2 px-3 py-2.5">
+                {/* Attachment chips */}
+                <div className="flex items-center gap-1.5 flex-1 min-w-0 flex-wrap">
+                  <button
+                    onClick={() => toggleAttachPanel("file")}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all border ${
+                      attachPanel === "file"
+                        ? "bg-blue-100 dark:bg-blue-900/30 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300"
+                        : "border-border text-muted-foreground hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                    }`}
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    Upload Files
+                    {uploadedFiles.length > 0 && (
+                      <span className="ml-0.5 w-4 h-4 rounded-full bg-blue-500 text-white text-[10px] flex items-center justify-center font-bold">
+                        {uploadedFiles.length}
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    onClick={() => toggleAttachPanel("video")}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all border ${
+                      attachPanel === "video"
+                        ? "bg-rose-100 dark:bg-rose-900/30 border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300"
+                        : "border-border text-muted-foreground hover:border-rose-300 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20"
+                    }`}
+                  >
+                    <Youtube className="w-3.5 h-3.5" />
+                    Video Link
+                    {hiddenTranscript && (
+                      <span className="ml-0.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] flex items-center justify-center font-bold">1</span>
+                    )}
+                  </button>
+
+                  <button
+                    onClick={() => toggleAttachPanel("text")}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all border ${
+                      attachPanel === "text"
+                        ? "bg-teal-100 dark:bg-teal-900/30 border-teal-300 dark:border-teal-700 text-teal-700 dark:text-teal-300"
+                        : "border-border text-muted-foreground hover:border-teal-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-900/20"
+                    }`}
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    Paste Text
+                    {rawText.trim() && (
+                      <span className="ml-0.5 w-4 h-4 rounded-full bg-teal-500 text-white text-[10px] flex items-center justify-center font-bold">1</span>
+                    )}
+                  </button>
+                </div>
+
+                {/* Generate button */}
+                <Button
+                  onClick={handleGenerateAll}
+                  disabled={!canGenerate || isLoading || extractingCount > 0}
+                  className="shrink-0 bg-blue-600 hover:bg-blue-700 text-white gap-2 px-4"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  Generate Study Set
+                </Button>
+              </div>
+            </div>
+
+            {/* Warnings */}
+            {isContentTooLarge && (
+              <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 mt-3">
+                <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                <p className="text-sm text-rose-700 dark:text-rose-300">
+                  Content is very large ({combinedText.length.toLocaleString()} chars). Consider removing some content.
+                </p>
+              </div>
+            )}
+            {isContentLarge && !isContentTooLarge && (
+              <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 mt-3">
+                <Loader2 className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <p className="text-sm text-amber-700 dark:text-amber-300">
+                  Large content ({combinedText.length.toLocaleString()} chars) — generation may take 60–90 seconds.
+                </p>
+              </div>
+            )}
+
+            {/* Empty state hint */}
+            {!hasContent && (
+              <p className="text-center text-xs text-muted-foreground mt-4">
+                Add content above to get started — upload a file, paste a video link, or type your notes
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* ── Loading State ─────────────────────────────────────────────────── */}
         {anyLoading && !hasGenerated && (
           <Card className="border-blue-100 dark:border-blue-900/30 mb-6">
             <CardContent className="p-0">
@@ -950,9 +1165,9 @@ export default function AIStudyHubPage() {
           </Card>
         )}
 
-        {/* ── Output Section (tabs) ──────────────────────────────────────────────────────────── */}
+        {/* ── Output Section (tabs) ─────────────────────────────────────────── */}
         {hasGenerated && (
-          <div className="mb-6">
+          <div>
             {/* Tab bar */}
             <div className="flex items-center gap-1 mb-4 border-b border-border pb-0 overflow-x-auto">
               {tabs.map((tab) => (
@@ -997,12 +1212,12 @@ export default function AIStudyHubPage() {
                   onClick={() => setHasGenerated(false)}
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  Edit Input
+                  New Material
                 </Button>
               </div>
             </div>
 
-            {/* ── Notes Tab ──────────────────────────────────────────────────────── */}
+            {/* ── Notes Tab ──────────────────────────────────────────────────── */}
             {activeTab === "notes" && notesLoading && (
               <Card>
                 <CardContent className="p-6 space-y-3">
@@ -1042,7 +1257,7 @@ export default function AIStudyHubPage() {
               </Card>
             )}
 
-             {/* ── Flashcards Tab ──────────────────────────────────────── */}
+            {/* ── Flashcards Tab ──────────────────────────────────────── */}
             {activeTab === "flashcards" && flashcardsCountdown !== null && (
               <Card>
                 <CardContent className="p-6 flex flex-col items-center justify-center gap-3 py-12">
@@ -1166,7 +1381,6 @@ export default function AIStudyHubPage() {
             )}
             {activeTab === "quiz" && quizCountdown === null && !quizLoading && (
               <div className="space-y-4">
-                {/* Quiz header */}
                 <div className="flex items-center justify-between flex-wrap gap-3">
                   <div>
                     <p className="text-sm font-semibold text-foreground">
@@ -1198,7 +1412,6 @@ export default function AIStudyHubPage() {
                   </div>
                 </div>
 
-                {/* Questions */}
                 <div className="space-y-4">
                   {quizQuestions.map((q, qi) => {
                     const selected = quizAnswers[qi];
@@ -1252,7 +1465,6 @@ export default function AIStudyHubPage() {
                   })}
                 </div>
 
-                {/* End-of-quiz summary */}
                 {quizAnswered === quizQuestions.length && quizQuestions.length > 0 && (
                   <Card className={`border-2 ${quizScore >= 80 ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/20" : "border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20"}`}>
                     <CardContent className="p-5 flex items-center justify-between gap-4">
@@ -1310,361 +1522,95 @@ export default function AIStudyHubPage() {
                     </span>
                   </CardTitle>
                 </CardHeader>
-                <ScrollArea className="flex-1 px-4">
-                  {chatHistory.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center h-full gap-4 py-12">
-                      <div className="w-14 h-14 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                        <MessageCircle className="w-7 h-7 text-blue-500" />
-                      </div>
-                      <div className="text-center">
-                        <p className="text-sm font-medium text-foreground">Ask your AI assistant anything</p>
-                        <p className="text-xs text-muted-foreground mt-1">Based on your study material</p>
-                      </div>
-                      <div className="flex flex-wrap gap-2 justify-center max-w-md">
-                        {["Explain the key concepts", "What are the most important points?", "Quiz me on this material"].map((s) => (
-                          <button
-                            key={s}
-                            className="text-xs border rounded-full px-3 py-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700 transition-colors text-muted-foreground hover:text-foreground"
-                            onClick={() => setChatInput(s)}
-                          >
-                            {s}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-3 py-2">
-                      {chatHistory.map((msg, i) => (
-                        <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-                          <div className={`max-w-[82%] rounded-xl px-4 py-2.5 text-sm leading-relaxed ${msg.role === "user" ? "bg-blue-600 text-white rounded-br-sm" : "bg-muted text-foreground rounded-bl-sm"}`}>
-                            {msg.role === "assistant" ? <SimpleMarkdown text={msg.content} /> : msg.content}
-                          </div>
+                <CardContent className="flex flex-col flex-1 min-h-0 p-0 px-4 pb-4 gap-3">
+                  <ScrollArea className="flex-1 min-h-0 pr-2">
+                    {chatHistory.length === 0 ? (
+                      <div className="flex flex-col items-center justify-center h-full py-12 text-center gap-3">
+                        <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                          <MessageCircle className="w-6 h-6 text-blue-500" />
                         </div>
-                      ))}
-                      {chatMut.isPending && (
-                        <div className="flex justify-start">
-                          <div className="bg-muted rounded-xl rounded-bl-sm px-4 py-3 flex gap-1 items-center">
-                            <span className="w-2 h-2 rounded-full bg-muted-foreground/40 animate-bounce [animation-delay:0ms]" />
-                            <span className="w-2 h-2 rounded-full bg-muted-foreground/40 animate-bounce [animation-delay:150ms]" />
-                            <span className="w-2 h-2 rounded-full bg-muted-foreground/40 animate-bounce [animation-delay:300ms]" />
-                          </div>
-                        </div>
-                      )}
-                      <div ref={chatEndRef} />
-                    </div>
-                  )}
-                </ScrollArea>
-                <div className="p-3 border-t flex gap-2 shrink-0">
-                  <Textarea
-                    placeholder="Ask your tutor anything… (Enter to send)"
-                    className="min-h-[40px] max-h-[120px] resize-none text-sm"
-                    value={chatInput}
-                    onChange={(e) => setChatInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
-                        e.preventDefault();
-                        handleSendChat();
-                      }
-                    }}
-                  />
-                  <Button
-                    onClick={handleSendChat}
-                    disabled={!chatInput.trim() || chatMut.isPending}
-                    className="bg-blue-600 hover:bg-blue-700 text-white shrink-0 self-end"
-                  >
-                    {chatMut.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                  </Button>
-                </div>
-              </Card>
-            )}
-          </div>
-        )}
-
-        {/* ── Input Section ───────────────────────────────────────────────────────── */}
-        {!hasGenerated && (
-          <div className="space-y-4">
-            {/* Content ready banner */}
-            {hasContent && (
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
-                <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
-                <p className="text-sm text-emerald-700 dark:text-emerald-300 flex-1">
-                  <span className="font-medium">{combinedText.length.toLocaleString()} characters</span> ready from{" "}
-                  {sourceCount} source{sourceCount !== 1 ? "s" : ""}.
-                  {extractingCount > 0 && (
-                    <span className="ml-1">({extractingCount} still extracting…)</span>
-                  )}
-                </p>
-              </div>
-            )}
-
-            {isContentTooLarge && (
-              <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800">
-                <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                <p className="text-sm text-rose-700 dark:text-rose-300">
-                  Content is very large ({combinedText.length.toLocaleString()} chars). Consider removing some content.
-                </p>
-              </div>
-            )}
-            {isContentLarge && !isContentTooLarge && (
-              <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
-                <Loader2 className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                <p className="text-sm text-amber-700 dark:text-amber-300">
-                  Large content ({combinedText.length.toLocaleString()} chars) — generation may take 60–90 seconds.
-                </p>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 gap-4">
-              {/* ── File Upload ─────────────────────────────────────────── */}
-              <Card className="overflow-hidden">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
-                    <div className="w-6 h-6 rounded-md bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                      <Upload className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                    </div>
-                    Upload Files
-                    <span className="text-xs font-normal text-muted-foreground ml-1">
-                      PDF, Word, Images, Audio, Video · Max 16 MB each · Multiple files OK
-                    </span>
-                    {uploadedFiles.length > 0 && (
-                      <Badge variant="secondary" className="ml-auto text-xs">
-                        {uploadedFiles.length} file{uploadedFiles.length !== 1 ? "s" : ""}
-                      </Badge>
-                    )}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div
-                    className={`border-2 border-dashed rounded-xl transition-all ${
-                      isDragOver
-                        ? "border-blue-400 bg-blue-50 dark:bg-blue-900/20 scale-[1.01] p-8"
-                        : "border-border hover:border-blue-300 dark:hover:border-blue-700 hover:bg-muted/30 p-5"
-                    }`}
-                    onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
-                    onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setIsDragOver(false); }}
-                    onDrop={handleDrop}
-                  >
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      multiple
-                      accept={ACCEPTED_TYPES}
-                      className="hidden"
-                      onChange={handleFileInputChange}
-                    />
-                    {isDragOver ? (
-                      <div className="text-center">
-                        <div className="w-14 h-14 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mx-auto mb-3">
-                          <Upload className="w-7 h-7 text-blue-500" />
-                        </div>
-                        <p className="text-base font-semibold text-blue-600 dark:text-blue-400">Drop to add files</p>
-                        <p className="text-xs text-blue-500/70 mt-1">You can drop multiple files at once</p>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-4">
-                        <div className="flex gap-2 text-muted-foreground shrink-0">
-                          <FileText className="w-5 h-5" />
-                          <Music className="w-5 h-5" />
-                          <Image className="w-5 h-5" />
-                          <Video className="w-5 h-5" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm text-muted-foreground font-medium">Drag &amp; drop files here</p>
-                          <p className="text-xs text-muted-foreground/70 mt-0.5">PDF · DOCX · TXT · Images · Audio · Video</p>
-                        </div>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          className="shrink-0"
-                          onClick={() => fileInputRef.current?.click()}
-                        >
-                          <Upload className="w-3.5 h-3.5 mr-1.5" />
-                          Browse
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                  {uploadedFiles.length > 0 && (
-                    <div className="space-y-2">
-                      {uploadedFiles.map((f) => (
-                        <div key={f.name} className="flex items-center gap-3 p-2.5 rounded-lg bg-muted/40 border border-border">
-                          {getFileIcon(f.mimeType)}
-                          <div className="flex-1 min-w-0">
-                            <p className="text-xs font-medium text-foreground truncate">{f.name}</p>
-                            <p className="text-xs text-muted-foreground">{formatBytes(f.size)}</p>
-                            {f.status === "extracting" && (
-                              <div className="flex items-center gap-1 mt-0.5">
-                                <Loader2 className="w-3 h-3 animate-spin text-blue-500" />
-                                <p className="text-xs text-muted-foreground">Extracting text…</p>
-                              </div>
-                            )}
-                            {f.status === "done" && (
-                              <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-0.5">
-                                ✓ {f.extractedText?.length.toLocaleString()} characters extracted
-                              </p>
-                            )}
-                            {f.status === "error" && (
-                              <p className="text-xs text-rose-500 mt-0.5">✗ {f.errorMsg}</p>
-                            )}
-                          </div>
-                          <Button size="icon" variant="ghost" className="shrink-0 h-7 w-7" onClick={() => removeFile(f.name)}>
-                            <X className="w-3.5 h-3.5" />
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* ── Video Link ───────────────────────────────────────────── */}
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
-                    <div className="w-6 h-6 rounded-md bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center">
-                      <Youtube className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                    </div>
-                    Video Link
-                    <span className="text-xs font-normal text-muted-foreground ml-1">YouTube · Vimeo · Any video URL</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  <div className="flex gap-2">
-                    <div className="flex-1 relative">
-                      <Link className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input
-                        placeholder="https://youtube.com/watch?v=..."
-                        className="pl-9"
-                        value={videoUrl}
-                        onChange={(e) => { setVideoUrl(e.target.value); setVideoUrlStatus("idle"); setVideoUrlError(""); }}
-                        onKeyDown={(e) => { if (e.key === "Enter") handleExtractVideoUrl(); }}
-                      />
-                    </div>
-                    <Button
-                      onClick={handleExtractVideoUrl}
-                      disabled={!videoUrl.trim() || videoUrlStatus === "extracting"}
-                      variant="outline"
-                      className="shrink-0"
-                    >
-                      {videoUrlStatus === "extracting" ? (
-                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Extracting…</>
-                      ) : (
-                        <><FileText className="w-4 h-4 mr-2" />Get Transcript</>
-                      )}
-                    </Button>
-                  </div>
-                  {videoUrlStatus === "done" && hiddenTranscript && (
-                    <div className="flex items-center justify-between rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 px-3 py-2">
-                      <div className="flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                         <div>
-                          <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Video ready</p>
-                          <p className="text-xs text-emerald-600 dark:text-emerald-400">
-                            {videoTitle} · {hiddenTranscript.length.toLocaleString()} chars · Generate below
+                          <p className="text-sm font-semibold text-foreground">Ask about your material</p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Your AI assistant has read everything you uploaded
                           </p>
                         </div>
+                        <div className="flex flex-wrap gap-2 justify-center mt-2">
+                          {["Summarize the key points", "What are the most important concepts?", "Quiz me on this material"].map((q) => (
+                            <button
+                              key={q}
+                              onClick={() => { setChatInput(q); }}
+                              className="text-xs px-3 py-1.5 rounded-full border border-border hover:border-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 text-muted-foreground hover:text-blue-600 transition-colors"
+                            >
+                              {q}
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-6 w-6 shrink-0 text-emerald-600 hover:text-emerald-800"
-                        onClick={() => { setHiddenTranscript(""); setVideoTitle(""); setVideoUrlStatus("idle"); }}
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
-                  )}
-                  {videoUrlStatus === "error" && (
-                    <div className="rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 px-3 py-2">
-                      <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">Could not extract transcript</p>
-                      <p className="text-xs text-rose-500 dark:text-rose-400 mt-0.5">{videoUrlError}</p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* ── Text Input ───────────────────────────────────────────── */}
-              <Card className="border-2 border-border">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
-                    <div className="w-6 h-6 rounded-md bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center">
-                      <FileText className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-                    </div>
-                    Paste Text
-                    <span className="text-xs font-normal text-muted-foreground ml-1">
-                      Lecture notes, textbook excerpts, or any study material
-                    </span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <Textarea
-                    placeholder="Paste your lecture notes, textbook excerpt, or any study material here…"
-                    className="min-h-[180px] font-mono text-sm resize-y"
-                    value={rawText}
-                    onChange={(e) => setRawText(e.target.value)}
-                  />
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span className={isContentTooLarge ? "text-rose-600 dark:text-rose-400 font-medium" : ""}>
-                        {rawText.length.toLocaleString()} chars
-                      </span>
-                      {extractedFileTexts && (
-                        <span className="text-teal-600 dark:text-teal-400">
-                          + {extractedFileTexts.length.toLocaleString()} from files
-                        </span>
-                      )}
-                    </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="shrink-0 text-xs gap-1.5"
-                      onClick={async () => {
-                        try {
-                          const text = await navigator.clipboard.readText();
-                          if (!text.trim()) return toast.info("Clipboard is empty.");
-                          setRawText((prev) => prev ? prev + "\n\n" + text : text);
-                          toast.success(`Pasted ${text.length.toLocaleString()} characters from clipboard.`);
-                        } catch {
-                          toast.error("Clipboard access denied. Try Ctrl+V directly in the text box.");
+                    ) : (
+                      <div className="space-y-4 py-2">
+                        {chatHistory.map((msg, i) => (
+                          <div key={i} className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+                            {msg.role === "assistant" && (
+                              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-teal-500 flex items-center justify-center shrink-0 mt-0.5">
+                                <Brain className="w-3.5 h-3.5 text-white" />
+                              </div>
+                            )}
+                            <div
+                              className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
+                                msg.role === "user"
+                                  ? "bg-blue-600 text-white rounded-br-sm"
+                                  : "bg-muted text-foreground rounded-bl-sm"
+                              }`}
+                            >
+                              {msg.role === "assistant" ? (
+                                <SimpleMarkdown text={msg.content} />
+                              ) : (
+                                msg.content
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                        {chatMut.isPending && (
+                          <div className="flex gap-3 justify-start">
+                            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-teal-500 flex items-center justify-center shrink-0">
+                              <Brain className="w-3.5 h-3.5 text-white" />
+                            </div>
+                            <div className="bg-muted rounded-2xl rounded-bl-sm px-4 py-3 flex gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-muted-foreground/40 animate-bounce" style={{ animationDelay: "0ms" }} />
+                              <span className="w-2 h-2 rounded-full bg-muted-foreground/40 animate-bounce" style={{ animationDelay: "150ms" }} />
+                              <span className="w-2 h-2 rounded-full bg-muted-foreground/40 animate-bounce" style={{ animationDelay: "300ms" }} />
+                            </div>
+                          </div>
+                        )}
+                        <div ref={chatEndRef} />
+                      </div>
+                    )}
+                  </ScrollArea>
+                  <div className="flex gap-2 shrink-0">
+                    <Textarea
+                      placeholder="Ask anything about your material…"
+                      className="min-h-[44px] max-h-[120px] resize-none text-sm"
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !e.shiftKey) {
+                          e.preventDefault();
+                          if (chatInput.trim() && !chatMut.isPending) handleSendChat();
                         }
                       }}
+                    />
+                    <Button
+                      onClick={handleSendChat}
+                      disabled={!chatInput.trim() || chatMut.isPending}
+                      className="bg-blue-600 hover:bg-blue-700 text-white h-11 px-4 shrink-0 self-end"
                     >
-                      <Clipboard className="w-3.5 h-3.5" />
-                      Paste from Clipboard
+                      {chatMut.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                     </Button>
                   </div>
                 </CardContent>
               </Card>
-            </div>
-
-            {/* ── Single Generate Button ───────────────────────────────── */}
-            <div className="sticky bottom-4 z-10">
-              <Button
-                onClick={handleGenerateAll}
-                disabled={!canGenerate || isLoading || extractingCount > 0}
-                size="lg"
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white h-14 text-base font-semibold shadow-lg shadow-blue-500/20 gap-3"
-              >
-                {isLoading ? (
-                  <><Loader2 className="w-5 h-5 animate-spin" />Generating your study set…</>
-                ) : (
-                  <>
-                    <Sparkles className="w-5 h-5" />
-                    Generate Study Set
-                    <span className="text-blue-200 text-sm font-normal">
-                      Notes · Flashcards · Quiz · Learn Mode
-                    </span>
-                  </>
-                )}
-              </Button>
-              {!hasContent && (
-                <p className="text-center text-xs text-muted-foreground mt-2">
-                  Add content above to get started
-                </p>
-              )}
-            </div>
+            )}
           </div>
         )}
 
