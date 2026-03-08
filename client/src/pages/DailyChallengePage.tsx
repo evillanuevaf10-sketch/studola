@@ -228,7 +228,7 @@ export default function DailyChallengePage() {
             <X className="w-4 h-4 text-muted-foreground" />
           </button>
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-cyan-600 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center">
               <CalendarDays className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -248,7 +248,7 @@ export default function DailyChallengePage() {
           {step === "quiz" && (
             <div className="h-1.5 bg-slate-100">
               <div
-                className="h-full bg-gradient-to-r from-violet-500 to-cyan-500 transition-all duration-300"
+                className="h-full bg-gradient-to-r from-violet-500 to-violet-400 transition-all duration-300"
                 style={{ width: `${((currentQ) / totalQ) * 100}%` }}
               />
             </div>

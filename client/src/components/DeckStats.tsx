@@ -18,7 +18,7 @@ function daysUntil(dateStr: string): number {
 
 function gradeColor(grade: string) {
   return grade === "A" ? "from-emerald-400 to-violet-400" :
-    grade === "B" ? "from-blue-400 to-cyan-400" :
+    grade === "B" ? "from-blue-400 to-violet-300" :
     grade === "C" ? "from-amber-400 to-yellow-400" :
     grade === "D" ? "from-orange-400 to-red-400" :
     "from-red-500 to-rose-500";
@@ -104,7 +104,7 @@ function ScoreTrendChart({ data }: { data: { score: number; completedAt: number 
           <XAxis dataKey="label" tick={{ fontSize: 8, fill: '#8b7faa' }} axisLine={false} tickLine={false} />
           <YAxis domain={[minScore, maxScore]} tick={{ fontSize: 8, fill: '#8b7faa' }} axisLine={false} tickLine={false} />
           <Tooltip
-            contentStyle={{ background: '#160f2a', border: '1px solid #2a1f47', borderRadius: 8, fontSize: 11 }}
+            contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 11 }}
             labelStyle={{ color: '#f5f0e8' }}
             itemStyle={{ color: '#a78bfa' }}
             formatter={(v: number) => [`${v}%`, 'Score']}

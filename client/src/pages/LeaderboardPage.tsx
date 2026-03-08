@@ -10,7 +10,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 type Tab = "weekly" | "alltime" | "friends" | "groups" | "feynman" | "passages";
 
 function getTier(xp: number): { name: string; color: string; bg: string; border: string } {
-  if (xp >= 5000) return { name: "Diamond", color: "text-cyan-500", bg: "bg-cyan-50", border: "border-cyan-300" };
+  if (xp >= 5000) return { name: "Diamond", color: "text-violet-400", bg: "bg-violet-50", border: "border-violet-300" };
   if (xp >= 2000) return { name: "Gold",    color: "text-amber-500", bg: "bg-amber-50", border: "border-amber-300" };
   if (xp >= 500)  return { name: "Silver",  color: "text-slate-500", bg: "bg-slate-100", border: "border-slate-300" };
   return              { name: "Bronze",  color: "text-orange-700", bg: "bg-orange-50", border: "border-orange-300" };
@@ -151,7 +151,7 @@ export default function LeaderboardPage() {
             { name: "Bronze", xp: "0–499 XP", color: "text-orange-700", bg: "bg-orange-50", border: "border-orange-200" },
             { name: "Silver", xp: "500–1999 XP", color: "text-slate-500", bg: "bg-slate-100", border: "border-slate-300" },
             { name: "Gold",   xp: "2000–4999 XP", color: "text-amber-500", bg: "bg-amber-50", border: "border-amber-300" },
-            { name: "Diamond", xp: "5000+ XP", color: "text-cyan-500", bg: "bg-cyan-50", border: "border-cyan-300" },
+            { name: "Diamond", xp: "5000+ XP", color: "text-violet-400", bg: "bg-violet-50", border: "border-violet-300" },
           ].map((tier) => (
             <div key={tier.name} className={cn("rounded-xl p-2 text-center border", tier.bg, tier.border)}>
               <div className={cn("text-xs font-bold", tier.color)}>{tier.name}</div>

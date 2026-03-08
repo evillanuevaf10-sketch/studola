@@ -122,7 +122,7 @@ export default function Home() {
     {
       name: "MCAT",
       desc: "Biology, Biochemistry, Gen Chem, Org Chem, Physics, Psych/Soc, CARS",
-      color: "from-violet-500 to-cyan-600",
+      color: "from-violet-500 to-violet-400",
       subjects: 7,
     },
     {
@@ -147,7 +147,7 @@ export default function Home() {
       <nav className="sticky top-0 z-50 nav-glass">
         <div className="container flex items-center justify-between h-16">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center">
               <Brain className="w-4 h-4 text-white" />
             </div>
             <span className="font-display font-800 text-lg tracking-tight text-foreground">Medola</span>
@@ -300,7 +300,7 @@ export default function Home() {
       </section>
 
       {/* CTA */}
-      <section className="py-20 px-4 bg-gradient-to-br from-violet-500 to-cyan-600">
+      <section className="py-20 px-4 bg-gradient-to-br from-violet-500 to-violet-400">
         <div
           ref={ctaRef}
           className="container max-w-2xl mx-auto text-center opacity-0 translate-y-6 transition-all duration-700"
@@ -322,7 +322,7 @@ export default function Home() {
       <footer className="border-t border-border py-8 px-4">
         <div className="container flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-gradient-to-br from-violet-500 to-cyan-600 flex items-center justify-center">
+            <div className="w-6 h-6 rounded-md bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center">
               <Brain className="w-3.5 h-3.5 text-white" />
             </div>
             <span className="font-display font-700 text-sm text-foreground">Medola</span>

@@ -1382,29 +1382,25 @@ export default function CustomDecksPage() {
                   const urgency = daysLeft !== null ? (daysLeft <= 7 ? "red" : daysLeft <= 21 ? "amber" : "teal") : "teal";
                   const urgencyBorder = urgency === "red" ? "border-red-500/25" : urgency === "amber" ? "border-amber-500/20" : "border-white/8";
                   const urgencyText = urgency === "red" ? "text-red-400" : urgency === "amber" ? "text-amber-400" : "text-violet-400";
-                  const gradeColor = masteryPct >= 80 ? "from-emerald-400 to-violet-400" : masteryPct >= 60 ? "from-blue-400 to-cyan-400" : masteryPct >= 40 ? "from-amber-400 to-yellow-400" : "from-white/20 to-white/10";
+                  const gradeColor = masteryPct >= 80 ? "from-emerald-400 to-violet-400" : masteryPct >= 60 ? "from-blue-400 to-violet-300" : masteryPct >= 40 ? "from-amber-400 to-yellow-400" : "from-white/20 to-white/10";
                   const gradeText = masteryPct >= 80 ? "text-emerald-400" : masteryPct >= 60 ? "text-blue-400" : masteryPct >= 40 ? "text-amber-400" : "text-muted-foreground";
                   const gradeLabel = masteryPct >= 80 ? "A" : masteryPct >= 60 ? "B" : masteryPct >= 40 ? "C" : masteryPct > 0 ? "D" : "—";
                   return (
                     <div
                       key={deck.id}
-                      className="relative rounded-2xl cursor-pointer overflow-hidden group transition-all duration-200"
-                      style={{
-                        background: '#160f2a',
-                        border: `1px solid ${urgency === 'red' ? 'rgba(244,63,94,0.30)' : urgency === 'amber' ? 'rgba(212,168,83,0.25)' : '#2a1f47'}`,
-                        boxShadow: '0 2px 12px rgba(0,0,0,0.25)'
-                      }}
+                      
+                      className={`relative rounded-2xl cursor-pointer overflow-hidden group transition-all duration-200 bg-card shadow-md ${urgency === 'red' ? 'border border-rose-500/30' : urgency === 'amber' ? 'border border-amber-500/25' : 'border border-border'}`}
                       onClick={() => setSelectedDeckId(deck.id)}
                     >
                       {/* Top accent line */}
-                      <div className="absolute top-0 left-0 right-0 h-px" style={{ background: urgency === 'red' ? 'linear-gradient(90deg, transparent, rgba(244,63,94,0.5), transparent)' : urgency === 'amber' ? 'linear-gradient(90deg, transparent, rgba(212,168,83,0.4), transparent)' : 'linear-gradient(90deg, transparent, rgba(167,139,250,0.25), transparent)' }} />
+                      <div className={`absolute top-0 left-0 right-0 h-px ${urgency === 'red' ? 'bg-gradient-to-r from-transparent via-rose-500/50 to-transparent' : urgency === 'amber' ? 'bg-gradient-to-r from-transparent via-amber-500/40 to-transparent' : 'bg-gradient-to-r from-transparent via-primary/25 to-transparent'}`} />
                       {/* Hover glow */}
-                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{ background: 'radial-gradient(ellipse at top right, rgba(167,139,250,0.05), transparent 60%)' }} />
+                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none bg-[radial-gradient(ellipse_at_top_right,_hsl(var(--primary)/0.05),_transparent_60%)]" />
                       <div className="relative p-4">
                         <div className="flex items-start gap-3">
                           {/* Grade badge */}
                           <div className={`relative w-12 h-12 rounded-xl bg-gradient-to-br ${gradeColor} p-[1.5px] shrink-0`}>
-                            <div className="w-full h-full rounded-[10px] flex items-center justify-center" style={{ background: '#0b0914' }}>
+                            <div className="w-full h-full rounded-[10px] flex items-center justify-center bg-background">
                               <span className={`text-lg font-black ${gradeText}`}>{gradeLabel}</span>
                             </div>
                           </div>
@@ -1459,7 +1455,7 @@ export default function CustomDecksPage() {
                           </div>
                           <div className="h-1 bg-white/5 rounded-full overflow-hidden">
                             <div
-                              className={`h-full rounded-full transition-all duration-700 ${masteryPct >= 80 ? "bg-gradient-to-r from-emerald-500 to-violet-400" : masteryPct >= 60 ? "bg-gradient-to-r from-blue-500 to-cyan-400" : masteryPct >= 40 ? "bg-gradient-to-r from-amber-500 to-yellow-400" : "bg-white/20"}`}
+                              className={`h-full rounded-full transition-all duration-700 ${masteryPct >= 80 ? "bg-gradient-to-r from-emerald-500 to-violet-400" : masteryPct >= 60 ? "bg-gradient-to-r from-blue-500 to-violet-300" : masteryPct >= 40 ? "bg-gradient-to-r from-amber-500 to-yellow-400" : "bg-white/20"}`}
                               style={{ width: `${masteryPct}%` }}
                             />
                           </div>

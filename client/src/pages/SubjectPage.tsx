@@ -184,7 +184,7 @@ export default function SubjectPage() {
                         isPassed
                           ? "bg-violet-100 text-violet-600 border border-violet-200"
                           : isUnlocked
-                          ? "bg-gradient-to-br from-violet-500 to-cyan-600 text-white"
+                          ? "bg-gradient-to-br from-violet-500 to-violet-400 text-white"
                           : "bg-slate-100 text-slate-400 border border-slate-200"
                       )}
                     >

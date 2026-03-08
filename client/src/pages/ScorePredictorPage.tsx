@@ -187,7 +187,7 @@ export default function ScorePredictorPage() {
         ) : (
           <>
             {/* Composite score banner */}
-            <Card className="bg-gradient-to-r from-violet-500 to-cyan-600 text-white border-0">
+            <Card className="bg-gradient-to-r from-violet-500 to-violet-400 text-white border-0">
               <CardContent className="py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div>
                   <p className="text-violet-100 text-sm font-medium uppercase tracking-wide">Predicted Composite</p>

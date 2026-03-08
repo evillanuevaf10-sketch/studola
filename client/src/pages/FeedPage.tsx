@@ -17,7 +17,7 @@ const ACTIVITY_LABELS: Record<string, { label: string; icon: React.ReactNode; co
   boss_battle_completed: { label: "completed a Boss Battle", icon: <Zap className="w-4 h-4" />, color: "text-purple-400" },
   badge_earned: { label: "earned a badge", icon: <Star className="w-4 h-4" />, color: "text-green-400" },
   spin_wheel: { label: "spun the wheel", icon: <Target className="w-4 h-4" />, color: "text-pink-400" },
-  group_challenge_submitted: { label: "submitted a group challenge", icon: <Users className="w-4 h-4" />, color: "text-cyan-400" },
+  group_challenge_submitted: { label: "submitted a group challenge", icon: <Users className="w-4 h-4" />, color: "text-violet-300" },
   daily_challenge_completed: { label: "completed the daily challenge", icon: <Flame className="w-4 h-4" />, color: "text-orange-400" },
 };
 

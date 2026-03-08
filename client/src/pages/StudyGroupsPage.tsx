@@ -502,7 +502,7 @@ export default function StudyGroupsPage() {
                   const isFull = group.memberCount >= group.maxMembers;
                   return (
                     <div key={group.id} className="bg-card border border-border rounded-xl p-4 flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-400 to-cyan-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-400 to-violet-400 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
                         {group.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">

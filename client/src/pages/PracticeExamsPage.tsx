@@ -323,7 +323,7 @@ export default function PracticeExamsPage() {
 
         {/* First-attempt encouragement banner for new users */}
         {user && completedCount === 0 && inProgressCount === 0 && (
-          <div className="mb-8 rounded-xl border border-violet-500/30 bg-gradient-to-br from-violet-950/40 to-cyan-950/30 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+          <div className="mb-8 rounded-xl border border-violet-500/30 bg-gradient-to-br from-violet-950/40 to-violet-950/30 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <div className="w-14 h-14 rounded-xl bg-violet-500/20 flex items-center justify-center flex-shrink-0">
               <FileText className="w-7 h-7 text-violet-400" />
             </div>

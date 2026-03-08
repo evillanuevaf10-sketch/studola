@@ -24,7 +24,7 @@ const EVENT_CONFIG: Record<EventType, { color: string; bg: string; icon: React.E
   exam:          { color: "text-red-400",    bg: "bg-red-500",    icon: GraduationCap, label: "Exam Day" },
   plan_task:     { color: "text-green-400",  bg: "bg-green-500",  icon: ListChecks,   label: "Study Plan Task" },
   rest_day:      { color: "text-slate-400",  bg: "bg-slate-500",  icon: Moon,         label: "Rest Day" },
-  study_session: { color: "text-cyan-400",   bg: "bg-cyan-500",   icon: Timer,        label: "Study Session" },
+  study_session: { color: "text-violet-300",   bg: "bg-violet-400",   icon: Timer,        label: "Study Session" },
 };
 
 // Dot color for plan tasks varies by status
@@ -234,7 +234,7 @@ export default function CalendarPage() {
                           {isRestDay && <Moon className="w-2.5 h-2.5 text-slate-400" />}
                         </div>
                         {sessionEvent && (
-                          <div className="w-full h-0.5 rounded-full bg-cyan-500/50 mb-0.5" />
+                          <div className="w-full h-0.5 rounded-full bg-violet-400/50 mb-0.5" />
                         )}
                         {/* Event dots — activity first, then plan tasks */}
                         <div className="flex flex-wrap gap-0.5">
@@ -324,9 +324,9 @@ export default function CalendarPage() {
                   )}
                   {/* Study sessions */}
                   {selectedSessionEvents.map((ev, i) => (
-                    <div key={i} className="rounded-lg bg-cyan-500/10 border border-cyan-500/20 px-3 py-2 flex items-center gap-2">
-                      <Timer className="w-4 h-4 text-cyan-400 flex-shrink-0" />
-                      <span className="text-sm text-cyan-300">{ev.label}</span>
+                    <div key={i} className="rounded-lg bg-violet-400/10 border border-violet-400/20 px-3 py-2 flex items-center gap-2">
+                      <Timer className="w-4 h-4 text-violet-300 flex-shrink-0" />
+                      <span className="text-sm text-violet-300">{ev.label}</span>
                     </div>
                   ))}
                   {/* Study plan tasks */}

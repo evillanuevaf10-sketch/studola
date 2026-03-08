@@ -590,7 +590,7 @@ export default function ProfilePage() {
         <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-400 to-cyan-500 flex items-center justify-center flex-shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-400 to-violet-400 flex items-center justify-center flex-shrink-0">
                 <span className="text-white font-bold text-sm">@</span>
               </div>
               <div>
@@ -622,7 +622,7 @@ export default function ProfilePage() {
                 </div>
                 <button onClick={() => setUsername.mutate({ username: unInput })}
                   disabled={setUsername.isPending || !checkUsernameQuery.data?.available || unInput.length < 3}
-                  className="w-9 h-9 rounded-xl flex items-center justify-center bg-gradient-to-br from-violet-400 to-cyan-500 text-white hover:opacity-90 transition-opacity disabled:opacity-40 flex-shrink-0">
+                  className="w-9 h-9 rounded-xl flex items-center justify-center bg-gradient-to-br from-violet-400 to-violet-400 text-white hover:opacity-90 transition-opacity disabled:opacity-40 flex-shrink-0">
                   {setUsername.isPending ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Check className="w-4 h-4" />}
                 </button>
                 <button onClick={() => setUnEditing(false)}
@@ -670,7 +670,7 @@ export default function ProfilePage() {
                 <span className="text-sm font-bold text-violet-600">{pct}%</span>
               </div>
               <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-3">
-                <div className="h-full bg-gradient-to-r from-violet-400 to-cyan-500 rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
+                <div className="h-full bg-gradient-to-r from-violet-400 to-violet-400 rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
               </div>
               <div className="flex flex-wrap gap-2">
                 {steps.map((s) => (

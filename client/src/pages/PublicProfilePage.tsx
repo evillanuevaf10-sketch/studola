@@ -192,7 +192,7 @@ export default function PublicProfilePage() {
         {/* Profile Card */}
         <div className="bg-card rounded-xl border border-border shadow-sm p-8 mb-6 text-center">
           {/* Avatar */}
-          <div className="w-24 h-24 rounded-full bg-gradient-to-br from-violet-400 to-cyan-500 flex items-center justify-center mx-auto mb-4 shadow-md">
+          <div className="w-24 h-24 rounded-full bg-gradient-to-br from-violet-400 to-violet-400 flex items-center justify-center mx-auto mb-4 shadow-md">
             <span className="text-4xl font-bold text-white">{initials}</span>
           </div>
           <div className="flex items-center justify-center gap-2 mb-1">
@@ -368,7 +368,7 @@ export default function PublicProfilePage() {
         )}
 
         {/* CTA */}
-        <div className="bg-gradient-to-r from-violet-500 to-cyan-500 rounded-xl p-6 text-center text-white shadow-md">
+        <div className="bg-gradient-to-r from-violet-500 to-violet-400 rounded-xl p-6 text-center text-white shadow-md">
           <h3 className="font-bold text-lg mb-1">Study smarter with Medola</h3>
           <p className="text-violet-100 text-sm mb-4">MCAT & USMLE Step 2 CK prep with spaced repetition, AI tutoring, and live battles.</p>
           <button onClick={() => navigate("/")}

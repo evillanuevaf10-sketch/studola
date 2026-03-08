@@ -227,7 +227,7 @@ export default function InterleavedStudyPage() {
             {/* Back */}
             <div
               className="flashcard-back glass-card flex flex-col items-center justify-center p-4 sm:p-8 select-none border-violet-200 overflow-y-auto"
-              style={{ background: "#ede9fe" }}
+              className="bg-primary/10"
             >
               <span className="mb-4 text-xs px-3 py-1 rounded-full bg-violet-100 text-violet-700 border border-violet-300 font-semibold">
                 Answer

@@ -695,7 +695,7 @@ function CompleteScreen({
               <span className="text-sm font-bold text-foreground">Total</span>
               <span
                 className="text-lg font-black"
-                style={{ color: "#7c3aed" }}
+                className="text-primary"
               >
                 +{totalXp} XP
               </span>
@@ -728,7 +728,7 @@ function CompleteScreen({
             <Button
               onClick={onRestart}
               className="w-full h-12 font-bold rounded-xl"
-              style={{ background: "#7c3aed", color: "white" }}
+              className="bg-primary text-primary-foreground"
             >
               <RotateCcw className="w-4 h-4 mr-2" />
               Study {missedCount} Missed Card{missedCount !== 1 ? "s" : ""}
