@@ -1420,3 +1420,16 @@
 - [x] Fix Daily Challenge: class-track users get flashcard recall mode using their own custom deck cards
 - [x] Fix Custom Tests: class-track users get DeckRecallQuiz (select decks → recall mode) instead of MCAT question bank
 - [x] Fix Dashboard ClassStudyingDashboard: "My Decks" card replaces "Study Subjects" → /exam/mcat; AI Assistant label fixed; deadline nudge text updated
+
+## Deck-as-Exam Redesign + Quizlet-Style Study Modes (Mar 08, 2026)
+- [x] Add examDate + examName fields to custom_decks schema; migrate DB
+- [x] Prompt user for exam name + date when creating a deck (CreateDeckForm with exam details section)
+- [x] Build Learn Mode: adaptive loop — flashcard flip → MC question from same card; re-queues wrong cards; ends when all mastered
+- [x] Build Flashcard Mode: simple flip loop through all cards, keyboard shortcuts (Space=flip, ←→=navigate)
+- [x] Build Quiz Mode: AI-generated MC questions from deck cards, scored, shows results + wrong answer review
+- [x] Build Exam Mode (inside Quiz): countdown timer (90s/question), no going back, auto-submit on timeout
+- [x] Replace "Browse All" and "Study" buttons with three mode cards: Learn, Flashcards, Quiz (+ Exam Mode)
+- [x] Build per-deck Stats tab: mastery %, score trend chart, predicted next score, session history
+- [x] Save quiz/learn/flashcard results to deck_quiz_results table for stats
+- [x] Wire exam date to updateExamMeta mutation on deck creation (study plan note shown in form)
+- [x] Fix "You're all caught up" dead-end in SRS Study mode — now shows "Study All" button to switch to Browse mode

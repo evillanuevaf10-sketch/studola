@@ -2508,6 +2508,101 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       .query(async ({ input }) => {
         return getPublicCustomDecks(input.limit ?? 20);
       }),
+    // Generate MC questions from a deck's cards (for Quiz and Learn modes)
+    generateMCForDeck: protectedProcedure
+      .input(z.object({ deckId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const deck = await getCustomDeckWithCards(me.id, input.deckId);
+        if (!deck) throw new TRPCError({ code: "NOT_FOUND" });
+        if (deck.cards.length < 2) throw new TRPCError({ code: "BAD_REQUEST", message: "Need at least 2 cards to generate quiz questions" });
+        const cardsText = deck.cards.map((c: { front: string; back: string }) => `Q: ${c.front}\nA: ${c.back}`).join("\n\n");
+        const { generateQuiz } = await import("./claudeService");
+        const result = await generateQuiz(cardsText);
+        return result.quizzes.map((q) => ({
+          question: q.question,
+          optionA: q.options[0]?.replace(/^A\.\s*/, "") ?? "",
+          optionB: q.options[1]?.replace(/^B\.\s*/, "") ?? "",
+          optionC: q.options[2]?.replace(/^C\.\s*/, "") ?? "",
+          optionD: q.options[3]?.replace(/^D\.\s*/, "") ?? "",
+          correctOption: q.correct_answer as "A" | "B" | "C" | "D",
+          explanation: q.explanation,
+        }));
+      }),
+    // Save a study session result for stats
+    saveResult: protectedProcedure
+      .input(z.object({
+        deckId: z.number(),
+        mode: z.enum(["learn", "flashcards", "quiz", "quiz_exam"]),
+        totalCards: z.number(),
+        masteredCards: z.number(),
+        score: z.number().optional(),
+        durationSeconds: z.number().default(0),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const { getDb } = await import("./db");
+        const { deckQuizResults } = await import("../drizzle/schema");
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        await db.insert(deckQuizResults).values({
+          userId: me.id,
+          deckId: input.deckId,
+          mode: input.mode,
+          totalCards: input.totalCards,
+          masteredCards: input.masteredCards,
+          score: input.score ?? null,
+          durationSeconds: input.durationSeconds,
+          completedAt: Date.now(),
+        });
+        // Award XP for completing a study session
+        await addXPWithCombo(me.id, 15, true);
+        return { ok: true };
+      }),
+    // Get per-deck stats
+    getDeckStats: protectedProcedure
+      .input(z.object({ deckId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const { getDb } = await import("./db");
+        const { deckQuizResults } = await import("../drizzle/schema");
+        const { eq, and, desc } = await import("drizzle-orm");
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const results = await db.select().from(deckQuizResults)
+          .where(and(eq(deckQuizResults.userId, me.id), eq(deckQuizResults.deckId, input.deckId)))
+          .orderBy(desc(deckQuizResults.completedAt))
+          .limit(50);
+        const totalSessions = results.length;
+        const quizResults = results.filter((r) => r.mode === "quiz" || r.mode === "quiz_exam");
+        const bestScore = quizResults.length > 0 ? Math.max(...quizResults.map((r) => r.score ?? 0)) : null;
+        const lastScore = quizResults[0]?.score ?? null;
+        const avgMastery = totalSessions > 0
+          ? Math.round(results.reduce((sum, r) => sum + (r.totalCards > 0 ? r.masteredCards / r.totalCards : 0), 0) / totalSessions * 100)
+          : 0;
+        const totalTimeMinutes = Math.round(results.reduce((sum, r) => sum + r.durationSeconds, 0) / 60);
+        const scoreTrend = quizResults.slice(0, 10).reverse().map((r) => ({ score: r.score ?? 0, completedAt: r.completedAt }));
+        return { totalSessions, bestScore, lastScore, avgMastery, totalTimeMinutes, scoreTrend, recentSessions: results.slice(0, 5) };
+      }),
+    // Update deck exam metadata (name + date)
+    updateExamMeta: protectedProcedure
+      .input(z.object({ deckId: z.number(), examName: z.string().max(128).optional(), examDate: z.string().max(10).optional() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const { getDb } = await import("./db");
+        const { customDecks: customDecksTable } = await import("../drizzle/schema");
+        const { eq, and } = await import("drizzle-orm");
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        await db.update(customDecksTable)
+          .set({ examName: input.examName ?? null, examDate: input.examDate ?? null })
+          .where(and(eq(customDecksTable.id, input.deckId), eq(customDecksTable.userId, me.id)));
+        return { ok: true };
+      }),
   }),
   // ── Monthly Wrapped ───────────────────────────────────────────────────────
   wrapped: router({

@@ -10,6 +10,8 @@ import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, RotateCcw, Check,
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLocation } from "wouter";
+import { LearnMode, FlashcardMode, QuizMode } from "@/components/DeckStudyModes";
+import { DeckStats } from "@/components/DeckStats";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type DeckCard = {
@@ -546,11 +548,11 @@ function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?:
 // ─── Deck Detail View ─────────────────────────────────────────────────────────
 function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) {
   const { data: deck, isLoading } = trpc.customDecks.get.useQuery({ deckId });
-  const { data: dueCount } = trpc.customDecks.getDueCards.useQuery({ deckId, limit: 1 });
   const [addingCard, setAddingCard] = useState(false);
   const [editingCardId, setEditingCardId] = useState<number | null>(null);
-  const [studyMode, setStudyMode] = useState<"srs" | "browse" | null>(null);
+  const [studyMode, setStudyMode] = useState<"learn" | "flashcards" | "quiz" | null>(null);
   const [showShareModal, setShowShareModal] = useState(false);
+  const [activeTab, setActiveTab] = useState<"study" | "cards" | "stats">("study");
   const utils = trpc.useUtils();
   const deleteCard = trpc.customDecks.deleteCard.useMutation({
     onSuccess: () => utils.customDecks.get.invalidate({ deckId }),
@@ -564,13 +566,34 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
     </AppLayout>
   );
   if (!deck) return null;
-  if (studyMode === "srs") {
-    return <SRSStudyMode deckId={deckId} deckTitle={deck.title} onClose={() => setStudyMode(null)} onSwitchToBrowse={() => setStudyMode("browse")} />;
+  // Study modes
+  if (studyMode === "learn") {
+    return (
+      <AppLayout>
+        <div className="container py-6 max-w-3xl">
+          <LearnMode cards={deck.cards} deckId={deckId} onClose={() => setStudyMode(null)} />
+        </div>
+      </AppLayout>
+    );
   }
-  if (studyMode === "browse") {
-    return <BrowseStudyMode cards={deck.cards} onClose={() => setStudyMode(null)} />;
+  if (studyMode === "flashcards") {
+    return (
+      <AppLayout>
+        <div className="container py-6 max-w-3xl">
+          <FlashcardMode cards={deck.cards} deckId={deckId} onClose={() => setStudyMode(null)} />
+        </div>
+      </AppLayout>
+    );
   }
-  const dueCardCount = dueCount?.length ?? 0;
+  if (studyMode === "quiz") {
+    return (
+      <AppLayout>
+        <div className="container py-6 max-w-3xl">
+          <QuizMode cards={deck.cards} deckId={deckId} onClose={() => setStudyMode(null)} />
+        </div>
+      </AppLayout>
+    );
+  }
   return (
     <AppLayout>
       <div className="container py-6 max-w-3xl">
@@ -580,99 +603,208 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
         <div className="flex items-center gap-3 mb-6">
           <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft className="w-4 h-4 mr-1" />My Decks</Button>
         </div>
-        <div className="flex items-start justify-between mb-6">
+        <div className="flex items-start justify-between mb-4">
           <div>
             <h1 className="text-2xl font-bold">{deck.title}</h1>
             {deck.description && <p className="text-muted-foreground mt-1">{deck.description}</p>}
             <div className="flex items-center gap-2 mt-2">
               <Badge variant="secondary">{deck.cards.length} cards</Badge>
-              {dueCardCount > 0 && (
-                <Badge className="bg-teal-100 text-teal-700 border-teal-300">
-                  <Clock className="w-3 h-3 mr-1" />{dueCardCount} due
-                </Badge>
-              )}
             </div>
           </div>
-          <div className="flex gap-2 flex-wrap justify-end">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowShareModal(true)}
-            >
-              <Share2 className="w-4 h-4 mr-1.5" />Share
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => setStudyMode("browse")}
-              disabled={deck.cards.length === 0}
-              size="sm"
-            >
-              Browse All
-            </Button>
-            <Button
-              onClick={() => setStudyMode("srs")}
-              disabled={deck.cards.length === 0}
-              className="btn-gradient"
-            >
-              <Brain className="w-4 h-4 mr-2" />
-              {dueCardCount > 0 ? `Study (${dueCardCount} due)` : "Study"}
-            </Button>
-          </div>
+          <Button variant="outline" size="sm" onClick={() => setShowShareModal(true)}>
+            <Share2 className="w-4 h-4 mr-1.5" />Share
+          </Button>
         </div>
 
-        {/* SRS info banner */}
-        {deck.cards.length > 0 && (
-          <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 mb-4 flex items-start gap-3">
-            <Brain className="w-4 h-4 text-teal-600 mt-0.5 shrink-0" />
-            <div>
-              <p className="text-sm font-medium text-teal-800">Smart Spaced Repetition</p>
-              <p className="text-xs text-teal-600 mt-0.5">
-                Cards are scheduled using the SM-2 algorithm. Rate each card (Again/Hard/Good/Easy) and the system will show it again at the optimal time.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Card list */}
-        <div className="space-y-3 mb-4">
-          {deck.cards.map((card, i) => (
-            editingCardId === card.id ? (
-              <CardEditor key={card.id} deckId={deckId} card={card} onSave={() => setEditingCardId(null)} onCancel={() => setEditingCardId(null)} />
-            ) : (
-              <div key={card.id} className="border rounded-xl p-4 bg-card flex gap-4 items-start">
-                <span className="text-xs text-muted-foreground font-mono mt-0.5 w-5 shrink-0">{i + 1}</span>
-                <div className="flex-1 grid grid-cols-2 gap-4 min-w-0">
-                  <div>
-                    {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="h-12 rounded-lg object-cover mb-1 border" />}
-                    <p className="text-sm font-medium truncate">{card.front}</p>
-                  </div>
-                  <div>
-                    {card.backImageUrl && <img src={card.backImageUrl} alt="" className="h-12 rounded-lg object-cover mb-1 border" />}
-                    <p className="text-sm text-muted-foreground truncate">{card.back}</p>
-                  </div>
-                </div>
-                <div className="flex gap-1 shrink-0">
-                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setEditingCardId(card.id)}><Pencil className="w-3.5 h-3.5" /></Button>
-                  <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500 hover:text-red-600" onClick={() => deleteCard.mutate({ cardId: card.id })}><Trash2 className="w-3.5 h-3.5" /></Button>
-                </div>
-              </div>
-            )
+        {/* Tab bar */}
+        <div className="flex gap-1 mb-6 border-b">
+          {(["study", "cards", "stats"] as const).map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`px-4 py-2 text-sm font-medium capitalize transition-colors border-b-2 -mb-px ${
+                activeTab === tab
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {tab}
+            </button>
           ))}
         </div>
 
-        {addingCard ? (
-          <CardEditor deckId={deckId} onSave={() => setAddingCard(false)} onCancel={() => setAddingCard(false)} />
-        ) : (
-          <Button variant="outline" className="w-full" onClick={() => setAddingCard(true)}>
-            <Plus className="w-4 h-4 mr-2" />Add Card
-          </Button>
+        {/* Study tab: three mode cards */}
+        {activeTab === "study" && (
+          <div className="space-y-4">
+            {deck.cards.length === 0 ? (
+              <div className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">
+                <BookOpen className="w-8 h-8 mx-auto mb-2 opacity-40" />
+                <p className="text-sm font-medium">No cards yet</p>
+                <p className="text-xs mt-1">Add cards below to start studying</p>
+                <Button variant="outline" size="sm" className="mt-3" onClick={() => setActiveTab("cards")}>Add Cards</Button>
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-3">
+                {/* Learn */}
+                <button
+                  onClick={() => setStudyMode("learn")}
+                  className="rounded-2xl border bg-card p-5 text-left hover:border-teal-400 hover:shadow-md transition-all group"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center mb-3 group-hover:bg-teal-200 transition-colors">
+                    <Brain className="w-5 h-5 text-teal-600" />
+                  </div>
+                  <p className="font-semibold">Learn</p>
+                  <p className="text-xs text-muted-foreground mt-1">Flashcards + questions in a loop until you master everything</p>
+                  <Badge variant="secondary" className="mt-3 text-xs">Recommended</Badge>
+                </button>
+                {/* Flashcards */}
+                <button
+                  onClick={() => setStudyMode("flashcards")}
+                  className="rounded-2xl border bg-card p-5 text-left hover:border-blue-400 hover:shadow-md transition-all group"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center mb-3 group-hover:bg-blue-200 transition-colors">
+                    <BookOpen className="w-5 h-5 text-blue-600" />
+                  </div>
+                  <p className="font-semibold">Flashcards</p>
+                  <p className="text-xs text-muted-foreground mt-1">Flip through all cards at your own pace</p>
+                </button>
+                {/* Quiz */}
+                <button
+                  onClick={() => setStudyMode("quiz")}
+                  className="rounded-2xl border bg-card p-5 text-left hover:border-purple-400 hover:shadow-md transition-all group"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center mb-3 group-hover:bg-purple-200 transition-colors">
+                    <Zap className="w-5 h-5 text-purple-600" />
+                  </div>
+                  <p className="font-semibold">Quiz</p>
+                  <p className="text-xs text-muted-foreground mt-1">Multiple choice questions — includes Exam Mode with timer</p>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Stats tab */}
+        {activeTab === "stats" && (
+          <DeckStats deckId={deckId} totalCards={deck.cards.length} />
+        )}
+
+        {/* Cards tab */}
+        {activeTab === "cards" && (
+          <>
+            <div className="space-y-3 mb-4">
+              {deck.cards.map((card, i) => (
+                editingCardId === card.id ? (
+                  <CardEditor key={card.id} deckId={deckId} card={card} onSave={() => setEditingCardId(null)} onCancel={() => setEditingCardId(null)} />
+                ) : (
+                  <div key={card.id} className="border rounded-xl p-4 bg-card flex gap-4 items-start">
+                    <span className="text-xs text-muted-foreground font-mono mt-0.5 w-5 shrink-0">{i + 1}</span>
+                    <div className="flex-1 grid grid-cols-2 gap-4 min-w-0">
+                      <div>
+                        {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="h-12 rounded-lg object-cover mb-1 border" />}
+                        <p className="text-sm font-medium truncate">{card.front}</p>
+                      </div>
+                      <div>
+                        {card.backImageUrl && <img src={card.backImageUrl} alt="" className="h-12 rounded-lg object-cover mb-1 border" />}
+                        <p className="text-sm text-muted-foreground truncate">{card.back}</p>
+                      </div>
+                    </div>
+                    <div className="flex gap-1 shrink-0">
+                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setEditingCardId(card.id)}><Pencil className="w-3.5 h-3.5" /></Button>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500 hover:text-red-600" onClick={() => deleteCard.mutate({ cardId: card.id })}><Trash2 className="w-3.5 h-3.5" /></Button>
+                    </div>
+                  </div>
+                )
+              ))}
+            </div>
+            {addingCard ? (
+              <CardEditor deckId={deckId} onSave={() => setAddingCard(false)} onCancel={() => setAddingCard(false)} />
+            ) : (
+              <Button variant="outline" className="w-full" onClick={() => setAddingCard(true)}>
+                <Plus className="w-4 h-4 mr-2" />Add Card
+              </Button>
+            )}
+          </>
         )}
       </div>
     </AppLayout>
   );
 }
 
-// ─── Community Decks Tab ──────────────────────────────────────────────────────
+// // ─── Create Deck Form ───────────────────────────────────────────────────────
+function CreateDeckForm({ onCancel, onCreate }: { onCancel: () => void; onCreate: (id: number) => void }) {
+  const [title, setTitle] = useState("");
+  const [desc, setDesc] = useState("");
+  const [examName, setExamName] = useState("");
+  const [examDate, setExamDate] = useState("");
+
+  const createDeck = trpc.customDecks.create.useMutation({
+    onSuccess: async (data) => {
+      // If exam date provided, save it
+      if (examName || examDate) {
+        await updateExamMeta.mutateAsync({
+          deckId: data.id,
+          examName: examName || undefined,
+          examDate: examDate ? examDate : undefined,
+        });
+      }
+      onCreate(data.id);
+    },
+    onError: () => toast.error("Failed to create deck"),
+  });
+
+  const updateExamMeta = trpc.customDecks.updateExamMeta.useMutation();
+
+  const handleCreate = () => {
+    if (!title.trim()) { toast.error("Title is required"); return; }
+    createDeck.mutate({ title, description: desc || undefined });
+  };
+
+  return (
+    <div className="border rounded-2xl p-5 bg-card mb-4 space-y-4">
+      <h3 className="font-semibold text-base">New Deck</h3>
+
+      <div className="space-y-3">
+        <div>
+          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Deck Title *</label>
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Biochemistry Midterm" maxLength={128} className="mt-1" />
+        </div>
+        <div>
+          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Description</label>
+          <Textarea value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="What is this deck for?" rows={2} className="mt-1" />
+        </div>
+      </div>
+
+      <div className="border-t pt-4">
+        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">Exam Details (optional)</p>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="text-xs text-muted-foreground">Exam / Class Name</label>
+            <Input value={examName} onChange={(e) => setExamName(e.target.value)} placeholder="e.g. Biochemistry Final" className="mt-1" />
+          </div>
+          <div>
+            <label className="text-xs text-muted-foreground">Exam Date</label>
+            <Input type="date" value={examDate} onChange={(e) => setExamDate(e.target.value)} className="mt-1" />
+          </div>
+        </div>
+        {examDate && (
+          <p className="text-xs text-teal-600 mt-2">
+            ✓ A study plan will be created based on your exam date
+          </p>
+        )}
+      </div>
+
+      <div className="flex gap-2 justify-end">
+        <Button variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
+        <Button size="sm" onClick={handleCreate} disabled={createDeck.isPending || updateExamMeta.isPending}>
+          {createDeck.isPending ? "Creating..." : "Create Deck"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// ─── Community Decks Tab ──────────────────────────────────────────────
 function CommunityDecksTab() {
   const [, navigate] = useLocation();
   const { data: decks, isLoading } = trpc.customDecks.communityDecks.useQuery({ limit: 20 });
@@ -860,17 +992,10 @@ export default function CustomDecksPage() {
 
             {/* Create form */}
             {creating && (
-              <div className="border rounded-xl p-4 bg-card mb-4 space-y-3">
-                <h3 className="font-semibold">New Deck</h3>
-                <Input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Deck title..." maxLength={128} />
-                <Textarea value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder="Description (optional)..." rows={2} />
-                <div className="flex gap-2 justify-end">
-                  <Button variant="outline" size="sm" onClick={() => { setCreating(false); setNewTitle(""); setNewDesc(""); }}>Cancel</Button>
-                  <Button size="sm" onClick={() => { if (!newTitle.trim()) { toast.error("Title is required"); return; } createDeck.mutate({ title: newTitle, description: newDesc || undefined }); }} disabled={createDeck.isPending}>
-                    Create Deck
-                  </Button>
-                </div>
-              </div>
+              <CreateDeckForm
+                onCancel={() => { setCreating(false); setNewTitle(""); setNewDesc(""); }}
+                onCreate={(id) => { utils.customDecks.list.invalidate(); setCreating(false); setNewTitle(""); setNewDesc(""); setSelectedDeckId(id); }}
+              />
             )}
 
             {/* Edit form */}

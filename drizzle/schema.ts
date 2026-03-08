@@ -683,6 +683,8 @@ export const customDecks = mysqlTable("custom_decks", {
   userId: int("userId").notNull(),
   title: varchar("title", { length: 128 }).notNull(),
   description: text("description"),
+  examName: varchar("examName", { length: 128 }),  // e.g. "Biochemistry Midterm"
+  examDate: varchar("examDate", { length: 10 }),   // YYYY-MM-DD
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
@@ -970,3 +972,16 @@ export const passwordResetTokens = mysqlTable("password_reset_tokens", {
   createdAt: bigint("createdAt", { mode: "number" }).notNull(),
 });
 export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
+// ─── Deck Quiz Results (per-deck stats for Learn/Quiz/Flashcard modes) ────────
+export const deckQuizResults = mysqlTable("deck_quiz_results", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  deckId: int("deckId").notNull(),
+  mode: mysqlEnum("mode", ["learn", "flashcards", "quiz", "quiz_exam"]).notNull(),
+  totalCards: int("totalCards").notNull(),
+  masteredCards: int("masteredCards").notNull(),
+  score: int("score"),
+  durationSeconds: int("durationSeconds").default(0).notNull(),
+  completedAt: bigint("completedAt", { mode: "number" }).notNull(),
+});
+export type DeckQuizResult = typeof deckQuizResults.$inferSelect;

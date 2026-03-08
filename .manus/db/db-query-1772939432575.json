@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE `deck_quiz_results` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`userId` int NOT NULL,\n\t`deckId` int NOT NULL,\n\t`mode` enum('learn','flashcards','quiz','quiz_exam') NOT NULL,\n\t`totalCards` int NOT NULL,\n\t`masteredCards` int NOT NULL,\n\t`score` int,\n\t`durationSeconds` int NOT NULL DEFAULT 0,\n\t`completedAt` bigint NOT NULL,\n\tCONSTRAINT `deck_quiz_results_id` PRIMARY KEY(`id`)\n);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute CREATE TABLE `deck_quiz_results` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`userId` int NOT NULL,\n\t`deckId` int NOT NULL,\n\t`mode` enum('learn','flashcards','quiz','quiz_exam') NOT NULL,\n\t`totalCards` int NOT NULL,\n\t`masteredCards` int NOT NULL,\n\t`score` int,\n\t`durationSeconds` int NOT NULL DEFAULT 0,\n\t`completedAt` bigint NOT NULL,\n\tCONSTRAINT `deck_quiz_results_id` PRIMARY KEY(`id`)\n);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 221
+}
