@@ -457,6 +457,14 @@ export async function getDueCustomDeckCards(userId: number, deckId?: number, lim
       backImageUrl: customDeckCards.backImageUrl,
       cardType: customDeckCards.cardType,
       deckId: customDeckCards.deckId,
+      // FSRS fields for client-side interval preview
+      fsrsStability: spacedRepetitionCards.fsrsStability,
+      fsrsDifficulty: spacedRepetitionCards.fsrsDifficulty,
+      fsrsState: spacedRepetitionCards.fsrsState,
+      fsrsElapsedDays: spacedRepetitionCards.fsrsElapsedDays,
+      fsrsScheduledDays: spacedRepetitionCards.fsrsScheduledDays,
+      fsrsReps: spacedRepetitionCards.fsrsReps,
+      fsrsLapses: spacedRepetitionCards.fsrsLapses,
     })
     .from(spacedRepetitionCards)
     .innerJoin(customDeckCards, eq(spacedRepetitionCards.customDeckCardId, customDeckCards.id))
@@ -3031,6 +3039,8 @@ export async function getDueCardsAll(userId: number, limit = 50) {
       back: flashcards.back,
       hint: flashcards.hint,
       topicId: flashcards.topicId,
+      frontImageUrl: flashcards.frontImageUrl,
+      backImageUrl: flashcards.backImageUrl,
     })
     .from(spacedRepetitionCards)
     .innerJoin(flashcards, eq(spacedRepetitionCards.flashcardId, flashcards.id))

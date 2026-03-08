@@ -35,6 +35,51 @@ export interface DeckCard {
   back: string;
   frontImageUrl?: string | null;
   backImageUrl?: string | null;
+  cardType?: "basic" | "cloze" | null;
+}
+
+// ─── Cloze helpers ──────────────────────────────────────────────────────────────────────────────────
+function parseClozeSegments(text: string) {
+  const parts = text.split(/(\{\{[^}]+\}\})/g);
+  return parts.map((p) => {
+    if (/^\{\{[^}]+\}\}$/.test(p)) return { text: p.slice(2, -2), isCloze: true };
+    return { text: p, isCloze: false };
+  });
+}
+
+function ClozeCardFront({ text }: { text: string }) {
+  const segments = parseClozeSegments(text);
+  return (
+    <p className="text-xl font-semibold leading-relaxed text-center">
+      {segments.map((seg, i) =>
+        seg.isCloze ? (
+          <span key={i} className="inline-block bg-slate-300 text-transparent rounded px-4 mx-0.5 select-none" style={{ minWidth: "3rem" }}>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+        ) : (
+          <span key={i}>{seg.text}</span>
+        )
+      )}
+    </p>
+  );
+}
+
+function ClozeCardBack({ text }: { text: string }) {
+  const segments = parseClozeSegments(text);
+  return (
+    <p className="text-xl font-semibold text-teal-800 dark:text-teal-200 leading-relaxed text-center">
+      {segments.map((seg, i) =>
+        seg.isCloze ? (
+          <span key={i} className="bg-teal-100 dark:bg-teal-900 text-teal-800 dark:text-teal-200 px-1.5 rounded font-bold mx-0.5">{seg.text}</span>
+        ) : (
+          <span key={i}>{seg.text}</span>
+        )
+      )}
+    </p>
+  );
+}
+
+// Strips cloze markers to plain text for MC question generation
+function clozeToPlainText(text: string): string {
+  return text.replace(/\{\{([^}]+)\}\}/g, "$1");
 }
 
 interface MCQuestion {
@@ -171,7 +216,7 @@ export function FlashcardMode({ cards, deckId, onClose }: FlashcardModeProps) {
             style={{ backfaceVisibility: "hidden" }}
           >
             {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-4 border" />}
-            <p className="text-xl font-semibold leading-relaxed">{card.front}</p>
+            {card.cardType === "cloze" ? <ClozeCardFront text={card.front} /> : <p className="text-xl font-semibold leading-relaxed">{card.front}</p>}
             <p className="text-xs text-muted-foreground mt-4">Click to reveal answer</p>
           </div>
           {/* Back */}
@@ -180,7 +225,7 @@ export function FlashcardMode({ cards, deckId, onClose }: FlashcardModeProps) {
             style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
           >
             {card.backImageUrl && <img src={card.backImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-4 border" />}
-            <p className="text-xl font-semibold text-teal-800 dark:text-teal-200 leading-relaxed">{card.back}</p>
+            {card.cardType === "cloze" ? <ClozeCardBack text={card.front} /> : <p className="text-xl font-semibold text-teal-800 dark:text-teal-200 leading-relaxed">{card.back}</p>}
           </div>
         </div>
       </div>
@@ -239,11 +284,15 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
     });
 
     // Intersperse MC questions after every 3 flashcards
-    const mcItems: LearnItem[] = questions.slice(0, Math.min(questions.length, Math.ceil(cards.length / 2))).map((q, i) => ({
-      type: "mc",
-      question: q,
-      cardFront: shuffledCards[i % shuffledCards.length]?.front ?? "",
-    }));
+    const mcItems: LearnItem[] = questions.slice(0, Math.min(questions.length, Math.ceil(cards.length / 2))).map((q, i) => {
+      const c = shuffledCards[i % shuffledCards.length];
+      return {
+        type: "mc" as const,
+        question: q,
+        // Strip cloze markers for MC question display
+        cardFront: c?.cardType === "cloze" ? clozeToPlainText(c.front) : (c?.front ?? ""),
+      };
+    });
 
     // Insert MC items at intervals
     const final: LearnItem[] = [];
@@ -393,12 +442,12 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
             >
               <div className="absolute inset-0 rounded-2xl border bg-card flex flex-col items-center justify-center p-8 text-center" style={{ backfaceVisibility: "hidden" }}>
                 {current.card.frontImageUrl && <img src={current.card.frontImageUrl} alt="" className="max-h-28 rounded-xl object-contain mb-3 border" />}
-                <p className="text-xl font-semibold leading-relaxed">{current.card.front}</p>
+                {current.card.cardType === "cloze" ? <ClozeCardFront text={current.card.front} /> : <p className="text-xl font-semibold leading-relaxed">{current.card.front}</p>}
                 <p className="text-xs text-muted-foreground mt-3">Click to reveal</p>
               </div>
               <div className="absolute inset-0 rounded-2xl border bg-teal-50 dark:bg-teal-950/30 flex flex-col items-center justify-center p-8 text-center" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
                 {current.card.backImageUrl && <img src={current.card.backImageUrl} alt="" className="max-h-28 rounded-xl object-contain mb-3 border" />}
-                <p className="text-xl font-semibold text-teal-800 dark:text-teal-200 leading-relaxed">{current.card.back}</p>
+                {current.card.cardType === "cloze" ? <ClozeCardBack text={current.card.front} /> : <p className="text-xl font-semibold text-teal-800 dark:text-teal-200 leading-relaxed">{current.card.back}</p>}
               </div>
             </div>
           </div>

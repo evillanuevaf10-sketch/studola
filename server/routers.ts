@@ -2606,7 +2606,9 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const deck = await getCustomDeckWithCards(me.id, input.deckId);
         if (!deck) throw new TRPCError({ code: "NOT_FOUND" });
         if (deck.cards.length < 2) throw new TRPCError({ code: "BAD_REQUEST", message: "Need at least 2 cards to generate quiz questions" });
-        const cardsText = deck.cards.map((c: { front: string; back: string }) => `Q: ${c.front}\nA: ${c.back}`).join("\n\n");
+        // Strip cloze markers {{...}} from card text before sending to AI
+        const stripCloze = (s: string) => s.replace(/\{\{([^}]+)\}\}/g, "$1");
+        const cardsText = deck.cards.map((c: { front: string; back: string }) => `Q: ${stripCloze(c.front)}\nA: ${stripCloze(c.back)}`).join("\n\n");
         const { generateQuiz } = await import("./claudeService");
         const result = await generateQuiz(cardsText);
         return result.quizzes.map((q) => ({

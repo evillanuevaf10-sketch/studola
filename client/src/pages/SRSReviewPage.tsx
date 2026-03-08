@@ -249,6 +249,9 @@ export default function SRSReviewPage() {
               <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-semibold">
                 Question
               </span>
+              {(currentCard as any)?.frontImageUrl && (
+                <img src={(currentCard as any).frontImageUrl} alt="" className="max-h-40 rounded-xl object-contain mb-4 border" />
+              )}
               <p className="text-sm sm:text-lg font-semibold text-foreground text-center leading-relaxed">
                 {currentCard?.front}
               </p>
@@ -267,6 +270,9 @@ export default function SRSReviewPage() {
               <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-100 text-teal-700 border border-teal-300 font-semibold">
                 Answer
               </span>
+              {(currentCard as any)?.backImageUrl && (
+                <img src={(currentCard as any).backImageUrl} alt="" className="max-h-40 rounded-xl object-contain mb-4 border" />
+              )}
               <p className="text-sm sm:text-base text-foreground text-center leading-relaxed">
                 {currentCard?.back}
               </p>

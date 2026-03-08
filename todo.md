@@ -1546,3 +1546,26 @@
 - [x] Textarea component updated to support forwardRef (needed for cloze wrap button)
 - [x] convertAnkiCloze and stripAnkiHtmlPreserveCloze functions added to anki.ts
 - [x] All 228 tests pass (0 TypeScript errors)
+
+## Next Three Features (Mar 08, 2026)
+
+### 1. FSRS Interval Preview on Rating Buttons
+- [x] Added getDueCustomDeckCards FSRS fields to select (fsrsStability, fsrsDifficulty, fsrsState, etc.)
+- [x] computeFSRSIntervals() client-side helper using ts-fsrs f.repeat() on current card FSRS state
+- [x] Rating buttons now show live interval labels (e.g. "Again → <1d", "Good → 4d", "Easy → 12d")
+- [x] SM-2 metadata (Rep, EF) replaced with FSRS state badge (New / Learning / Review / Relearning)
+
+### 2. Cloze Cards in All Study Modes (Learn, Flashcard, Quiz)
+- [x] Added cardType to DeckCard type in DeckStudyModes.tsx
+- [x] Shared renderClozeBlank / renderClozeRevealed helpers added to DeckStudyModes
+- [x] FlashcardMode: cloze blank on front, teal-highlighted reveal on back
+- [x] LearnMode: cloze blank on front, full text revealed on flip; clozeToPlainText used for MC question generation
+- [x] Quiz mode: stripCloze() strips {{...}} markers before sending to AI for MC generation (server-side)
+
+### 3. Images in Built-in Flashcard Content
+- [x] Built-in flashcards table already had frontImageUrl/backImageUrl columns
+- [x] getDueCardsAll now returns frontImageUrl/backImageUrl
+- [x] SRSReviewPage renders images on front and back when present
+- [x] FlashcardsPage already rendered images (was already implemented)
+- [x] Admin UI: AdminImageUpload component added — upload button with preview/remove for both front and back images on Add and Edit flashcard forms
+- [x] All 228 tests pass (0 TypeScript errors)
