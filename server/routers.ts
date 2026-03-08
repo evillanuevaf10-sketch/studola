@@ -2716,7 +2716,24 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const _db2 = await (await import("./db")).getDb();
         const { users: usersTable3 } = await import("../drizzle/schema");
         const { eq: eq3 } = await import("drizzle-orm");
-        if (_db2) await _db2.update(usersTable3).set({ studyGoal: input.studyGoal }).where(eq3(usersTable3.id, me.id));
+        // Only trigger re-onboarding if the user already completed onboarding and is switching tracks
+        const prevGoal = (me as any).studyGoal as string | undefined;
+        const isSwitch = !!prevGoal && prevGoal !== input.studyGoal;
+        if (_db2) await _db2.update(usersTable3)
+          .set({ studyGoal: input.studyGoal, needsReOnboarding: isSwitch })
+          .where(eq3(usersTable3.id, me.id));
+        return { success: true, switched: isSwitch };
+      }),
+    clearReOnboarding: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        const me = ctx.user;
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const _db2 = await (await import("./db")).getDb();
+        const { users: usersTable3 } = await import("../drizzle/schema");
+        const { eq: eq3 } = await import("drizzle-orm");
+        if (_db2) await _db2.update(usersTable3)
+          .set({ needsReOnboarding: false })
+          .where(eq3(usersTable3.id, me.id));
         return { success: true };
       }),
   }),

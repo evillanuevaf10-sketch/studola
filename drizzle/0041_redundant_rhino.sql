@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `needsReOnboarding` boolean DEFAULT false NOT NULL;

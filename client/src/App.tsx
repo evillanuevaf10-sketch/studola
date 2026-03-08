@@ -56,6 +56,7 @@ import DueCardNotifier from "./components/DueCardNotifier";
 import PageTransition from "./components/PageTransition";
 import OnboardingWizard from "./components/OnboardingWizard";
 import FirstWinFlow from "./components/FirstWinFlow";
+import TrackSwitchModal from "./components/TrackSwitchModal";
 import { useAuth } from "./_core/hooks/useAuth";
 import { trpc } from "./lib/trpc";
 import { useLocation } from "wouter";
@@ -94,14 +95,19 @@ function OnboardingGate({ children }: { children: React.ReactNode }) {
   const utils = trpc.useUtils();
   const [showOnboarding, setShowOnboarding] = React.useState(false);
   const [showFirstWin, setShowFirstWin] = React.useState(false);
+  const [showReOnboarding, setShowReOnboarding] = React.useState(false);
   const [location] = useLocation();
 
   // Don't show onboarding on auth/public pages
   const isPublicPage = location === "/login" || location === "/" || location === "/forgot-password" || location.startsWith("/reset-password") || location.startsWith("/u/") || location.startsWith("/deck/");
 
   React.useEffect(() => {
-    if (!loading && user && !(user as any).onboardingCompleted && !isPublicPage) {
-      setShowOnboarding(true);
+    if (!loading && user && !isPublicPage) {
+      if (!(user as any).onboardingCompleted) {
+        setShowOnboarding(true);
+      } else if ((user as any).needsReOnboarding) {
+        setShowReOnboarding(true);
+      }
     }
   }, [user, loading, isPublicPage]);
 
@@ -118,10 +124,23 @@ function OnboardingGate({ children }: { children: React.ReactNode }) {
     utils.studyPlan.getActivePlan.invalidate();
   }
 
+  function handleReOnboardingComplete() {
+    setShowReOnboarding(false);
+    utils.auth.me.invalidate();
+  }
+
+  const newGoal = (user as any)?.studyGoal as string | undefined;
+
   return (
     <>
       {showOnboarding && !isPublicPage && <OnboardingWizard onComplete={handleOnboardingComplete} />}
       {showFirstWin && !isPublicPage && <FirstWinFlow onComplete={handleFirstWinComplete} />}
+      {showReOnboarding && !isPublicPage && newGoal && (
+        <TrackSwitchModal
+          newGoal={newGoal as "premed_classes" | "mcat_prep" | "med_student_classes" | "step2_prep"}
+          onComplete={handleReOnboardingComplete}
+        />
+      )}
       {children}
     </>
   );

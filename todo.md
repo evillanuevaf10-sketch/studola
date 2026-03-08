@@ -1392,3 +1392,12 @@
 - [x] Dashboard: Quick Access "Practice Exam" card routes to exam subjects for Step 2 users
 - [x] ScorePredictorPage: description, navigation, Y-axis, and reference line all use dynamic exam label/slug
 - [x] All 207 tests passing, 0 TypeScript errors
+
+## Re-Onboarding on Track Change (Mar 07, 2026)
+- [x] Audit current onboarding flow and track-change mutation
+- [x] Add `needsReOnboarding` flag to users table (set to true when studyGoal changes)
+- [x] Build TrackSwitchModal component: 2-3 contextual slides per track (MCAT, Step 2, Pre-med, Med School)
+- [x] Trigger TrackSwitchModal in OnboardingGate when needsReOnboarding=true (same layer as initial onboarding)
+- [x] Clear needsReOnboarding flag via clearReOnboarding mutation after user completes/dismisses modal
+- [x] Wire flag to updateStudyGoal mutation in routers.ts (only triggers when track actually changes)
+- [x] All 207 tests passing, 0 TypeScript errors

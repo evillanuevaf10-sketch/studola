@@ -55,6 +55,8 @@ export const users = mysqlTable("users", {
   myWhy: text("myWhy"),
   onboardingCompleted: boolean("onboardingCompleted").default(false).notNull(),
   tourSeen: boolean("tourSeen").default(false).notNull(),
+  // Re-onboarding flag: set to true when user switches study track
+  needsReOnboarding: boolean("needsReOnboarding").default(false).notNull(),
   // Study goal / user type (set during onboarding)
   studyGoal: mysqlEnum("studyGoal", ["premed_classes", "mcat_prep", "med_student_classes", "step2_prep"]),
   // Notification tracking
