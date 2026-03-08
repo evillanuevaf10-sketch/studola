@@ -11,89 +11,14 @@ import {
   TrendingUp, Clock, Star,
 } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { fsrs, createEmptyCard, Rating, State, type Card as FSRSCard } from "ts-fsrs";
 
-// ─── FSRS interval preview ───────────────────────────────────────────────────
-function cardToFSRS(card: { fsrsStability?: number | null; fsrsDifficulty?: number | null; fsrsState?: number | null; fsrsElapsedDays?: number | null; fsrsScheduledDays?: number | null; fsrsReps?: number | null; fsrsLapses?: number | null; lastReviewedAt?: Date | string | null }): FSRSCard {
-  const isNew = !card.fsrsStability;
-  if (isNew) return createEmptyCard();
-  return {
-    due: card.lastReviewedAt ? new Date(card.lastReviewedAt) : new Date(),
-    stability: card.fsrsStability ?? 1,
-    difficulty: card.fsrsDifficulty ?? 5,
-    elapsed_days: card.fsrsElapsedDays ?? 0,
-    scheduled_days: card.fsrsScheduledDays ?? 0,
-    reps: card.fsrsReps ?? 0,
-    lapses: card.fsrsLapses ?? 0,
-    state: (card.fsrsState ?? 0) as State,
-    last_review: card.lastReviewedAt ? new Date(card.lastReviewedAt) : undefined,
-    learning_steps: 0,
-  };
-}
-
-// Returns predicted scheduled_days for each rating: [again, hard, good, easy]
-function computeFSRSIntervals(card: Parameters<typeof cardToFSRS>[0]): [number, number, number, number] {
-  try {
-    const f = fsrs();
-    const fsrsCard = cardToFSRS(card);
-    const result = f.repeat(fsrsCard, new Date());
-    return [
-      result[Rating.Again]?.card.scheduled_days ?? 0,
-      result[Rating.Hard]?.card.scheduled_days ?? 1,
-      result[Rating.Good]?.card.scheduled_days ?? 3,
-      result[Rating.Easy]?.card.scheduled_days ?? 7,
-    ];
-  } catch {
-    return [0, 1, 3, 7];
-  }
-}
-
-// ─── Quality button config ─────────────────────────────────────────────────────
+// ─── Quality button config ────────────────────────────────────────────────────
 const QUALITY_BUTTONS = [
   { quality: 0, label: "Blackout", sublabel: "No idea", key: "1", color: "border-red-300 bg-red-50 text-red-700 hover:bg-red-100" },
   { quality: 2, label: "Hard", sublabel: "Struggled", key: "2", color: "border-orange-300 bg-orange-50 text-orange-700 hover:bg-orange-100" },
   { quality: 4, label: "Good", sublabel: "Got it", key: "3", color: "border-teal-300 bg-teal-50 text-teal-700 hover:bg-teal-100" },
   { quality: 5, label: "Easy", sublabel: "Perfect", key: "4", color: "border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100" },
 ];
-
-// ─── Cloze rendering helpers ─────────────────────────────────────────────────
-function parseClozeSegments(text: string) {
-  const parts = text.split(/(\{\{[^}]+\}\})/g);
-  return parts.map((p) => {
-    if (/^\{\{[^}]+\}\}$/.test(p)) return { text: p.slice(2, -2), isCloze: true };
-    return { text: p, isCloze: false };
-  });
-}
-
-function ClozeCardFront({ text }: { text: string }) {
-  const segments = parseClozeSegments(text);
-  return (
-    <p className="text-sm sm:text-lg font-semibold text-foreground text-center leading-relaxed">
-      {segments.map((seg, i) =>
-        seg.isCloze ? (
-          <span key={i} className="inline-block bg-slate-300 text-transparent rounded px-4 mx-0.5 select-none" style={{ minWidth: "3rem" }}>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-        ) : (
-          <span key={i}>{seg.text}</span>
-        )
-      )}
-    </p>
-  );
-}
-
-function ClozeCardBack({ text }: { text: string }) {
-  const segments = parseClozeSegments(text);
-  return (
-    <p className="text-sm sm:text-base text-foreground text-center leading-relaxed">
-      {segments.map((seg, i) =>
-        seg.isCloze ? (
-          <span key={i} className="bg-teal-100 text-teal-800 px-1 rounded font-semibold mx-0.5">{seg.text}</span>
-        ) : (
-          <span key={i}>{seg.text}</span>
-        )
-      )}
-    </p>
-  );
-}
 
 // ─── Interval label helper ────────────────────────────────────────────────────
 function intervalLabel(days: number) {
@@ -297,8 +222,10 @@ export default function CustomDeckReviewPage() {
         {currentCard && (
           <div className="flex items-center gap-2 mb-3">
             <span className="text-[10px] text-muted-foreground bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
-              {(currentCard as any).fsrsReps > 0 ? `Rep ${(currentCard as any).fsrsReps}` : "New card"}
-              {(currentCard as any).fsrsStability ? ` · Stability ${((currentCard as any).fsrsStability as number).toFixed(1)}d` : ""}
+              Rep {currentCard.repetitions} · Next: {intervalLabel(currentCard.interval)}
+            </span>
+            <span className="text-[10px] text-muted-foreground">
+              EF: {currentCard.easeFactor.toFixed(2)}
             </span>
           </div>
         )}
@@ -335,13 +262,9 @@ export default function CustomDeckReviewPage() {
               {currentCard?.frontImageUrl && (
                 <img src={currentCard.frontImageUrl} alt="" className="max-h-40 rounded-xl object-contain mb-4" />
               )}
-              {(currentCard as any)?.cardType === "cloze" ? (
-                <ClozeCardFront text={currentCard?.front ?? ""} />
-              ) : (
-                <p className="text-sm sm:text-lg font-semibold text-foreground text-center leading-relaxed">
-                  {currentCard?.front}
-                </p>
-              )}
+              <p className="text-sm sm:text-lg font-semibold text-foreground text-center leading-relaxed">
+                {currentCard?.front}
+              </p>
               <p className="mt-6 text-xs text-muted-foreground">Tap or press Space to reveal</p>
             </div>
             {/* Back */}
@@ -355,13 +278,9 @@ export default function CustomDeckReviewPage() {
               {currentCard?.backImageUrl && (
                 <img src={currentCard.backImageUrl} alt="" className="max-h-40 rounded-xl object-contain mb-4" />
               )}
-              {(currentCard as any)?.cardType === "cloze" ? (
-                <ClozeCardBack text={currentCard?.front ?? ""} />
-              ) : (
-                <p className="text-sm sm:text-base text-foreground text-center leading-relaxed">
-                  {currentCard?.back}
-                </p>
-              )}
+              <p className="text-sm sm:text-base text-foreground text-center leading-relaxed">
+                {currentCard?.back}
+              </p>
             </div>
           </div>
         </div>
@@ -373,25 +292,21 @@ export default function CustomDeckReviewPage() {
               How well did you know this? <span className="opacity-60">(keys 1–4)</span>
             </p>
             <div className="grid grid-cols-4 gap-2">
-              {(() => {
-                const intervals = currentCard ? computeFSRSIntervals(currentCard as any) : [0, 1, 3, 7] as [number, number, number, number];
-                return QUALITY_BUTTONS.map((btn, i) => (
-                  <button
-                    key={btn.quality}
-                    onClick={() => handleRate(btn.quality)}
-                    disabled={reviewCard.isPending}
-                    className={cn(
-                      "flex flex-col items-center py-3 px-2 rounded-xl border-2 font-bold transition-all active:scale-95 disabled:opacity-50",
-                      btn.color
-                    )}
-                  >
-                    <span className="text-sm font-bold">{btn.label}</span>
-                    <span className="text-xs opacity-70 mt-0.5">{btn.sublabel}</span>
-                    <span className="text-[10px] font-semibold mt-1 opacity-80">{intervalLabel(intervals[i])}</span>
-                    <span className="text-xs opacity-40 mt-0.5">[{btn.key}]</span>
-                  </button>
-                ));
-              })()}
+              {QUALITY_BUTTONS.map((btn) => (
+                <button
+                  key={btn.quality}
+                  onClick={() => handleRate(btn.quality)}
+                  disabled={reviewCard.isPending}
+                  className={cn(
+                    "flex flex-col items-center py-3 px-2 rounded-xl border-2 font-bold transition-all active:scale-95 disabled:opacity-50",
+                    btn.color
+                  )}
+                >
+                  <span className="text-sm font-bold">{btn.label}</span>
+                  <span className="text-xs opacity-70 mt-0.5">{btn.sublabel}</span>
+                  <span className="text-xs opacity-50 mt-1">[{btn.key}]</span>
+                </button>
+              ))}
             </div>
           </div>
         ) : (

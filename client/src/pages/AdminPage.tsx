@@ -10,46 +10,6 @@ import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
-// ─── Admin Image Upload helper ───────────────────────────────────────────────
-function AdminImageUpload({ value, onChange, side, label }: { value: string; onChange: (url: string) => void; side: "front" | "back"; label: string }) {
-  const uploadImage = trpc.customDecks.uploadImage.useMutation();
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { toast.error("Image must be under 5MB"); return; }
-    const reader = new FileReader();
-    reader.onload = async (ev) => {
-      const base64 = (ev.target?.result as string).split(",")[1];
-      try {
-        const result = await uploadImage.mutateAsync({ base64, mimeType: file.type, side });
-        onChange(result.url);
-        toast.success(`${label} image uploaded`);
-      } catch { toast.error("Upload failed"); }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  return (
-    <div className="flex items-center gap-2">
-      <input type="file" accept="image/*" ref={fileRef} className="hidden" onChange={handleFile} />
-      <Button type="button" size="sm" variant="outline" className="shrink-0 text-xs" onClick={() => fileRef.current?.click()} disabled={uploadImage.isPending}>
-        <Image className="w-3 h-3 mr-1" />{uploadImage.isPending ? "Uploading…" : `${label} Image`}
-      </Button>
-      {value ? (
-        <div className="flex items-center gap-1 flex-1 min-w-0">
-          <img src={value} alt="" className="h-7 w-7 rounded object-cover border shrink-0" />
-          <span className="text-xs text-muted-foreground truncate flex-1">{value.split("/").pop()}</span>
-          <button type="button" onClick={() => onChange("")} className="text-muted-foreground hover:text-red-500 shrink-0"><X className="w-3 h-3" /></button>
-        </div>
-      ) : (
-        <span className="text-xs text-muted-foreground">No image</span>
-      )}
-    </div>
-  );
-}
-
 export default function AdminPage() {
   const { user, isAuthenticated } = useAuth();
   const [, navigate] = useLocation();
@@ -564,8 +524,16 @@ export default function AdminPage() {
                         rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-card resize-none" placeholder="Back (answer/definition)" />
                       <input type="text" value={addFcForm.hint} onChange={(e) => setAddFcForm({ ...addFcForm, hint: e.target.value })}
                         className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-card" placeholder="Hint (optional)" />
-                      <AdminImageUpload value={addFcForm.frontImageUrl} onChange={(url) => setAddFcForm({ ...addFcForm, frontImageUrl: url })} side="front" label="Front" />
-                      <AdminImageUpload value={addFcForm.backImageUrl} onChange={(url) => setAddFcForm({ ...addFcForm, backImageUrl: url })} side="back" label="Back" />
+                      <div className="flex items-center gap-2">
+                        <Image className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                        <input type="text" value={addFcForm.frontImageUrl} onChange={(e) => setAddFcForm({ ...addFcForm, frontImageUrl: e.target.value })}
+                          className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-card" placeholder="Front image URL (optional)" />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Image className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                        <input type="text" value={addFcForm.backImageUrl} onChange={(e) => setAddFcForm({ ...addFcForm, backImageUrl: e.target.value })}
+                          className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-card" placeholder="Back image URL (optional)" />
+                      </div>
                       <Button size="sm" onClick={() => addFc.mutate({ topicId: selectedFcTopicId, ...addFcForm })} disabled={addFc.isPending || !addFcForm.front || !addFcForm.back}>
                         <Save className="w-3.5 h-3.5 mr-1" />{addFc.isPending ? "Saving..." : "Save Flashcard"}
                       </Button>
@@ -590,8 +558,10 @@ export default function AdminPage() {
                           rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-card resize-none" placeholder="Back" />
                         <input type="text" value={fcEditForm.hint} onChange={(e) => setFcEditForm({ ...fcEditForm, hint: e.target.value })}
                           className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-card" placeholder="Hint" />
-                        <AdminImageUpload value={fcEditForm.frontImageUrl} onChange={(url) => setFcEditForm({ ...fcEditForm, frontImageUrl: url })} side="front" label="Front" />
-                        <AdminImageUpload value={fcEditForm.backImageUrl} onChange={(url) => setFcEditForm({ ...fcEditForm, backImageUrl: url })} side="back" label="Back" />
+                        <input type="text" value={fcEditForm.frontImageUrl} onChange={(e) => setFcEditForm({ ...fcEditForm, frontImageUrl: e.target.value })}
+                          className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-card" placeholder="Front image URL" />
+                        <input type="text" value={fcEditForm.backImageUrl} onChange={(e) => setFcEditForm({ ...fcEditForm, backImageUrl: e.target.value })}
+                          className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-card" placeholder="Back image URL" />
                         <div className="flex gap-2">
                           <Button size="sm" onClick={() => updateFc.mutate({ id: fc.id, ...fcEditForm })} disabled={updateFc.isPending}>
                             <Save className="w-3.5 h-3.5 mr-1" />{updateFc.isPending ? "Saving..." : "Save"}

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, RotateCcw, Check, Brain, Clock, Zap, Star, Share2, Download, Globe, Lock, Users, Copy, CalendarDays, CheckCircle2, ChevronRight, ChevronLeft, FileUp, AlertCircle, Loader2, Package } from "lucide-react";
+import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, RotateCcw, Check, Brain, Clock, Zap, Star, Share2, Download, Globe, Lock, Users, Copy, CalendarDays, CheckCircle2, ChevronRight, ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLocation } from "wouter";
@@ -20,7 +20,6 @@ type DeckCard = {
   back: string;
   frontImageUrl?: string | null;
   backImageUrl?: string | null;
-  cardType?: "basic" | "cloze" | null;
 };
 
 type SRSDueCard = {
@@ -451,36 +450,7 @@ function ShareModal({ deckId, deckTitle, onClose }: { deckId: number; deckTitle:
 }
 
 // ─── Card Editor ──────────────────────────────────────────────────────────────
-// ─── Cloze helpers ───────────────────────────────────────────────────────────
-function parseClozeText(text: string): { segments: Array<{ text: string; isCloze: boolean }>; clozeCount: number } {
-  const parts = text.split(/(\{\{[^}]+\}\})/g);
-  const segments = parts.map((p) => {
-    if (/^\{\{[^}]+\}\}$/.test(p)) return { text: p.slice(2, -2), isCloze: true };
-    return { text: p, isCloze: false };
-  });
-  return { segments, clozeCount: segments.filter((s) => s.isCloze).length };
-}
-
-function ClozePreview({ text, revealed }: { text: string; revealed: boolean }) {
-  const { segments } = parseClozeText(text);
-  return (
-    <span>
-      {segments.map((seg, i) =>
-        seg.isCloze ? (
-          <span key={i} className={revealed
-            ? "bg-teal-100 text-teal-800 px-1 rounded font-semibold"
-            : "bg-slate-200 text-transparent rounded px-3 select-none"
-          }>{seg.text}</span>
-        ) : (
-          <span key={i}>{seg.text}</span>
-        )
-      )}
-    </span>
-  );
-}
-
 function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?: DeckCard; onSave: () => void; onCancel: () => void }) {
-  const [cardType, setCardType] = useState<"basic" | "cloze">(card?.cardType === "cloze" ? "cloze" : "basic");
   const [front, setFront] = useState(card?.front ?? "");
   const [back, setBack] = useState(card?.back ?? "");
   const [frontImageUrl, setFrontImageUrl] = useState(card?.frontImageUrl ?? "");
@@ -488,7 +458,6 @@ function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?:
   const [uploading, setUploading] = useState<"front" | "back" | null>(null);
   const frontInputRef = useRef<HTMLInputElement>(null);
   const backInputRef = useRef<HTMLInputElement>(null);
-  const frontTextareaRef = useRef<HTMLTextAreaElement>(null);
   const utils = trpc.useUtils();
 
   const addCard = trpc.customDecks.addCard.useMutation({
@@ -519,60 +488,21 @@ function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?:
     }
   }, [deckId]);
 
-  const handleWrapCloze = () => {
-    const ta = frontTextareaRef.current;
-    if (!ta) return;
-    const start = ta.selectionStart;
-    const end = ta.selectionEnd;
-    if (start === end) { toast.error("Select text to wrap as cloze"); return; }
-    const selected = front.slice(start, end);
-    const newFront = front.slice(0, start) + `{{${selected}}}` + front.slice(end);
-    setFront(newFront);
-    setCardType("cloze");
-  };
-
   const handleSave = () => {
-    if (cardType === "cloze") {
-      if (!front.trim()) { toast.error("Cloze text is required"); return; }
-      const { clozeCount } = parseClozeText(front);
-      if (clozeCount === 0) { toast.error("Add at least one {{cloze}} blank"); return; }
-      // For cloze cards, back = full text (revealed answer)
-      const saveBack = back.trim() || front;
-      if (card) {
-        updateCard.mutate({ cardId: card.id, front, back: saveBack, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined, cardType: "cloze" });
-      } else {
-        addCard.mutate({ deckId, front, back: saveBack, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined, cardType: "cloze" });
-      }
-      return;
-    }
     if (!front.trim() || !back.trim()) { toast.error("Both front and back are required"); return; }
     if (card) {
-      updateCard.mutate({ cardId: card.id, front, back, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined, cardType: "basic" });
+      updateCard.mutate({ cardId: card.id, front, back, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined });
     } else {
-      addCard.mutate({ deckId, front, back, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined, cardType: "basic" });
+      addCard.mutate({ deckId, front, back, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined });
     }
   };
 
   return (
     <div className="border rounded-xl p-4 bg-card space-y-3">
-      {/* Card type toggle */}
-      <div className="flex items-center gap-3">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Card Type</span>
-        <div className="flex rounded-lg border overflow-hidden">
-          <button onClick={() => setCardType("basic")} className={`px-3 py-1 text-xs font-semibold transition-colors ${cardType === "basic" ? "bg-teal-600 text-white" : "bg-background text-muted-foreground hover:bg-muted"}`}>Basic</button>
-          <button onClick={() => setCardType("cloze")} className={`px-3 py-1 text-xs font-semibold transition-colors ${cardType === "cloze" ? "bg-violet-600 text-white" : "bg-background text-muted-foreground hover:bg-muted"}`}>Cloze</button>
-        </div>
-        {cardType === "cloze" && (
-          <button onClick={handleWrapCloze} className="text-xs px-2 py-1 rounded border border-violet-300 text-violet-700 hover:bg-violet-50 font-mono">
-            {"{{wrap}}"}  
-          </button>
-        )}
-        {cardType === "cloze" && <span className="text-xs text-muted-foreground">Select text then click wrap, or type {"{{blank}}"}  manually</span>}
-      </div>
-      <div className={cardType === "cloze" ? "space-y-2" : "grid grid-cols-1 sm:grid-cols-2 gap-3"}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-2">
-          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{cardType === "cloze" ? "Cloze Text (use {{blank}} for hidden words)" : "Front"}</label>
-          <Textarea ref={frontTextareaRef} value={front} onChange={(e) => setFront(e.target.value)} placeholder={cardType === "cloze" ? "The {{mitochondria}} is the powerhouse of the {{cell}}" : "Question or term..."} rows={3} />
+          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Front</label>
+          <Textarea value={front} onChange={(e) => setFront(e.target.value)} placeholder="Question or term..." rows={3} />
           <div className="flex items-center gap-2">
             {frontImageUrl ? (
               <div className="relative">
@@ -587,33 +517,23 @@ function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?:
             <input ref={frontInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], "front")} />
           </div>
         </div>
-        {cardType !== "cloze" && (
-          <div className="space-y-2">
-            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Back</label>
-            <Textarea value={back} onChange={(e) => setBack(e.target.value)} placeholder="Answer or definition..." rows={3} />
-            <div className="flex items-center gap-2">
-              {backImageUrl ? (
-                <div className="relative">
-                  <img src={backImageUrl} alt="" className="h-16 rounded-lg object-cover border" />
-                  <button onClick={() => setBackImageUrl("")} className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"><X className="w-2.5 h-2.5" /></button>
-                </div>
-              ) : (
-                <Button variant="outline" size="sm" onClick={() => backInputRef.current?.click()} disabled={uploading === "back"}>
-                  <Upload className="w-3.5 h-3.5 mr-1" />{uploading === "back" ? "Uploading..." : "Add Image"}
-                </Button>
-              )}
-              <input ref={backInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], "back")} />
-            </div>
+        <div className="space-y-2">
+          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Back</label>
+          <Textarea value={back} onChange={(e) => setBack(e.target.value)} placeholder="Answer or definition..." rows={3} />
+          <div className="flex items-center gap-2">
+            {backImageUrl ? (
+              <div className="relative">
+                <img src={backImageUrl} alt="" className="h-16 rounded-lg object-cover border" />
+                <button onClick={() => setBackImageUrl("")} className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"><X className="w-2.5 h-2.5" /></button>
+              </div>
+            ) : (
+              <Button variant="outline" size="sm" onClick={() => backInputRef.current?.click()} disabled={uploading === "back"}>
+                <Upload className="w-3.5 h-3.5 mr-1" />{uploading === "back" ? "Uploading..." : "Add Image"}
+              </Button>
+            )}
+            <input ref={backInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], "back")} />
           </div>
-        )}
-        {cardType === "cloze" && front && parseClozeText(front).clozeCount > 0 && (
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Preview</label>
-            <div className="p-3 rounded-lg bg-muted text-sm leading-relaxed">
-              <ClozePreview text={front} revealed={false} />
-            </div>
-          </div>
-        )}
+        </div>
       </div>
       <div className="flex gap-2 justify-end">
         <Button variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
@@ -804,14 +724,11 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
                     <div className="flex-1 grid grid-cols-2 gap-4 min-w-0">
                       <div>
                         {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="h-12 rounded-lg object-cover mb-1 border" />}
-                        <div className="flex items-center gap-1.5">
-                          {(card as any).cardType === "cloze" && <span className="text-xs px-1.5 py-0.5 rounded bg-violet-100 text-violet-700 font-semibold shrink-0">Cloze</span>}
-                          <p className="text-sm font-medium truncate">{card.front}</p>
-                        </div>
+                        <p className="text-sm font-medium truncate">{card.front}</p>
                       </div>
                       <div>
                         {card.backImageUrl && <img src={card.backImageUrl} alt="" className="h-12 rounded-lg object-cover mb-1 border" />}
-                        <p className="text-sm text-muted-foreground truncate">{(card as any).cardType === "cloze" ? "(cloze card)" : card.back}</p>
+                        <p className="text-sm text-muted-foreground truncate">{card.back}</p>
                       </div>
                     </div>
                     <div className="flex gap-1 shrink-0">
@@ -961,299 +878,6 @@ function CreateDeckForm({ onCancel, onCreate }: { onCancel: () => void; onCreate
   );
 }
 
-// ─── Anki Import Modal ───────────────────────────────────────────────────────
-type AnkiImportStep = "pick" | "preview" | "configure" | "importing" | "done";
-
-function AnkiImportModal({ onClose, onImported }: { onClose: () => void; onImported: (deckId: number) => void }) {
-  const [step, setStep] = useState<AnkiImportStep>("pick");
-  const [fileBase64, setFileBase64] = useState<string | null>(null);
-  const [fileName, setFileName] = useState("");
-  const [previewData, setPreviewData] = useState<{ decks: { name: string; cardCount: number }[]; totalCards: number; warnings: string[] } | null>(null);
-  const [selectedDeckNames, setSelectedDeckNames] = useState<string[]>([]);
-  const [deckName, setDeckName] = useState("");
-  const [examName, setExamName] = useState("");
-  const [examDate, setExamDate] = useState("");
-  const [importResult, setImportResult] = useState<{ deckId: number; imported: number } | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const utils = trpc.useUtils();
-
-  const previewMutation = trpc.anki.preview.useMutation({
-    onSuccess: (data) => {
-      setPreviewData(data);
-      // Pre-select all decks
-      setSelectedDeckNames(data.decks.map((d) => d.name));
-      // Pre-fill deck name from first deck name
-      if (data.decks.length === 1) {
-        setDeckName(data.decks[0].name);
-      } else if (data.decks.length > 1) {
-        setDeckName(fileName.replace(/\.apkg$/i, ""));
-      }
-      setStep("preview");
-    },
-    onError: (err) => toast.error(err.message || "Failed to read .apkg file"),
-  });
-
-  const importMutation = trpc.anki.importDeck.useMutation({
-    onSuccess: (data) => {
-      setImportResult({ deckId: data.deckId, imported: data.imported });
-      utils.customDecks.list.invalidate();
-      setStep("done");
-    },
-    onError: (err) => {
-      toast.error(err.message || "Import failed");
-      setStep("configure");
-    },
-  });
-
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.name.endsWith(".apkg")) {
-      toast.error("Please select an .apkg file (Anki deck export)");
-      return;
-    }
-    if (file.size > 52_428_800) {
-      toast.error("File must be under 50 MB");
-      return;
-    }
-    setFileName(file.name);
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const result = ev.target?.result as string;
-      // result is data:application/octet-stream;base64,XXXX
-      const base64 = result.split(",")[1];
-      setFileBase64(base64);
-      setStep("preview");
-      previewMutation.mutate({ fileBase64: base64, fileName: file.name });
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function handleDrop(e: React.DragEvent<HTMLDivElement>) {
-    e.preventDefault();
-    const file = e.dataTransfer.files?.[0];
-    if (!file) return;
-    const fakeEvent = { target: { files: [file] } } as any;
-    handleFileChange(fakeEvent);
-  }
-
-  function toggleDeck(name: string) {
-    setSelectedDeckNames((prev) =>
-      prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]
-    );
-  }
-
-  function handleImport() {
-    if (!fileBase64) return;
-    if (!deckName.trim()) { toast.error("Please enter a deck name"); return; }
-    setStep("importing");
-    importMutation.mutate({
-      fileBase64,
-      deckName: deckName.trim(),
-      examName: examName.trim() || undefined,
-      examDate: examDate || undefined,
-      selectedDeckNames: selectedDeckNames.length > 0 ? selectedDeckNames : undefined,
-    });
-  }
-
-  const selectedCardCount = previewData?.decks
-    .filter((d) => selectedDeckNames.includes(d.name))
-    .reduce((sum, d) => sum + d.cardCount, 0) ?? 0;
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(4px)' }}>
-      <div className="relative w-full max-w-lg rounded-2xl overflow-hidden" style={{ background: 'oklch(0.118 0.022 264)', border: '1px solid oklch(0.255 0.028 264)', boxShadow: '0 24px 80px rgba(0,0,0,0.6)' }}>
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid oklch(0.255 0.028 264)' }}>
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: 'oklch(0.760 0.145 181 / 0.15)' }}>
-              <Package className="w-4 h-4 text-teal-400" />
-            </div>
-            <div>
-              <h2 className="font-bold text-foreground text-sm">Import from Anki</h2>
-              <p className="text-[11px] text-muted-foreground">
-                {step === "pick" && "Select your .apkg file"}
-                {step === "preview" && (previewMutation.isPending ? "Reading deck..." : `Found ${previewData?.totalCards ?? 0} cards`)}
-                {step === "configure" && `Importing ${selectedCardCount} cards`}
-                {step === "importing" && "Importing cards..."}
-                {step === "done" && `${importResult?.imported ?? 0} cards imported!`}
-              </p>
-            </div>
-          </div>
-          <button onClick={onClose} className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors" style={{ background: 'oklch(0.18 0.022 264)' }}>
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Body */}
-        <div className="px-6 py-5">
-          {/* Step: Pick file */}
-          {step === "pick" && (
-            <div
-              className="border-2 border-dashed rounded-2xl p-10 flex flex-col items-center justify-center cursor-pointer transition-colors"
-              style={{ borderColor: 'oklch(0.35 0.028 264)', background: 'oklch(0.10 0.022 264)' }}
-              onClick={() => fileInputRef.current?.click()}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={handleDrop}
-            >
-              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4" style={{ background: 'oklch(0.760 0.145 181 / 0.12)' }}>
-                <FileUp className="w-7 h-7 text-teal-400" />
-              </div>
-              <p className="font-semibold text-foreground mb-1">Drop your .apkg file here</p>
-              <p className="text-sm text-muted-foreground mb-4">or click to browse</p>
-              <div className="px-4 py-1.5 rounded-lg text-xs font-medium text-teal-400" style={{ background: 'oklch(0.760 0.145 181 / 0.12)', border: '1px solid oklch(0.760 0.145 181 / 0.25)' }}>
-                Select .apkg file
-              </div>
-              <p className="text-[11px] text-muted-foreground mt-3">Max 50 MB · Anki 2.0 and 2.1 decks supported</p>
-              <input ref={fileInputRef} type="file" accept=".apkg" className="hidden" onChange={handleFileChange} />
-            </div>
-          )}
-
-          {/* Step: Preview (loading) */}
-          {step === "preview" && previewMutation.isPending && (
-            <div className="flex flex-col items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 text-teal-400 animate-spin mb-4" />
-              <p className="text-sm text-muted-foreground">Reading {fileName}...</p>
-            </div>
-          )}
-
-          {/* Step: Preview (loaded) */}
-          {step === "preview" && !previewMutation.isPending && previewData && (
-            <div className="space-y-4">
-              <div className="rounded-xl p-4" style={{ background: 'oklch(0.10 0.022 264)', border: '1px solid oklch(0.255 0.028 264)' }}>
-                <div className="flex items-center gap-2 mb-3">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Decks found</p>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-teal-500/15 text-teal-400 font-medium">{previewData.decks.length} deck{previewData.decks.length !== 1 ? "s" : ""}</span>
-                </div>
-                <div className="space-y-2 max-h-48 overflow-y-auto">
-                  {previewData.decks.map((deck) => (
-                    <label key={deck.name} className="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-white/5 transition-colors">
-                      <input
-                        type="checkbox"
-                        checked={selectedDeckNames.includes(deck.name)}
-                        onChange={() => toggleDeck(deck.name)}
-                        className="w-4 h-4 rounded accent-teal-500"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-foreground truncate">{deck.name}</p>
-                      </div>
-                      <span className="text-xs text-muted-foreground shrink-0">{deck.cardCount} cards</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-              {previewData.warnings.length > 0 && (
-                <div className="flex items-start gap-2 p-3 rounded-xl" style={{ background: 'oklch(0.75 0.15 65 / 0.08)', border: '1px solid oklch(0.75 0.15 65 / 0.2)' }}>
-                  <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                  <div className="space-y-1">
-                    {previewData.warnings.map((w, i) => <p key={i} className="text-xs text-amber-300">{w}</p>)}
-                  </div>
-                </div>
-              )}
-              <div className="flex gap-2 justify-end">
-                <Button variant="outline" size="sm" onClick={() => { setStep("pick"); setPreviewData(null); setFileBase64(null); }}>Back</Button>
-                <Button
-                  size="sm"
-                  className="bg-teal-600 hover:bg-teal-700 text-white"
-                  disabled={selectedDeckNames.length === 0}
-                  onClick={() => setStep("configure")}
-                >
-                  Continue <ChevronRight className="w-4 h-4 ml-1" />
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* Step: Configure */}
-          {step === "configure" && (
-            <div className="space-y-4">
-              <div>
-                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Deck Name *</label>
-                <Input
-                  value={deckName}
-                  onChange={(e) => setDeckName(e.target.value)}
-                  placeholder="e.g. Pharmacology, Biochemistry..."
-                  maxLength={100}
-                  className="mt-1"
-                  autoFocus
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Exam Name (optional)</label>
-                <Input
-                  value={examName}
-                  onChange={(e) => setExamName(e.target.value)}
-                  placeholder="e.g. Biochemistry Final, USMLE Step 1..."
-                  maxLength={128}
-                  className="mt-1"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Exam Date (optional)</label>
-                <Input
-                  type="date"
-                  value={examDate}
-                  onChange={(e) => setExamDate(e.target.value)}
-                  className="mt-1"
-                  min={new Date().toISOString().split("T")[0]}
-                />
-              </div>
-              <div className="rounded-xl p-3" style={{ background: 'oklch(0.760 0.145 181 / 0.08)', border: '1px solid oklch(0.760 0.145 181 / 0.2)' }}>
-                <p className="text-xs text-teal-300">
-                  <span className="font-semibold">{selectedCardCount} cards</span> from {selectedDeckNames.length} deck{selectedDeckNames.length !== 1 ? "s" : ""} will be imported into MedPass with spaced repetition scheduling.
-                </p>
-              </div>
-              <div className="flex gap-2 justify-end">
-                <Button variant="outline" size="sm" onClick={() => setStep("preview")}>Back</Button>
-                <Button
-                  size="sm"
-                  className="bg-teal-600 hover:bg-teal-700 text-white"
-                  onClick={handleImport}
-                  disabled={!deckName.trim()}
-                >
-                  Import {selectedCardCount} Cards
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* Step: Importing */}
-          {step === "importing" && (
-            <div className="flex flex-col items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 text-teal-400 animate-spin mb-4" />
-              <p className="font-semibold text-foreground mb-1">Importing cards...</p>
-              <p className="text-sm text-muted-foreground">This may take a moment for large decks</p>
-            </div>
-          )}
-
-          {/* Step: Done */}
-          {step === "done" && importResult && (
-            <div className="flex flex-col items-center justify-center py-8 text-center">
-              <div className="w-16 h-16 rounded-full flex items-center justify-center mb-4" style={{ background: 'oklch(0.760 0.145 181 / 0.15)' }}>
-                <Check className="w-8 h-8 text-teal-400" />
-              </div>
-              <h3 className="text-xl font-bold text-foreground mb-1">Import Complete!</h3>
-              <p className="text-muted-foreground text-sm mb-6">
-                <span className="text-teal-400 font-semibold">{importResult.imported} cards</span> imported into "{deckName}"
-              </p>
-              <div className="flex gap-3">
-                <Button variant="outline" size="sm" onClick={onClose}>Close</Button>
-                <Button
-                  size="sm"
-                  className="bg-teal-600 hover:bg-teal-700 text-white"
-                  onClick={() => { onImported(importResult.deckId); onClose(); }}
-                >
-                  Study Now <ChevronRight className="w-4 h-4 ml-1" />
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // ─── Community Decks Tab ──────────────────────────────────────────────
 function CommunityDecksTab() {
   const [, navigate] = useLocation();
@@ -1349,7 +973,6 @@ export default function CustomDecksPage() {
   const [newDesc, setNewDesc] = useState("");
   const [activeTab, setActiveTab] = useState<"my-decks" | "community">("my-decks");
   const [sharingDeckId, setSharingDeckId] = useState<number | null>(null);
-  const [showAnkiImport, setShowAnkiImport] = useState(false);
   const utils = trpc.useUtils();
 
   usePageTitle("My Decks");
@@ -1391,12 +1014,6 @@ export default function CustomDecksPage() {
             onClose={() => setSharingDeckId(null)}
           />
         )}
-        {showAnkiImport && (
-          <AnkiImportModal
-            onClose={() => setShowAnkiImport(false)}
-            onImported={(deckId) => { setSelectedDeckId(deckId); setShowAnkiImport(false); }}
-          />
-        )}
 
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -1406,19 +1023,9 @@ export default function CustomDecksPage() {
             </p>
           </div>
           {activeTab === "my-decks" && (
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowAnkiImport(true)}
-                className="text-teal-400 border-teal-500/30 hover:bg-teal-500/10"
-              >
-                <Package className="w-4 h-4 mr-1.5" />Import Anki
-              </Button>
-              <Button onClick={() => navigate("/ai-study-hub")} className="btn-gradient">
-                <Plus className="w-4 h-4 mr-2" />New Exam
-              </Button>
-            </div>
+            <Button onClick={() => navigate("/ai-study-hub")} className="btn-gradient">
+              <Plus className="w-4 h-4 mr-2" />New Exam
+            </Button>
           )}
         </div>
 

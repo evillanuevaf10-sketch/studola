@@ -797,86 +797,6 @@ export const appRouter = router({
     }),
   }),
 
-  // ─── Anki Import ─────────────────────────────────────────────────────────────
-  anki: router({
-    preview: protectedProcedure
-      .input(z.object({
-        fileBase64: z.string(),
-        fileName: z.string().optional(),
-      }))
-      .mutation(async ({ input }) => {
-        const { parseAnkiApkg } = await import("./anki.js");
-        const buffer = Buffer.from(input.fileBase64, "base64");
-        if (buffer.length > 52_428_800) {
-          throw new TRPCError({ code: "PAYLOAD_TOO_LARGE", message: "File must be under 50 MB." });
-        }
-        const parsed = await parseAnkiApkg(buffer);
-        return {
-          decks: parsed.decks.map((d) => ({ name: d.name, cardCount: d.cards.length })),
-          totalCards: parsed.totalCards,
-          warnings: parsed.warnings,
-        };
-      }),
-
-    importDeck: protectedProcedure
-      .input(z.object({
-        fileBase64: z.string(),
-        deckName: z.string().min(1).max(100),
-        examDate: z.string().optional(),
-        examName: z.string().optional(),
-        selectedDeckNames: z.array(z.string()).optional(),
-      }))
-      .mutation(async ({ input, ctx }) => {
-        const { parseAnkiApkg } = await import("./anki.js");
-        const buffer = Buffer.from(input.fileBase64, "base64");
-        if (buffer.length > 52_428_800) {
-          throw new TRPCError({ code: "PAYLOAD_TOO_LARGE", message: "File must be under 50 MB." });
-        }
-        const parsed = await parseAnkiApkg(buffer);
-        if (parsed.totalCards === 0) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "No cards found in this .apkg file." });
-        }
-        let decksToImport = parsed.decks;
-        if (input.selectedDeckNames && input.selectedDeckNames.length > 0) {
-          decksToImport = parsed.decks.filter((d) => input.selectedDeckNames!.includes(d.name));
-        }
-        const allCards = decksToImport.flatMap((d) => d.cards);
-        if (allCards.length === 0) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "No cards found in the selected decks." });
-        }
-        const me = await getUserByOpenId(ctx.user.openId);
-        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
-        const deckId = await createCustomDeck(
-          me.id,
-          input.deckName,
-          `Imported from Anki (• ${allCards.length} cards)`,
-        );
-        if (!deckId) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to create deck." });
-        // Set exam metadata if provided
-        if (input.examDate || input.examName) {
-          const { getDb } = await import("./db");
-          const { customDecks: customDecksTable } = await import("../drizzle/schema");
-          const { eq } = await import("drizzle-orm");
-          const db = await getDb();
-          if (db) {
-            await db.update(customDecksTable)
-              .set({ examName: input.examName ?? null, examDate: input.examDate ?? null })
-              .where(eq(customDecksTable.id, deckId));
-          }
-        }
-        let imported = 0;
-        for (const card of allCards) {
-          if (!card.front && !card.back) continue;
-          const front = card.front || "(empty)";
-          const back = card.back || "(empty)";
-          await addCustomDeckCard(deckId, front, back, undefined, undefined, card.cardType ?? "basic");
-          imported++;
-        }
-        await updateUserXP(me.id, Math.min(imported, 50));
-        return { deckId, deckName: input.deckName, imported, warnings: parsed.warnings };
-      }),
-  }),
-
   // ─── Daily Challenge ─────────────────────────────────────────────────────────
   dailyChallenge: router({
     today: protectedProcedure.query(async ({ ctx }) => {
@@ -2506,16 +2426,16 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         return deleteCustomDeck(me.id, input.deckId);
       }),
     addCard: protectedProcedure
-      .input(z.object({ deckId: z.number(), front: z.string().min(1), back: z.string().min(1), frontImageUrl: z.string().optional(), backImageUrl: z.string().optional(), cardType: z.enum(["basic", "cloze"]).optional() }))
+      .input(z.object({ deckId: z.number(), front: z.string().min(1), back: z.string().min(1), frontImageUrl: z.string().optional(), backImageUrl: z.string().optional() }))
       .mutation(async ({ input }) => {
-        const id = await addCustomDeckCard(input.deckId, input.front, input.back, input.frontImageUrl, input.backImageUrl, input.cardType ?? "basic");
+        const id = await addCustomDeckCard(input.deckId, input.front, input.back, input.frontImageUrl, input.backImageUrl);
         if (!id) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
         return { id };
       }),
     updateCard: protectedProcedure
-      .input(z.object({ cardId: z.number(), front: z.string().min(1), back: z.string().min(1), frontImageUrl: z.string().optional(), backImageUrl: z.string().optional(), cardType: z.enum(["basic", "cloze"]).optional() }))
+      .input(z.object({ cardId: z.number(), front: z.string().min(1), back: z.string().min(1), frontImageUrl: z.string().optional(), backImageUrl: z.string().optional() }))
       .mutation(async ({ input }) => {
-        return updateCustomDeckCard(input.cardId, input.front, input.back, input.frontImageUrl, input.backImageUrl, input.cardType ?? "basic");
+        return updateCustomDeckCard(input.cardId, input.front, input.back, input.frontImageUrl, input.backImageUrl);
       }),
     deleteCard: protectedProcedure
       .input(z.object({ cardId: z.number() }))
@@ -2606,9 +2526,7 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const deck = await getCustomDeckWithCards(me.id, input.deckId);
         if (!deck) throw new TRPCError({ code: "NOT_FOUND" });
         if (deck.cards.length < 2) throw new TRPCError({ code: "BAD_REQUEST", message: "Need at least 2 cards to generate quiz questions" });
-        // Strip cloze markers {{...}} from card text before sending to AI
-        const stripCloze = (s: string) => s.replace(/\{\{([^}]+)\}\}/g, "$1");
-        const cardsText = deck.cards.map((c: { front: string; back: string }) => `Q: ${stripCloze(c.front)}\nA: ${stripCloze(c.back)}`).join("\n\n");
+        const cardsText = deck.cards.map((c: { front: string; back: string }) => `Q: ${c.front}\nA: ${c.back}`).join("\n\n");
         const { generateQuiz } = await import("./claudeService");
         const result = await generateQuiz(cardsText);
         return result.quizzes.map((q) => ({

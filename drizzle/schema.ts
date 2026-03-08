@@ -11,7 +11,6 @@ import {
   date,
   index,
   bigint,
-  smallint,
 } from "drizzle-orm/mysql-core";
 
 // ─── Users ────────────────────────────────────────────────────────────────────
@@ -302,21 +301,13 @@ export const spacedRepetitionCards = mysqlTable("spaced_repetition_cards", {
   userId: int("userId").notNull(),
   flashcardId: int("flashcardId"),
   customDeckCardId: int("customDeckCardId"),
-  // SM-2 algorithm fields (kept for backward compat)
+  // SM-2 algorithm fields
   cardStatus: mysqlEnum("cardStatus", ["NEW", "LEARNING", "REVIEW", "MASTERED"]).default("NEW").notNull(),
   easeFactor: float("easeFactor").default(2.5).notNull(),
   interval: int("interval").default(1).notNull(), // days
   repetitions: int("repetitions").default(0).notNull(),
   nextReviewAt: timestamp("nextReviewAt").defaultNow().notNull(),
   lastReviewedAt: timestamp("lastReviewedAt"),
-  // FSRS 4.5 fields
-  fsrsStability: float("fsrsStability"),
-  fsrsDifficulty: float("fsrsDifficulty"),
-  fsrsState: smallint("fsrsState").default(0), // 0=New,1=Learning,2=Review,3=Relearning
-  fsrsElapsedDays: int("fsrsElapsedDays").default(0),
-  fsrsScheduledDays: int("fsrsScheduledDays").default(0),
-  fsrsReps: int("fsrsReps").default(0),
-  fsrsLapses: int("fsrsLapses").default(0),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
@@ -708,7 +699,6 @@ export const customDeckCards = mysqlTable("custom_deck_cards", {
   back: text("back").notNull(),
   frontImageUrl: text("frontImageUrl"),
   backImageUrl: text("backImageUrl"),
-  cardType: mysqlEnum("cardType", ["basic", "cloze"]).default("basic").notNull(),
   sortOrder: int("sortOrder").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
