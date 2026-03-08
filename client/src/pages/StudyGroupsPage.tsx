@@ -463,10 +463,10 @@ export default function StudyGroupsPage() {
                         <div>
                           <div className="flex items-center gap-1.5">
                             <p className="font-semibold text-sm text-foreground group-hover:text-violet-700 transition-colors">{group.name}</p>
-                            {group.isPublic ? <Globe className="w-3 h-3 text-teal-500" /> : <Lock className="w-3 h-3 text-slate-400" />}
+                            {group.isPublic ? <Globe className="w-3 h-3 text-violet-500" /> : <Lock className="w-3 h-3 text-slate-400" />}
                           </div>
                           {group.description && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{group.description}</p>}
-                          {(group as any).topicOfWeekId && <p className="text-[10px] text-teal-600 font-medium mt-0.5 flex items-center gap-0.5"><BookOpen className="w-3 h-3" /> Topic of the week set</p>}
+                          {(group as any).topicOfWeekId && <p className="text-[10px] text-violet-600 font-medium mt-0.5 flex items-center gap-0.5"><BookOpen className="w-3 h-3" /> Topic of the week set</p>}
                         </div>
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -487,11 +487,11 @@ export default function StudyGroupsPage() {
                 {[...Array(4)].map((_, i) => <div key={i} className="h-20 rounded-xl bg-slate-100 animate-pulse" />)}
               </div>
             ) : !publicGroups || publicGroups.length === 0 ? (
-              <div className="text-center py-16 px-6 bg-teal-50 border border-teal-200 rounded-xl">
-                <Globe className="w-10 h-10 text-teal-400 mx-auto mb-3" />
-                <p className="text-sm font-semibold text-teal-700 mb-1">No public groups yet</p>
-                <p className="text-xs text-teal-500 mb-4">Create the first public group and let others find you!</p>
-                <Button className="bg-teal-600 hover:bg-teal-700 text-white rounded-xl gap-2" onClick={() => { setNewIsPublic(true); setCreateOpen(true); }}>
+              <div className="text-center py-16 px-6 bg-violet-50 border border-violet-200 rounded-xl">
+                <Globe className="w-10 h-10 text-violet-400 mx-auto mb-3" />
+                <p className="text-sm font-semibold text-violet-700 mb-1">No public groups yet</p>
+                <p className="text-xs text-violet-500 mb-4">Create the first public group and let others find you!</p>
+                <Button className="bg-violet-600 hover:bg-violet-700 text-white rounded-xl gap-2" onClick={() => { setNewIsPublic(true); setCreateOpen(true); }}>
                   <Plus className="w-4 h-4" /> Create Public Group
                 </Button>
               </div>
@@ -502,13 +502,13 @@ export default function StudyGroupsPage() {
                   const isFull = group.memberCount >= group.maxMembers;
                   return (
                     <div key={group.id} className="bg-card border border-border rounded-xl p-4 flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-400 to-cyan-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
                         {group.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5">
                           <p className="font-semibold text-sm text-foreground truncate">{group.name}</p>
-                          <Globe className="w-3 h-3 text-teal-500 flex-shrink-0" />
+                          <Globe className="w-3 h-3 text-violet-500 flex-shrink-0" />
                         </div>
                         {group.description && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{group.description}</p>}
                         <p className="text-xs text-muted-foreground mt-0.5">
@@ -522,7 +522,7 @@ export default function StudyGroupsPage() {
                       ) : (
                         <Button
                           size="sm"
-                          className="rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs"
+                          className="rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs"
                           disabled={isFull || joinPublicGroup.isPending}
                           onClick={() => joinPublicGroup.mutate({ groupId: group.id })}
                         >
@@ -558,12 +558,12 @@ export default function StudyGroupsPage() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
               <p className="font-semibold text-sm text-foreground truncate">{selectedGroup?.name}</p>
-              {selectedGroup?.isPublic ? <Globe className="w-3 h-3 text-teal-500" /> : <Lock className="w-3 h-3 text-slate-400" />}
+              {selectedGroup?.isPublic ? <Globe className="w-3 h-3 text-violet-500" /> : <Lock className="w-3 h-3 text-slate-400" />}
             </div>
             <div className="flex items-center gap-2">
               <p className="text-xs text-muted-foreground">{detail?.members.length ?? "…"}/{selectedGroup?.maxMembers ?? "…"} members</p>
               {detail?.topicOfWeekId && (
-                <p className="text-[10px] text-teal-600 font-medium"><BookOpen className="w-3 h-3 inline mr-1" /> {allTopics?.find((t) => t.id === detail.topicOfWeekId)?.name ?? "Topic set"}</p>
+                <p className="text-[10px] text-violet-600 font-medium"><BookOpen className="w-3 h-3 inline mr-1" /> {allTopics?.find((t) => t.id === detail.topicOfWeekId)?.name ?? "Topic set"}</p>
               )}
             </div>
           </div>
@@ -574,7 +574,7 @@ export default function StudyGroupsPage() {
             title="Copy invite link"
             disabled={generateInvite.isPending}
           >
-            {copiedInvite ? <Check className="w-4 h-4 text-teal-500" /> : <Link2 className="w-4 h-4" />}
+            {copiedInvite ? <Check className="w-4 h-4 text-violet-500" /> : <Link2 className="w-4 h-4" />}
           </button>
           {/* Settings (owner only) */}
           {isOwner && (
@@ -712,19 +712,19 @@ export default function StudyGroupsPage() {
                     const cardCount = parseInt(cardCountStr ?? "0");
                     return (
                       <div key={msg.id} className="flex justify-center">
-                        <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 max-w-[85%] w-full">
+                        <div className="bg-violet-50 border border-violet-200 rounded-xl p-3 max-w-[85%] w-full">
                           <div className="flex items-center gap-2 mb-2">
-                            <div className="w-8 h-8 rounded-xl bg-teal-100 flex items-center justify-center flex-shrink-0">
-                              <BookOpen className="w-4 h-4 text-teal-600" />
+                            <div className="w-8 h-8 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
+                              <BookOpen className="w-4 h-4 text-violet-600" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-xs font-semibold text-teal-700 truncate">{title}</p>
-                              <p className="text-[10px] text-teal-500">{cardCount} cards · shared by {msg.username ? `@${msg.username}` : msg.name}</p>
+                              <p className="text-xs font-semibold text-violet-700 truncate">{title}</p>
+                              <p className="text-[10px] text-violet-500">{cardCount} cards · shared by {msg.username ? `@${msg.username}` : msg.name}</p>
                             </div>
                           </div>
                           <a
                             href={`/deck/${token}`}
-                            className="block w-full text-center text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl py-1.5 transition-colors"
+                            className="block w-full text-center text-xs font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-xl py-1.5 transition-colors"
                           >
                             View &amp; Import Deck
                           </a>
@@ -735,7 +735,7 @@ export default function StudyGroupsPage() {
                   return (
                     <div key={msg.id} className={cn("flex gap-2", isMe && "flex-row-reverse")}>
                       <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0",
-                        isMe ? "bg-teal-500" : "bg-violet-500")}>
+                        isMe ? "bg-violet-500" : "bg-violet-500")}>
                         {(msg.name ?? "?").charAt(0).toUpperCase()}
                       </div>
                       <div className={cn("max-w-[75%]", isMe && "items-end flex flex-col")}>
@@ -743,7 +743,7 @@ export default function StudyGroupsPage() {
                           {msg.username ? `@${msg.username}` : msg.name}
                         </p>
                         <div className={cn("px-3 py-2 rounded-xl text-sm",
-                          isMe ? "bg-teal-500 text-white rounded-tr-sm" : "bg-slate-100 text-foreground rounded-tl-sm")}>
+                          isMe ? "bg-violet-500 text-white rounded-tr-sm" : "bg-slate-100 text-foreground rounded-tl-sm")}>
                           {msg.content}
                         </div>
                         <p className={cn("text-[10px] text-muted-foreground mt-0.5", isMe && "text-right")}>
@@ -758,10 +758,10 @@ export default function StudyGroupsPage() {
             </div>
             {/* Share Deck topic picker */}
             {shareDeckOpen && (
-              <div className="mb-2 p-3 bg-teal-50 border border-teal-200 rounded-xl flex-shrink-0">
+              <div className="mb-2 p-3 bg-violet-50 border border-violet-200 rounded-xl flex-shrink-0">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs font-semibold text-teal-700">Share a Flashcard Deck</p>
-                  <button onClick={() => { setShareDeckOpen(false); setShareDeckSearch(""); }} className="text-teal-400 hover:text-teal-600">
+                  <p className="text-xs font-semibold text-violet-700">Share a Flashcard Deck</p>
+                  <button onClick={() => { setShareDeckOpen(false); setShareDeckSearch(""); }} className="text-violet-400 hover:text-violet-600">
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -770,7 +770,7 @@ export default function StudyGroupsPage() {
                   placeholder="Search topics…"
                   value={shareDeckSearch}
                   onChange={(e) => setShareDeckSearch(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg border border-teal-200 bg-card text-xs focus:outline-none focus:ring-1 focus:ring-teal-400 mb-2"
+                  className="w-full px-3 py-1.5 rounded-lg border border-violet-200 bg-card text-xs focus:outline-none focus:ring-1 focus:ring-violet-400 mb-2"
                 />
                 <div className="max-h-36 overflow-y-auto space-y-1">
                   {(allTopicsForShare ?? []).filter((t) => t.name.toLowerCase().includes(shareDeckSearch.toLowerCase())).slice(0, 8).map((t) => (
@@ -778,7 +778,7 @@ export default function StudyGroupsPage() {
                       key={t.id}
                       onClick={() => shareDeckToGroup.mutate({ groupId: selectedGroupId!, topicId: t.id })}
                       disabled={shareDeckToGroup.isPending}
-                      className="w-full text-left px-3 py-1.5 rounded-lg hover:bg-teal-100 text-xs text-foreground transition-colors disabled:opacity-50"
+                      className="w-full text-left px-3 py-1.5 rounded-lg hover:bg-violet-100 text-xs text-foreground transition-colors disabled:opacity-50"
                     >
                       {t.name}
                     </button>
@@ -793,10 +793,10 @@ export default function StudyGroupsPage() {
               <button
                 onClick={() => setShareDeckOpen((o) => !o)}
                 className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-colors flex-shrink-0",
-                  shareDeckOpen ? "bg-teal-100 text-teal-600" : "bg-slate-100 hover:bg-teal-50 text-muted-foreground hover:text-teal-600")}
+                  shareDeckOpen ? "bg-violet-100 text-violet-600" : "bg-slate-100 hover:bg-violet-50 text-muted-foreground hover:text-violet-600")}
                 title="Share a flashcard deck"
               >
-                {shareDeckShared ? <Check className="w-4 h-4 text-teal-500" /> : <Share2 className="w-4 h-4" />}
+                {shareDeckShared ? <Check className="w-4 h-4 text-violet-500" /> : <Share2 className="w-4 h-4" />}
               </button>
               <input
                 type="text"
@@ -1252,14 +1252,14 @@ export default function StudyGroupsPage() {
               </div>
 
               {/* Topic of the Week (optional) */}
-              <div className="p-3 bg-teal-50 border border-teal-200 rounded-xl space-y-2">
+              <div className="p-3 bg-violet-50 border border-violet-200 rounded-xl space-y-2">
                 <div className="flex items-center gap-1.5">
-                  <BookOpen className="w-4 h-4 text-teal-600" />
-                  <p className="text-xs font-semibold text-teal-700">Topic of the Week <span className="font-normal text-teal-500">(optional)</span></p>
+                  <BookOpen className="w-4 h-4 text-violet-600" />
+                  <p className="text-xs font-semibold text-violet-700">Topic of the Week <span className="font-normal text-violet-500">(optional)</span></p>
                 </div>
                 {detail?.topicOfWeekId ? (
                   <div className="space-y-1.5">
-                    <p className="text-xs text-teal-800">
+                    <p className="text-xs text-violet-800">
                       Current: <span className="font-semibold">{allTopics?.find((t) => t.id === detail.topicOfWeekId)?.name ?? `Topic #${detail.topicOfWeekId}`}</span>
                     </p>
                     <div className="flex gap-2">
@@ -1275,7 +1275,7 @@ export default function StudyGroupsPage() {
                     </div>
                   </div>
                 ) : (
-                  <p className="text-xs text-teal-600">No topic set. Pick one to nudge your group to study together.</p>
+                  <p className="text-xs text-violet-600">No topic set. Pick one to nudge your group to study together.</p>
                 )}
                 <Input
                   placeholder="Search topics…"
@@ -1284,12 +1284,12 @@ export default function StudyGroupsPage() {
                   className="rounded-xl text-xs h-8"
                 />
                 {topicSearch.trim().length > 1 && (
-                  <div className="max-h-36 overflow-y-auto space-y-1 border border-teal-200 rounded-xl bg-card p-1">
+                  <div className="max-h-36 overflow-y-auto space-y-1 border border-violet-200 rounded-xl bg-card p-1">
                     {(allTopics ?? []).filter((t) => t.name.toLowerCase().includes(topicSearch.toLowerCase())).slice(0, 8).map((t) => (
                       <button
                         key={t.id}
                         onClick={() => { setTopicOfWeek.mutate({ groupId: selectedGroupId!, topicId: t.id }); setTopicSearch(""); }}
-                        className="w-full text-left px-3 py-1.5 text-xs rounded-lg hover:bg-teal-50 transition-colors"
+                        className="w-full text-left px-3 py-1.5 text-xs rounded-lg hover:bg-violet-50 transition-colors"
                       >
                         {t.name}
                       </button>
@@ -1327,7 +1327,7 @@ export default function StudyGroupsPage() {
               </div>
 
               <Button
-                className="w-full bg-teal-600 hover:bg-teal-700 text-white rounded-xl"
+                className="w-full bg-violet-600 hover:bg-violet-700 text-white rounded-xl"
                 disabled={updateSettings.isPending}
                 onClick={() => updateSettings.mutate({ groupId: selectedGroupId!, isPublic: settingsPublic, maxMembers: settingsMax })}
               >

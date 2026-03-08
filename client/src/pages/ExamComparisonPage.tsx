@@ -106,7 +106,7 @@ export default function ExamComparisonPage() {
           </div>
           <div className="rounded-xl border border-border/50 bg-card/50 p-5 text-center">
             <div className="text-xs text-muted-foreground mb-2">Latest Attempt</div>
-            <div className="text-5xl font-bold text-teal-400 tabular-nums">{comparison.latest.composite ?? "—"}</div>
+            <div className="text-5xl font-bold text-violet-400 tabular-nums">{comparison.latest.composite ?? "—"}</div>
             <div className="text-xs text-muted-foreground mt-1">
               {comparison.latest.completedAt ? new Date(comparison.latest.completedAt).toLocaleDateString() : ""}
             </div>
@@ -123,7 +123,7 @@ export default function ExamComparisonPage() {
               const diff = prev !== null && latest !== null ? latest - prev : null;
               return (
                 <div key={code} className="rounded-lg bg-muted/20 p-3 text-center">
-                  <div className={`text-xs font-semibold uppercase tracking-wide mb-2 ${SECTION_COLORS[code] ?? "text-teal-400"}`}>{code}</div>
+                  <div className={`text-xs font-semibold uppercase tracking-wide mb-2 ${SECTION_COLORS[code] ?? "text-violet-400"}`}>{code}</div>
                   <div className="flex items-center justify-center gap-3">
                     <span className="text-lg text-muted-foreground tabular-nums">{prev ?? "—"}</span>
                     <span className="text-muted-foreground">→</span>

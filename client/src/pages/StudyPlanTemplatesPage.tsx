@@ -14,7 +14,7 @@ const TASK_TYPE_COLORS: Record<string, string> = {
   flashcards: "bg-purple-100 text-purple-700",
   practice_exam: "bg-red-100 text-red-700",
   passages: "bg-amber-100 text-amber-700",
-  review: "bg-teal-100 text-teal-700",
+  review: "bg-violet-100 text-violet-700",
   feynman: "bg-indigo-100 text-indigo-700",
   rest: "bg-slate-100 text-slate-500",
 };
@@ -164,8 +164,8 @@ export default function StudyPlanTemplatesPage() {
                 {/* Template card header */}
                 <div className="p-5">
                   <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-xl bg-teal-100 flex items-center justify-center flex-shrink-0">
-                      <BookOpen className="w-5 h-5 text-teal-600" />
+                    <div className="w-11 h-11 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
+                      <BookOpen className="w-5 h-5 text-violet-600" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -198,7 +198,7 @@ export default function StudyPlanTemplatesPage() {
                         >
                           {t.isPublished
                             ? <EyeOff className="w-4 h-4 text-muted-foreground" />
-                            : <Eye className="w-4 h-4 text-teal-600" />}
+                            : <Eye className="w-4 h-4 text-violet-600" />}
                         </button>
                       )}
                       <button

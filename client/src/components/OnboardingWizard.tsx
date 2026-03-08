@@ -36,7 +36,7 @@ type Section = "CP" | "CARS" | "BB" | "PS";
 const SECTIONS: { id: Section; label: string; color: string }[] = [
   { id: "CP", label: "Chem/Phys", color: "bg-blue-500" },
   { id: "CARS", label: "CARS", color: "bg-purple-500" },
-  { id: "BB", label: "Bio/Biochem", color: "bg-teal-500" },
+  { id: "BB", label: "Bio/Biochem", color: "bg-violet-500" },
   { id: "PS", label: "Psych/Soc", color: "bg-orange-500" },
 ];
 
@@ -74,9 +74,9 @@ const GOAL_OPTIONS: {
     icon: Brain,
     title: "MCAT Prep",
     subtitle: "Building a personalized study plan",
-    color: "text-teal-600",
-    bgColor: "bg-teal-50",
-    borderColor: "border-teal-500",
+    color: "text-violet-600",
+    bgColor: "bg-violet-50",
+    borderColor: "border-violet-500",
     track: "exam",
   },
   {
@@ -213,7 +213,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   }
 
   function getSectionScoreLabel(score: number) {
-    if (score >= 80) return { label: "Strong", color: "text-teal-600" };
+    if (score >= 80) return { label: "Strong", color: "text-violet-600" };
     if (score >= 60) return { label: "Good", color: "text-blue-600" };
     if (score >= 40) return { label: "Needs Work", color: "text-orange-600" };
     return { label: "Focus Area", color: "text-red-600" };
@@ -313,7 +313,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
         <div className="px-8 pt-8 pb-4">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-teal-600" />
+              <Sparkles className="w-5 h-5 text-violet-600" />
               <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
                 {myWhyStep ? "Almost there!" : step === 6 ? "You're all set!" : "Setting up your experience"}
               </span>
@@ -442,7 +442,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                       </div>
                       <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{goal.subtitle}</div>
                       {goal.track === "exam" && (
-                        <span className="inline-block mt-1.5 text-xs px-2 py-0.5 rounded-full bg-teal-100 text-teal-700 font-medium">Includes study plan</span>
+                        <span className="inline-block mt-1.5 text-xs px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 font-medium">Includes study plan</span>
                       )}
                     </div>
                     {isSelected && (
@@ -456,7 +456,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
             <Button
               onClick={handleGoalSelected}
               disabled={!studyGoal}
-              className="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 text-base font-semibold"
+              className="w-full bg-violet-600 hover:bg-violet-700 text-white py-3 text-base font-semibold"
             >
               Let's go <ChevronRight className="w-4 h-4 ml-1" />
             </Button>
@@ -467,8 +467,8 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
         {step === 1 && !myWhyStep && (
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center">
-                <CalendarIcon className="w-5 h-5 text-teal-600" />
+              <div className="w-10 h-10 rounded-full bg-violet-100 flex items-center justify-center">
+                <CalendarIcon className="w-5 h-5 text-violet-600" />
               </div>
               <div>
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white">
@@ -484,8 +484,8 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   <button
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 text-left transition-colors ${
                       examDate
-                        ? "border-teal-500 bg-teal-50 text-teal-700"
-                        : "border-gray-200 dark:border-gray-700 hover:border-teal-300 text-gray-500 dark:text-gray-400"
+                        ? "border-violet-500 bg-violet-50 text-violet-700"
+                        : "border-gray-200 dark:border-gray-700 hover:border-violet-300 text-gray-500 dark:text-gray-400"
                     }`}
                     onClick={() => { if (notScheduled) setNotScheduled(false); }}
                   >
@@ -510,11 +510,11 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 onClick={() => { setNotScheduled(!notScheduled); setExamDate(undefined); }}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 text-left transition-colors ${
                   notScheduled
-                    ? "border-teal-500 bg-teal-50 text-teal-700"
+                    ? "border-violet-500 bg-violet-50 text-violet-700"
                     : "border-gray-200 dark:border-gray-700 hover:border-gray-300 text-gray-600 dark:text-gray-400"
                 }`}
               >
-                <div className={`w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 ${notScheduled ? "border-teal-500 bg-teal-500" : "border-gray-300"}`}>
+                <div className={`w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 ${notScheduled ? "border-violet-500 bg-violet-500" : "border-gray-300"}`}>
                   {notScheduled && <CheckCircle2 className="w-3 h-3 text-white" />}
                 </div>
                 <span className="font-medium">I haven't scheduled my exam yet</span>
@@ -534,7 +534,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               <Button
                 onClick={() => setStep(2)}
                 disabled={!examDate && !notScheduled}
-                className="bg-teal-600 hover:bg-teal-700 text-white px-8"
+                className="bg-violet-600 hover:bg-violet-700 text-white px-8"
               >
                 Continue <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
@@ -582,7 +582,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   onClick={() => setTargetScore(m.score)}
                   className={`px-4 py-3 rounded-xl border-2 text-left transition-colors ${
                     targetScore === m.score
-                      ? "border-teal-500 bg-teal-50"
+                      ? "border-violet-500 bg-violet-50"
                       : "border-gray-200 dark:border-gray-700 hover:border-gray-300"
                   }`}
                 >
@@ -596,7 +596,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               <Button variant="ghost" onClick={() => setStep(1)}>
                 <ChevronLeft className="w-4 h-4 mr-1" /> Back
               </Button>
-              <Button onClick={() => setStep(3)} className="bg-teal-600 hover:bg-teal-700 text-white px-8">
+              <Button onClick={() => setStep(3)} className="bg-violet-600 hover:bg-violet-700 text-white px-8">
                 Continue <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             </div>
@@ -637,13 +637,13 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 </div>
                 <p className="text-gray-700 dark:text-gray-300 font-semibold mb-2">Couldn't load diagnostic questions</p>
                 <p className="text-sm text-gray-500 mb-6">No worries — you can skip this and we'll calibrate your plan as you go.</p>
-                <Button onClick={() => setStep(4)} className="bg-teal-600 hover:bg-teal-700 text-white px-8">
+                <Button onClick={() => setStep(4)} className="bg-violet-600 hover:bg-violet-700 text-white px-8">
                   Continue Without Diagnostic →
                 </Button>
               </div>
             ) : diagnosticLoading && allQuestions.length === 0 ? (
               <div className="text-center py-8">
-                <div className="w-8 h-8 border-2 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
                 <p className="text-sm text-gray-500 mb-4">Loading questions...</p>
                 <Button variant="outline" onClick={() => setStep(4)} className="text-gray-600 border-gray-300 hover:bg-gray-50">
                   Skip Diagnostic →
@@ -676,9 +676,9 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                     const isSelected = key === selectedAnswer;
                     let cls = "w-full text-left px-4 py-3 rounded-xl border-2 text-sm transition-all ";
                     if (!showExplanation) {
-                      cls += "border-gray-200 dark:border-gray-700 hover:border-teal-300 hover:bg-teal-50 text-gray-700 dark:text-gray-300";
+                      cls += "border-gray-200 dark:border-gray-700 hover:border-violet-300 hover:bg-violet-50 text-gray-700 dark:text-gray-300";
                     } else if (isCorrect) {
-                      cls += "border-teal-500 bg-teal-50 text-teal-800 font-medium";
+                      cls += "border-violet-500 bg-violet-50 text-violet-800 font-medium";
                     } else if (isSelected) {
                       cls += "border-red-400 bg-red-50 text-red-800";
                     } else {
@@ -688,7 +688,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                       <button key={key} className={cls} onClick={() => handleSelectAnswer(key)}>
                         <span className="font-bold mr-2">{key}.</span>
                         {text as string}
-                        {showExplanation && isCorrect && <CheckCircle2 className="inline w-4 h-4 ml-2 text-teal-600" />}
+                        {showExplanation && isCorrect && <CheckCircle2 className="inline w-4 h-4 ml-2 text-violet-600" />}
                         {showExplanation && isSelected && !isCorrect && <XCircle className="inline w-4 h-4 ml-2 text-red-500" />}
                       </button>
                     );
@@ -703,7 +703,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 )}
 
                 {showExplanation && (
-                  <Button onClick={handleNextQuestion} className="w-full bg-teal-600 hover:bg-teal-700 text-white">
+                  <Button onClick={handleNextQuestion} className="w-full bg-violet-600 hover:bg-violet-700 text-white">
                     {isLastQuestion ? "See My Results →" : "Next Question →"}
                   </Button>
                 )}
@@ -766,7 +766,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               <div className="mb-4">
                 <div className="flex justify-between items-center mb-2">
                   <label className="text-sm text-gray-600 dark:text-gray-400">Hours per study day</label>
-                  <span className="font-bold text-teal-600">{hoursPerDay}h</span>
+                  <span className="font-bold text-violet-600">{hoursPerDay}h</span>
                 </div>
                 <Slider
                   min={0.5}
@@ -790,7 +790,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                       onClick={() => toggleStudyDay(day)}
                       className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                         studyDays.includes(day)
-                          ? "bg-teal-600 text-white"
+                          ? "bg-violet-600 text-white"
                           : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
                       }`}
                     >
@@ -808,7 +808,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               <Button
                 onClick={handleGeneratePlan}
                 disabled={studyDays.length === 0 || completeOnboarding.isPending}
-                className="bg-teal-600 hover:bg-teal-700 text-white px-8"
+                className="bg-violet-600 hover:bg-violet-700 text-white px-8"
               >
                 {completeOnboarding.isPending ? "Generating..." : "Generate My Plan →"}
               </Button>
@@ -856,7 +856,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               placeholder="e.g. I want to become a doctor to give back to my community and honor my grandmother's memory…"
               rows={4}
               maxLength={500}
-              className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 p-4 text-sm text-gray-800 dark:text-gray-200 resize-none focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent"
+              className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 p-4 text-sm text-gray-800 dark:text-gray-200 resize-none focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent"
             />
             <div className="text-right text-xs text-gray-400 mt-1">{myWhy.length}/500</div>
 
@@ -874,7 +874,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               <Button
                 onClick={handleMyWhyNext}
                 disabled={setMyWhyMutation.isPending || completeOnboarding.isPending}
-                className="bg-teal-600 hover:bg-teal-700 text-white px-8"
+                className="bg-violet-600 hover:bg-violet-700 text-white px-8"
               >
                 {(setMyWhyMutation.isPending || completeOnboarding.isPending) ? "Saving..." : "Save & Continue →"}
               </Button>
@@ -886,8 +886,8 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
         {step === 6 && (
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-teal-600" />
+              <div className="w-10 h-10 rounded-full bg-violet-100 flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-violet-600" />
               </div>
               <div>
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white">Your Study Plan is Ready!</h2>
@@ -896,9 +896,9 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
             </div>
 
             <div className="grid grid-cols-3 gap-4 mb-6">
-              <div className="bg-teal-50 dark:bg-teal-900/30 rounded-xl p-4 text-center">
-                <div className="text-2xl font-bold text-teal-700 dark:text-teal-400">{weeksUntilExam}</div>
-                <div className="text-xs text-teal-600 dark:text-teal-500 mt-1">Weeks to Exam</div>
+              <div className="bg-violet-50 dark:bg-violet-900/30 rounded-xl p-4 text-center">
+                <div className="text-2xl font-bold text-violet-700 dark:text-violet-400">{weeksUntilExam}</div>
+                <div className="text-xs text-violet-600 dark:text-violet-500 mt-1">Weeks to Exam</div>
               </div>
               <div className="bg-blue-50 dark:bg-blue-900/30 rounded-xl p-4 text-center">
                 <div className="text-2xl font-bold text-blue-700 dark:text-blue-400">{totalTasks}</div>
@@ -935,7 +935,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 "Automatic rescheduling if you fall behind",
               ].map((item, i) => (
                 <div key={i} className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-                  <CheckCircle2 className="w-4 h-4 text-teal-500 shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-violet-500 shrink-0" />
                   {item}
                 </div>
               ))}
@@ -943,7 +943,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
 
             <Button
               onClick={onComplete}
-              className="w-full bg-teal-600 hover:bg-teal-700 text-white py-4 text-base font-semibold"
+              className="w-full bg-violet-600 hover:bg-violet-700 text-white py-4 text-base font-semibold"
             >
               Start Studying!
             </Button>

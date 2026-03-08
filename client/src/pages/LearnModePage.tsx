@@ -530,7 +530,7 @@ function ConfettiBurst() {
   const particles = Array.from({ length: 24 }, (_, i) => ({
     id: i,
     left: `${Math.random() * 100}%`,
-    color: ["#14b8a6", "#f59e0b", "#a78bfa", "#34d399", "#fb923c", "#60a5fa"][i % 6],
+    color: ["#a78bfa", "#f59e0b", "#a78bfa", "#34d399", "#fb923c", "#60a5fa"][i % 6],
     delay: `${Math.random() * 0.6}s`,
     size: Math.random() > 0.5 ? 8 : 6,
     duration: `${0.8 + Math.random() * 0.6}s`,
@@ -611,7 +611,7 @@ function CompleteScreen({
               ? "bg-amber-400/15 border-2 border-amber-400/40"
               : "bg-primary/10 border-2 border-primary/30"
           }`}
-          style={isAllMastered ? { boxShadow: "0 0 40px oklch(0.78 0.18 75 / 0.35)" } : {}}
+          style={isAllMastered ? { boxShadow: "0 0 40px rgba(212,168,83,0.35)" } : {}}
         >
           {isAllMastered ? (
             <Trophy className="w-14 h-14 text-amber-400" />
@@ -631,7 +631,7 @@ function CompleteScreen({
           style={{
             background: isAllMastered
               ? "linear-gradient(135deg, #f59e0b 0%, #fb923c 100%)"
-              : "linear-gradient(135deg, oklch(0.7 0.2 195) 0%, oklch(0.65 0.22 220) 100%)",
+              : "linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%)",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
           }}
@@ -671,7 +671,7 @@ function CompleteScreen({
           style={{
             opacity: xpVisible ? 1 : 0,
             transform: xpVisible ? "translateY(0)" : "translateY(12px)",
-            borderColor: "oklch(0.7 0.2 195 / 0.3)",
+            borderColor: "rgba(124,58,237,0.3)",
           }}
         >
           <div className="flex items-center gap-2 mb-4">
@@ -695,7 +695,7 @@ function CompleteScreen({
               <span className="text-sm font-bold text-foreground">Total</span>
               <span
                 className="text-lg font-black"
-                style={{ color: "oklch(0.7 0.2 195)" }}
+                style={{ color: "#7c3aed" }}
               >
                 +{totalXp} XP
               </span>
@@ -716,8 +716,8 @@ function CompleteScreen({
                 width: `${pct}%`,
                 background: pct === 100
                   ? "linear-gradient(90deg, #f59e0b, #fb923c)"
-                  : "oklch(0.7 0.2 195)",
-                boxShadow: pct === 100 ? "0 0 8px oklch(0.78 0.18 75 / 0.6)" : undefined,
+                  : "#7c3aed",
+                boxShadow: pct === 100 ? "0 0 8px rgba(212,168,83,0.6)" : undefined,
               }}
             />
           </div>
@@ -728,7 +728,7 @@ function CompleteScreen({
             <Button
               onClick={onRestart}
               className="w-full h-12 font-bold rounded-xl"
-              style={{ background: "oklch(0.7 0.2 195)", color: "white" }}
+              style={{ background: "#7c3aed", color: "white" }}
             >
               <RotateCcw className="w-4 h-4 mr-2" />
               Study {missedCount} Missed Card{missedCount !== 1 ? "s" : ""}

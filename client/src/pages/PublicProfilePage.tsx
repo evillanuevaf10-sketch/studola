@@ -106,7 +106,7 @@ export default function PublicProfilePage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-teal-400 border-t-transparent rounded-full animate-spin" />
+        <div className="w-10 h-10 border-4 border-violet-400 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -117,8 +117,8 @@ export default function PublicProfilePage() {
         <Trophy className="w-16 h-16 text-slate-300" />
         <h1 className="text-2xl font-bold text-foreground">Profile not found</h1>
         <p className="text-muted-foreground">This student profile doesn't exist or has been removed.</p>
-        <button onClick={() => navigate("/")} className="mt-2 px-5 py-2 rounded-full bg-teal-500 text-white font-semibold hover:bg-teal-600 transition-colors">
-          Go to MedPass
+        <button onClick={() => navigate("/")} className="mt-2 px-5 py-2 rounded-full bg-violet-500 text-white font-semibold hover:bg-violet-600 transition-colors">
+          Go to Medola
         </button>
       </div>
     );
@@ -132,13 +132,13 @@ export default function PublicProfilePage() {
 
   return (
     <AppLayout>
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50/30">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-violet-50/30">
       {/* Top bar */}
       <div className="sticky top-0 z-10 bg-white/80 backdrop-blur-sm border-b border-border">
         <div className="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
           <button onClick={() => navigate("/")} className="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">
             <ArrowLeft className="w-4 h-4" />
-            MedPass
+            Medola
           </button>
           <div className="flex items-center gap-2">
             {/* Follow / Unfollow button — only for logged-in users viewing someone else's profile */}
@@ -154,7 +154,7 @@ export default function PublicProfilePage() {
                     "flex items-center gap-1.5 text-sm font-semibold px-4 py-1.5 rounded-full transition-all border",
                     isFollowing
                       ? "bg-slate-100 text-slate-700 border-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200"
-                      : "bg-teal-500 text-white border-teal-500 hover:bg-teal-600"
+                      : "bg-violet-500 text-white border-violet-500 hover:bg-violet-600"
                   )}
                 >
                   {follow.isPending || unfollow.isPending ? (
@@ -177,7 +177,7 @@ export default function PublicProfilePage() {
               className={cn(
                 "flex items-center gap-1.5 text-sm font-semibold px-4 py-1.5 rounded-full transition-all border",
                 copied
-                  ? "bg-teal-100 text-teal-700 border-teal-300"
+                  ? "bg-violet-100 text-violet-700 border-violet-300"
                   : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
               )}
             >
@@ -192,7 +192,7 @@ export default function PublicProfilePage() {
         {/* Profile Card */}
         <div className="bg-card rounded-xl border border-border shadow-sm p-8 mb-6 text-center">
           {/* Avatar */}
-          <div className="w-24 h-24 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center mx-auto mb-4 shadow-md">
+          <div className="w-24 h-24 rounded-full bg-gradient-to-br from-violet-400 to-cyan-500 flex items-center justify-center mx-auto mb-4 shadow-md">
             <span className="text-4xl font-bold text-white">{initials}</span>
           </div>
           <div className="flex items-center justify-center gap-2 mb-1">
@@ -202,7 +202,7 @@ export default function PublicProfilePage() {
             )}
           </div>
           {profile.username && (
-            <p className="text-sm font-semibold text-teal-500 mb-1">@{profile.username}</p>
+            <p className="text-sm font-semibold text-violet-500 mb-1">@{profile.username}</p>
           )}
           {profile.bio && (
             <p className="text-sm text-muted-foreground italic mb-1">&ldquo;{profile.bio}&rdquo;</p>
@@ -224,7 +224,7 @@ export default function PublicProfilePage() {
 
           {/* Level + Streak pills */}
           <div className="flex items-center justify-center gap-3 flex-wrap mb-6">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-700 text-sm font-bold">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-sm font-bold">
               <Zap className="w-4 h-4" /> Level {profile.level}
             </div>
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-sm font-bold">
@@ -333,7 +333,7 @@ export default function PublicProfilePage() {
         {activityFeed && activityFeed.length > 0 && (
           <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
             <h3 className="font-bold text-base text-foreground mb-4 flex items-center gap-2">
-              <Zap className="w-4 h-4 text-teal-500" /> Recent Activity
+              <Zap className="w-4 h-4 text-violet-500" /> Recent Activity
             </h3>
             <div className="space-y-2">
               {activityFeed.map((entry) => {
@@ -343,7 +343,7 @@ export default function PublicProfilePage() {
                   level_up: <ArrowUp className="w-4 h-4 text-blue-500" />,
                   streak: <Flame className="w-4 h-4 text-orange-500" />,
                   topic_passed: <CheckCircle className="w-4 h-4 text-green-500" />,
-                  daily_challenge: <CalendarCheck className="w-4 h-4 text-teal-500" />,
+                  daily_challenge: <CalendarCheck className="w-4 h-4 text-violet-500" />,
                 };
                 let iconEl = PUB_ICONS[entry.type] ?? <Medal className="w-4 h-4 text-muted-foreground" />; let label = entry.type;
                 if (entry.type === "badge_earned") { label = `Earned badge: ${payload?.name ?? ""}`; }
@@ -368,11 +368,11 @@ export default function PublicProfilePage() {
         )}
 
         {/* CTA */}
-        <div className="bg-gradient-to-r from-teal-500 to-cyan-500 rounded-xl p-6 text-center text-white shadow-md">
-          <h3 className="font-bold text-lg mb-1">Study smarter with MedPass</h3>
-          <p className="text-teal-100 text-sm mb-4">MCAT & USMLE Step 2 CK prep with spaced repetition, AI tutoring, and live battles.</p>
+        <div className="bg-gradient-to-r from-violet-500 to-cyan-500 rounded-xl p-6 text-center text-white shadow-md">
+          <h3 className="font-bold text-lg mb-1">Study smarter with Medola</h3>
+          <p className="text-violet-100 text-sm mb-4">MCAT & USMLE Step 2 CK prep with spaced repetition, AI tutoring, and live battles.</p>
           <button onClick={() => navigate("/")}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-card text-teal-700 font-bold text-sm hover:bg-teal-50 transition-colors shadow">
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-card text-violet-700 font-bold text-sm hover:bg-violet-50 transition-colors shadow">
             Get started free
           </button>
         </div>

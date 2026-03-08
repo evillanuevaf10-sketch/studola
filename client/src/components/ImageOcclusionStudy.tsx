@@ -2,7 +2,7 @@
  * ImageOcclusionStudy
  *
  * Renders an image with grey occlusion boxes. The user can:
- * - Click a box to reveal its label (turns teal)
+ * - Click a box to reveal its label (turns violet)
  * - Mark each box as "I knew it" or "I didn't know it"
  * - Use "Reveal All" to show all labels at once
  * - Click "Done" to submit a score (% of boxes marked as known)
@@ -241,7 +241,7 @@ function StudyBox({ box, state, phase, onClick }: StudyBoxProps) {
         "absolute transition-all duration-200",
         isHidden ? "cursor-pointer hover:opacity-80" : "",
         isHidden ? "bg-slate-600/80 border-2 border-slate-500" : "",
-        isRevealed ? "bg-teal-400/60 border-2 border-teal-500" : "",
+        isRevealed ? "bg-violet-400/60 border-2 border-violet-500" : "",
         isKnown ? "bg-emerald-400/60 border-2 border-emerald-500" : "",
         isUnknown ? "bg-red-400/60 border-2 border-red-500" : "",
       ].join(" ")}
@@ -257,7 +257,7 @@ function StudyBox({ box, state, phase, onClick }: StudyBoxProps) {
       {!isHidden && box.label && (
         <span className={[
           "absolute inset-0 flex items-center justify-center text-[11px] font-bold px-1 text-center leading-tight",
-          isRevealed ? "text-teal-900" : isKnown ? "text-emerald-900" : "text-red-900",
+          isRevealed ? "text-violet-900" : isKnown ? "text-emerald-900" : "text-red-900",
         ].join(" ")}>
           {box.label}
         </span>

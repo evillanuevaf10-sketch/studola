@@ -154,9 +154,9 @@ export default function MyWhyPage() {
         {/* Exam countdown */}
         {daysToExam !== null && (
           <div className="rounded-xl border border-border/50 bg-card/50 p-4 mb-6 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-teal-500/20 border border-teal-500/30 flex flex-col items-center justify-center">
-              <span className="text-lg font-black text-teal-400 leading-none">{daysToExam}</span>
-              <span className="text-[9px] text-teal-400/70 uppercase tracking-wide">days</span>
+            <div className="w-12 h-12 rounded-xl bg-violet-500/20 border border-violet-500/30 flex flex-col items-center justify-center">
+              <span className="text-lg font-black text-violet-400 leading-none">{daysToExam}</span>
+              <span className="text-[9px] text-violet-400/70 uppercase tracking-wide">days</span>
             </div>
             <div>
               <p className="font-semibold text-foreground text-sm">Until Your Exam</p>
@@ -268,7 +268,7 @@ export default function MyWhyPage() {
             onClick={() => navigate("/study-plan")}
             className="rounded-xl border border-border/50 bg-card/50 p-4 text-left hover:bg-card/80 transition-all"
           >
-            <Target className="w-5 h-5 text-teal-400 mb-2" />
+            <Target className="w-5 h-5 text-violet-400 mb-2" />
             <p className="text-sm font-semibold text-foreground">Study Plan</p>
             <p className="text-xs text-muted-foreground">Review your roadmap</p>
           </button>

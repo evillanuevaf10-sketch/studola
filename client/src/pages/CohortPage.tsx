@@ -101,7 +101,7 @@ export default function CohortPage() {
       <div className="container py-8 max-w-2xl">
         <div className="mb-8">
           <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Building2 className="h-8 w-8 text-teal-500" />
+            <Building2 className="h-8 w-8 text-violet-500" />
             Cohort / Institutional Mode
           </h1>
           <p className="text-muted-foreground mt-2">
@@ -111,10 +111,10 @@ export default function CohortPage() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           {/* Create a cohort */}
-          <Card className="border-2 hover:border-teal-500/50 transition-colors cursor-pointer" onClick={() => { setShowCreate(true); setShowJoin(false); }}>
+          <Card className="border-2 hover:border-violet-500/50 transition-colors cursor-pointer" onClick={() => { setShowCreate(true); setShowJoin(false); }}>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
-                <Plus className="h-5 w-5 text-teal-500" />
+                <Plus className="h-5 w-5 text-violet-500" />
                 Create a Cohort
               </CardTitle>
             </CardHeader>
@@ -139,7 +139,7 @@ export default function CohortPage() {
 
         {/* Create form */}
         {showCreate && (
-          <Card className="mt-6 border-teal-500/30">
+          <Card className="mt-6 border-violet-500/30">
             <CardHeader>
               <CardTitle>Create New Cohort</CardTitle>
             </CardHeader>
@@ -162,7 +162,7 @@ export default function CohortPage() {
               </div>
               <div className="flex gap-2">
                 <Button
-                  className="bg-teal-500 hover:bg-teal-600 text-white"
+                  className="bg-violet-500 hover:bg-violet-600 text-white"
                   disabled={!cohortName.trim() || createMutation.isPending}
                   onClick={() => createMutation.mutate({ name: cohortName.trim(), institution: institution.trim() || undefined })}
                 >
@@ -219,9 +219,9 @@ export default function CohortPage() {
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-8">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <Building2 className="h-6 w-6 text-teal-500" />
+            <Building2 className="h-6 w-6 text-violet-500" />
             <h1 className="text-2xl font-bold">{myCohort.name}</h1>
-            {isAdmin && <Badge className="bg-teal-500 text-white text-xs">Admin</Badge>}
+            {isAdmin && <Badge className="bg-violet-500 text-white text-xs">Admin</Badge>}
           </div>
           {myCohort.institution && (
             <p className="text-muted-foreground text-sm">{myCohort.institution}</p>
@@ -306,7 +306,7 @@ export default function CohortPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Target className="h-5 w-5 text-teal-500" />
+            <Target className="h-5 w-5 text-violet-500" />
             Member Progress
           </CardTitle>
         </CardHeader>
@@ -332,7 +332,7 @@ export default function CohortPage() {
                   {/* Avatar */}
                   <Avatar className="h-9 w-9">
                     <AvatarImage src={member.avatarUrl ?? undefined} />
-                    <AvatarFallback className="text-xs bg-teal-500/20 text-teal-700">
+                    <AvatarFallback className="text-xs bg-violet-500/20 text-violet-700">
                       {(member.name ?? "?").charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
@@ -356,7 +356,7 @@ export default function CohortPage() {
                       <span className="font-medium">{(member.xp ?? 0).toLocaleString()}</span>
                     </div>
                     {member.goalScore && (
-                      <div className="flex items-center gap-1 text-teal-500">
+                      <div className="flex items-center gap-1 text-violet-500">
                         <Target className="h-3.5 w-3.5" />
                         <span className="font-medium">Goal: {member.goalScore}</span>
                       </div>

@@ -95,8 +95,8 @@ export default function MentalHealthWidget() {
       <div
         className={`rounded-2xl border p-4 cursor-pointer transition-all hover:shadow-md ${
           hasTodayCheckin
-            ? "border-teal-500/30 bg-teal-950/20"
-            : "border-border/50 bg-card/50 hover:border-teal-500/30"
+            ? "border-violet-500/30 bg-violet-950/20"
+            : "border-border/50 bg-card/50 hover:border-violet-500/30"
         }`}
         onClick={() => !hasTodayCheckin && setShowModal(true)}
       >

@@ -102,7 +102,7 @@ const EXAM_LABELS: Record<ExamTag, string> = {
 const EXAM_COLORS: Record<ExamTag, string> = {
   mcat: "bg-blue-500/15 text-blue-400 border-blue-500/30",
   step1: "bg-purple-500/15 text-purple-400 border-purple-500/30",
-  step2: "bg-teal-500/15 text-teal-400 border-teal-500/30",
+  step2: "bg-violet-500/15 text-violet-400 border-violet-500/30",
   premed: "bg-green-500/15 text-green-400 border-green-500/30",
   other: "bg-zinc-500/15 text-zinc-400 border-zinc-500/30",
 };

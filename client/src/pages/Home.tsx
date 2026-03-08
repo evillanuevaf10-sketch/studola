@@ -41,9 +41,9 @@ export default function Home() {
       icon: <Brain className="w-6 h-6" />,
       title: "Active Recall Flashcards",
       desc: "Flip through high-yield cards built from the official exam blueprints. Tap to reveal, swipe to rate.",
-      color: "text-teal-600",
-      bg: "bg-teal-50",
-      border: "border-teal-100",
+      color: "text-violet-600",
+      bg: "bg-violet-50",
+      border: "border-violet-100",
     },
     {
       icon: <CheckCircle className="w-6 h-6" />,
@@ -122,7 +122,7 @@ export default function Home() {
     {
       name: "MCAT",
       desc: "Biology, Biochemistry, Gen Chem, Org Chem, Physics, Psych/Soc, CARS",
-      color: "from-teal-500 to-cyan-600",
+      color: "from-violet-500 to-cyan-600",
       subjects: 7,
     },
     {
@@ -140,17 +140,17 @@ export default function Home() {
   const featuresRef = useFadeIn();
   const ctaRef = useFadeIn();
 
-  usePageTitle("MedPass — Ace the MCAT", true);
+  usePageTitle("Medola — Ace the MCAT", true);
   return (
     <div className="min-h-screen bg-background">
       {/* Nav */}
       <nav className="sticky top-0 z-50 nav-glass">
         <div className="container flex items-center justify-between h-16">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-600 flex items-center justify-center">
               <Brain className="w-4 h-4 text-white" />
             </div>
-            <span className="font-display font-800 text-lg tracking-tight text-foreground">MedPass</span>
+            <span className="font-display font-800 text-lg tracking-tight text-foreground">Medola</span>
           </div>
           <a
             href="/login"
@@ -164,7 +164,7 @@ export default function Home() {
       {/* Hero */}
       <section className="hero-gradient pt-20 pb-24 px-4">
         <div className="container max-w-4xl mx-auto text-center animate-fade-in-up">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-700 text-sm font-semibold mb-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-sm font-semibold mb-6">
             <Star className="w-3.5 h-3.5" />
             MCAT &amp; USMLE Step 2 CK
           </div>
@@ -175,7 +175,7 @@ export default function Home() {
           </h1>
 
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-            MedPass combines active recall, spaced repetition, and mastery-gated progression to help you retain everything you need for exam day — not just the night before.
+            Medola combines active recall, spaced repetition, and mastery-gated progression to help you retain everything you need for exam day — not just the night before.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -187,7 +187,7 @@ export default function Home() {
             </a>
             <a
               href="#how-it-works"
-              className="px-8 py-3.5 text-base font-semibold rounded-xl border border-border text-foreground hover:border-teal-300 hover:bg-teal-50 transition-colors inline-flex items-center justify-center gap-2"
+              className="px-8 py-3.5 text-base font-semibold rounded-xl border border-border text-foreground hover:border-violet-300 hover:bg-violet-50 transition-colors inline-flex items-center justify-center gap-2"
             >
               See How It Works
             </a>
@@ -231,7 +231,7 @@ export default function Home() {
                 </div>
                 <h3 className="text-xl font-display font-700 text-foreground mb-2">{exam.name}</h3>
                 <p className="text-sm text-muted-foreground mb-4 leading-relaxed">{exam.desc}</p>
-                <div className="flex items-center gap-2 text-xs font-semibold text-teal-600">
+                <div className="flex items-center gap-2 text-xs font-semibold text-violet-600">
                   <CheckCircle className="w-3.5 h-3.5" />
                   {exam.subjects} subjects available
                 </div>
@@ -300,18 +300,18 @@ export default function Home() {
       </section>
 
       {/* CTA */}
-      <section className="py-20 px-4 bg-gradient-to-br from-teal-500 to-cyan-600">
+      <section className="py-20 px-4 bg-gradient-to-br from-violet-500 to-cyan-600">
         <div
           ref={ctaRef}
           className="container max-w-2xl mx-auto text-center opacity-0 translate-y-6 transition-all duration-700"
         >
           <h2 className="text-3xl font-display font-800 text-white mb-4">Ready to start?</h2>
-          <p className="text-teal-100 mb-8 leading-relaxed">
+          <p className="text-violet-100 mb-8 leading-relaxed">
             Create a free account and begin your first topic today. No credit card required.
           </p>
           <a
             href="/login"
-            className="inline-flex items-center gap-2 bg-card text-teal-700 font-display font-700 px-8 py-3.5 rounded-xl hover:bg-teal-50 transition-all hover:scale-105 active:scale-95 shadow-lg"
+            className="inline-flex items-center gap-2 bg-card text-violet-700 font-display font-700 px-8 py-3.5 rounded-xl hover:bg-violet-50 transition-all hover:scale-105 active:scale-95 shadow-lg"
           >
             Get Started Free <ChevronRight className="w-4 h-4" />
           </a>
@@ -322,12 +322,12 @@ export default function Home() {
       <footer className="border-t border-border py-8 px-4">
         <div className="container flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center">
+            <div className="w-6 h-6 rounded-md bg-gradient-to-br from-violet-500 to-cyan-600 flex items-center justify-center">
               <Brain className="w-3.5 h-3.5 text-white" />
             </div>
-            <span className="font-display font-700 text-sm text-foreground">MedPass</span>
+            <span className="font-display font-700 text-sm text-foreground">Medola</span>
           </div>
-          <p className="text-xs text-muted-foreground">© 2026 MedPass. Built for medical students.</p>
+          <p className="text-xs text-muted-foreground">© 2026 Medola. Built for medical students.</p>
         </div>
       </footer>
     </div>

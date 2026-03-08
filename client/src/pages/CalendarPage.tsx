@@ -29,21 +29,21 @@ const EVENT_CONFIG: Record<EventType, { color: string; bg: string; icon: React.E
 
 // Dot color for plan tasks varies by status
 function planTaskDotClass(status: string | undefined) {
-  if (status === "completed") return "bg-teal-400";
+  if (status === "completed") return "bg-violet-400";
   if (status === "overdue")   return "bg-orange-400";
   if (status === "in_progress") return "bg-yellow-400";
   return "bg-green-400"; // pending
 }
 
 function planTaskStatusBadge(status: string | undefined) {
-  if (status === "completed")   return <Badge className="text-[10px] px-1.5 py-0 bg-teal-500/20 text-teal-400 border-teal-500/30">Done</Badge>;
+  if (status === "completed")   return <Badge className="text-[10px] px-1.5 py-0 bg-violet-500/20 text-violet-400 border-violet-500/30">Done</Badge>;
   if (status === "overdue")     return <Badge className="text-[10px] px-1.5 py-0 bg-orange-500/20 text-orange-400 border-orange-500/30">Overdue</Badge>;
   if (status === "in_progress") return <Badge className="text-[10px] px-1.5 py-0 bg-yellow-500/20 text-yellow-400 border-yellow-500/30">In Progress</Badge>;
   return <Badge className="text-[10px] px-1.5 py-0 bg-green-500/20 text-green-400 border-green-500/30">Planned</Badge>;
 }
 
 function planTaskStatusIcon(status: string | undefined) {
-  if (status === "completed")   return <CheckCircle2 className="w-3.5 h-3.5 text-teal-400" />;
+  if (status === "completed")   return <CheckCircle2 className="w-3.5 h-3.5 text-violet-400" />;
   if (status === "overdue")     return <AlertCircle className="w-3.5 h-3.5 text-orange-400" />;
   return <Circle className="w-3.5 h-3.5 text-green-400" />;
 }
@@ -141,7 +141,7 @@ export default function CalendarPage() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-              <CalendarDays className="w-6 h-6 text-teal-400" />
+              <CalendarDays className="w-6 h-6 text-violet-400" />
               Study Calendar
             </h1>
             <p className="text-sm text-muted-foreground mt-0.5">Your study plan, SRS reviews, and activity — all in one place</p>
@@ -156,13 +156,13 @@ export default function CalendarPage() {
                 "rounded-xl border px-4 py-2 text-center",
                 daysToExam <= 7 ? "border-red-500/40 bg-red-500/10" :
                 daysToExam <= 30 ? "border-amber-500/40 bg-amber-500/10" :
-                "border-teal-500/40 bg-teal-500/10"
+                "border-violet-500/40 bg-violet-500/10"
               )}>
                 <p className="text-xs text-muted-foreground">Exam in</p>
                 <p className={cn(
                   "text-2xl font-black",
                   daysToExam <= 7 ? "text-red-400" :
-                  daysToExam <= 30 ? "text-amber-400" : "text-teal-400"
+                  daysToExam <= 30 ? "text-amber-400" : "text-violet-400"
                 )}>{daysToExam}</p>
                 <p className="text-xs text-muted-foreground">days</p>
               </div>
@@ -217,7 +217,7 @@ export default function CalendarPage() {
                         onClick={() => setSelectedDate(dateKey)}
                         className={cn(
                           "min-h-[72px] p-1.5 border-b border-r border-border/10 text-left transition-colors hover:bg-muted/20 flex flex-col",
-                          isSelected && "bg-teal-500/10 border-teal-500/30",
+                          isSelected && "bg-violet-500/10 border-violet-500/30",
                           isExam && "bg-red-500/10",
                           isToday && !isSelected && "bg-muted/10"
                         )}
@@ -225,7 +225,7 @@ export default function CalendarPage() {
                         <div className="flex items-center justify-between mb-1">
                           <span className={cn(
                             "text-xs font-semibold w-6 h-6 flex items-center justify-center rounded-full",
-                            isToday ? "bg-teal-500 text-white" :
+                            isToday ? "bg-violet-500 text-white" :
                             isExam ? "bg-red-500 text-white" :
                             "text-foreground"
                           )}>
@@ -283,7 +283,7 @@ export default function CalendarPage() {
                 Overdue Task
               </div>
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <span className="w-2 h-2 rounded-full bg-teal-400" />
+                <span className="w-2 h-2 rounded-full bg-violet-400" />
                 Completed Task
               </div>
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -297,7 +297,7 @@ export default function CalendarPage() {
           <div className="lg:col-span-1">
             <div className="rounded-xl border border-border/50 bg-card/50 p-5 sticky top-4 space-y-4">
               <h3 className="font-semibold text-foreground flex items-center gap-2">
-                <Clock className="w-4 h-4 text-teal-400" />
+                <Clock className="w-4 h-4 text-violet-400" />
                 {selectedDate
                   ? new Date(selectedDate + "T00:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })
                   : "Select a day"}
@@ -349,7 +349,7 @@ export default function CalendarPage() {
                                 <Button
                                   size="sm"
                                   variant="ghost"
-                                  className="h-6 px-2 text-[10px] text-teal-400 hover:text-teal-300 hover:bg-teal-500/10 ml-1 flex-shrink-0"
+                                  className="h-6 px-2 text-[10px] text-violet-400 hover:text-violet-300 hover:bg-violet-500/10 ml-1 flex-shrink-0"
                                   disabled={markTaskComplete.isPending}
                                   onClick={() => markTaskComplete.mutate({ taskId })}
                                 >
@@ -417,7 +417,7 @@ export default function CalendarPage() {
                       "mt-2 text-xs",
                       daysToExam <= 7 ? "bg-red-500/20 text-red-400 border-red-500/30" :
                       daysToExam <= 30 ? "bg-amber-500/20 text-amber-400 border-amber-500/30" :
-                      "bg-teal-500/20 text-teal-400 border-teal-500/30"
+                      "bg-violet-500/20 text-violet-400 border-violet-500/30"
                     )}>
                       {daysToExam > 0 ? `${daysToExam} days away` : daysToExam === 0 ? "Today!" : "Passed"}
                     </Badge>

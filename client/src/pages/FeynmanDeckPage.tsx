@@ -169,7 +169,7 @@ export default function FeynmanDeckPage() {
             {/* Feedback */}
             <div className="bg-card border rounded-xl p-4 space-y-2">
               <p className="text-sm font-semibold flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-teal-500" />AI Feedback
+                <CheckCircle2 className="w-4 h-4 text-violet-500" />AI Feedback
               </p>
               <p className="text-sm text-muted-foreground leading-relaxed">{result.aiFeedback}</p>
             </div>

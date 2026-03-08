@@ -133,7 +133,7 @@ export default function LeaderboardPage() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by name or @username…"
-            className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent transition-all"
+            className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition-all"
           />
           {searchInput && (
             <button
@@ -235,9 +235,9 @@ export default function LeaderboardPage() {
         )}
         {!isSearching && tab === "friends" && !loadingFriends && (!friends || friends.length <= 1) && (
           <div className="mb-6">
-            <div className="text-center py-6 px-6 bg-teal-50 border border-teal-200 rounded-xl mb-4">
-              <p className="text-sm font-semibold text-teal-700 mb-1">No friends yet</p>
-              <p className="text-xs text-teal-600">Follow classmates to compete on a private leaderboard.</p>
+            <div className="text-center py-6 px-6 bg-violet-50 border border-violet-200 rounded-xl mb-4">
+              <p className="text-sm font-semibold text-violet-700 mb-1">No friends yet</p>
+              <p className="text-xs text-violet-600">Follow classmates to compete on a private leaderboard.</p>
             </div>
             {suggestions && suggestions.length > 0 && (
               <div>
@@ -394,7 +394,7 @@ export default function LeaderboardPage() {
           <div className="space-y-3">
             <p className="text-xs text-muted-foreground text-center mb-4">Groups ranked by total XP earned by all members</p>
             {loadingGroups ? (
-              <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-teal-400 border-t-transparent rounded-full animate-spin" /></div>
+              <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-violet-400 border-t-transparent rounded-full animate-spin" /></div>
             ) : (!groupsLb || groupsLb.length === 0) ? (
               <div className="text-center py-16 text-muted-foreground bg-card border border-dashed border-border rounded-xl">
                 <Trophy className="w-12 h-12 mx-auto mb-3 text-slate-300" />
@@ -420,7 +420,7 @@ export default function LeaderboardPage() {
                   <p className="text-xs text-muted-foreground">{Number(g.memberCount)} member{Number(g.memberCount) !== 1 ? "s" : ""}</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-black text-sm text-teal-600">{Number(g.totalXp).toLocaleString()} XP</p>
+                  <p className="font-black text-sm text-violet-600">{Number(g.totalXp).toLocaleString()} XP</p>
                   {idx < 3 && <Medal className={cn("w-4 h-4 inline", idx === 0 ? "text-amber-500" : idx === 1 ? "text-slate-400" : "text-orange-500")} />}
                 </div>
               </div>
@@ -474,7 +474,7 @@ export default function LeaderboardPage() {
           <div className="space-y-3">
             <p className="text-xs text-muted-foreground text-center mb-4">Ranked by average AI score across all Feynman teaching attempts</p>
             {loadingFeynman ? (
-              <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-teal-400 border-t-transparent rounded-full animate-spin" /></div>
+              <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-violet-400 border-t-transparent rounded-full animate-spin" /></div>
             ) : (!feynmanLb || feynmanLb.length === 0) ? (
               <div className="text-center py-16 text-muted-foreground bg-card border border-dashed border-border rounded-xl">
                 <Brain className="w-12 h-12 mx-auto mb-3 text-slate-300" />
@@ -482,7 +482,7 @@ export default function LeaderboardPage() {
                 <p className="text-sm mb-4">Use Feynman Mode to teach concepts back and earn a score.</p>
                 <button
                   onClick={() => navigate("/feynman-home")}
-                  className="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors"
+                  className="px-4 py-2 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition-colors"
                 >
                   Try Feynman Mode
                 </button>
@@ -492,18 +492,18 @@ export default function LeaderboardPage() {
               return (
                 <div key={entry.userId} className={cn(
                   "flex items-center gap-3 p-4 rounded-xl border transition-all",
-                  isCurrentUser ? "bg-teal-50 border-teal-300 ring-1 ring-teal-400" :
+                  isCurrentUser ? "bg-violet-50 border-violet-300 ring-1 ring-violet-400" :
                   idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-card border-border"
                 )}>
                   <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black",
                     idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"
                   )}>{idx + 1}</div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-bold text-sm text-foreground truncate">{entry.name}{isCurrentUser && <span className="ml-1.5 text-xs text-teal-600 font-semibold">(you)</span>}</p>
+                    <p className="font-bold text-sm text-foreground truncate">{entry.name}{isCurrentUser && <span className="ml-1.5 text-xs text-violet-600 font-semibold">(you)</span>}</p>
                     <p className="text-xs text-muted-foreground">{Number(entry.attempts)} attempt{Number(entry.attempts) !== 1 ? "s" : ""} · Best: {entry.bestScore ?? "—"}</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-black text-sm text-teal-600">{entry.avgScore ?? "—"}<span className="text-xs font-normal text-muted-foreground ml-0.5">/100</span></p>
+                    <p className="font-black text-sm text-violet-600">{entry.avgScore ?? "—"}<span className="text-xs font-normal text-muted-foreground ml-0.5">/100</span></p>
                     <p className="text-xs text-muted-foreground">{Number(entry.totalXp)} XP</p>
                   </div>
                 </div>

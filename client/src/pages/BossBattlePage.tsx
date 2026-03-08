@@ -173,11 +173,11 @@ export default function BossBattlePage() {
             </div>
 
             {battleStatus?.passed && (
-              <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-6 flex items-center gap-3">
-                <Trophy className="w-6 h-6 text-teal-500 flex-shrink-0" />
+              <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 mb-6 flex items-center gap-3">
+                <Trophy className="w-6 h-6 text-violet-500 flex-shrink-0" />
                 <div>
-                  <p className="font-bold text-teal-800">Already Defeated!</p>
-                  <p className="text-sm text-teal-600">You scored {battleStatus.score}% and earned {battleStatus.xpEarned} XP. Challenge again!</p>
+                  <p className="font-bold text-violet-800">Already Defeated!</p>
+                  <p className="text-sm text-violet-600">You scored {battleStatus.score}% and earned {battleStatus.xpEarned} XP. Challenge again!</p>
                 </div>
               </div>
             )}
@@ -249,7 +249,7 @@ export default function BossBattlePage() {
                 {!selected && (
                   <div className={cn(
                     "w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold transition-all",
-                    timeLeft > 10 ? "border-teal-400 text-teal-600"
+                    timeLeft > 10 ? "border-violet-400 text-violet-600"
                     : timeLeft > 5 ? "border-amber-400 text-amber-600"
                     : "border-red-500 text-red-600 animate-pulse"
                   )}>
@@ -258,7 +258,7 @@ export default function BossBattlePage() {
                 )}
                 <div className="flex gap-0.5">
                   {Array.from({ length: Math.min(totalQ, 30) }).map((_, i) => (
-                    <div key={i} className={cn("w-1.5 h-3 rounded-sm", i < currentQ ? "bg-teal-500" : i === currentQ ? "bg-amber-400" : "bg-slate-200")} />
+                    <div key={i} className={cn("w-1.5 h-3 rounded-sm", i < currentQ ? "bg-violet-500" : i === currentQ ? "bg-amber-400" : "bg-slate-200")} />
                   ))}
                 </div>
               </div>
@@ -282,7 +282,7 @@ export default function BossBattlePage() {
                     className={cn(
                       "w-full text-left rounded-xl border p-3 text-sm transition-all",
                       !selected ? "border-border hover:border-red-300 hover:bg-red-50" : "",
-                      isCorrect ? "border-teal-400 bg-teal-50 text-teal-800" : "",
+                      isCorrect ? "border-violet-400 bg-violet-50 text-violet-800" : "",
                       isWrong ? "border-red-400 bg-red-50 text-red-800" : "",
                       isSelected && !isWrong ? "border-red-400 bg-red-50" : ""
                     )}
@@ -310,7 +310,7 @@ export default function BossBattlePage() {
           <div className="text-center">
             <div className={cn(
               "rounded-xl p-10 mb-6 shadow-2xl",
-              result.passed ? "bg-gradient-to-br from-teal-800 to-emerald-900" : "bg-gradient-to-br from-slate-800 to-slate-900"
+              result.passed ? "bg-gradient-to-br from-violet-800 to-emerald-900" : "bg-gradient-to-br from-slate-800 to-slate-900"
             )}>
               <div className="text-6xl mb-4">{result.passed ? <Trophy className="w-16 h-16 mx-auto" /> : <Skull className="w-16 h-16 mx-auto" />}</div>
               <h2 className="text-2xl font-bold text-white mb-2">{result.passed ? "Boss Defeated!" : "Defeated..."}</h2>

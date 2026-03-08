@@ -22,7 +22,7 @@ function DeckRecallChallenge({ onComplete }: { onComplete: (score: number, xp: n
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-16 gap-3">
-        <div className="w-8 h-8 rounded-full border-2 border-teal-500 border-t-transparent animate-spin" />
+        <div className="w-8 h-8 rounded-full border-2 border-violet-500 border-t-transparent animate-spin" />
         <p className="text-sm text-muted-foreground">Loading your cards…</p>
       </div>
     );
@@ -83,7 +83,7 @@ function DeckRecallChallenge({ onComplete }: { onComplete: (score: number, xp: n
               key={i}
               className={cn(
                 "w-2 h-2 rounded-full transition-colors",
-                i < currentIdx ? "bg-teal-500" : i === currentIdx ? "bg-teal-300" : "bg-slate-200"
+                i < currentIdx ? "bg-violet-500" : i === currentIdx ? "bg-violet-300" : "bg-slate-200"
               )}
             />
           ))}
@@ -95,8 +95,8 @@ function DeckRecallChallenge({ onComplete }: { onComplete: (score: number, xp: n
         className={cn(
           "rounded-2xl border-2 p-6 min-h-[160px] flex flex-col items-center justify-center text-center cursor-pointer transition-all select-none mb-5",
           flipped
-            ? "border-teal-300 bg-teal-50 dark:bg-teal-900/20"
-            : "border-border bg-card hover:border-teal-200"
+            ? "border-violet-300 bg-violet-50 dark:bg-violet-900/20"
+            : "border-border bg-card hover:border-violet-200"
         )}
         onClick={() => !flipped && setFlipped(true)}
       >
@@ -110,7 +110,7 @@ function DeckRecallChallenge({ onComplete }: { onComplete: (score: number, xp: n
           </>
         ) : (
           <>
-            <p className="text-xs font-medium text-teal-600 uppercase tracking-wide mb-2">Answer</p>
+            <p className="text-xs font-medium text-violet-600 uppercase tracking-wide mb-2">Answer</p>
             <p className="text-base text-foreground leading-relaxed">{card.back}</p>
           </>
         )}
@@ -128,7 +128,7 @@ function DeckRecallChallenge({ onComplete }: { onComplete: (score: number, xp: n
           </Button>
           <Button
             onClick={handleKnew}
-            className="bg-teal-500 hover:bg-teal-600 text-white"
+            className="bg-violet-500 hover:bg-violet-600 text-white"
           >
             <CheckCircle className="w-4 h-4 mr-1.5" /> Got it!
           </Button>
@@ -136,7 +136,7 @@ function DeckRecallChallenge({ onComplete }: { onComplete: (score: number, xp: n
       ) : (
         <Button
           onClick={() => setFlipped(true)}
-          className="w-full bg-teal-500 hover:bg-teal-600 text-white"
+          className="w-full bg-violet-500 hover:bg-violet-600 text-white"
         >
           <Eye className="w-4 h-4 mr-1.5" /> Reveal Answer
         </Button>
@@ -228,7 +228,7 @@ export default function DailyChallengePage() {
             <X className="w-4 h-4 text-muted-foreground" />
           </button>
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-cyan-600 flex items-center justify-center">
               <CalendarDays className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -248,7 +248,7 @@ export default function DailyChallengePage() {
           {step === "quiz" && (
             <div className="h-1.5 bg-slate-100">
               <div
-                className="h-full bg-gradient-to-r from-teal-500 to-cyan-500 transition-all duration-300"
+                className="h-full bg-gradient-to-r from-violet-500 to-cyan-500 transition-all duration-300"
                 style={{ width: `${((currentQ) / totalQ) * 100}%` }}
               />
             </div>
@@ -260,8 +260,8 @@ export default function DailyChallengePage() {
               <div className="text-center py-4">
                 {challenge?.alreadyCompleted ? (
                   <>
-                    <div className="w-16 h-16 rounded-full bg-teal-50 border-2 border-teal-200 flex items-center justify-center mx-auto mb-4">
-                      <CheckCircle className="w-8 h-8 text-teal-500" />
+                    <div className="w-16 h-16 rounded-full bg-violet-50 border-2 border-violet-200 flex items-center justify-center mx-auto mb-4">
+                      <CheckCircle className="w-8 h-8 text-violet-500" />
                     </div>
                     <h2 className="text-2xl font-bold text-foreground mb-2">Already Completed!</h2>
                     <p className="text-muted-foreground mb-1">
@@ -275,7 +275,7 @@ export default function DailyChallengePage() {
                   </>
                 ) : (
                   <>
-                    <Zap className="w-16 h-16 text-teal-500 mx-auto mb-4" />
+                    <Zap className="w-16 h-16 text-violet-500 mx-auto mb-4" />
                     <h2 className="text-2xl font-bold text-foreground mb-2">Ready for today's challenge?</h2>
                     {isClassTrack ? (
                       <p className="text-muted-foreground mb-1">
@@ -286,11 +286,11 @@ export default function DailyChallengePage() {
                         10 questions · Topic: <strong>{challenge?.topic?.name}</strong>
                       </p>
                     )}
-                    <p className="text-sm text-teal-600 font-semibold mb-6">1.5× XP Bonus on all correct answers!</p>
+                    <p className="text-sm text-violet-600 font-semibold mb-6">1.5× XP Bonus on all correct answers!</p>
                     <div className="flex flex-col gap-3 max-w-xs mx-auto">
                       <Button
                         onClick={() => setStep("quiz")}
-                        className="w-full bg-teal-500 hover:bg-teal-600"
+                        className="w-full bg-violet-500 hover:bg-violet-600"
                       >
                         Start Challenge <ChevronRight className="w-4 h-4 ml-1" />
                       </Button>
@@ -319,7 +319,7 @@ export default function DailyChallengePage() {
                           key={i}
                           className={cn(
                             "w-2 h-2 rounded-full transition-colors",
-                            i < currentQ ? "bg-teal-500" : i === currentQ ? "bg-teal-300" : "bg-slate-200"
+                            i < currentQ ? "bg-violet-500" : i === currentQ ? "bg-violet-300" : "bg-slate-200"
                           )}
                         />
                       ))}
@@ -341,10 +341,10 @@ export default function DailyChallengePage() {
                           disabled={!!selected}
                           className={cn(
                             "w-full text-left rounded-xl border-2 p-3.5 text-sm transition-all",
-                            !selected ? "border-border hover:border-teal-300 hover:bg-teal-50" : "",
-                            isCorrect ? "border-teal-400 bg-teal-50 text-teal-800" : "",
+                            !selected ? "border-border hover:border-violet-300 hover:bg-violet-50" : "",
+                            isCorrect ? "border-violet-400 bg-violet-50 text-violet-800" : "",
                             isWrong ? "border-red-400 bg-red-50 text-red-800" : "",
-                            isSelected && !isWrong ? "border-teal-400 bg-teal-50" : ""
+                            isSelected && !isWrong ? "border-violet-400 bg-violet-50" : ""
                           )}
                         >
                           <span className="font-bold mr-2">{label}.</span>{text}
@@ -357,12 +357,12 @@ export default function DailyChallengePage() {
                       <div className={cn(
                         "rounded-xl border-2 p-4 flex items-start gap-3 animate-fade-in-up",
                         selected === question.correctOption
-                          ? "bg-teal-50 border-teal-300"
+                          ? "bg-violet-50 border-violet-300"
                           : "bg-red-50 border-red-300"
                       )}>
                         <div className={cn(
                           "w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5",
-                          selected === question.correctOption ? "bg-teal-500" : "bg-red-500"
+                          selected === question.correctOption ? "bg-violet-500" : "bg-red-500"
                         )}>
                           {selected === question.correctOption
                             ? <CheckCircle className="w-4 h-4 text-white" />
@@ -371,14 +371,14 @@ export default function DailyChallengePage() {
                         <div className="flex-1 min-w-0">
                           <p className={cn(
                             "text-sm font-bold mb-1",
-                            selected === question.correctOption ? "text-teal-800" : "text-red-800"
+                            selected === question.correctOption ? "text-violet-800" : "text-red-800"
                           )}>
                             {selected === question.correctOption ? "Correct!" : `Incorrect — Correct answer: ${question.correctOption}`}
                           </p>
                           {question.explanation && (
                             <p className={cn(
                               "text-xs leading-relaxed",
-                              selected === question.correctOption ? "text-teal-700" : "text-red-700"
+                              selected === question.correctOption ? "text-violet-700" : "text-red-700"
                             )}>
                               {question.explanation}
                             </p>
@@ -387,7 +387,7 @@ export default function DailyChallengePage() {
                       </div>
                       <Button
                         onClick={handleNext}
-                        className="w-full bg-teal-500 hover:bg-teal-600"
+                        className="w-full bg-violet-500 hover:bg-violet-600"
                         disabled={submitChallenge.isPending}
                       >
                         {currentQ + 1 >= totalQ ? "Submit Challenge" : "Next Question"}
@@ -397,7 +397,7 @@ export default function DailyChallengePage() {
                 </div>
               ) : (
                 <div className="flex items-center justify-center py-12">
-                  <div className="w-8 h-8 rounded-full border-2 border-teal-500 border-t-transparent animate-spin" />
+                  <div className="w-8 h-8 rounded-full border-2 border-violet-500 border-t-transparent animate-spin" />
                 </div>
               )
             )}
@@ -406,15 +406,15 @@ export default function DailyChallengePage() {
             {step === "result" && result && (
               <div className="text-center py-4">
                 <div className="mb-3 flex justify-center">
-                  {result.score >= 80 ? <Trophy className="w-16 h-16 text-amber-500" /> : result.score >= 60 ? <ThumbsUp className="w-16 h-16 text-teal-500" /> : <Dumbbell className="w-16 h-16 text-blue-500" />}
+                  {result.score >= 80 ? <Trophy className="w-16 h-16 text-amber-500" /> : result.score >= 60 ? <ThumbsUp className="w-16 h-16 text-violet-500" /> : <Dumbbell className="w-16 h-16 text-blue-500" />}
                 </div>
                 <h2 className="text-3xl font-bold text-foreground mb-1">{result.score}%</h2>
                 <p className="text-muted-foreground mb-5">
                   {result.score >= 80 ? "Excellent work!" : result.score >= 60 ? "Good effort!" : "Keep practicing!"}
                 </p>
 
-                <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-4">
-                  <p className="text-teal-700 font-bold text-xl">+{result.xpEarned} XP earned!</p>
+                <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 mb-4">
+                  <p className="text-violet-700 font-bold text-xl">+{result.xpEarned} XP earned!</p>
                   {(result.combo ?? 0) >= 3 && (
                     <p className="text-orange-500 text-sm font-semibold mt-1 flex items-center gap-1 justify-center"><Flame className="w-3.5 h-3.5" /> {result.combo}x Combo!</p>
                   )}
@@ -430,10 +430,10 @@ export default function DailyChallengePage() {
                 )}
 
                 {result.badgeEarned === "daily-devotion" && (
-                  <div className="bg-teal-100 border-2 border-teal-400 rounded-xl p-4 mb-4 text-center">
-                    <Award className="w-7 h-7 text-teal-600 mx-auto mb-1" />
-                    <p className="text-teal-800 font-bold text-sm">Badge Unlocked: Daily Devotion!</p>
-                    <p className="text-teal-600 text-xs mt-0.5">7-day Daily Challenge streak achieved</p>
+                  <div className="bg-violet-100 border-2 border-violet-400 rounded-xl p-4 mb-4 text-center">
+                    <Award className="w-7 h-7 text-violet-600 mx-auto mb-1" />
+                    <p className="text-violet-800 font-bold text-sm">Badge Unlocked: Daily Devotion!</p>
+                    <p className="text-violet-600 text-xs mt-0.5">7-day Daily Challenge streak achieved</p>
                   </div>
                 )}
 

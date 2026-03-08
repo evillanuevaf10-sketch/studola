@@ -80,7 +80,7 @@ export default function ChatPage() {
               <Brain className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h1 className="font-display font-bold text-foreground">MedPass AI Assistant</h1>
+              <h1 className="font-display font-bold text-foreground">Medola AI Assistant</h1>
               <p className="text-xs text-muted-foreground">Personalized for your weak spots · +5 XP per question</p>
             </div>
           </div>

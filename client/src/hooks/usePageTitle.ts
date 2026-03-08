@@ -2,13 +2,13 @@ import { useEffect } from "react";
 
 /**
  * Sets document.title for the current page.
- * Appends " · MedPass" automatically unless `raw` is true.
+ * Appends " · Medola" automatically unless `raw` is true.
  */
 export function usePageTitle(title: string, raw = false) {
   useEffect(() => {
-    document.title = raw ? title : `${title} · MedPass`;
+    document.title = raw ? title : `${title} · Medola`;
     return () => {
-      document.title = "MedPass";
+      document.title = "Medola";
     };
   }, [title, raw]);
 }

@@ -70,7 +70,7 @@ function TopicDeckView({ token }: { token: string }) {
           <ArrowLeft className="w-4 h-4" /> Back to Dashboard
         </button>
         <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
-          <div className="bg-gradient-to-r from-teal-500 to-blue-500 px-6 py-8 text-white">
+          <div className="bg-gradient-to-r from-violet-500 to-blue-500 px-6 py-8 text-white">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <Badge className="bg-white/20 text-white border-white/30 mb-3 text-xs">Shared Deck</Badge>
@@ -104,8 +104,8 @@ function TopicDeckView({ token }: { token: string }) {
           <div className="px-6 py-5">
             {imported ? (
               <div className="flex flex-col items-center text-center py-4">
-                <div className="w-14 h-14 rounded-full bg-teal-50 flex items-center justify-center mb-3">
-                  <CheckCircle className="w-7 h-7 text-teal-500" />
+                <div className="w-14 h-14 rounded-full bg-violet-50 flex items-center justify-center mb-3">
+                  <CheckCircle className="w-7 h-7 text-violet-500" />
                 </div>
                 <h3 className="font-semibold text-foreground mb-1">Deck Added to Your SRS Queue!</h3>
                 <p className="text-sm text-muted-foreground mb-4">All {deck.cardCount} cards are now in your spaced repetition review queue.</p>
@@ -121,7 +121,7 @@ function TopicDeckView({ token }: { token: string }) {
                   <p className="text-sm text-muted-foreground mt-0.5">Import all {deck.cardCount} cards into your spaced repetition queue.</p>
                   {importError && <p className="text-xs text-red-500 mt-1">{importError}</p>}
                 </div>
-                <Button onClick={handleImport} disabled={importDeck.isPending} className="shrink-0 bg-teal-600 hover:bg-teal-700 text-white">
+                <Button onClick={handleImport} disabled={importDeck.isPending} className="shrink-0 bg-violet-600 hover:bg-violet-700 text-white">
                   {!user ? <><Lock className="w-4 h-4 mr-2" /> Sign in to Import</> : importDeck.isPending ? "Importing..." : <><Download className="w-4 h-4 mr-2" /> Import Deck</>}
                 </Button>
               </div>

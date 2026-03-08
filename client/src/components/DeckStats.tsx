@@ -17,7 +17,7 @@ function daysUntil(dateStr: string): number {
 }
 
 function gradeColor(grade: string) {
-  return grade === "A" ? "from-emerald-400 to-teal-400" :
+  return grade === "A" ? "from-emerald-400 to-violet-400" :
     grade === "B" ? "from-blue-400 to-cyan-400" :
     grade === "C" ? "from-amber-400 to-yellow-400" :
     grade === "D" ? "from-orange-400 to-red-400" :
@@ -45,7 +45,7 @@ function readinessMessage(composite: number, daysLeft: number | null): string {
   return "Start reviewing your weak cards today.";
 }
 
-function MiniBar({ value, color = "bg-teal-500" }: { value: number; color?: string }) {
+function MiniBar({ value, color = "bg-violet-500" }: { value: number; color?: string }) {
   return (
     <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
       <div className={`h-full rounded-full ${color} transition-all duration-700`} style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
@@ -57,7 +57,7 @@ function StudyHeatmap({ heatmap }: { heatmap: { date: string; count: number }[] 
   return (
     <div className="flex items-end gap-1">
       {heatmap.map((h, i) => {
-        const intensity = h.count === 0 ? "bg-white/5" : h.count === 1 ? "bg-teal-500/40" : "bg-teal-500/75";
+        const intensity = h.count === 0 ? "bg-white/5" : h.count === 1 ? "bg-violet-500/40" : "bg-violet-500/75";
         return (
           <div key={i} className="flex flex-col items-center gap-0.5 flex-1">
             <div
@@ -97,22 +97,22 @@ function ScoreTrendChart({ data }: { data: { score: number; completedAt: number 
         <AreaChart data={chartData} margin={{ top: 4, right: 4, left: -32, bottom: 0 }}>
           <defs>
             <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#14b8a6" stopOpacity="0.3" />
-              <stop offset="100%" stopColor="#14b8a6" stopOpacity="0" />
+              <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#a78bfa" stopOpacity="0" />
             </linearGradient>
           </defs>
-          <XAxis dataKey="label" tick={{ fontSize: 8, fill: 'oklch(0.55 0.02 264)' }} axisLine={false} tickLine={false} />
-          <YAxis domain={[minScore, maxScore]} tick={{ fontSize: 8, fill: 'oklch(0.55 0.02 264)' }} axisLine={false} tickLine={false} />
+          <XAxis dataKey="label" tick={{ fontSize: 8, fill: '#8b7faa' }} axisLine={false} tickLine={false} />
+          <YAxis domain={[minScore, maxScore]} tick={{ fontSize: 8, fill: '#8b7faa' }} axisLine={false} tickLine={false} />
           <Tooltip
-            contentStyle={{ background: 'oklch(0.118 0.022 264)', border: '1px solid oklch(0.255 0.028 264)', borderRadius: 8, fontSize: 11 }}
-            labelStyle={{ color: 'oklch(0.92 0.02 264)' }}
-            itemStyle={{ color: '#14b8a6' }}
+            contentStyle={{ background: '#160f2a', border: '1px solid #2a1f47', borderRadius: 8, fontSize: 11 }}
+            labelStyle={{ color: '#f5f0e8' }}
+            itemStyle={{ color: '#a78bfa' }}
             formatter={(v: number) => [`${v}%`, 'Score']}
           />
           {scores.length >= 2 && (
-            <ReferenceLine y={scores[0]} stroke="oklch(0.55 0.02 264)" strokeDasharray="3 3" strokeWidth={1} />
+            <ReferenceLine y={scores[0]} stroke="#8b7faa" strokeDasharray="3 3" strokeWidth={1} />
           )}
-          <Area type="monotone" dataKey="score" stroke="#14b8a6" strokeWidth={2} fill="url(#scoreGrad)" dot={{ fill: '#14b8a6', r: 3 }} activeDot={{ r: 5 }} />
+          <Area type="monotone" dataKey="score" stroke="#a78bfa" strokeWidth={2} fill="url(#scoreGrad)" dot={{ fill: '#a78bfa', r: 3 }} activeDot={{ r: 5 }} />
         </AreaChart>
       </ResponsiveContainer>
     </div>
@@ -144,18 +144,18 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
   });
 
   const daysLeft = examDate ? daysUntil(examDate) : null;
-  const urgency = daysLeft !== null ? (daysLeft <= 7 ? "red" : daysLeft <= 21 ? "amber" : "teal") : "teal";
+  const urgency = daysLeft !== null ? (daysLeft <= 7 ? "red" : daysLeft <= 21 ? "amber" : "violet") : "violet";
   const urgencyGradient = urgency === "red"
     ? "from-red-500/15 to-rose-500/5 border-red-500/25"
     : urgency === "amber"
     ? "from-amber-500/15 to-yellow-500/5 border-amber-500/25"
-    : "from-teal-500/15 to-emerald-500/5 border-teal-500/25";
-  const urgencyText = urgency === "red" ? "text-red-400" : urgency === "amber" ? "text-amber-400" : "text-teal-400";
+    : "from-violet-500/15 to-emerald-500/5 border-violet-500/25";
+  const urgencyText = urgency === "red" ? "text-red-400" : urgency === "amber" ? "text-amber-400" : "text-violet-400";
   const urgencyBar = urgency === "red"
     ? "bg-gradient-to-r from-red-500 to-rose-400"
     : urgency === "amber"
     ? "bg-gradient-to-r from-amber-500 to-yellow-400"
-    : "bg-gradient-to-r from-teal-500 to-emerald-400";
+    : "bg-gradient-to-r from-violet-500 to-emerald-400";
 
   if (isLoading) {
     return (
@@ -254,19 +254,19 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
               placeholder="Exam name (e.g. Biochem Midterm)"
               value={nameInput}
               onChange={e => setNameInput(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-white/8 border border-white/15 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-teal-500/50"
+              className="w-full px-3 py-2 rounded-xl bg-white/8 border border-white/15 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-violet-500/50"
             />
             <div className="flex gap-2">
               <input
                 type="date"
                 value={dateInput}
                 onChange={e => setDateInput(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl bg-white/8 border border-white/15 text-sm text-foreground focus:outline-none focus:border-teal-500/50"
+                className="flex-1 px-3 py-2 rounded-xl bg-white/8 border border-white/15 text-sm text-foreground focus:outline-none focus:border-violet-500/50"
               />
               <button
                 onClick={() => updateMeta.mutate({ deckId, examName: nameInput || undefined, examDate: dateInput || undefined })}
                 disabled={updateMeta.isPending}
-                className="px-4 py-2 rounded-xl bg-teal-500 text-white text-sm font-semibold hover:bg-teal-400 transition-colors disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-violet-500 text-white text-sm font-semibold hover:bg-violet-400 transition-colors disabled:opacity-50"
               >Save</button>
               <button onClick={() => setEditingDate(false)} className="px-3 py-2 rounded-xl bg-white/8 text-muted-foreground text-sm hover:bg-white/15 transition-colors">✕</button>
             </div>
@@ -277,8 +277,8 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
       {/* ── Card Mastery Breakdown ──────────────────────────────────────────── */}
       <div className="rounded-2xl border border-white/8 bg-white/3 backdrop-blur-sm p-5">
         <div className="flex items-center gap-2 mb-4">
-          <div className="w-7 h-7 rounded-lg bg-teal-500/15 flex items-center justify-center">
-            <BookOpen className="w-3.5 h-3.5 text-teal-400" />
+          <div className="w-7 h-7 rounded-lg bg-violet-500/15 flex items-center justify-center">
+            <BookOpen className="w-3.5 h-3.5 text-violet-400" />
           </div>
           <h3 className="text-sm font-semibold text-foreground">Card Mastery</h3>
           <span className="ml-auto text-xs text-muted-foreground">{tc} cards total</span>
@@ -290,7 +290,7 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
             <svg width={96} height={96} style={{ transform: "rotate(-90deg)" }}>
               <circle cx={48} cy={48} r={38} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={9} />
               {masteryPct > 0 && (
-                <circle cx={48} cy={48} r={38} fill="none" stroke="#14b8a6" strokeWidth={9}
+                <circle cx={48} cy={48} r={38} fill="none" stroke="#a78bfa" strokeWidth={9}
                   strokeDasharray={`${(masteryPct / 100) * circ} ${circ}`} strokeLinecap="round"
                   style={{ transition: "stroke-dasharray 0.8s ease" }} />
               )}
@@ -312,12 +312,12 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
             <div>
               <div className="flex items-center justify-between mb-1">
                 <div className="flex items-center gap-1.5">
-                  <div className="w-2 h-2 rounded-full bg-teal-500" />
+                  <div className="w-2 h-2 rounded-full bg-violet-500" />
                   <span className="text-xs text-muted-foreground">Mastered</span>
                 </div>
-                <span className="text-xs font-bold text-teal-400">{masteredCount}</span>
+                <span className="text-xs font-bold text-violet-400">{masteredCount}</span>
               </div>
-              <MiniBar value={masteryPct} color="bg-teal-500" />
+              <MiniBar value={masteryPct} color="bg-violet-500" />
             </div>
             <div>
               <div className="flex items-center justify-between mb-1">
@@ -435,11 +435,11 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
             <span className="text-[9px] text-muted-foreground">No study</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-3 h-3 rounded-sm bg-teal-500/40" />
+            <div className="w-3 h-3 rounded-sm bg-violet-500/40" />
             <span className="text-[9px] text-muted-foreground">1 session</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-3 h-3 rounded-sm bg-teal-500/75" />
+            <div className="w-3 h-3 rounded-sm bg-violet-500/75" />
             <span className="text-[9px] text-muted-foreground">2+ sessions</span>
           </div>
         </div>
@@ -503,7 +503,7 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
 
       {/* ── Readiness Threshold Alerts ──────────────────────────────────────── */}
       {composite >= 80 && (
-        <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/12 to-teal-500/5 p-5">
+        <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/12 to-violet-500/5 p-5">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-5 h-5 text-emerald-400" />

@@ -111,7 +111,7 @@ export default function InterleavedStudyPage() {
     return (
       <AppLayout>
         <div className="container py-8 flex flex-col items-center justify-center min-h-[60vh] text-center">
-          <div className="w-12 h-12 rounded-full border-4 border-teal-200 border-t-teal-500 animate-spin mb-4" />
+          <div className="w-12 h-12 rounded-full border-4 border-violet-200 border-t-violet-500 animate-spin mb-4" />
           <p className="text-muted-foreground">Shuffling cards from all topics…</p>
         </div>
       </AppLayout>
@@ -140,12 +140,12 @@ export default function InterleavedStudyPage() {
     return (
       <AppLayout>
         <div className="container py-8 flex flex-col items-center justify-center min-h-[60vh] text-center max-w-md mx-auto">
-          <div className="w-24 h-24 rounded-full bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center mb-6 shadow-xl">
+          <div className="w-24 h-24 rounded-full bg-gradient-to-br from-violet-400 to-blue-500 flex items-center justify-center mb-6 shadow-xl">
             <CheckCircle className="w-12 h-12 text-white" />
           </div>
           <h2 className="text-3xl font-display font-800 mb-2 gradient-text">Session Complete!</h2>
           <p className="text-muted-foreground mb-2">You reviewed {totalCards} cards across {unlockedTopicIds.length} topics.</p>
-          <p className="text-2xl font-display font-700 text-teal-600 mb-6">{pct}% mastered</p>
+          <p className="text-2xl font-display font-700 text-violet-600 mb-6">{pct}% mastered</p>
           <div className="flex gap-3 w-full">
             <Button variant="outline" className="flex-1" onClick={() => { setCurrentIndex(0); setCompleted(false); setKnownCount(0); }}>
               <RotateCcw className="w-4 h-4 mr-2" /> Restart
@@ -199,7 +199,7 @@ export default function InterleavedStudyPage() {
         {/* XP Float */}
         {showXpFloat && (
           <div className="fixed top-20 right-6 z-50 pointer-events-none">
-            <div className="animate-xp-float flex items-center gap-1 bg-teal-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-lg">
+            <div className="animate-xp-float flex items-center gap-1 bg-violet-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-lg">
               <Zap className="w-3.5 h-3.5" />+5 XP
             </div>
           </div>
@@ -227,7 +227,7 @@ export default function InterleavedStudyPage() {
             {/* Back */}
             <div
               className="flashcard-back glass-card flex flex-col items-center justify-center p-4 sm:p-8 select-none border-violet-200 overflow-y-auto"
-              style={{ background: "oklch(0.97 0.010 290)" }}
+              style={{ background: "#ede9fe" }}
             >
               <span className="mb-4 text-xs px-3 py-1 rounded-full bg-violet-100 text-violet-700 border border-violet-300 font-semibold">
                 Answer

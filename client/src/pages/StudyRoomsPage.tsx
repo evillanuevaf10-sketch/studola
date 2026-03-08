@@ -50,7 +50,7 @@ function PomodoroTimer({
   const isWork = currentPhase === "work";
   const isBreak = currentPhase === "break";
 
-  const strokeColor = isLow ? "#ef4444" : isWork ? "#14b8a6" : isBreak ? "#f59e0b" : "#6b7280";
+  const strokeColor = isLow ? "#ef4444" : isWork ? "#a78bfa" : isBreak ? "#f59e0b" : "#6b7280";
   const phaseLabel = isWork
     ? `Round ${pomodoroRound} · focus`
     : isBreak
@@ -209,7 +209,7 @@ export default function StudyRoomsPage() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-              <Users className="w-6 h-6 text-teal-400" />
+              <Users className="w-6 h-6 text-violet-400" />
               Peer Study Rooms
             </h1>
             <p className="text-muted-foreground text-sm mt-1">
@@ -229,7 +229,7 @@ export default function StudyRoomsPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-9 border-teal-500/40 text-teal-400 hover:bg-teal-500/10"
+                  className="h-9 border-violet-500/40 text-violet-400 hover:bg-violet-500/10"
                   onClick={() => joinByCode.mutate({ code: joinCode })}
                   disabled={joinCode.length < 4 || joinByCode.isPending}
                 >
@@ -238,7 +238,7 @@ export default function StudyRoomsPage() {
                 </Button>
               </div>
               <Button
-                className="bg-teal-600 hover:bg-teal-700 text-white gap-2"
+                className="bg-violet-600 hover:bg-violet-700 text-white gap-2"
                 onClick={() => setShowCreate(true)}
               >
                 <Plus className="w-4 h-4" />
@@ -250,18 +250,18 @@ export default function StudyRoomsPage() {
 
         {/* Active room panel */}
         {activeRoom && (
-          <Card className="mb-8 border-teal-500/30 bg-teal-950/20">
+          <Card className="mb-8 border-violet-500/30 bg-violet-950/20">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-base flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
                   {(activeRoom as any).name}
-                  <Badge className="bg-teal-500/20 text-teal-400 border-teal-500/30 text-xs">
+                  <Badge className="bg-violet-500/20 text-violet-400 border-violet-500/30 text-xs">
                     You're in this room
                   </Badge>
                   {timerState && (
                     <Badge className={`text-xs ${
-                      phase === "work" ? "bg-teal-500/20 text-teal-400 border-teal-500/30" :
+                      phase === "work" ? "bg-violet-500/20 text-violet-400 border-violet-500/30" :
                       phase === "break" ? "bg-amber-500/20 text-amber-400 border-amber-500/30" :
                       "bg-gray-500/20 text-gray-400 border-gray-500/30"
                     }`}>
@@ -305,7 +305,7 @@ export default function StudyRoomsPage() {
                       }}
                       className="flex items-center gap-2 bg-muted/30 border border-border/50 rounded-lg px-3 py-2 hover:bg-muted/50 transition-colors"
                     >
-                      <span className="font-mono font-bold text-xl tracking-[0.25em] text-teal-400">
+                      <span className="font-mono font-bold text-xl tracking-[0.25em] text-violet-400">
                         {(activeRoom as any).inviteCode}
                       </span>
                       <Copy className="w-3.5 h-3.5 text-muted-foreground" />
@@ -319,7 +319,7 @@ export default function StudyRoomsPage() {
                       {phase === "idle" && (
                         <Button
                           size="sm"
-                          className="bg-teal-600 hover:bg-teal-700 text-white gap-1.5"
+                          className="bg-violet-600 hover:bg-violet-700 text-white gap-1.5"
                           onClick={() => startPomodoro.mutate({ roomId: (activeRoom as any).id })}
                           disabled={startPomodoro.isPending}
                         >
@@ -342,7 +342,7 @@ export default function StudyRoomsPage() {
                       {phase === "break" && (
                         <Button
                           size="sm"
-                          className="bg-teal-600 hover:bg-teal-700 text-white gap-1.5"
+                          className="bg-violet-600 hover:bg-violet-700 text-white gap-1.5"
                           onClick={() => startPomodoro.mutate({ roomId: (activeRoom as any).id })}
                           disabled={startPomodoro.isPending}
                         >
@@ -365,7 +365,7 @@ export default function StudyRoomsPage() {
                   <div className="space-y-2">
                     {(timerState?.members ?? (activeRoom as any).members ?? []).map((m: any) => (
                       <div key={m.id ?? m.member?.id} className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full bg-teal-500/20 border border-teal-500/30 flex items-center justify-center text-xs font-bold text-teal-400">
+                        <div className="w-7 h-7 rounded-full bg-violet-500/20 border border-violet-500/30 flex items-center justify-center text-xs font-bold text-violet-400">
                           {((m.name ?? m.user?.name ?? "?")[0]).toUpperCase()}
                         </div>
                         <span className="text-sm text-foreground">{m.name ?? m.user?.name ?? "Unknown"}</span>
@@ -407,14 +407,14 @@ export default function StudyRoomsPage() {
                     </span>
                   </div>
                   {activeRoomId === room.id ? (
-                    <Button size="sm" className="w-full bg-teal-600/20 text-teal-400 border border-teal-500/30" disabled>
+                    <Button size="sm" className="w-full bg-violet-600/20 text-violet-400 border border-violet-500/30" disabled>
                       <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />
                       You're in this room
                     </Button>
                   ) : (
                     <Button
                       size="sm"
-                      className="w-full bg-teal-600 hover:bg-teal-700 text-white"
+                      className="w-full bg-violet-600 hover:bg-violet-700 text-white"
                       onClick={() => joinRoom.mutate({ roomId: room.id })}
                       disabled={joinRoom.isPending}
                     >
@@ -435,7 +435,7 @@ export default function StudyRoomsPage() {
             </p>
             {user && (
               <Button
-                className="bg-teal-600 hover:bg-teal-700 text-white gap-2"
+                className="bg-violet-600 hover:bg-violet-700 text-white gap-2"
                 onClick={() => setShowCreate(true)}
               >
                 <Plus className="w-4 h-4" />
@@ -451,7 +451,7 @@ export default function StudyRoomsPage() {
         <DialogContent className="max-w-sm bg-card border-border/50">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Users className="w-5 h-5 text-teal-400" />
+              <Users className="w-5 h-5 text-violet-400" />
               Create Study Room
             </DialogTitle>
           </DialogHeader>
@@ -474,8 +474,8 @@ export default function StudyRoomsPage() {
                     onClick={() => setPomodoroMins(m)}
                     className={`flex-1 py-2 rounded-lg text-sm font-medium border transition-all ${
                       pomodoroMins === m
-                        ? "bg-teal-500/20 border-teal-500/50 text-teal-400"
-                        : "border-border/50 text-muted-foreground hover:border-teal-500/30"
+                        ? "bg-violet-500/20 border-violet-500/50 text-violet-400"
+                        : "border-border/50 text-muted-foreground hover:border-violet-500/30"
                     }`}
                   >
                     {m}m
@@ -488,7 +488,7 @@ export default function StudyRoomsPage() {
                 Cancel
               </Button>
               <Button
-                className="flex-1 bg-teal-600 hover:bg-teal-700 text-white"
+                className="flex-1 bg-violet-600 hover:bg-violet-700 text-white"
                 onClick={() => createRoom.mutate({ name: roomName, pomodoroMinutes: pomodoroMins })}
                 disabled={!roomName.trim() || createRoom.isPending}
               >

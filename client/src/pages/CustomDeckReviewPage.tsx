@@ -21,7 +21,7 @@ import { parseOcclusionData } from "@shared/types";
 const QUALITY_BUTTONS = [
   { quality: 0, label: "Blackout", sublabel: "No idea", key: "1", color: "border-red-300 bg-red-50 text-red-700 hover:bg-red-100" },
   { quality: 2, label: "Hard", sublabel: "Struggled", key: "2", color: "border-orange-300 bg-orange-50 text-orange-700 hover:bg-orange-100" },
-  { quality: 4, label: "Good", sublabel: "Got it", key: "3", color: "border-teal-300 bg-teal-50 text-teal-700 hover:bg-teal-100" },
+  { quality: 4, label: "Good", sublabel: "Got it", key: "3", color: "border-violet-300 bg-violet-50 text-violet-700 hover:bg-violet-100" },
   { quality: 5, label: "Easy", sublabel: "Perfect", key: "4", color: "border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100" },
 ];
 
@@ -121,7 +121,7 @@ export default function CustomDeckReviewPage() {
       <AppLayout>
         <div className="container py-8 flex items-center justify-center min-h-[60vh]">
           <div className="text-center">
-            <Brain className="w-12 h-12 text-teal-500 mx-auto mb-4 animate-pulse" />
+            <Brain className="w-12 h-12 text-violet-500 mx-auto mb-4 animate-pulse" />
             <p className="text-muted-foreground">Loading your review queue…</p>
           </div>
         </div>
@@ -134,16 +134,16 @@ export default function CustomDeckReviewPage() {
     return (
       <AppLayout>
         <div className="container py-8 max-w-lg mx-auto text-center">
-          <div className="w-20 h-20 rounded-full bg-teal-50 border-2 border-teal-200 flex items-center justify-center mx-auto mb-6">
-            <CheckCircle className="w-10 h-10 text-teal-500" />
+          <div className="w-20 h-20 rounded-full bg-violet-50 border-2 border-violet-200 flex items-center justify-center mx-auto mb-6">
+            <CheckCircle className="w-10 h-10 text-violet-500" />
           </div>
           <h1 className="text-2xl font-display font-bold text-foreground mb-2">All caught up!</h1>
           <p className="text-muted-foreground mb-6">
             No cards are due for review in <strong>{deckInfo?.title ?? "this deck"}</strong> right now. Come back later or study all cards from the deck page.
           </p>
-          <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-6 text-sm text-teal-700">
+          <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 mb-6 text-sm text-violet-700">
             <p className="font-semibold mb-1">How spaced repetition works</p>
-            <p className="text-teal-600">Cards you rate "Easy" or "Good" won't reappear for days or weeks. Cards you find hard come back sooner — optimizing your memory automatically.</p>
+            <p className="text-violet-600">Cards you rate "Easy" or "Good" won't reappear for days or weeks. Cards you find hard come back sooner — optimizing your memory automatically.</p>
           </div>
           <Button className="btn-gradient" onClick={() => navigate("/decks")}>
             <BookOpen className="w-4 h-4 mr-2" /> Back to My Decks
@@ -159,16 +159,16 @@ export default function CustomDeckReviewPage() {
     return (
       <AppLayout>
         <div className="container py-8 max-w-lg mx-auto text-center">
-          <div className="w-20 h-20 rounded-full bg-teal-50 border-2 border-teal-200 flex items-center justify-center mx-auto mb-6">
-            <Star className="w-10 h-10 text-teal-500" />
+          <div className="w-20 h-20 rounded-full bg-violet-50 border-2 border-violet-200 flex items-center justify-center mx-auto mb-6">
+            <Star className="w-10 h-10 text-violet-500" />
           </div>
           <h1 className="text-2xl font-display font-bold text-foreground mb-2">Session Complete!</h1>
           <p className="text-muted-foreground mb-6">
             You reviewed {totalReviewed} card{totalReviewed !== 1 ? "s" : ""} from <strong>{deckInfo?.title ?? "your deck"}</strong> with {pct}% accuracy.
           </p>
           <div className="grid grid-cols-3 gap-3 mb-6">
-            <div className="rounded-xl border bg-teal-50 border-teal-200 p-3">
-              <div className="text-xl font-bold text-teal-700">{totalReviewed}</div>
+            <div className="rounded-xl border bg-violet-50 border-violet-200 p-3">
+              <div className="text-xl font-bold text-violet-700">{totalReviewed}</div>
               <div className="text-xs text-muted-foreground">Reviewed</div>
             </div>
             <div className="rounded-xl border bg-green-50 border-green-200 p-3">
@@ -212,7 +212,7 @@ export default function CustomDeckReviewPage() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                <Brain className="w-4 h-4 text-teal-500" />
+                <Brain className="w-4 h-4 text-violet-500" />
                 {deckInfo?.title ?? "Deck Review"}
               </span>
               <span className="text-sm text-muted-foreground shrink-0 ml-2">
@@ -269,7 +269,7 @@ export default function CustomDeckReviewPage() {
         {/* XP float */}
         {showXpFloat && (
           <div className="fixed top-20 right-6 z-50 pointer-events-none">
-            <div className="animate-xp-float flex items-center gap-1 bg-teal-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-lg">
+            <div className="animate-xp-float flex items-center gap-1 bg-violet-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-lg">
               <Zap className="w-3.5 h-3.5" />+{lastXp} XP
             </div>
           </div>
@@ -339,7 +339,7 @@ export default function CustomDeckReviewPage() {
                 className="flashcard-front glass-card flex flex-col items-center justify-center p-4 sm:p-8 cursor-pointer select-none"
                 onClick={() => { playCardFlip(); setIsFlipped(true); }}
               >
-                <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-semibold">
+                <span className="mb-4 text-xs px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-200 font-semibold">
                   Question
                 </span>
                 {currentCard?.frontImageUrl && (
@@ -352,10 +352,10 @@ export default function CustomDeckReviewPage() {
               </div>
               {/* Back */}
               <div
-                className="flashcard-back glass-card flex flex-col items-center justify-center p-4 sm:p-8 select-none border-teal-200"
-                style={{ background: "oklch(0.97 0.012 195)" }}
+                className="flashcard-back glass-card flex flex-col items-center justify-center p-4 sm:p-8 select-none border-violet-200"
+                style={{ background: "#ede9fe" }}
               >
-                <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-100 text-teal-700 border border-teal-300 font-semibold">
+                <span className="mb-4 text-xs px-3 py-1 rounded-full bg-violet-100 text-violet-700 border border-violet-300 font-semibold">
                   Answer
                 </span>
                 {currentCard?.backImageUrl && (
@@ -379,7 +379,7 @@ export default function CustomDeckReviewPage() {
                   <Star className="w-3 h-3 text-yellow-400" />
                   Confidence before revealing
                 </span>
-                <span className="text-xs font-semibold text-teal-600">
+                <span className="text-xs font-semibold text-violet-600">
                   {["—", "Very Low", "Low", "Medium", "High", "Very High"][confidenceRating]}
                 </span>
               </div>
@@ -392,7 +392,7 @@ export default function CustomDeckReviewPage() {
                   step={1}
                   value={confidenceRating}
                   onChange={(e) => setConfidenceRating(Number(e.target.value))}
-                  className="flex-1 h-2 accent-teal-500 cursor-pointer"
+                  className="flex-1 h-2 accent-violet-500 cursor-pointer"
                   aria-label="Confidence rating"
                 />
                 <span className="text-[10px] text-muted-foreground">5</span>
@@ -440,7 +440,7 @@ export default function CustomDeckReviewPage() {
             {correctCount} correct
           </span>
           <span className="flex items-center gap-1">
-            <Brain className="w-3.5 h-3.5 text-teal-500" />
+            <Brain className="w-3.5 h-3.5 text-violet-500" />
             {totalReviewed} reviewed
           </span>
           <Badge variant="outline" className="text-yellow-600 border-yellow-300 bg-yellow-50 text-xs">

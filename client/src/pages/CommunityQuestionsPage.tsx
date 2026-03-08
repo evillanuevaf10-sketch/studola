@@ -124,7 +124,7 @@ function SubmitForm({ onSuccess }: { onSuccess: () => void }) {
       <Button
         onClick={handleSubmit}
         disabled={submit.isPending || !topicId}
-        className="bg-teal-600 hover:bg-teal-700 text-white"
+        className="bg-violet-600 hover:bg-violet-700 text-white"
       >
         <Send className="w-4 h-4 mr-2" />
         {submit.isPending ? "Submitting..." : "Submit for Review"}
@@ -225,9 +225,9 @@ export default function CommunityQuestionsPage() {
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="bg-white/5 border border-white/10 mb-6">
-            <TabsTrigger value="browse" className="data-[state=active]:bg-teal-600">Browse</TabsTrigger>
-            <TabsTrigger value="submit" className="data-[state=active]:bg-teal-600">Submit</TabsTrigger>
-            {user && <TabsTrigger value="mine" className="data-[state=active]:bg-teal-600">My Submissions</TabsTrigger>}
+            <TabsTrigger value="browse" className="data-[state=active]:bg-violet-600">Browse</TabsTrigger>
+            <TabsTrigger value="submit" className="data-[state=active]:bg-violet-600">Submit</TabsTrigger>
+            {user && <TabsTrigger value="mine" className="data-[state=active]:bg-violet-600">My Submissions</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="browse" className="space-y-4">

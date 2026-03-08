@@ -44,7 +44,7 @@ export function BreakModeDialog({ open, onOpenChange, onBreakStarted }: BreakMod
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Palmtree className="w-5 h-5 text-teal-500" />
+            <Palmtree className="w-5 h-5 text-violet-500" />
             Take a Break
           </DialogTitle>
           <DialogDescription>
@@ -61,7 +61,7 @@ export function BreakModeDialog({ open, onOpenChange, onBreakStarted }: BreakMod
                 <Calendar className="w-4 h-4 text-muted-foreground" />
                 Break duration
               </label>
-              <span className="text-sm font-bold text-teal-600">
+              <span className="text-sm font-bold text-violet-600">
                 {days} day{days !== 1 ? "s" : ""}
               </span>
             </div>
@@ -86,7 +86,7 @@ export function BreakModeDialog({ open, onOpenChange, onBreakStarted }: BreakMod
                 <Shuffle className="w-4 h-4 text-muted-foreground" />
                 Spread overdue cards over
               </label>
-              <span className="text-sm font-bold text-teal-600">
+              <span className="text-sm font-bold text-violet-600">
                 {spreadDays} day{spreadDays !== 1 ? "s" : ""}
               </span>
             </div>

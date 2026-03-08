@@ -94,18 +94,18 @@ function SectionBreakScreen({
   return (
     <div className="min-h-screen bg-background flex items-center justify-center">
       <div className="max-w-md w-full mx-4 text-center space-y-6">
-        <div className="w-16 h-16 rounded-full bg-teal-500/10 border border-teal-500/20 flex items-center justify-center mx-auto">
-          <Coffee className="w-8 h-8 text-teal-400" />
+        <div className="w-16 h-16 rounded-full bg-violet-500/10 border border-violet-500/20 flex items-center justify-center mx-auto">
+          <Coffee className="w-8 h-8 text-violet-400" />
         </div>
         <div>
           <h2 className="text-2xl font-bold text-foreground mb-2">Section Complete</h2>
           <p className="text-muted-foreground">
             Take a short break. When you're ready, continue to:
           </p>
-          <p className="text-lg font-semibold text-teal-400 mt-2">{nextSectionName}</p>
+          <p className="text-lg font-semibold text-violet-400 mt-2">{nextSectionName}</p>
         </div>
         <Button
-          className="bg-teal-600 hover:bg-teal-700 text-white px-8"
+          className="bg-violet-600 hover:bg-violet-700 text-white px-8"
           onClick={onContinue}
         >
           Start Next Section
@@ -152,7 +152,7 @@ function SubmitConfirmScreen({
             Go Back
           </Button>
           <Button
-            className="flex-1 bg-teal-600 hover:bg-teal-700 text-white"
+            className="flex-1 bg-violet-600 hover:bg-violet-700 text-white"
             onClick={onConfirm}
             disabled={isSubmitting}
           >
@@ -413,7 +413,7 @@ export default function PracticeExamTakePage() {
           </div>
         </div>
         <div className={`flex items-center gap-1.5 font-mono text-sm font-semibold ${
-          isLowTime ? "text-red-400 animate-pulse" : sectionTimeLeft < 600 ? "text-amber-400" : isTestDayMode ? "text-orange-400" : "text-teal-400"
+          isLowTime ? "text-red-400 animate-pulse" : sectionTimeLeft < 600 ? "text-amber-400" : isTestDayMode ? "text-orange-400" : "text-violet-400"
         }`}>
           <Clock className="w-4 h-4" />
           {formatTime(sectionTimeLeft)}
@@ -455,7 +455,7 @@ export default function PracticeExamTakePage() {
                 : totalAnswered / totalQs > 0.5
                 ? "bg-amber-500"
                 : "bg-green-500"
-              : "bg-teal-500"
+              : "bg-violet-500"
           }`}
           style={{ width: `${(totalAnswered / totalQs) * 100}%` }}
         />
@@ -489,7 +489,7 @@ export default function PracticeExamTakePage() {
                           key={qId}
                           className={`w-7 h-7 rounded text-[10px] font-medium transition-colors ${
                             isCurrent
-                              ? "bg-teal-500 text-white"
+                              ? "bg-violet-500 text-white"
                               : isFlagged
                               ? "bg-orange-500/20 text-orange-400 border border-orange-500/30"
                               : isAnswered
@@ -528,8 +528,8 @@ export default function PracticeExamTakePage() {
           <div className="lg:w-1/2 border-b lg:border-b-0 lg:border-r border-border/50 overflow-y-auto max-h-[40vh] lg:max-h-none">
             <div className="p-4 lg:p-6">
               <div className="flex items-center gap-2 mb-3">
-                <BookOpen className="w-4 h-4 text-teal-400" />
-                <span className="text-xs font-medium text-teal-400 uppercase tracking-wide">Passage</span>
+                <BookOpen className="w-4 h-4 text-violet-400" />
+                <span className="text-xs font-medium text-violet-400 uppercase tracking-wide">Passage</span>
               </div>
               <div className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
                 {passageText}
@@ -576,12 +576,12 @@ export default function PracticeExamTakePage() {
                     key={letter}
                     className={`w-full text-left px-4 py-3 rounded-lg border text-sm transition-all ${
                       isSelected
-                        ? "border-teal-500 bg-teal-500/10 text-foreground"
-                        : "border-border/50 bg-card/30 text-foreground hover:border-teal-500/50 hover:bg-teal-500/5"
+                        ? "border-violet-500 bg-violet-500/10 text-foreground"
+                        : "border-border/50 bg-card/30 text-foreground hover:border-violet-500/50 hover:bg-violet-500/5"
                     }`}
                     onClick={() => handleAnswer(q.question_id, letter)}
                   >
-                    <span className={`font-semibold mr-2 ${isSelected ? "text-teal-400" : "text-muted-foreground"}`}>
+                    <span className={`font-semibold mr-2 ${isSelected ? "text-violet-400" : "text-muted-foreground"}`}>
                       {letter}.
                     </span>
                     {choiceText}
@@ -620,7 +620,7 @@ export default function PracticeExamTakePage() {
             ) : (
               <Button
                 size="sm"
-                className="bg-teal-600 hover:bg-teal-700 text-white"
+                className="bg-violet-600 hover:bg-violet-700 text-white"
                 onClick={handleSectionComplete}
               >
                 {currentSectionIdx < sections.length - 1 ? "End Section" : "Submit Exam"}

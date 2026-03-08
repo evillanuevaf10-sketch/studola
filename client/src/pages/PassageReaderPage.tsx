@@ -368,7 +368,7 @@ export default function PassageReaderPage() {
                 </Button>
                 <Button
                   variant="outline"
-                  className="flex-1 min-w-[120px] border-teal-300 text-teal-700 hover:bg-teal-50"
+                  className="flex-1 min-w-[120px] border-violet-300 text-violet-700 hover:bg-violet-50"
                   onClick={handleRetry}
                 >
                   <RotateCcw className="w-4 h-4 mr-2" /> Retry

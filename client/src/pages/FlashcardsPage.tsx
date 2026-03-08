@@ -12,11 +12,11 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 
 // ─── Confetti Burst ──────────────────────────────────────────────────────────
 const CONFETTI_COLORS = [
-  "oklch(0.56 0.17 195)",
-  "oklch(0.60 0.22 250)",
-  "oklch(0.65 0.20 160)",
-  "oklch(0.72 0.20 55)",
-  "oklch(0.68 0.22 330)",
+  "#7c3aed",
+  "#a78bfa",
+  "#06d6a0",
+  "#d4a853",
+  "#c084fc",
 ];
 
 function ConfettiBurst({ active }: { active: boolean }) {
@@ -55,7 +55,7 @@ function XpFloat({ amount, active }: { amount: number; active: boolean }) {
   if (!active) return null;
   return (
     <div className="absolute top-2 right-4 z-30 pointer-events-none">
-      <div className="animate-xp-float flex items-center gap-1 bg-teal-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-lg">
+      <div className="animate-xp-float flex items-center gap-1 bg-violet-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-lg">
         <Zap className="w-3.5 h-3.5" />+{amount} XP
       </div>
     </div>
@@ -88,7 +88,7 @@ export default function FlashcardsPage() {
   const [knownCount, setKnownCount] = useState(0);
   // Flip hint: show animated pulse on card front for first 3 cards if user hasn't flipped yet
   const [hasEverFlipped, setHasEverFlipped] = useState(() => {
-    try { return localStorage.getItem("medpass_hasFlipped") === "1"; } catch { return false; }
+    try { return localStorage.getItem("medola_hasFlipped") === "1"; } catch { return false; }
   });
   const showFlipHint = !hasEverFlipped && currentIndex === 0 && !isFlipped;
 
@@ -391,23 +391,23 @@ export default function FlashcardsPage() {
           </div>
 
           {/* Animated trophy */}
-          <div className="animate-bounce-in w-24 h-24 rounded-full bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center mb-6 shadow-xl">
+          <div className="animate-bounce-in w-24 h-24 rounded-full bg-gradient-to-br from-violet-400 to-blue-500 flex items-center justify-center mb-6 shadow-xl">
             <CheckCircle className="w-12 h-12 text-white" />
           </div>
 
           <h2 className="text-3xl font-display font-800 mb-2 gradient-text animate-fade-in-up">Deck Complete!</h2>
           <p className="text-muted-foreground mb-2 animate-fade-in-up">You reviewed all {totalCards} cards.</p>
-          <p className="text-2xl font-display font-700 text-teal-600 mb-1 animate-fade-in-up">{pct}% mastered</p>
+          <p className="text-2xl font-display font-700 text-violet-600 mb-1 animate-fade-in-up">{pct}% mastered</p>
           <p className="text-sm text-muted-foreground mb-5 animate-fade-in-up">{knownCount} of {totalCards} cards marked as known</p>
 
           {/* Variable bonus XP reward reveal */}
-          <div className="animate-reward-reveal mb-6 bg-gradient-to-r from-teal-50 to-blue-50 border border-teal-200 rounded-xl px-6 py-4 flex items-center gap-3 w-full">
-            <div className="w-10 h-10 rounded-full bg-teal-500 flex items-center justify-center shrink-0">
+          <div className="animate-reward-reveal mb-6 bg-gradient-to-r from-violet-50 to-blue-50 border border-violet-200 rounded-xl px-6 py-4 flex items-center gap-3 w-full">
+            <div className="w-10 h-10 rounded-full bg-violet-500 flex items-center justify-center shrink-0">
               <Zap className="w-5 h-5 text-white" />
             </div>
             <div className="text-left">
-              <p className="text-xs text-teal-600 font-semibold uppercase tracking-wide">Bonus Reward</p>
-              <p className="text-xl font-display font-bold text-teal-700">+{bonusXp} XP earned!</p>
+              <p className="text-xs text-violet-600 font-semibold uppercase tracking-wide">Bonus Reward</p>
+              <p className="text-xl font-display font-bold text-violet-700">+{bonusXp} XP earned!</p>
               <p className="text-xs text-muted-foreground">{pct >= 80 ? "Great accuracy bonus" : "Completion bonus"}</p>
             </div>
           </div>
@@ -433,7 +433,7 @@ export default function FlashcardsPage() {
 
           {/* Keep going — flow state */}
           <button
-            className="mt-4 text-sm text-teal-600 hover:text-teal-700 underline underline-offset-2 transition-colors"
+            className="mt-4 text-sm text-violet-600 hover:text-violet-700 underline underline-offset-2 transition-colors"
             onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}`)}
           >
             Browse more topics →
@@ -503,7 +503,7 @@ export default function FlashcardsPage() {
             )}
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="secondary" className="text-xs bg-teal-50 text-teal-700 border-teal-200">
+            <Badge variant="secondary" className="text-xs bg-violet-50 text-violet-700 border-violet-200">
               ✓ {knownCount} known
             </Badge>
             {currentCard && (
@@ -533,11 +533,11 @@ export default function FlashcardsPage() {
                 <button
                   onClick={handleShareDeck}
                   disabled={shareLoading}
-                  className="p-1.5 rounded-lg hover:bg-teal-50 transition-colors disabled:opacity-50"
+                  className="p-1.5 rounded-lg hover:bg-violet-50 transition-colors disabled:opacity-50"
                   title={shareLink ? "Copy share link" : "Share this deck"}
                 >
                   {shareCopied
-                    ? <Check className="w-4 h-4 text-teal-500" />
+                    ? <Check className="w-4 h-4 text-violet-500" />
                     : <Share2 className="w-4 h-4 text-muted-foreground" />}
                 </button>
                 <button
@@ -653,9 +653,9 @@ export default function FlashcardsPage() {
             {/* Front */}
             <div
               className="flashcard-front glass-card flex flex-col items-center justify-center p-4 sm:p-8 cursor-pointer select-none"
-              onClick={() => { playCardFlip(); setIsFlipped(true); if (!hasEverFlipped) { setHasEverFlipped(true); try { localStorage.setItem("medpass_hasFlipped", "1"); } catch {} } }}
+              onClick={() => { playCardFlip(); setIsFlipped(true); if (!hasEverFlipped) { setHasEverFlipped(true); try { localStorage.setItem("medola_hasFlipped", "1"); } catch {} } }}
             >
-              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-semibold">
+              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-200 font-semibold">
                 Question
               </span>
               {currentCard?.frontImageUrl && (
@@ -675,8 +675,8 @@ export default function FlashcardsPage() {
               )}
               {showFlipHint ? (
                 <div className="mt-6 flex items-center gap-2 animate-pulse">
-                  <div className="w-2 h-2 rounded-full bg-teal-400" />
-                  <p className="text-xs text-teal-600 font-semibold">Tap the card or press Space to flip</p>
+                  <div className="w-2 h-2 rounded-full bg-violet-400" />
+                  <p className="text-xs text-violet-600 font-semibold">Tap the card or press Space to flip</p>
                 </div>
               ) : (
                 <p className="mt-6 text-xs text-muted-foreground">Tap to reveal answer</p>
@@ -757,7 +757,7 @@ export default function FlashcardsPage() {
               </button>
             </div>
             {lastReviewInterval !== null && (
-              <p className="text-center text-xs font-semibold text-teal-600 mt-1.5 animate-fade-in-up">
+              <p className="text-center text-xs font-semibold text-violet-600 mt-1.5 animate-fade-in-up">
                 Next review in {lastReviewInterval} day{lastReviewInterval !== 1 ? "s" : ""}
               </p>
             )}
@@ -773,7 +773,7 @@ export default function FlashcardsPage() {
                 key={idx}
                 className={cn(
                   "rounded-full transition-all duration-300",
-                  idx === currentIndex ? "w-4 h-2 bg-teal-500" : "w-2 h-2 bg-slate-200"
+                  idx === currentIndex ? "w-4 h-2 bg-violet-500" : "w-2 h-2 bg-slate-200"
                 )}
               />
             );

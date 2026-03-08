@@ -147,9 +147,9 @@ export function MatchingCardStudy({ prompt, back, onComplete, onSkip }: Matching
     const accuracy = Math.round((correctCount / pairs.length) * 100);
     return (
       <div className="rounded-xl border p-6 bg-card space-y-4 text-center">
-        <div className={cn("w-16 h-16 rounded-full flex items-center justify-center mx-auto", accuracy === 100 ? "bg-teal-100" : "bg-orange-100")}>
+        <div className={cn("w-16 h-16 rounded-full flex items-center justify-center mx-auto", accuracy === 100 ? "bg-violet-100" : "bg-orange-100")}>
           {accuracy === 100
-            ? <CheckCircle2 className="w-8 h-8 text-teal-600" />
+            ? <CheckCircle2 className="w-8 h-8 text-violet-600" />
             : <XCircle className="w-8 h-8 text-orange-500" />}
         </div>
         <div>
@@ -203,7 +203,7 @@ export function MatchingCardStudy({ prompt, back, onComplete, onSkip }: Matching
                 disabled={isMatched}
                 className={cn(
                   "w-full text-left px-3 py-2.5 rounded-xl border-2 text-sm font-medium transition-all duration-150 select-none",
-                  isMatched && "border-teal-400 bg-teal-50 text-teal-700 opacity-60 cursor-default",
+                  isMatched && "border-violet-400 bg-violet-50 text-violet-700 opacity-60 cursor-default",
                   isWrong && "border-red-400 bg-red-50 text-red-700 animate-pulse",
                   isSelected && !isWrong && "border-purple-500 bg-purple-50 text-purple-800 shadow-md",
                   !isMatched && !isSelected && !isWrong && "border-border bg-card hover:border-purple-300 hover:bg-purple-50/50 cursor-pointer"
@@ -229,7 +229,7 @@ export function MatchingCardStudy({ prompt, back, onComplete, onSkip }: Matching
                 disabled={isMatched}
                 className={cn(
                   "w-full text-left px-3 py-2.5 rounded-xl border-2 text-sm transition-all duration-150 select-none",
-                  isMatched && "border-teal-400 bg-teal-50 text-teal-700 opacity-60 cursor-default",
+                  isMatched && "border-violet-400 bg-violet-50 text-violet-700 opacity-60 cursor-default",
                   isWrong && "border-red-400 bg-red-50 text-red-700 animate-pulse",
                   isSelected && !isWrong && "border-purple-500 bg-purple-50 text-purple-800 shadow-md",
                   !isMatched && !isSelected && !isWrong && "border-border bg-card hover:border-purple-300 hover:bg-purple-50/50 cursor-pointer"

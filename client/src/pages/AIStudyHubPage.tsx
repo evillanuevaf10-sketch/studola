@@ -108,7 +108,7 @@ type OutputTab = "notes" | "flashcards" | "quiz" | "learn" | "chat";
 // ─── File type helpers ────────────────────────────────────────────────────────
 function getFileIcon(mimeType: string) {
   if (mimeType.startsWith("audio/")) return <Music className="w-4 h-4 text-blue-500" />;
-  if (mimeType.startsWith("video/")) return <Video className="w-4 h-4 text-teal-500" />;
+  if (mimeType.startsWith("video/")) return <Video className="w-4 h-4 text-violet-500" />;
   if (mimeType.startsWith("image/")) return <Image className="w-4 h-4 text-emerald-500" />;
   if (mimeType === "application/pdf") return <FileText className="w-4 h-4 text-rose-500" />;
   return <File className="w-4 h-4 text-muted-foreground" />;
@@ -878,7 +878,7 @@ export default function AIStudyHubPage() {
 
         {/* ── Page Header ──────────────────────────────────────────────────── */}
         <div className="mb-8 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-teal-500 flex items-center justify-center shadow-sm mx-auto mb-3">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center shadow-sm mx-auto mb-3">
             <Brain className="w-6 h-6 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-foreground tracking-tight">Review Builder</h1>
@@ -1179,7 +1179,7 @@ export default function AIStudyHubPage() {
                     </Button>
                     <Button
                       size="sm"
-                      className="bg-teal-600 hover:bg-teal-700 text-white"
+                      className="bg-violet-600 hover:bg-violet-700 text-white"
                       onClick={handleSaveToDeck}
                     >
                       <Save className="w-3.5 h-3.5 mr-1.5" />
@@ -1426,7 +1426,7 @@ export default function AIStudyHubPage() {
                         {chatHistory.map((msg, i) => (
                           <div key={i} className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                             {msg.role === "assistant" && (
-                              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-teal-500 flex items-center justify-center shrink-0 mt-0.5">
+                              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center shrink-0 mt-0.5">
                                 <Brain className="w-3.5 h-3.5 text-white" />
                               </div>
                             )}
@@ -1447,7 +1447,7 @@ export default function AIStudyHubPage() {
                         ))}
                         {chatMut.isPending && (
                           <div className="flex gap-3 justify-start">
-                            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-teal-500 flex items-center justify-center shrink-0">
+                            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center shrink-0">
                               <Brain className="w-3.5 h-3.5 text-white" />
                             </div>
                             <div className="bg-muted rounded-2xl rounded-bl-sm px-4 py-3 flex gap-1.5">
@@ -1493,7 +1493,7 @@ export default function AIStudyHubPage() {
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-teal-500" />
+                <BookOpen className="w-5 h-5 text-violet-500" />
                 Save {flashcards.length} Flashcards to Deck
               </DialogTitle>
             </DialogHeader>
@@ -1527,7 +1527,7 @@ export default function AIStudyHubPage() {
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setSaveDeckOpen(false)}>Cancel</Button>
-              <Button onClick={confirmSaveToDeck} disabled={saveFlashcardsMut.isPending} className="bg-teal-600 hover:bg-teal-700 text-white">
+              <Button onClick={confirmSaveToDeck} disabled={saveFlashcardsMut.isPending} className="bg-violet-600 hover:bg-violet-700 text-white">
                 {saveFlashcardsMut.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
                 Save Cards
               </Button>

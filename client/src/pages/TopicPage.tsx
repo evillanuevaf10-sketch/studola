@@ -290,7 +290,7 @@ export default function TopicPage() {
                         idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"
                       )}>{idx + 1}</div>
                       <p className="flex-1 text-sm font-semibold text-foreground truncate">{entry.userName ?? "Unknown"}</p>
-                      <p className="text-sm font-bold text-teal-600">{Math.round(entry.accuracy)}%</p>
+                      <p className="text-sm font-bold text-violet-600">{Math.round(entry.accuracy)}%</p>
                       <p className="text-xs text-muted-foreground">{entry.totalQuestions} Qs</p>
                     </div>
                   ))}

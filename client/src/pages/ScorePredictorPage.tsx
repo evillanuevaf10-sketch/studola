@@ -103,7 +103,7 @@ export default function ScorePredictorPage() {
       return (
         <AppLayout>
           <div className="max-w-2xl mx-auto px-4 py-10 text-center">
-            <Target className="w-16 h-16 text-teal-500 mx-auto mb-4" />
+            <Target className="w-16 h-16 text-violet-500 mx-auto mb-4" />
             <h2 className="text-2xl font-bold mb-2">Section Drill Complete</h2>
             <p className="text-gray-500 mb-6">You scored <strong>{drillResult.score}%</strong> accuracy → projected section score <strong>{drillResult.sectionScore}</strong></p>
             <Button onClick={() => { setDrillSection(null); setDrillAnswers({}); setDrillSubmitted(false); setDrillResult(null); }}>
@@ -122,7 +122,7 @@ export default function ScorePredictorPage() {
             <h2 className="text-xl font-bold">{SECTION_META[drillSection]?.label} Section Drill</h2>
           </div>
           {loadingDrill ? (
-            <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-teal-500" /></div>
+            <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-violet-500" /></div>
           ) : (
             <div className="space-y-6">
               {drillQuestions.map((q, qi) => (
@@ -134,7 +134,7 @@ export default function ScorePredictorPage() {
                         <button
                           key={oi}
                           onClick={() => setDrillAnswers(prev => ({ ...prev, [qi]: oi }))}
-                          className={`w-full text-left px-4 py-2.5 rounded-lg border text-sm transition-colors ${drillAnswers[qi] === oi ? "border-teal-500 bg-teal-50 text-teal-800" : "border-gray-200 hover:border-gray-300"}`}
+                          className={`w-full text-left px-4 py-2.5 rounded-lg border text-sm transition-colors ${drillAnswers[qi] === oi ? "border-violet-500 bg-violet-50 text-violet-800" : "border-gray-200 hover:border-gray-300"}`}
                         >
                           {opt}
                         </button>
@@ -165,14 +165,14 @@ export default function ScorePredictorPage() {
         {/* Header */}
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <TrendingUp className="w-6 h-6 text-teal-500" />
+            <TrendingUp className="w-6 h-6 text-violet-500" />
             Score Predictor
           </h1>
           <p className="text-gray-500 text-sm mt-1">Predicted {examLabelSP} composite based on your quiz accuracy, SRS retention, and daily challenge performance.</p>
         </div>
 
         {loadingPred ? (
-          <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-teal-500" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-violet-500" /></div>
         ) : !prediction || !prediction.hasEnoughData ? (
           <Card>
             <CardContent className="py-12 text-center">
@@ -187,32 +187,32 @@ export default function ScorePredictorPage() {
         ) : (
           <>
             {/* Composite score banner */}
-            <Card className="bg-gradient-to-r from-teal-500 to-cyan-600 text-white border-0">
+            <Card className="bg-gradient-to-r from-violet-500 to-cyan-600 text-white border-0">
               <CardContent className="py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div>
-                  <p className="text-teal-100 text-sm font-medium uppercase tracking-wide">Predicted Composite</p>
+                  <p className="text-violet-100 text-sm font-medium uppercase tracking-wide">Predicted Composite</p>
                   <div className="flex items-end gap-2 mt-1">
                     <span className="text-5xl font-bold">{prediction.composite}</span>
-                    <span className="text-teal-200 text-lg mb-1">({prediction.bandLow}–{prediction.bandHigh})</span>
+                    <span className="text-violet-200 text-lg mb-1">({prediction.bandLow}–{prediction.bandHigh})</span>
                   </div>
-                  <p className="text-teal-100 text-xs mt-1">Based on {prediction.totalQuestions} quiz answers</p>
+                  <p className="text-violet-100 text-xs mt-1">Based on {prediction.totalQuestions} quiz answers</p>
                 </div>
                 <div className="flex gap-3 text-center">
                   {prediction.srsModifier !== 0 && (
                     <div className="bg-white/20 rounded-lg px-3 py-2">
-                      <p className="text-xs text-teal-100">SRS Boost</p>
+                      <p className="text-xs text-violet-100">SRS Boost</p>
                       <p className="font-bold">{prediction.srsModifier > 0 ? "+" : ""}{prediction.srsModifier}</p>
                     </div>
                   )}
                   {prediction.dcModifier !== 0 && (
                     <div className="bg-white/20 rounded-lg px-3 py-2">
-                      <p className="text-xs text-teal-100">Daily Challenge</p>
+                      <p className="text-xs text-violet-100">Daily Challenge</p>
                       <p className="font-bold">{prediction.dcModifier > 0 ? "+" : ""}{prediction.dcModifier}</p>
                     </div>
                   )}
                   {prediction.daysModifier !== 0 && (
                     <div className="bg-white/20 rounded-lg px-3 py-2">
-                      <p className="text-xs text-teal-100">Exam Timing</p>
+                      <p className="text-xs text-violet-100">Exam Timing</p>
                       <p className="font-bold">{prediction.daysModifier > 0 ? "+" : ""}{prediction.daysModifier}</p>
                     </div>
                   )}
@@ -223,7 +223,7 @@ export default function ScorePredictorPage() {
             {/* Section breakdown */}
             <div>
               <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-                <Target className="w-5 h-5 text-teal-500" /> Section Breakdown
+                <Target className="w-5 h-5 text-violet-500" /> Section Breakdown
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {prediction.sections.map((s) => {
@@ -368,7 +368,7 @@ export default function ScorePredictorPage() {
             {/* Score history chart */}
             <div>
               <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-teal-500" /> Score Trend (Last 30 Days)
+                <TrendingUp className="w-5 h-5 text-violet-500" /> Score Trend (Last 30 Days)
               </h2>
               {!loadingHistory && chartData.length < 2 ? (
                 <Card>
@@ -392,9 +392,9 @@ export default function ScorePredictorPage() {
                         <Line
                           type="monotone"
                           dataKey="score"
-                          stroke="#0d9488"
+                          stroke="#7c3aed"
                           strokeWidth={2.5}
-                          dot={{ r: 4, fill: "#0d9488" }}
+                          dot={{ r: 4, fill: "#7c3aed" }}
                           activeDot={{ r: 6 }}
                         />
                       </LineChart>

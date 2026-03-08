@@ -4,7 +4,7 @@ import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 
 const TYPE_CONFIG = {
-  feature: { label: "New Feature", icon: Zap, color: "bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300" },
+  feature: { label: "New Feature", icon: Zap, color: "bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300" },
   improvement: { label: "Improvement", icon: TrendingUp, color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300" },
   fix: { label: "Bug Fix", icon: Wrench, color: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300" },
   announcement: { label: "Announcement", icon: Megaphone, color: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300" },
@@ -43,7 +43,7 @@ export function ChangelogModal() {
       >
         <Bell className="h-5 w-5" />
         {user && unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-teal-500 text-[10px] font-bold text-white">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-violet-500 text-[10px] font-bold text-white">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
@@ -63,7 +63,7 @@ export function ChangelogModal() {
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <div>
                 <h2 className="text-base font-semibold text-foreground">What's New</h2>
-                <p className="text-xs text-muted-foreground">Latest MedPass updates</p>
+                <p className="text-xs text-muted-foreground">Latest Medola updates</p>
               </div>
               <button
                 onClick={() => setOpen(false)}

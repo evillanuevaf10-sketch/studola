@@ -215,10 +215,10 @@ export default function BattlesPage() {
 
           {/* Actions */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Card className="cursor-pointer hover:shadow-md transition-shadow border-2 hover:border-teal-400" onClick={() => setView("create")}>
+            <Card className="cursor-pointer hover:shadow-md transition-shadow border-2 hover:border-violet-400" onClick={() => setView("create")}>
               <CardContent className="p-5 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center">
-                  <Swords className="w-6 h-6 text-teal-600" />
+                <div className="w-12 h-12 rounded-xl bg-violet-50 flex items-center justify-center">
+                  <Swords className="w-6 h-6 text-violet-600" />
                 </div>
                 <div>
                   <p className="font-semibold text-foreground">Live Battle</p>
@@ -230,7 +230,7 @@ export default function BattlesPage() {
 
             <Card className="cursor-pointer hover:shadow-md transition-shadow border-2 hover:border-purple-400" onClick={() => setAsyncView(true)}>
               <CardContent className="p-5 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-violet-50 flex items-center justify-center">
                   <Timer className="w-6 h-6 text-purple-600" />
                 </div>
                 <div>
@@ -255,7 +255,7 @@ export default function BattlesPage() {
                   <Button
                     onClick={() => handleJoin(joinCode)}
                     disabled={joinCode.length < 4 || joinBattle.isPending}
-                    className="bg-teal-600 hover:bg-teal-700 text-white"
+                    className="bg-violet-600 hover:bg-violet-700 text-white"
                   >
                     Join
                   </Button>
@@ -355,7 +355,7 @@ export default function BattlesPage() {
                   return (
                     <Card key={b.id} className="border border-purple-200">
                       <CardContent className="p-4 flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-full bg-violet-100 flex items-center justify-center">
                           <Timer className="w-4 h-4 text-purple-600" />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -370,7 +370,7 @@ export default function BattlesPage() {
                           {b.status === "waiting" ? "Pending" : b.status === "active" ? "In Progress" : "Finished"}
                         </Badge>
                         {(b.status === "waiting" || b.status === "active") && (
-                          <Button size="sm" className="bg-teal-600 hover:bg-teal-700 text-white"
+                          <Button size="sm" className="bg-violet-600 hover:bg-violet-700 text-white"
                             onClick={() => { setBattleId(b.id); setView(b.status === "waiting" ? "waiting" : "battle"); }}
                           >
                             Play
@@ -451,7 +451,7 @@ export default function BattlesPage() {
               <div className="bg-card rounded-xl p-6 w-full max-w-md shadow-2xl">
                 {asyncResult ? (
                   <div className="text-center space-y-4">
-                    <div className="w-16 h-16 rounded-full bg-teal-100 flex items-center justify-center mx-auto">
+                    <div className="w-16 h-16 rounded-full bg-violet-100 flex items-center justify-center mx-auto">
                       <Share2 className="w-8 h-8 text-purple-600" />
                     </div>
                     <h3 className="text-xl font-bold text-foreground">Challenge Created!</h3>
@@ -486,7 +486,7 @@ export default function BattlesPage() {
                       </div>
                     </div>
                     <Button
-                      className="w-full bg-teal-600 hover:bg-teal-700 text-white"
+                      className="w-full bg-violet-600 hover:bg-violet-700 text-white"
                       disabled={!selectedTopicId || createAsync.isPending}
                       onClick={async () => {
                         if (!selectedTopicId) return;
@@ -545,7 +545,7 @@ export default function BattlesPage() {
                     onClick={() => setXpWager(v)}
                     className={cn(
                       "px-4 py-2 rounded-lg border text-sm font-semibold transition-all",
-                      xpWager === v ? "bg-teal-600 text-white border-teal-600" : "border-border text-foreground hover:border-teal-400"
+                      xpWager === v ? "bg-violet-600 text-white border-violet-600" : "border-border text-foreground hover:border-violet-400"
                     )}
                   >
                     {v} XP
@@ -567,7 +567,7 @@ export default function BattlesPage() {
           </Card>
 
           <Button
-            className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold h-12"
+            className="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold h-12"
             onClick={handleCreate}
             disabled={!selectedTopicId || createBattle.isPending}
           >
@@ -583,8 +583,8 @@ export default function BattlesPage() {
     return (
       <AppLayout>
         <div className="max-w-md mx-auto px-4 py-16 text-center space-y-6">
-          <div className="w-20 h-20 rounded-full bg-teal-50 border-4 border-teal-200 flex items-center justify-center mx-auto animate-pulse">
-            <Users className="w-10 h-10 text-teal-600" />
+          <div className="w-20 h-20 rounded-full bg-violet-50 border-4 border-violet-200 flex items-center justify-center mx-auto animate-pulse">
+            <Users className="w-10 h-10 text-violet-600" />
           </div>
           <div>
             <h1 className="text-2xl font-bold text-foreground">Waiting for opponent…</h1>
@@ -615,7 +615,7 @@ export default function BattlesPage() {
       return (
         <AppLayout>
           <div className="max-w-md mx-auto px-4 py-16 text-center">
-            <div className="animate-spin w-8 h-8 border-2 border-teal-500 border-t-transparent rounded-full mx-auto mb-4" />
+            <div className="animate-spin w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full mx-auto mb-4" />
             <p className="text-muted-foreground">Loading battle questions…</p>
           </div>
         </AppLayout>
@@ -631,7 +631,7 @@ export default function BattlesPage() {
             <h2 className="text-xl font-bold text-foreground">You finished!</h2>
             <p className="text-muted-foreground">Waiting for your opponent to finish… ({oppDone}/{totalQ} answered)</p>
             <div className="w-full bg-slate-100 rounded-full h-2 mt-2">
-              <div className="bg-teal-500 h-2 rounded-full transition-all" style={{ width: `${(oppDone / totalQ) * 100}%` }} />
+              <div className="bg-violet-500 h-2 rounded-full transition-all" style={{ width: `${(oppDone / totalQ) * 100}%` }} />
             </div>
           </div>
         </AppLayout>
@@ -648,21 +648,21 @@ export default function BattlesPage() {
               <span className="font-bold text-foreground">{battleState?.topicName ?? "Battle"}</span>
             </div>
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-teal-500" /> You: {myDone}/{totalQ}</span>
+              <span className="flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-violet-500" /> You: {myDone}/{totalQ}</span>
               <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5 text-orange-400" /> Opp: {oppDone}/{totalQ}</span>
             </div>
           </div>
 
           {/* Progress bar */}
           <div className="w-full bg-slate-100 rounded-full h-1.5">
-            <div className="bg-teal-500 h-1.5 rounded-full transition-all" style={{ width: `${((currentQuestionIdx) / totalQ) * 100}%` }} />
+            <div className="bg-violet-500 h-1.5 rounded-full transition-all" style={{ width: `${((currentQuestionIdx) / totalQ) * 100}%` }} />
           </div>
           {/* Countdown timer */}
           {!selectedAnswer && (
             <div className="flex items-center justify-center gap-2">
               <div className={cn(
                 "relative w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg border-4 transition-all",
-                timeLeft > 10 ? "border-teal-400 text-teal-600" : timeLeft > 5 ? "border-amber-400 text-amber-600" : "border-red-500 text-red-600 animate-pulse"
+                timeLeft > 10 ? "border-violet-400 text-violet-600" : timeLeft > 5 ? "border-amber-400 text-amber-600" : "border-red-500 text-red-600 animate-pulse"
               )}>
                 {timeLeft}
               </div>
@@ -691,7 +691,7 @@ export default function BattlesPage() {
                         className={cn(
                           "w-full text-left px-4 py-3 rounded-xl border-2 text-sm font-medium transition-all",
                           selectedAnswer === null
-                            ? "border-border hover:border-teal-400 hover:bg-teal-50 text-foreground"
+                            ? "border-border hover:border-violet-400 hover:bg-violet-50 text-foreground"
                             : isCorrect
                               ? "border-green-500 bg-green-50 text-green-800"
                               : isWrong
@@ -767,7 +767,7 @@ export default function BattlesPage() {
             <Button variant="outline" className="flex-1" onClick={() => { setView("lobby"); setBattleId(null); refetchMyBattles(); refetchOpen(); }}>
               Back to Lobby
             </Button>
-            <Button className="flex-1 bg-teal-600 hover:bg-teal-700 text-white" onClick={() => {
+            <Button className="flex-1 bg-violet-600 hover:bg-violet-700 text-white" onClick={() => {
               // Pre-fill topic and wager from the finished battle
               if (battleState?.topicId) setSelectedTopicId(battleState.topicId);
               if (battleState?.xpWager) setXpWager(battleState.xpWager);
@@ -817,7 +817,7 @@ function TopicPicker({ selectedTopicId, onSelect }: { selectedTopicId: number | 
               onClick={() => { setSelectedExamSlug(e.slug); setSelectedSubjectSlug(""); }}
               className={cn(
                 "px-3 py-1.5 rounded-lg border text-xs font-medium transition-all",
-                selectedExamSlug === e.slug ? "bg-teal-600 text-white border-teal-600" : "border-border text-foreground hover:border-teal-400"
+                selectedExamSlug === e.slug ? "bg-violet-600 text-white border-violet-600" : "border-border text-foreground hover:border-violet-400"
               )}
             >
               {e.name}
@@ -849,7 +849,7 @@ function TopicPicker({ selectedTopicId, onSelect }: { selectedTopicId: number | 
               onClick={() => onSelect(t.id)}
               className={cn(
                 "w-full text-left px-3 py-2 rounded-lg border text-sm transition-all",
-                selectedTopicId === t.id ? "bg-teal-50 border-teal-400 text-teal-800 font-medium" : "border-border text-foreground hover:border-teal-300"
+                selectedTopicId === t.id ? "bg-violet-50 border-violet-400 text-violet-800 font-medium" : "border-border text-foreground hover:border-violet-300"
               )}
             >
               {t.name}

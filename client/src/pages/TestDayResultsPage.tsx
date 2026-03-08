@@ -147,7 +147,7 @@ export default function TestDayResultsPage() {
             Back to Practice Exams
           </Button>
           <Button
-            className="flex-1 bg-teal-600 hover:bg-teal-500 text-white font-bold gap-2"
+            className="flex-1 bg-violet-600 hover:bg-violet-500 text-white font-bold gap-2"
             onClick={() => navigate("/dashboard")}
           >
             <Trophy className="w-4 h-4" />

@@ -20,7 +20,7 @@ const TIMED_SECONDS = 90;
 // ─── Timer Bar ────────────────────────────────────────────────────────────────
 function TimerBar({ seconds, total }: { seconds: number; total: number }) {
   const pct = (seconds / total) * 100;
-  const color = pct > 50 ? "bg-teal-500" : pct > 25 ? "bg-amber-500" : "bg-red-500";
+  const color = pct > 50 ? "bg-violet-500" : pct > 25 ? "bg-amber-500" : "bg-red-500";
   usePageTitle("Quiz");
   return (
     <div className="flex items-center gap-2 mb-3">
@@ -273,11 +273,11 @@ export default function QuizPage() {
           <div className="space-y-3">
             <button
               onClick={() => setMode("normal")}
-              className="w-full rounded-2xl border-2 border-border bg-card hover:border-teal-400 hover:bg-teal-50 p-5 text-left transition-all group"
+              className="w-full rounded-2xl border-2 border-border bg-card hover:border-violet-400 hover:bg-violet-50 p-5 text-left transition-all group"
             >
               <div className="flex items-center gap-3 mb-1">
-                <div className="w-9 h-9 rounded-xl bg-teal-100 flex items-center justify-center">
-                  <BookOpen className="w-5 h-5 text-teal-600" />
+                <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center">
+                  <BookOpen className="w-5 h-5 text-violet-600" />
                 </div>
                 <span className="font-semibold text-foreground">Normal Mode</span>
               </div>
@@ -325,11 +325,11 @@ export default function QuizPage() {
         <div className="container py-8 max-w-2xl mx-auto text-center">
           <div className={cn(
             "animate-bounce-in w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 border-2",
-            passed ? "bg-teal-50 border-teal-300" : "bg-red-50 border-red-300"
+            passed ? "bg-violet-50 border-violet-300" : "bg-red-50 border-red-300"
           )}>
-            {passed ? <Trophy className="w-12 h-12 text-teal-500" /> : <XCircle className="w-12 h-12 text-red-500" />}
+            {passed ? <Trophy className="w-12 h-12 text-violet-500" /> : <XCircle className="w-12 h-12 text-red-500" />}
           </div>
-          <h2 className={cn("text-4xl font-display font-800 mb-2", passed ? "text-teal-600" : "text-red-500")}>
+          <h2 className={cn("text-4xl font-display font-800 mb-2", passed ? "text-violet-600" : "text-red-500")}>
             {passed ? "You Passed!" : "Not Quite Yet"}
           </h2>
           <p className="text-muted-foreground mb-8">
@@ -338,7 +338,7 @@ export default function QuizPage() {
 
           <div className="grid grid-cols-3 gap-4 mb-8">
             <div className="bg-white dark:bg-card border border-border rounded-2xl p-4 text-center shadow-sm">
-              <div className={cn("text-3xl font-display font-800", passed ? "text-teal-600" : "text-red-500")}>
+              <div className={cn("text-3xl font-display font-800", passed ? "text-violet-600" : "text-red-500")}>
                 {Math.round(result.score)}%
               </div>
               <div className="text-xs text-muted-foreground mt-1">Your Score</div>
@@ -364,11 +364,11 @@ export default function QuizPage() {
                   key={i}
                   className={cn(
                     "flex items-center gap-3 rounded-xl border px-4 py-3",
-                    a.correct ? "border-teal-200 bg-teal-50" : "border-red-200 bg-red-50"
+                    a.correct ? "border-violet-200 bg-violet-50" : "border-red-200 bg-red-50"
                   )}
                 >
                   {a.correct
-                    ? <CheckCircle className="w-4 h-4 text-teal-500 flex-shrink-0" />
+                    ? <CheckCircle className="w-4 h-4 text-violet-500 flex-shrink-0" />
                     : <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />}
                   <span className="text-sm text-foreground">Question {i + 1}</span>
                   <span className="text-sm text-muted-foreground ml-auto">
@@ -436,7 +436,7 @@ export default function QuizPage() {
               currentQuestion?.difficulty === "hard"
                 ? "bg-red-50 text-red-600 border-red-200"
                 : currentQuestion?.difficulty === "easy"
-                ? "bg-teal-50 text-teal-700 border-teal-200"
+                ? "bg-violet-50 text-violet-700 border-violet-200"
                 : "bg-amber-50 text-amber-700 border-amber-200"
             )}
           >
@@ -459,9 +459,9 @@ export default function QuizPage() {
             const isCorrect = label === currentQuestion?.correctOption;
             const showResult = !!selectedOption;
 
-            let optionClass = "bg-white border-border text-foreground hover:border-teal-400 hover:bg-teal-50 cursor-pointer";
+            let optionClass = "bg-white border-border text-foreground hover:border-violet-400 hover:bg-violet-50 cursor-pointer";
             if (showResult) {
-              if (isCorrect) optionClass = "border-teal-400 bg-teal-50 text-teal-800";
+              if (isCorrect) optionClass = "border-violet-400 bg-violet-50 text-violet-800";
               else if (isSelected && !isCorrect) optionClass = "border-red-400 bg-red-50 text-red-800";
               else optionClass = "bg-white border-border text-muted-foreground opacity-50 cursor-default";
             }
@@ -481,14 +481,14 @@ export default function QuizPage() {
               >
                 <span className={cn(
                   "w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5",
-                  showResult && isCorrect ? "bg-teal-500 text-white"
+                  showResult && isCorrect ? "bg-violet-500 text-white"
                     : showResult && isSelected && !isCorrect ? "bg-red-500 text-white"
                     : "bg-slate-100 text-slate-600"
                 )}>
                   {label}
                 </span>
                 <span className="leading-relaxed">{optionTexts[label]}</span>
-                {showResult && isCorrect && <CheckCircle className="w-5 h-5 text-teal-500 ml-auto flex-shrink-0 mt-0.5" />}
+                {showResult && isCorrect && <CheckCircle className="w-5 h-5 text-violet-500 ml-auto flex-shrink-0 mt-0.5" />}
                 {showResult && isSelected && !isCorrect && <XCircle className="w-5 h-5 text-red-500 ml-auto flex-shrink-0 mt-0.5" />}
               </button>
             );

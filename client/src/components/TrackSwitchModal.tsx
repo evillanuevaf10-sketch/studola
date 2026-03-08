@@ -34,8 +34,8 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
   mcat_prep: [
     {
       icon: Brain,
-      iconColor: "text-teal-600",
-      iconBg: "bg-teal-50",
+      iconColor: "text-violet-600",
+      iconBg: "bg-violet-50",
       title: "Welcome to MCAT Prep",
       subtitle: "Your dashboard is now tuned for MCAT success.",
       bullets: [
@@ -46,8 +46,8 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
     },
     {
       icon: BookOpen,
-      iconColor: "text-teal-600",
-      iconBg: "bg-teal-50",
+      iconColor: "text-violet-600",
+      iconBg: "bg-violet-50",
       title: "How to Study on MCAT Track",
       subtitle: "Three paths, one goal — master every topic.",
       bullets: [
@@ -58,8 +58,8 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
     },
     {
       icon: Target,
-      iconColor: "text-teal-600",
-      iconBg: "bg-teal-50",
+      iconColor: "text-violet-600",
+      iconBg: "bg-violet-50",
       title: "Daily Habits That Move the Needle",
       subtitle: "Small consistent actions compound into a 515+.",
       bullets: [

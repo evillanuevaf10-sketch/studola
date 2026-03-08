@@ -1,11 +1,11 @@
 {
-  "name": "MedPass",
-  "short_name": "MedPass",
+  "name": "Medola",
+  "short_name": "Medola",
   "description": "MCAT & USMLE Step 2 CK study platform with AI-powered flashcards, quizzes, and personalized study plans.",
   "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0d9488",
+  "background_color": "#0b0914",
+  "theme_color": "#7c3aed",
   "orientation": "portrait-primary",
   "icons": [
     {

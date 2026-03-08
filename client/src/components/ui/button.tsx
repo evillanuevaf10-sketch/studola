@@ -6,11 +6,11 @@ import { cn } from "@/lib/utils";
 
 /* ─── Phase 0 Button System ───────────────────────────────────────────────────
    Two primary variants (Stripe/Robinhood standard):
-   - default:     Filled teal — the ONE primary CTA per viewport
-   - ghost:       Transparent + teal text — secondary actions
+   - default:     Filled violet — the ONE primary CTA per viewport
+   - ghost:       Transparent + violet text — secondary actions
    
    Kept for compatibility:
-   - outline:     Teal border + teal text (shadcn compat, maps to ghost visually)
+   - outline:     Teal border + violet text (shadcn compat, maps to ghost visually)
    - destructive: Red — errors and dangerous actions only
    - secondary:   Subtle gray — tertiary actions
    - link:        Text only — inline links
@@ -23,19 +23,19 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        /* Primary — filled teal, one per viewport */
+        /* Primary — filled violet, one per viewport */
         default:
-          "bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_12px_oklch(0.600_0.118_181_/_0.25)]",
+          "bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_12px_rgba(124,58,237,0.25)]",
         /* Destructive — red, dangerous actions only */
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
-        /* Outline — teal border + teal text (secondary actions) */
+        /* Outline — violet border + violet text (secondary actions) */
         outline:
           "border border-primary bg-transparent text-primary hover:bg-accent dark:bg-transparent dark:border-primary dark:hover:bg-accent/30",
         /* Secondary — subtle gray (tertiary actions) */
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        /* Ghost — transparent + teal text (secondary actions, cleanest) */
+        /* Ghost — transparent + violet text (secondary actions, cleanest) */
         ghost:
           "bg-transparent text-primary hover:bg-accent dark:hover:bg-accent/30",
         /* Link — inline text link */

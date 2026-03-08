@@ -240,7 +240,7 @@ export default function AdminPage() {
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center gap-2 text-lg">
-                    <Calendar className="w-5 h-5 text-teal-500" />
+                    <Calendar className="w-5 h-5 text-violet-500" />
                     Daily Challenge — {today}
                   </CardTitle>
                   <Button size="sm" variant="outline" onClick={() => reseed.mutate()} disabled={reseed.isPending} className="gap-2">
@@ -252,16 +252,16 @@ export default function AdminPage() {
               <CardContent>
                 {seedLoading ? (
                   <div className="flex items-center gap-2 text-muted-foreground py-4">
-                    <div className="animate-spin w-4 h-4 border-2 border-teal-500 border-t-transparent rounded-full" />
+                    <div className="animate-spin w-4 h-4 border-2 border-violet-500 border-t-transparent rounded-full" />
                     Loading seed status…
                   </div>
                 ) : todaySeed ? (
                   <div className="space-y-4">
-                    <div className="flex items-center gap-3 bg-teal-50 border border-teal-200 rounded-xl px-4 py-3">
-                      <CheckCircle className="w-5 h-5 text-teal-500 flex-shrink-0" />
+                    <div className="flex items-center gap-3 bg-violet-50 border border-violet-200 rounded-xl px-4 py-3">
+                      <CheckCircle className="w-5 h-5 text-violet-500 flex-shrink-0" />
                       <div>
-                        <p className="font-semibold text-teal-800">Seeded successfully</p>
-                        <p className="text-sm text-teal-700">Topic: <span className="font-bold">{todaySeed.topicName}</span> · {todaySeed.questionIds.length} questions</p>
+                        <p className="font-semibold text-violet-800">Seeded successfully</p>
+                        <p className="text-sm text-violet-700">Topic: <span className="font-bold">{todaySeed.topicName}</span> · {todaySeed.questionIds.length} questions</p>
                       </div>
                     </div>
                     <div className="space-y-1.5">
@@ -270,7 +270,7 @@ export default function AdminPage() {
                         <div key={q.id} className="flex items-start gap-2 bg-card border border-border rounded-lg px-3 py-2">
                           <span className="text-xs font-bold text-muted-foreground bg-slate-100 px-1.5 py-0.5 rounded flex-shrink-0 mt-0.5">Q{i + 1}</span>
                           <p className="text-sm text-foreground leading-relaxed flex-1">{q.question}</p>
-                          <span className="text-xs font-bold text-teal-600 bg-teal-50 px-1.5 py-0.5 rounded flex-shrink-0 mt-0.5">✓ {q.correctOption}</span>
+                          <span className="text-xs font-bold text-violet-600 bg-violet-50 px-1.5 py-0.5 rounded flex-shrink-0 mt-0.5">✓ {q.correctOption}</span>
                         </div>
                       ))}
                     </div>
@@ -301,7 +301,7 @@ export default function AdminPage() {
                     {seedHistory.map((s) => (
                       <div key={s.id} className="flex items-center justify-between bg-card border border-border rounded-xl px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", s.challengeDate === today ? "bg-teal-100 text-teal-700" : "bg-slate-100 text-slate-600")}>
+                          <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", s.challengeDate === today ? "bg-violet-100 text-violet-700" : "bg-slate-100 text-slate-600")}>
                             {s.challengeDate === today ? "TODAY" : s.challengeDate}
                           </span>
                           <span className="text-sm font-medium text-foreground">{(s as { topicName?: string }).topicName ?? "Unknown"}</span>
@@ -499,7 +499,7 @@ export default function AdminPage() {
             <div>
               <label className="text-sm font-semibold text-foreground block mb-1">Filter by topic name</label>
               <input type="text" value={fcTopicFilter} onChange={(e) => setFcTopicFilter(e.target.value)}
-                placeholder="e.g. Biochemistry" className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300" />
+                placeholder="e.g. Biochemistry" className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300" />
               {allTopics && fcTopicFilter && (
                 <div className="mt-1 max-h-40 overflow-y-auto border border-border rounded-xl bg-card shadow-sm">
                   {allTopics.filter((t: { id: number; name: string }) => t.name.toLowerCase().includes(fcTopicFilter.toLowerCase())).slice(0, 10).map((t: { id: number; name: string }) => (
@@ -515,15 +515,15 @@ export default function AdminPage() {
                   <Plus className="w-3.5 h-3.5" />{showAddFc ? "Cancel" : "Add Flashcard"}
                 </Button>
                 {showAddFc && (
-                  <Card className="border-2 border-teal-200 bg-teal-50">
+                  <Card className="border-2 border-violet-200 bg-violet-50">
                     <CardContent className="pt-4 space-y-3">
-                      <p className="text-sm font-semibold text-teal-800">New Flashcard</p>
+                      <p className="text-sm font-semibold text-violet-800">New Flashcard</p>
                       <textarea value={addFcForm.front} onChange={(e) => setAddFcForm({ ...addFcForm, front: e.target.value })}
-                        rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-card resize-none" placeholder="Front (question/term)" />
+                        rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Front (question/term)" />
                       <textarea value={addFcForm.back} onChange={(e) => setAddFcForm({ ...addFcForm, back: e.target.value })}
-                        rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-card resize-none" placeholder="Back (answer/definition)" />
+                        rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Back (answer/definition)" />
                       <input type="text" value={addFcForm.hint} onChange={(e) => setAddFcForm({ ...addFcForm, hint: e.target.value })}
-                        className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-card" placeholder="Hint (optional)" />
+                        className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card" placeholder="Hint (optional)" />
                       <div className="flex items-center gap-2">
                         <Image className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                         <input type="text" value={addFcForm.frontImageUrl} onChange={(e) => setAddFcForm({ ...addFcForm, frontImageUrl: e.target.value })}
@@ -553,9 +553,9 @@ export default function AdminPage() {
                     {editingFc?.id === fc.id ? (
                       <div className="space-y-3">
                         <textarea value={fcEditForm.front} onChange={(e) => setFcEditForm({ ...fcEditForm, front: e.target.value })}
-                          rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-card resize-none" placeholder="Front" />
+                          rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Front" />
                         <textarea value={fcEditForm.back} onChange={(e) => setFcEditForm({ ...fcEditForm, back: e.target.value })}
-                          rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-card resize-none" placeholder="Back" />
+                          rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Back" />
                         <input type="text" value={fcEditForm.hint} onChange={(e) => setFcEditForm({ ...fcEditForm, hint: e.target.value })}
                           className="w-full px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none bg-card" placeholder="Hint" />
                         <input type="text" value={fcEditForm.frontImageUrl} onChange={(e) => setFcEditForm({ ...fcEditForm, frontImageUrl: e.target.value })}
@@ -649,7 +649,7 @@ export default function AdminPage() {
                     <div className="space-y-1.5">
                       {csvPreview.map((row, i) => (
                         <div key={i} className="flex items-center gap-3 bg-card border border-border rounded-lg px-3 py-2">
-                          <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", row.type === "flashcard" ? "bg-teal-100 text-teal-700" : "bg-violet-100 text-violet-700")}>
+                          <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", row.type === "flashcard" ? "bg-violet-100 text-violet-700" : "bg-violet-100 text-violet-700")}>
                             {row.type}
                           </span>
                           <span className="text-xs text-muted-foreground bg-slate-100 px-2 py-0.5 rounded-full">{row.topicName || "no topic"}</span>
@@ -703,7 +703,7 @@ export default function AdminPage() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
                             <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full border",
-                              flag.contentType === "flashcard" ? "bg-teal-100 text-teal-700 border-teal-200" : "bg-violet-100 text-violet-700 border-violet-200"
+                              flag.contentType === "flashcard" ? "bg-violet-100 text-violet-700 border-violet-200" : "bg-violet-100 text-violet-700 border-violet-200"
                             )}>{flag.contentType}</span>
                             <span className="text-xs text-muted-foreground">ID #{flag.contentId}</span>
                             <span className="text-xs text-muted-foreground ml-auto">{new Date(flag.createdAt as number).toLocaleDateString()}</span>
@@ -867,7 +867,7 @@ function ChangelogAdminTab({ isAdmin }: { isAdmin: boolean }) {
 
   const typeColor = (t: string) =>
     t === "feature" ? "bg-blue-100 text-blue-700 border-blue-200" :
-    t === "improvement" ? "bg-teal-100 text-teal-700 border-teal-200" :
+    t === "improvement" ? "bg-violet-100 text-violet-700 border-violet-200" :
     t === "fix" ? "bg-orange-100 text-orange-700 border-orange-200" :
     "bg-violet-100 text-violet-700 border-violet-200";
 

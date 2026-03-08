@@ -44,7 +44,7 @@ const SECTION_BG: Record<string, string> = {
 
 function ScoreBand({ score }: { score: number }) {
   const pct = ((score - 472) / (528 - 472)) * 100;
-  const color = score >= 515 ? "bg-emerald-500" : score >= 505 ? "bg-teal-500" : score >= 495 ? "bg-amber-500" : "bg-red-500";
+  const color = score >= 515 ? "bg-emerald-500" : score >= 505 ? "bg-violet-500" : score >= 495 ? "bg-amber-500" : "bg-red-500";
   usePageTitle("Exam Results");
   return (
     <div className="relative h-3 bg-muted rounded-full overflow-hidden">
@@ -181,7 +181,7 @@ export default function PracticeExamResultsPage() {
         <div className="flex-1" />
         <Button
           size="sm"
-          className="bg-teal-600 hover:bg-teal-700 text-white"
+          className="bg-violet-600 hover:bg-violet-700 text-white"
           onClick={() => navigate(`/practice-exams/${examId}/take`)}
         >
           Retake Exam
@@ -201,7 +201,7 @@ export default function PracticeExamResultsPage() {
           </div>
           <ScoreBand score={totalScaled} />
           <div className="flex items-center justify-center gap-2">
-            <Badge variant="outline" className="text-teal-400 border-teal-500/30">
+            <Badge variant="outline" className="text-violet-400 border-violet-500/30">
               Top {100 - percentile}% of test-takers
             </Badge>
             {attempt.xpAwarded > 0 && (
@@ -223,12 +223,12 @@ export default function PracticeExamResultsPage() {
                 key={s.sectionCode}
                 className={`rounded-xl border p-4 text-left transition-all hover:scale-[1.02] ${
                   activeSection === s.sectionCode
-                    ? SECTION_BG[s.sectionCode] ?? "bg-teal-500/10 border-teal-500/20"
+                    ? SECTION_BG[s.sectionCode] ?? "bg-violet-500/10 border-violet-500/20"
                     : "bg-card/30 border-border/50 hover:border-border"
                 }`}
                 onClick={() => setActiveSection(prev => prev === s.sectionCode ? null : s.sectionCode)}
               >
-                <div className={`text-xs font-semibold uppercase tracking-wide mb-1 ${SECTION_COLORS[s.sectionCode] ?? "text-teal-400"}`}>
+                <div className={`text-xs font-semibold uppercase tracking-wide mb-1 ${SECTION_COLORS[s.sectionCode] ?? "text-violet-400"}`}>
                   {s.sectionCode}
                 </div>
                 <div className="text-2xl font-bold text-foreground tabular-nums">{s.scaledScore}</div>
@@ -254,7 +254,7 @@ export default function PracticeExamResultsPage() {
               }))}>
                 <PolarGrid stroke="hsl(var(--border))" />
                 <PolarAngleAxis dataKey="section" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
-                <Radar name="Your Score" dataKey="score" stroke="#14b8a6" fill="#14b8a6" fillOpacity={0.3} />
+                <Radar name="Your Score" dataKey="score" stroke="#a78bfa" fill="#a78bfa" fillOpacity={0.3} />
                 <Radar name="National Avg" dataKey="average" stroke="#6366f1" fill="#6366f1" fillOpacity={0.15} strokeDasharray="4 2" />
                 <Tooltip
                   contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }}
@@ -264,7 +264,7 @@ export default function PracticeExamResultsPage() {
             </ResponsiveContainer>
           </div>
           <div className="flex items-center justify-center gap-6 mt-2 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5"><span className="w-3 h-1 rounded bg-teal-500 inline-block" /> Your Score</span>
+            <span className="flex items-center gap-1.5"><span className="w-3 h-1 rounded bg-violet-500 inline-block" /> Your Score</span>
             <span className="flex items-center gap-1.5"><span className="w-3 h-1 rounded bg-indigo-500 inline-block" /> National Avg (125)</span>
           </div>
         </div>
@@ -295,7 +295,7 @@ export default function PracticeExamResultsPage() {
           </div>
           {topicBreakdown.length > 8 && (
             <button
-              className="text-xs text-teal-400 hover:text-teal-300 mt-3 flex items-center gap-1"
+              className="text-xs text-violet-400 hover:text-violet-300 mt-3 flex items-center gap-1"
               onClick={() => setShowAllTopics(!showAllTopics)}
             >
               {showAllTopics ? <><ChevronUp className="w-3 h-3" /> Show less</> : <><ChevronDown className="w-3 h-3" /> Show all {topicBreakdown.length} topics</>}
@@ -308,7 +308,7 @@ export default function PracticeExamResultsPage() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-2">
               <BookOpen className="w-4 h-4" /> Question Review
-              {activeSection && <span className="text-teal-400">— {activeSection}</span>}
+              {activeSection && <span className="text-violet-400">— {activeSection}</span>}
             </h2>
             <div className="flex gap-1">
               {(["wrong", "all"] as const).map(f => (
@@ -316,7 +316,7 @@ export default function PracticeExamResultsPage() {
                   key={f}
                   className={`text-xs px-2 py-1 rounded transition-colors ${
                     reviewFilter === f
-                      ? "bg-teal-500/20 text-teal-400"
+                      ? "bg-violet-500/20 text-violet-400"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                   onClick={() => setReviewFilter(f)}

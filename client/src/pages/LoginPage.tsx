@@ -28,7 +28,7 @@ export default function LoginPage() {
   const [regConfirm, setRegConfirm] = useState("");
   const [regError, setRegError] = useState("");
 
-  usePageTitle("Sign In — MedPass");
+  usePageTitle("Sign In — Medola");
 
   const loginMutation = trpc.auth.emailLogin.useMutation({
     onSuccess: async () => {
@@ -79,14 +79,14 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-cyan-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-cyan-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center shadow-lg">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-cyan-600 flex items-center justify-center shadow-lg">
             <Brain className="w-5 h-5 text-white" />
           </div>
-          <span className="font-display font-800 text-2xl tracking-tight text-foreground">MedPass</span>
+          <span className="font-display font-800 text-2xl tracking-tight text-foreground">Medola</span>
         </div>
 
         <Card className="shadow-xl border-0 bg-white/80 dark:bg-card/80 backdrop-blur-sm">
@@ -140,7 +140,7 @@ export default function LoginPage() {
                   </div>
                   <Button
                     type="submit"
-                    className="w-full bg-teal-500 hover:bg-teal-600 text-white"
+                    className="w-full bg-violet-500 hover:bg-violet-600 text-white"
                     disabled={loginMutation.isPending}
                   >
                     {loginMutation.isPending ? (
@@ -210,7 +210,7 @@ export default function LoginPage() {
                   </div>
                   <Button
                     type="submit"
-                    className="w-full bg-teal-500 hover:bg-teal-600 text-white"
+                    className="w-full bg-violet-500 hover:bg-violet-600 text-white"
                     disabled={registerMutation.isPending}
                   >
                     {registerMutation.isPending ? (

@@ -38,7 +38,7 @@ const TOUR_STEPS: TourStep[] = [
     targetId: "tour-weak-area",
     title: "Weak-Area Diagnostic",
     description:
-      "MedPass tracks every answer you give and surfaces the topics where you're struggling most. Drill them here to close the gap before exam day.",
+      "Medola tracks every answer you give and surfaces the topics where you're struggling most. Drill them here to close the gap before exam day.",
     placement: "top",
   },
   {
@@ -159,7 +159,7 @@ export default function SpotlightTour({ onDone }: { onDone: () => void }) {
       {/* Spotlight border ring */}
       {rect && (
         <div
-          className="fixed z-[9999] pointer-events-none rounded-2xl ring-2 ring-teal-400 ring-offset-0 shadow-[0_0_0_9999px_rgba(0,0,0,0.55)]"
+          className="fixed z-[9999] pointer-events-none rounded-2xl ring-2 ring-violet-400 ring-offset-0 shadow-[0_0_0_9999px_rgba(0,0,0,0.55)]"
           style={{
             top: rect.top - PAD,
             left: rect.left - PAD,
@@ -177,7 +177,7 @@ export default function SpotlightTour({ onDone }: { onDone: () => void }) {
         {/* Header */}
         <div className="flex items-start justify-between mb-2">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">
+            <span className="text-xs font-bold text-violet-600 bg-violet-50 px-2 py-0.5 rounded-full border border-violet-200">
               {step + 1} / {TOUR_STEPS.length}
             </span>
             <h3 className="text-sm font-bold text-foreground">{current.title}</h3>
@@ -199,14 +199,14 @@ export default function SpotlightTour({ onDone }: { onDone: () => void }) {
                 key={i}
                 className={cn(
                   "w-1.5 h-1.5 rounded-full transition-all",
-                  i === step ? "bg-teal-500 w-4" : i < step ? "bg-teal-300" : "bg-slate-200"
+                  i === step ? "bg-violet-500 w-4" : i < step ? "bg-violet-300" : "bg-slate-200"
                 )}
               />
             ))}
           </div>
           <button
             onClick={next}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition-colors"
           >
             {step < TOUR_STEPS.length - 1 ? (
               <>Next <ArrowRight className="w-3.5 h-3.5" /></>

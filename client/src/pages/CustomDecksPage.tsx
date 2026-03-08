@@ -56,7 +56,7 @@ type Deck = {
 const QUALITY_BUTTONS = [
   { quality: 0, label: "Again", sublabel: "< 1 min", color: "border-red-400 text-red-700 bg-red-50 hover:bg-red-100", key: "1" },
   { quality: 2, label: "Hard", sublabel: "~1 day", color: "border-orange-400 text-orange-700 bg-orange-50 hover:bg-orange-100", key: "2" },
-  { quality: 4, label: "Good", sublabel: "~3 days", color: "border-teal-400 text-teal-700 bg-teal-50 hover:bg-teal-100", key: "3" },
+  { quality: 4, label: "Good", sublabel: "~3 days", color: "border-violet-400 text-violet-700 bg-violet-50 hover:bg-violet-100", key: "3" },
   { quality: 5, label: "Easy", sublabel: "~7 days", color: "border-blue-400 text-blue-700 bg-blue-50 hover:bg-blue-100", key: "4" },
 ] as const;
 
@@ -123,8 +123,8 @@ function SRSStudyMode({ deckId, deckTitle, onClose, onSwitchToBrowse }: { deckId
   if (!dueCards || dueCards.length === 0) {
     return (
       <div className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center gap-6 p-6">
-        <div className="w-20 h-20 rounded-full bg-teal-100 flex items-center justify-center">
-          <Check className="w-10 h-10 text-teal-600" />
+        <div className="w-20 h-20 rounded-full bg-violet-100 flex items-center justify-center">
+          <Check className="w-10 h-10 text-violet-600" />
         </div>
         <h2 className="text-2xl font-bold">All Caught Up!</h2>
         <p className="text-muted-foreground text-center max-w-sm">
@@ -145,13 +145,13 @@ function SRSStudyMode({ deckId, deckTitle, onClose, onSwitchToBrowse }: { deckId
   if (done) {
     return (
       <div className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center gap-6 p-6">
-        <div className="w-20 h-20 rounded-full bg-teal-100 flex items-center justify-center">
-          <Star className="w-10 h-10 text-teal-600" />
+        <div className="w-20 h-20 rounded-full bg-violet-100 flex items-center justify-center">
+          <Star className="w-10 h-10 text-violet-600" />
         </div>
         <h2 className="text-2xl font-bold">Session Complete!</h2>
         <div className="grid grid-cols-3 gap-2 sm:gap-4 text-center">
           <div className="bg-card border rounded-xl p-4">
-            <p className="text-2xl font-bold text-teal-600">{sessionStats.reviewed}</p>
+            <p className="text-2xl font-bold text-violet-600">{sessionStats.reviewed}</p>
             <p className="text-xs text-muted-foreground mt-1">Cards reviewed</p>
           </div>
           <div className="bg-card border rounded-xl p-4">
@@ -194,7 +194,7 @@ function SRSStudyMode({ deckId, deckTitle, onClose, onSwitchToBrowse }: { deckId
 
       {/* Progress bar */}
       <div className="h-1 bg-muted">
-        <div className="h-full bg-teal-500 transition-all duration-300" style={{ width: `${progress}%` }} />
+        <div className="h-full bg-violet-500 transition-all duration-300" style={{ width: `${progress}%` }} />
       </div>
 
       {/* Card */}
@@ -202,20 +202,20 @@ function SRSStudyMode({ deckId, deckTitle, onClose, onSwitchToBrowse }: { deckId
         <div
           className={cn(
             "w-full max-w-lg min-h-[240px] rounded-xl border-2 bg-card shadow-lg flex flex-col items-center justify-center p-8 cursor-pointer select-none transition-all",
-            flipped ? "border-teal-400" : "border-border hover:border-teal-300"
+            flipped ? "border-violet-400" : "border-border hover:border-violet-300"
           )}
           onClick={() => setFlipped(!flipped)}
         >
           {!flipped ? (
             <>
-              <span className="text-xs font-semibold text-teal-600 mb-4 uppercase tracking-wide">Question</span>
+              <span className="text-xs font-semibold text-violet-600 mb-4 uppercase tracking-wide">Question</span>
               {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-3" />}
               <p className="text-lg font-semibold text-center">{card.front}</p>
               <p className="text-xs text-muted-foreground mt-6">Space or tap to reveal</p>
             </>
           ) : (
             <>
-              <span className="text-xs font-semibold text-teal-600 mb-4 uppercase tracking-wide">Answer</span>
+              <span className="text-xs font-semibold text-violet-600 mb-4 uppercase tracking-wide">Answer</span>
               {card.backImageUrl && <img src={card.backImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-3" />}
               <p className="text-base text-center">{card.back}</p>
             </>
@@ -291,8 +291,8 @@ function BrowseStudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () =>
   if (done) {
     return (
       <div className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center gap-6 p-6">
-        <div className="w-20 h-20 rounded-full bg-teal-100 flex items-center justify-center">
-          <Star className="w-10 h-10 text-teal-600" />
+        <div className="w-20 h-20 rounded-full bg-violet-100 flex items-center justify-center">
+          <Star className="w-10 h-10 text-violet-600" />
         </div>
         <h2 className="text-2xl font-bold">Deck Complete!</h2>
         <p className="text-muted-foreground">{known.size} / {cards.length} marked as known</p>
@@ -344,7 +344,7 @@ function BrowseStudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () =>
             <Button variant="outline" className="flex-1 border-red-300 text-red-700 hover:bg-red-50" onClick={() => handleAnswer(false)}>
               <X className="w-4 h-4 mr-2" />Still Learning [1]
             </Button>
-            <Button className="flex-1 bg-teal-600 hover:bg-teal-700 text-white" onClick={() => handleAnswer(true)}>
+            <Button className="flex-1 bg-violet-600 hover:bg-violet-700 text-white" onClick={() => handleAnswer(true)}>
               <Check className="w-4 h-4 mr-2" />Got It [2]
             </Button>
           </div>
@@ -447,7 +447,7 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
                     onClick={() => setIsPublic(false)}
                     className={cn(
                       "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-sm",
-                      !isPublic ? "border-teal-500 bg-teal-50 text-teal-700" : "border-border text-muted-foreground hover:border-muted-foreground"
+                      !isPublic ? "border-violet-500 bg-violet-50 text-violet-700" : "border-border text-muted-foreground hover:border-muted-foreground"
                     )}
                   >
                     <Lock className="w-4 h-4" />
@@ -479,12 +479,12 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
             </>
           ) : (
             <>
-              <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-4">
+              <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 mb-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <Check className="w-4 h-4 text-teal-600" />
-                  <p className="text-sm font-semibold text-teal-800">Share link ready!</p>
+                  <Check className="w-4 h-4 text-violet-600" />
+                  <p className="text-sm font-semibold text-violet-800">Share link ready!</p>
                 </div>
-                <p className="text-xs text-teal-600 mb-3">
+                <p className="text-xs text-violet-600 mb-3">
                   {isPublic ? "This deck is now public and visible in Community Decks." : "Only people with this link can import your deck."}
                 </p>
                 <div className="flex gap-2">
@@ -503,17 +503,17 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
         {tab === "marketplace" && (
           publishDone ? (
             <>
-              <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-4">
+              <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 mb-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <Check className="w-4 h-4 text-teal-600" />
-                  <p className="text-sm font-semibold text-teal-800">Published to Marketplace!</p>
+                  <Check className="w-4 h-4 text-violet-600" />
+                  <p className="text-sm font-semibold text-violet-800">Published to Marketplace!</p>
                 </div>
-                <p className="text-xs text-teal-600 mb-3">
+                <p className="text-xs text-violet-600 mb-3">
                   Your deck is now live. Others can browse, clone, and rate it.
                 </p>
                 <a
                   href="/marketplace"
-                  className="text-xs font-semibold text-teal-700 hover:text-teal-800 underline underline-offset-2 flex items-center gap-1"
+                  className="text-xs font-semibold text-violet-700 hover:text-violet-800 underline underline-offset-2 flex items-center gap-1"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />View on Marketplace
                 </a>
@@ -887,7 +887,7 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
                 const daysLeft = Math.ceil((new Date((deck as any).examDate + "T00:00:00").getTime() - Date.now()) / (1000 * 60 * 60 * 24));
                 return daysLeft <= 0
                   ? <Badge className="bg-red-500/20 text-red-400 border-red-500/30">Exam Day!</Badge>
-                  : <Badge className={daysLeft <= 7 ? "bg-orange-500/20 text-orange-400 border-orange-500/30" : "bg-teal-500/20 text-teal-400 border-teal-500/30"}><CalendarDays className="w-3 h-3 mr-1" />{daysLeft}d to exam</Badge>;
+                  : <Badge className={daysLeft <= 7 ? "bg-orange-500/20 text-orange-400 border-orange-500/30" : "bg-violet-500/20 text-violet-400 border-violet-500/30"}><CalendarDays className="w-3 h-3 mr-1" />{daysLeft}d to exam</Badge>;
               })()}
             </div>
           </div>
@@ -928,10 +928,10 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
                 {/* Learn — full-page adaptive session */}
                 <button
                   onClick={() => navigate(`/decks/${deckId}/learn`)}
-                  className="rounded-2xl border bg-card p-5 text-left hover:border-teal-400 hover:shadow-md transition-all group"
+                  className="rounded-2xl border bg-card p-5 text-left hover:border-violet-400 hover:shadow-md transition-all group"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center mb-3 group-hover:bg-teal-200 transition-colors">
-                    <Brain className="w-5 h-5 text-teal-600" />
+                  <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center mb-3 group-hover:bg-violet-200 transition-colors">
+                    <Brain className="w-5 h-5 text-violet-600" />
                   </div>
                   <p className="font-semibold">Learn</p>
                   <p className="text-xs text-muted-foreground mt-1">Adaptive SM-2 session — cards recycle until you master every one</p>
@@ -1069,8 +1069,8 @@ function CreateDeckForm({ onCancel, onCreate }: { onCancel: () => void; onCreate
     return (
       <div className="border rounded-2xl p-6 bg-card mb-4">
         <div className="text-center mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center mx-auto mb-3">
-            <CalendarDays className="w-6 h-6 text-teal-600" />
+          <div className="w-12 h-12 rounded-2xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center mx-auto mb-3">
+            <CalendarDays className="w-6 h-6 text-violet-600" />
           </div>
           <h3 className="text-lg font-bold text-foreground">What's your next exam?</h3>
           <p className="text-sm text-muted-foreground mt-1">We'll build a study plan around your deadline.</p>
@@ -1099,7 +1099,7 @@ function CreateDeckForm({ onCancel, onCreate }: { onCancel: () => void; onCreate
               min={new Date().toISOString().split("T")[0]}
             />
             {examDate && (
-              <p className="text-xs text-teal-600 mt-1.5 flex items-center gap-1">
+              <p className="text-xs text-violet-600 mt-1.5 flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 We'll create a study plan for this date
               </p>
@@ -1109,7 +1109,7 @@ function CreateDeckForm({ onCancel, onCreate }: { onCancel: () => void; onCreate
 
         <div className="flex gap-2 justify-end mt-6">
           <Button variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
-          <Button size="sm" onClick={handleStep1Next} className="bg-teal-600 hover:bg-teal-700 text-white">
+          <Button size="sm" onClick={handleStep1Next} className="bg-violet-600 hover:bg-violet-700 text-white">
             Next <ChevronRight className="w-4 h-4 ml-1" />
           </Button>
         </div>
@@ -1146,7 +1146,7 @@ function CreateDeckForm({ onCancel, onCreate }: { onCancel: () => void; onCreate
 
       <div className="flex gap-2 justify-end mt-6">
         <Button variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
-        <Button size="sm" onClick={handleCreate} disabled={createDeck.isPending || updateExamMeta.isPending} className="bg-teal-600 hover:bg-teal-700 text-white">
+        <Button size="sm" onClick={handleCreate} disabled={createDeck.isPending || updateExamMeta.isPending} className="bg-violet-600 hover:bg-violet-700 text-white">
           {createDeck.isPending ? "Creating..." : "Let's prepare"}
         </Button>
       </div>
@@ -1334,9 +1334,9 @@ export default function CustomDecksPage() {
           <>
             {/* Due count banner */}
             {totalDueCount !== undefined && totalDueCount > 0 && (
-              <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 mb-4 flex items-center gap-3">
-                <Clock className="w-4 h-4 text-teal-600 shrink-0" />
-                <p className="text-sm text-teal-800">
+              <div className="bg-violet-50 border border-violet-200 rounded-xl p-3 mb-4 flex items-center gap-3">
+                <Clock className="w-4 h-4 text-violet-600 shrink-0" />
+                <p className="text-sm text-violet-800">
                   <span className="font-bold">{totalDueCount} card{totalDueCount !== 1 ? "s" : ""}</span> due for review across all decks
                 </p>
               </div>
@@ -1381,8 +1381,8 @@ export default function CustomDecksPage() {
                   const dueCount = allDeckDueCounts?.[deck.id] ?? 0;
                   const urgency = daysLeft !== null ? (daysLeft <= 7 ? "red" : daysLeft <= 21 ? "amber" : "teal") : "teal";
                   const urgencyBorder = urgency === "red" ? "border-red-500/25" : urgency === "amber" ? "border-amber-500/20" : "border-white/8";
-                  const urgencyText = urgency === "red" ? "text-red-400" : urgency === "amber" ? "text-amber-400" : "text-teal-400";
-                  const gradeColor = masteryPct >= 80 ? "from-emerald-400 to-teal-400" : masteryPct >= 60 ? "from-blue-400 to-cyan-400" : masteryPct >= 40 ? "from-amber-400 to-yellow-400" : "from-white/20 to-white/10";
+                  const urgencyText = urgency === "red" ? "text-red-400" : urgency === "amber" ? "text-amber-400" : "text-violet-400";
+                  const gradeColor = masteryPct >= 80 ? "from-emerald-400 to-violet-400" : masteryPct >= 60 ? "from-blue-400 to-cyan-400" : masteryPct >= 40 ? "from-amber-400 to-yellow-400" : "from-white/20 to-white/10";
                   const gradeText = masteryPct >= 80 ? "text-emerald-400" : masteryPct >= 60 ? "text-blue-400" : masteryPct >= 40 ? "text-amber-400" : "text-muted-foreground";
                   const gradeLabel = masteryPct >= 80 ? "A" : masteryPct >= 60 ? "B" : masteryPct >= 40 ? "C" : masteryPct > 0 ? "D" : "—";
                   return (
@@ -1390,21 +1390,21 @@ export default function CustomDecksPage() {
                       key={deck.id}
                       className="relative rounded-2xl cursor-pointer overflow-hidden group transition-all duration-200"
                       style={{
-                        background: 'oklch(0.118 0.022 264)',
-                        border: `1px solid ${urgency === 'red' ? 'oklch(0.55 0.18 25 / 0.30)' : urgency === 'amber' ? 'oklch(0.75 0.15 65 / 0.25)' : 'oklch(0.255 0.028 264)'}`,
+                        background: '#160f2a',
+                        border: `1px solid ${urgency === 'red' ? 'rgba(244,63,94,0.30)' : urgency === 'amber' ? 'rgba(212,168,83,0.25)' : '#2a1f47'}`,
                         boxShadow: '0 2px 12px rgba(0,0,0,0.25)'
                       }}
                       onClick={() => setSelectedDeckId(deck.id)}
                     >
                       {/* Top accent line */}
-                      <div className="absolute top-0 left-0 right-0 h-px" style={{ background: urgency === 'red' ? 'linear-gradient(90deg, transparent, oklch(0.55 0.18 25 / 0.5), transparent)' : urgency === 'amber' ? 'linear-gradient(90deg, transparent, oklch(0.75 0.15 65 / 0.4), transparent)' : 'linear-gradient(90deg, transparent, oklch(0.760 0.145 181 / 0.25), transparent)' }} />
+                      <div className="absolute top-0 left-0 right-0 h-px" style={{ background: urgency === 'red' ? 'linear-gradient(90deg, transparent, rgba(244,63,94,0.5), transparent)' : urgency === 'amber' ? 'linear-gradient(90deg, transparent, rgba(212,168,83,0.4), transparent)' : 'linear-gradient(90deg, transparent, rgba(167,139,250,0.25), transparent)' }} />
                       {/* Hover glow */}
-                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{ background: 'radial-gradient(ellipse at top right, oklch(0.760 0.145 181 / 0.05), transparent 60%)' }} />
+                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{ background: 'radial-gradient(ellipse at top right, rgba(167,139,250,0.05), transparent 60%)' }} />
                       <div className="relative p-4">
                         <div className="flex items-start gap-3">
                           {/* Grade badge */}
                           <div className={`relative w-12 h-12 rounded-xl bg-gradient-to-br ${gradeColor} p-[1.5px] shrink-0`}>
-                            <div className="w-full h-full rounded-[10px] flex items-center justify-center" style={{ background: 'oklch(0.088 0.022 264)' }}>
+                            <div className="w-full h-full rounded-[10px] flex items-center justify-center" style={{ background: '#0b0914' }}>
                               <span className={`text-lg font-black ${gradeText}`}>{gradeLabel}</span>
                             </div>
                           </div>
@@ -1424,7 +1424,7 @@ export default function CustomDecksPage() {
                               {daysLeft !== null && (
                                 daysLeft <= 0
                                   ? <span className="text-[10px] font-bold text-red-400 bg-red-500/15 px-1.5 py-0.5 rounded-md">Exam Day!</span>
-                                  : <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${urgency === "red" ? "bg-red-500/15 text-red-400" : urgency === "amber" ? "bg-amber-500/15 text-amber-400" : "bg-teal-500/15 text-teal-400"}`}>{daysLeft}d left</span>
+                                  : <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${urgency === "red" ? "bg-red-500/15 text-red-400" : urgency === "amber" ? "bg-amber-500/15 text-amber-400" : "bg-violet-500/15 text-violet-400"}`}>{daysLeft}d left</span>
                               )}
                             </div>
                           </div>
@@ -1459,7 +1459,7 @@ export default function CustomDecksPage() {
                           </div>
                           <div className="h-1 bg-white/5 rounded-full overflow-hidden">
                             <div
-                              className={`h-full rounded-full transition-all duration-700 ${masteryPct >= 80 ? "bg-gradient-to-r from-emerald-500 to-teal-400" : masteryPct >= 60 ? "bg-gradient-to-r from-blue-500 to-cyan-400" : masteryPct >= 40 ? "bg-gradient-to-r from-amber-500 to-yellow-400" : "bg-white/20"}`}
+                              className={`h-full rounded-full transition-all duration-700 ${masteryPct >= 80 ? "bg-gradient-to-r from-emerald-500 to-violet-400" : masteryPct >= 60 ? "bg-gradient-to-r from-blue-500 to-cyan-400" : masteryPct >= 40 ? "bg-gradient-to-r from-amber-500 to-yellow-400" : "bg-white/20"}`}
                               style={{ width: `${masteryPct}%` }}
                             />
                           </div>

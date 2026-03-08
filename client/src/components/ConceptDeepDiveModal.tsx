@@ -71,7 +71,7 @@ export default function ConceptDeepDiveModal({
           <p className="font-medium text-foreground mb-1 text-xs uppercase tracking-wide">Question</p>
           <p className="line-clamp-3">{question}</p>
           {topic && (
-            <p className="mt-2 text-xs text-teal-400">Topic: {topic}</p>
+            <p className="mt-2 text-xs text-violet-400">Topic: {topic}</p>
           )}
         </div>
 

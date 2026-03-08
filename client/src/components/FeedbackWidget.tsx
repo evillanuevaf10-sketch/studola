@@ -52,7 +52,7 @@ export function FeedbackWidget() {
       {/* Floating trigger button */}
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full bg-teal-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg transition hover:bg-teal-700 active:scale-95 md:bottom-6"
+        className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg transition hover:bg-violet-700 active:scale-95 md:bottom-6"
         aria-label="Send feedback"
       >
         <MessageSquarePlus className="h-4 w-4" />
@@ -73,7 +73,7 @@ export function FeedbackWidget() {
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-semibold text-foreground">Share your feedback</h2>
-                <p className="text-sm text-muted-foreground">Help us make MedPass better for everyone.</p>
+                <p className="text-sm text-muted-foreground">Help us make Medola better for everyone.</p>
               </div>
               <button
                 onClick={() => setOpen(false)}
@@ -139,7 +139,7 @@ export function FeedbackWidget() {
             <Button
               onClick={handleSubmit}
               disabled={submit.isPending}
-              className="w-full bg-teal-600 hover:bg-teal-700 text-white"
+              className="w-full bg-violet-600 hover:bg-violet-700 text-white"
             >
               {submit.isPending ? (
                 "Sending..."

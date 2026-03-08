@@ -172,7 +172,7 @@ export default function SubjectPage() {
                     isLocked
                       ? "opacity-50 cursor-not-allowed border-border"
                       : isPassed
-                      ? "bg-teal-50/50 border-teal-200/80 hover:bg-teal-50 hover:border-teal-200"
+                      ? "bg-violet-50/50 border-violet-200/80 hover:bg-violet-50 hover:border-violet-200"
                       : "hover:bg-slate-50 hover:border-slate-300"
                   )}
                 >
@@ -182,9 +182,9 @@ export default function SubjectPage() {
                       className={cn(
                         "w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-sm",
                         isPassed
-                          ? "bg-teal-100 text-teal-600 border border-teal-200"
+                          ? "bg-violet-100 text-violet-600 border border-violet-200"
                           : isUnlocked
-                          ? "bg-gradient-to-br from-teal-500 to-cyan-600 text-white"
+                          ? "bg-gradient-to-br from-violet-500 to-cyan-600 text-white"
                           : "bg-slate-100 text-slate-400 border border-slate-200"
                       )}
                     >
@@ -201,7 +201,7 @@ export default function SubjectPage() {
                       <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                         <h3 className="font-semibold text-foreground">{topic.name}</h3>
                         {isPassed && (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-semibold">
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200 font-semibold">
                             Passed ✓
                           </span>
                         )}
@@ -216,7 +216,7 @@ export default function SubjectPage() {
                       {!isLocked && (
                         <div className="flex items-center gap-4 mt-1 text-xs text-muted-foreground">
                           {topic.bestScore > 0 && (
-                            <span className="text-teal-600 font-semibold">
+                            <span className="text-violet-600 font-semibold">
                               Best: {Math.round(topic.bestScore)}%
                             </span>
                           )}
@@ -235,7 +235,7 @@ export default function SubjectPage() {
                         <span className="text-sm font-bold">{topic.xpReward}</span>
                       </div>
                       {!isLocked && (
-                        <PlayCircle className="w-5 h-5 text-teal-500" />
+                        <PlayCircle className="w-5 h-5 text-violet-500" />
                       )}
                     </div>
                   </div>
