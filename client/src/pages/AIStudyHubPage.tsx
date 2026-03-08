@@ -1169,7 +1169,10 @@ export default function AIStudyHubPage() {
         {hasGenerated && (
           <div>
             {/* Tab bar */}
-            <div className="flex items-center gap-1 mb-4 border-b border-border pb-0 overflow-x-auto">
+            <div
+              className="flex items-center gap-1 mb-4 border-b border-border pb-0 overflow-x-auto"
+              style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}
+            >
               {tabs.map((tab) => (
                 <button
                   key={tab.id}

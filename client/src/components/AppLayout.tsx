@@ -133,27 +133,33 @@ function SubNav({ activeTab, location, navigate }: {
 
   return (
     <div className="border-b border-border bg-background">
-      <div className="max-w-screen-xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center gap-0 overflow-x-auto scrollbar-none -mb-px">
-          {items.map((item) => {
-            const active = location === item.href || (item.href !== "/exam/mcat" && location.startsWith(item.href));
-            return (
-              <button
-                key={item.href}
-                onClick={() => navigate(item.href)}
-                className={cn(
-                  "flex items-center gap-1.5 px-3 py-3 text-[13px] font-medium whitespace-nowrap border-b-2 transition-colors",
-                  active
-                    ? "border-primary text-primary"
-                    : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
-                )}
-              >
-                {item.icon && <item.icon className="w-3.5 h-3.5 shrink-0" />}
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
+      {/* Edge-to-edge horizontal scroll on mobile, constrained on desktop */}
+      <div
+        className="flex items-center gap-0 -mb-px overflow-x-auto"
+        style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}
+      >
+        {/* Left padding spacer */}
+        <div className="shrink-0 w-3 sm:w-6" />
+        {items.map((item) => {
+          const active = location === item.href || (item.href !== "/exam/mcat" && location.startsWith(item.href));
+          return (
+            <button
+              key={item.href}
+              onClick={() => navigate(item.href)}
+              className={cn(
+                "shrink-0 flex items-center gap-1.5 px-3 py-3 text-[13px] font-medium whitespace-nowrap border-b-2 transition-colors",
+                active
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
+              )}
+            >
+              {item.icon && <item.icon className="w-3.5 h-3.5 shrink-0" />}
+              {item.label}
+            </button>
+          );
+        })}
+        {/* Right padding spacer */}
+        <div className="shrink-0 w-3 sm:w-6" />
       </div>
     </div>
   );
