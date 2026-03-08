@@ -1,0 +1,22 @@
+{
+  "query": "SELECT breakModeActive, breakEndDate FROM users LIMIT 3;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT breakModeActive, breakEndDate FROM users LIMIT 3;",
+  "rows": [
+    {
+      "breakModeActive": "0",
+      "breakEndDate": "NULL"
+    },
+    {
+      "breakModeActive": "0",
+      "breakEndDate": "NULL"
+    },
+    {
+      "breakModeActive": "0",
+      "breakEndDate": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "breakModeActive\tbreakEndDate\n0\tNULL\n0\tNULL\n0\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 58
+}

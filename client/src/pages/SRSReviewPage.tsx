@@ -4,10 +4,12 @@ import { useLocation } from "wouter";
 import { useState, useCallback } from "react";
 import {
   ArrowLeft, Brain, CheckCircle, Zap, RotateCcw, BookOpen,
-  Clock, TrendingUp, AlertCircle
+  Clock, TrendingUp, AlertCircle, Palmtree
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { BreakModeDialog } from "@/components/BreakModeDialog";
+import { BreakModeBanner } from "@/components/BreakModeBanner";
 import { cn } from "@/lib/utils";
 import { playGotIt, playStillLearning, playCardFlip, playDeckComplete } from "@/lib/sounds";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -60,6 +62,8 @@ export default function SRSReviewPage() {
   const [showXpFloat, setShowXpFloat] = useState(false);
   const [lastXp, setLastXp] = useState(0);
   const [lastReviewInterval, setLastReviewInterval] = useState<number | null>(null);
+  const [showBreakDialog, setShowBreakDialog] = useState(false);
+  const { data: breakStatus } = trpc.srs.breakStatus.useQuery(undefined, { staleTime: 30000 });
 
   const cards = dueCards ?? [];
   const currentCard = cards[currentIndex];
@@ -210,6 +214,13 @@ export default function SRSReviewPage() {
           </div>
         </div>
 
+        {/* Break mode banner */}
+        {breakStatus?.active && (
+          <BreakModeBanner
+            endDate={breakStatus.endDate}
+            daysRemaining={breakStatus.daysRemaining}
+          />
+        )}
         {/* SRS info banner */}
         <div className="flex items-center gap-2 mb-4 text-xs text-muted-foreground bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
           <Clock className="w-3.5 h-3.5 shrink-0" />

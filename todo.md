@@ -1507,3 +1507,52 @@
 - [x] Readiness threshold alert: green banner ≥80% ("You're ready!"), amber nudge ≤40% in DeckStats
 - [x] AI-generated study plan from deck: "Generate Plan" button in Stats tab → LLM creates day-by-day schedule to exam date, prioritizing weak spots
 - [x] Timed quiz mode: configurable countdown (10/15/20/30s) in IntroScreen toggle; countdown bar in QuizCard header (amber→red urgency); auto-submit on timeout; +2 XP bonus per card answered under pressure; pressure XP shown in CompleteScreen
+
+## Phase 2 — Vacation / Break Mode
+
+### Schema & Migration
+- [x] P2-SM1: Added `breakModeActive` boolean DEFAULT false NOT NULL to users table in schema.ts
+- [x] P2-SM2: Added `breakEndDate` bigint (nullable) to users table in schema.ts
+- [x] P2-SM3: Generated migration 0045_happy_zarek.sql — two safe ALTER TABLE ADD COLUMN statements
+- [x] P2-SM4: Applied migration via webdev_execute_sql — 627ms, no errors
+- [x] P2-SM5: SHOW COLUMNS FROM users LIKE 'break%' returned 2 rows — both columns confirmed
+
+### Server — Procedures
+- [x] P2-SV1: Add `srs.breakStatus` query — returns `{ active: boolean, endDate: number | null, daysRemaining: number | null }` for the current user
+- [x] P2-SV2: Add `srs.startBreak` mutation — input: `{ days: number }` (1–30), sets `breakModeActive = true`, `breakEndDate = now + days * 86400000`, returns `{ success: true, endDate: number }`
+- [x] P2-SV3: Add `srs.endBreak` mutation — no input, calls `redistributeOverdueCards(userId, spreadDays)` then sets `breakModeActive = false`, `breakEndDate = null`, returns `{ success: true, redistributed: number }`
+- [x] P2-SV4: Add `redistributeOverdueCards(userId, spreadDays)` helper in `db.ts` — queries all `spaced_repetition_cards` where `nextReviewAt < NOW()` for the user, distributes them evenly across the next `spreadDays` days by updating `nextReviewAt`, returns count of redistributed cards
+- [x] P2-SV5: `redistributeOverdueCards` must NOT touch cards that are not yet due (nextReviewAt >= NOW()) — only overdue cards are redistributed
+- [x] P2-SV6: `redistributeOverdueCards` distributes cards evenly: if 60 cards over 7 days → ~8-9 per day, using `Math.floor(i / cardsPerDay) * dayMs` offset from now
+- [x] P2-SV7: Add auto-end logic: in `srs.dueCount` and `srs.dueCards` procedures, check if `breakEndDate < NOW()` and if so, call `redistributeOverdueCards` and clear break mode automatically (so returning students get redistribution even if they don't click "End Break")
+- [x] P2-SV8: Verify `srs.dueCount` still returns 0 during active break (no cards due while on break) — add `breakModeActive` check to `getDueCount` query
+- [x] P2-SV9: Add `breakModeActive` filter to `getDueCount(userId)` in `db.ts` — when user is on break, return 0
+- [x] P2-SV10: Add `breakModeActive` filter to `getDueCustomDeckCount(userId)` in `db.ts` — when user is on break, return 0
+
+### Server — Tests
+- [x] P2-T1: Write vitest: `srs.startBreak` sets breakModeActive=true and breakEndDate correctly
+- [x] P2-T2: Write vitest: `srs.startBreak` rejects days < 1 or days > 30 (zod validation)
+- [x] P2-T3: Write vitest: `srs.breakStatus` returns active=false for a user not on break
+- [x] P2-T4: Write vitest: `srs.breakStatus` returns active=true with correct daysRemaining for a user on break
+- [x] P2-T5: Write vitest: `srs.endBreak` calls redistributeOverdueCards and clears break mode
+- [x] P2-T6: Write vitest: `redistributeOverdueCards` returns 0 when no overdue cards exist
+- [x] P2-T7: Run `pnpm test` — all existing 234 tests pass, new break mode tests pass
+- [x] P2-T8: Run `npx tsc --noEmit` — 0 errors after server changes
+
+### Frontend — UI
+- [x] P2-FE1: Add "Take a Break" button to `SRSReviewPage.tsx` — shown in the header area, opens a break mode dialog
+- [x] P2-FE2: Break mode dialog: slider or input for days (1–30), shows "Your cards will be paused. When you return, overdue cards will be spread over X days.", confirm button
+- [x] P2-FE3: On confirm: call `trpc.srs.startBreak.useMutation()`, invalidate `srs.dueCount` and `gamification.stats` on success
+- [x] P2-FE4: When break is active: `SRSReviewPage` shows a "You're on break until [date]" banner instead of cards, with an "End Break Early" button
+- [x] P2-FE5: "End Break Early" calls `trpc.srs.endBreak.useMutation()`, shows "X cards redistributed across Y days" toast, invalidates queries
+- [x] P2-FE6: Add break mode awareness to `ClassStudyingDashboard` — when `breakStatus.active`, replace the SRS due banner with a "On break until [date]" info card with "End Break Early" button
+- [x] P2-FE7: Add break mode awareness to `ExamPrepDashboard` — same "On break until [date]" info card replaces the SRS banner when break is active
+- [x] P2-FE8: Auto-end: when user returns after break end date has passed, the first query to `srs.dueCount` triggers redistribution server-side (P2-SV7) — verify the dashboard shows the redistributed count correctly
+- [x] P2-FE9: Verify dark mode — break banner and dialog are readable in dark theme
+- [x] P2-FE10: Verify mobile viewport — dialog and banner do not overflow on small screens
+- [x] P2-FE11: Verify ExamPrepDashboard SRS banner is unaffected when break mode is inactive
+- [x] P2-FE12: Verify ClassStudyingDashboard SRS banner is unaffected when break mode is inactive
+
+### Checkpoint Gate
+- [x] P2-C1: Read full Phase 2 section in todo.md — every item above is [x]
+- [x] P2-C2: Save checkpoint

@@ -78,6 +78,9 @@ export const users = mysqlTable("users", {
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
   // Email/password auth
   passwordHash: varchar("passwordHash", { length: 255 }),
+  // Break / vacation mode
+  breakModeActive: boolean("breakModeActive").default(false).notNull(),
+  breakEndDate: bigint("breakEndDate", { mode: "number" }),
 });
 
 export type User = typeof users.$inferSelect;

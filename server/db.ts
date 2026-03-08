@@ -431,6 +431,12 @@ export async function getDueCustomDeckCards(userId: number, deckId?: number, lim
 export async function getDueCustomDeckCount(userId: number): Promise<number> {
   const db = await getDb();
   if (!db) return 0;
+  // Return 0 while user is on break
+  const [userBreakRow] = await db
+    .select({ breakModeActive: users.breakModeActive, breakEndDate: users.breakEndDate })
+    .from(users)
+    .where(eq(users.id, userId));
+  if (userBreakRow?.breakModeActive && userBreakRow.breakEndDate && userBreakRow.breakEndDate > Date.now()) return 0;
   const now = new Date();
   const [row] = await db
     .select({ count: sql<number>`count(*)` })
@@ -3003,9 +3009,89 @@ export async function getDueCardsAll(userId: number, limit = 50) {
 /**
  * Returns the count of flashcards due for review today for a user.
  */
+/**
+ * Redistributes all overdue SRS cards for a user evenly across the next `spreadDays` days.
+ * Only touches cards where nextReviewAt < NOW(). Cards not yet due are untouched.
+ * Returns the count of redistributed cards.
+ */
+export async function redistributeOverdueCards(userId: number, spreadDays: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  const now = new Date();
+  const overdueCards = await db
+    .select({ id: spacedRepetitionCards.id })
+    .from(spacedRepetitionCards)
+    .where(
+      and(
+        eq(spacedRepetitionCards.userId, userId),
+        lte(spacedRepetitionCards.nextReviewAt, now)
+      )
+    );
+  if (overdueCards.length === 0) return 0;
+  const totalCards = overdueCards.length;
+  const dayMs = 24 * 60 * 60 * 1000;
+  const safeSpreadDays = Math.max(1, Math.min(spreadDays, 30));
+  const cardsPerDay = Math.ceil(totalCards / safeSpreadDays);
+  for (let i = 0; i < overdueCards.length; i++) {
+    const dayOffset = Math.floor(i / cardsPerDay);
+    const newReviewAt = new Date(now.getTime() + dayOffset * dayMs + i * 60000);
+    await db
+      .update(spacedRepetitionCards)
+      .set({ nextReviewAt: newReviewAt })
+      .where(eq(spacedRepetitionCards.id, overdueCards[i]!.id));
+  }
+  return totalCards;
+}
+
+/**
+ * Returns the break mode status for a user.
+ * If breakEndDate has passed, automatically clears break mode and redistributes cards.
+ */
+export async function getBreakStatus(userId: number): Promise<{ active: boolean; endDate: number | null; daysRemaining: number | null }> {
+  const db = await getDb();
+  if (!db) return { active: false, endDate: null, daysRemaining: null };
+  const [userRow] = await db
+    .select({ breakModeActive: users.breakModeActive, breakEndDate: users.breakEndDate })
+    .from(users)
+    .where(eq(users.id, userId));
+  if (!userRow || !userRow.breakModeActive) return { active: false, endDate: null, daysRemaining: null };
+  const now = Date.now();
+  // Auto-end: if break has expired, clear it and redistribute
+  if (userRow.breakEndDate && userRow.breakEndDate <= now) {
+    await db.update(users).set({ breakModeActive: false, breakEndDate: null }).where(eq(users.id, userId));
+    await redistributeOverdueCards(userId, 5);
+    return { active: false, endDate: null, daysRemaining: null };
+  }
+  const daysRemaining = userRow.breakEndDate
+    ? Math.ceil((userRow.breakEndDate - now) / (24 * 60 * 60 * 1000))
+    : null;
+  return { active: true, endDate: userRow.breakEndDate ?? null, daysRemaining };
+}
+
+export async function startBreakMode(userId: number, days: number): Promise<{ active: boolean; endDate: number; daysRemaining: number }> {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const endDate = Date.now() + days * 24 * 60 * 60 * 1000;
+  await db.update(users).set({ breakModeActive: true, breakEndDate: endDate }).where(eq(users.id, userId));
+  return { active: true, endDate, daysRemaining: days };
+}
+
+export async function endBreakMode(userId: number, spreadDays: number): Promise<number> {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  await db.update(users).set({ breakModeActive: false, breakEndDate: null }).where(eq(users.id, userId));
+  return redistributeOverdueCards(userId, spreadDays);
+}
+
 export async function getDueCount(userId: number): Promise<number> {
   const db = await getDb();
   if (!db) return 0;
+  // Return 0 while user is on break
+  const [userBreakRow] = await db
+    .select({ breakModeActive: users.breakModeActive, breakEndDate: users.breakEndDate })
+    .from(users)
+    .where(eq(users.id, userId));
+  if (userBreakRow?.breakModeActive && userBreakRow.breakEndDate && userBreakRow.breakEndDate > Date.now()) return 0;
   const now = new Date();
   const [row] = await db
     .select({ count: sql<number>`count(*)` })

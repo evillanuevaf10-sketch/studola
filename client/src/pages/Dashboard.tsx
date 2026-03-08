@@ -10,7 +10,7 @@ import {
   BookOpen, Flame, Star, Trophy, ChevronRight, CheckCircle, Zap, Brain,
   Sparkles, PlayCircle, ArrowRight, Lock, CalendarDays, Swords, X, ChevronLeft, Bookmark,
   AlertTriangle, Target, TrendingUp, BarChart3, ClipboardList, Layers,
-  Upload, FileText, FlaskConical, GraduationCap, Settings
+  Upload, FileText, FlaskConical, GraduationCap, Settings, Palmtree
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,8 @@ import SpotlightTour from "@/components/SpotlightTour";
 import { playQuizCorrect, playQuizWrong } from "@/lib/sounds";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import MentalHealthWidget from "@/components/MentalHealthWidget";
+import { BreakModeDialog } from "@/components/BreakModeDialog";
+import { BreakModeBanner } from "@/components/BreakModeBanner";
 
 // ─── Daily Challenge Modal ────────────────────────────────────────────────────
 function DailyChallengeModal({ onClose }: { onClose: () => void }) {
@@ -106,7 +108,6 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
                 </>
               ) : (
                 <>
-                  <div className="mb-4"><Zap className="w-12 h-12 text-amber-500" /></div>
                   <h3 className="text-xl font-bold text-foreground mb-2">Ready for today's challenge?</h3>
                   <p className="text-muted-foreground text-sm mb-1">10 questions · Topic: <strong>{challenge?.topic?.name}</strong></p>
                   <p className="text-sm text-teal-600 font-semibold mb-6">1.5× XP Bonus on all correct answers!</p>
@@ -613,6 +614,8 @@ function ClassStudyingDashboard() {
   const { data: myWhyData } = trpc.myWhy.get.useQuery();
   const { data: challenge } = trpc.dailyChallenge.today.useQuery();
   const { data: customDecks } = trpc.customDecks.list.useQuery();
+  const { data: breakStatus } = trpc.srs.breakStatus.useQuery(undefined, { staleTime: 30000 });
+  const [showBreakDialog, setShowBreakDialog] = useState(false);
   const { data: examDateData } = trpc.examDate.get.useQuery();
 
   const studyGoalClass = (user as any)?.studyGoal as string | undefined;
@@ -789,6 +792,30 @@ function ClassStudyingDashboard() {
           </button>
         </div>
 
+        {/* Break Mode Banner */}
+        {breakStatus?.active && (
+          <BreakModeBanner
+            endDate={breakStatus.endDate}
+            daysRemaining={breakStatus.daysRemaining}
+          />
+        )}
+        {/* Break Mode Dialog */}
+        <BreakModeDialog open={showBreakDialog} onOpenChange={setShowBreakDialog} />
+        {/* Take a Break Button */}
+        {!breakStatus?.active && (
+          <button
+            onClick={() => setShowBreakDialog(true)}
+            className="w-full flex items-center gap-3 p-4 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 transition-colors text-left mb-4"
+          >
+            <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
+              <Palmtree className="w-5 h-5 text-amber-600" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-amber-800">Going on vacation?</p>
+              <p className="text-xs text-amber-600 mt-0.5">Pause your SRS review queue while you're away</p>
+            </div>
+          </button>
+        )}
         {/* My Decks preview */}
         {customDecks && customDecks.length > 0 && (
           <div className="bg-card border border-border rounded-xl p-5">
@@ -896,6 +923,8 @@ function ExamPrepDashboard() {
   const { data: myWhyData } = trpc.myWhy.get.useQuery();
   const { data: nextAction } = trpc.dashboard.nextAction.useQuery();
   const { data: customDeckDueCount } = trpc.customDecks.getDueCount.useQuery();
+  const { data: breakStatus } = trpc.srs.breakStatus.useQuery(undefined, { staleTime: 30000 });
+  const [showBreakDialog, setShowBreakDialog] = useState(false);
   const { data: dailyGoalData, refetch: refetchDailyGoal } = trpc.dailyGoal.getProgress.useQuery(undefined, { refetchInterval: 60000 });
   const claimGoalBonus = trpc.dailyGoal.claimGoalBonus.useMutation({
     onSuccess: (result) => {
@@ -1347,8 +1376,33 @@ function ExamPrepDashboard() {
               </div>
             )}
 
+            {/* Break Mode Banner */}
+            {breakStatus?.active && (
+              <BreakModeBanner
+                endDate={breakStatus.endDate}
+                daysRemaining={breakStatus.daysRemaining}
+              />
+            )}
+            {/* Take a Break Button (shown when not on break and no cards due) */}
+            {!breakStatus?.active && dueCount === 0 && (
+              <button
+                onClick={() => setShowBreakDialog(true)}
+                className="w-full flex items-center gap-3 p-4 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 transition-colors text-left"
+              >
+                <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
+                  <Palmtree className="w-5 h-5 text-amber-600" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-amber-800">Going on vacation?</p>
+                  <p className="text-xs text-amber-600 mt-0.5">Pause your review queue while you're away</p>
+                </div>
+              </button>
+            )}
+            {/* Break Mode Dialog */}
+            <BreakModeDialog open={showBreakDialog} onOpenChange={setShowBreakDialog} />
+
             {/* SRS Due Banner */}
-            {dueCount > 0 && (
+            {!breakStatus?.active && dueCount > 0 && (
               <button onClick={() => navigate("/review")} className="w-full bg-gradient-to-r from-teal-600 to-cyan-600 rounded-xl p-5 text-left group hover:from-teal-700 hover:to-cyan-700 transition-all shadow-md hover:shadow-lg">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
@@ -1562,7 +1616,7 @@ function ExamPrepDashboard() {
                   </div>
                 </div>
                 {scoreHistory && scoreHistory.length >= 3 ? (
-                  <div className="mb-4">
+                  <>
                     <p className="text-[10px] text-muted-foreground mb-1 font-semibold uppercase tracking-wide">30-Day Trajectory</p>
                     <ResponsiveContainer width="100%" height={80}>
                       <AreaChart data={scoreHistory.map((s) => ({ date: s.snapshotDate.slice(5), score: s.composite }))} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
@@ -1578,7 +1632,7 @@ function ExamPrepDashboard() {
                         <Area type="monotone" dataKey="score" stroke="#3b82f6" strokeWidth={2} fill="url(#scoreGrad)" dot={{ r: 2, fill: "#3b82f6" }} />
                       </AreaChart>
                     </ResponsiveContainer>
-                  </div>
+                  </>
                 ) : (
                   <div className="relative mb-4">
                     <div className="w-full h-3 bg-blue-100 rounded-full overflow-hidden">

@@ -8,9 +8,11 @@ import { cn } from "@/lib/utils";
 import { playGotIt, playStillLearning, playCardFlip, playDeckComplete } from "@/lib/sounds";
 import {
   ArrowLeft, Brain, CheckCircle, Zap, RotateCcw, BookOpen,
-  TrendingUp, Clock, Star,
+  TrendingUp, Clock, Star, Palmtree,
 } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { BreakModeDialog } from "@/components/BreakModeDialog";
+import { BreakModeBanner } from "@/components/BreakModeBanner";
 
 // ─── Quality button config ────────────────────────────────────────────────────
 const QUALITY_BUTTONS = [
@@ -51,6 +53,8 @@ export default function CustomDeckReviewPage() {
   const [showXpFloat, setShowXpFloat] = useState(false);
   const [lastXp, setLastXp] = useState(0);
   const [lastInterval, setLastInterval] = useState<number | null>(null);
+  const [showBreakDialog, setShowBreakDialog] = useState(false);
+  const { data: breakStatus } = trpc.srs.breakStatus.useQuery(undefined, { staleTime: 30000 });
 
   const cards = dueCards ?? [];
   const currentCard = cards[currentIndex];
@@ -210,7 +214,30 @@ export default function CustomDeckReviewPage() {
               <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
             </div>
           </div>
+          {!breakStatus?.active && (
+            <button
+              onClick={() => setShowBreakDialog(true)}
+              className="shrink-0 flex items-center gap-1 text-xs text-muted-foreground hover:text-amber-600 transition-colors px-2 py-1 rounded-lg hover:bg-amber-50"
+              title="Take a vacation break"
+            >
+              <Palmtree className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Break</span>
+            </button>
+          )}
         </div>
+
+        {/* Break mode dialog */}
+        <BreakModeDialog
+          open={showBreakDialog}
+          onOpenChange={setShowBreakDialog}
+        />
+        {/* Break mode banner */}
+        {breakStatus?.active && (
+          <BreakModeBanner
+            endDate={breakStatus.endDate}
+            daysRemaining={breakStatus.daysRemaining}
+          />
+        )}
 
         {/* SRS info banner */}
         <div className="flex items-center gap-2 mb-4 text-xs text-muted-foreground bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">

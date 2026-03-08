@@ -338,6 +338,10 @@ import {
   checkDailyGoalBonusClaimed,
   markDailyGoalBonusClaimed,
   generateDeckStudyPlan,
+  redistributeOverdueCards,
+  getBreakStatus,
+  startBreakMode,
+  endBreakMode,
 } from "./db";
 import { storagePut } from "./storage";
 import { sdk } from "./_core/sdk";
@@ -2195,6 +2199,27 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       if (!me) return 0;
       return getDueCount(me.id);
     }),
+    breakStatus: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) return { active: false, endDate: null, daysRemaining: null };
+      return getBreakStatus(me.id);
+    }),
+    startBreak: protectedProcedure
+      .input(z.object({ days: z.number().int().min(1).max(30) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const result = await startBreakMode(me.id, input.days);
+        return result;
+      }),
+    endBreak: protectedProcedure
+      .input(z.object({ spreadDays: z.number().int().min(1).max(30).optional() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const redistributed = await endBreakMode(me.id, input.spreadDays ?? 7);
+        return { redistributed };
+      }),
   }),
   // ── Study Mode (Adaptive Algorithm) ──────────────────────────────────────
   studyMode: router({
