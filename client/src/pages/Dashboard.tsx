@@ -642,10 +642,10 @@ function ClassStudyingDashboard() {
 
   return (
     <AppLayout>
-      <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-6 lg:py-8">
+      <div className="max-w-screen-xl mx-auto px-4 sm:px-8 py-8 lg:py-10">
 
         {/* Welcome row */}
-        <div className="mb-6 flex items-start justify-between gap-4">
+        <div className="mb-8 flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <TrackIcon className="w-4 h-4 text-muted-foreground" />
@@ -669,17 +669,17 @@ function ClassStudyingDashboard() {
         </div>
 
         {/* Stats row */}
-        <div className="grid grid-cols-3 gap-3 mb-6">
-          <div className="bg-card border border-border rounded-xl p-4 text-center">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+          <div className="glass-card p-5 text-center">
             <div className="text-3xl font-display font-800 tracking-tight text-foreground">{streakDays}</div>
             <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-2">Day Streak <Flame className="w-3 h-3 text-orange-500" /></div>
           </div>
-          <div className="bg-card border border-border rounded-xl p-4 text-center">
+          <div className="glass-card p-5 text-center">
             <div className="text-3xl font-display font-800 tracking-tight text-foreground">{xp.toLocaleString()}</div>
             <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-2">Total XP <Zap className="w-3 h-3 text-amber-500" /></div>
           </div>
           <div
-            className={`bg-card border border-border rounded-xl p-4 text-center cursor-pointer hover:bg-muted/50 transition-colors ${nextDeckExam && nextDeckExam.daysLeft <= 7 ? "border-orange-500/30" : ""}`}
+            className={`glass-card p-5 text-center cursor-pointer hover:bg-muted/50 transition-colors ${nextDeckExam && nextDeckExam.daysLeft <= 7 ? "border-orange-500/30" : ""}`}
             onClick={() => nextDeckExam ? navigate(`/my-decks?deckId=${nextDeckExam.deckId}&tab=stats`) : navigate("/my-decks")}
           >
             {nextDeckExam ? (
@@ -721,8 +721,7 @@ function ClassStudyingDashboard() {
 
         {/* Hero: AI Study Hub CTA */}
         <div
-          className="relative rounded-xl overflow-hidden mb-6 cursor-pointer group"
-          className="bg-gradient-to-br from-violet-600 via-violet-500 to-violet-400"
+          className="relative rounded-xl overflow-hidden mb-6 cursor-pointer group bg-gradient-to-br from-violet-600 via-violet-500 to-violet-400"
           onClick={() => navigate("/ai-study-hub")}
         >
           <div className="px-6 py-8 sm:px-8 sm:py-10">
@@ -759,8 +758,8 @@ function ClassStudyingDashboard() {
         </div>
 
         {/* Quick Access — 3 uniform cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
-          <button onClick={() => navigate("/daily-challenge")} className="flex items-center gap-3 p-5 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <button onClick={() => navigate("/daily-challenge")} className="flex items-center gap-3 p-5 glass-card hover:shadow-md transition-all text-left group">
             <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center shrink-0">
               <Zap className="w-5 h-5 text-amber-500" />
             </div>
@@ -770,7 +769,7 @@ function ClassStudyingDashboard() {
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
           </button>
-          <button onClick={() => navigate("/chat")} className="flex items-center gap-3 p-5 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group">
+          <button onClick={() => navigate("/chat")} className="flex items-center gap-3 p-5 glass-card hover:shadow-md transition-all text-left group">
             <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
               <Sparkles className="w-5 h-5 text-primary" />
             </div>
@@ -780,7 +779,7 @@ function ClassStudyingDashboard() {
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
           </button>
-          <button onClick={() => navigate("/my-decks")} className="flex items-center gap-3 p-5 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group">
+          <button onClick={() => navigate("/my-decks")} className="flex items-center gap-3 p-5 glass-card hover:shadow-md transition-all text-left group">
             <div className="w-10 h-10 rounded-xl bg-violet-50 dark:bg-violet-900/20 flex items-center justify-center shrink-0">
               <BookOpen className="w-5 h-5 text-violet-600" />
             </div>
@@ -790,7 +789,7 @@ function ClassStudyingDashboard() {
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
           </button>
-          <button onClick={() => navigate("/marketplace")} className="flex items-center gap-3 p-5 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group">
+          <button onClick={() => navigate("/marketplace")} className="flex items-center gap-3 p-5 glass-card hover:shadow-md transition-all text-left group">
             <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center shrink-0">
               <ShoppingBag className="w-5 h-5 text-purple-600" />
             </div>
@@ -827,7 +826,7 @@ function ClassStudyingDashboard() {
         )}
         {/* My Decks preview */}
         {customDecks && customDecks.length > 0 && (
-          <div className="bg-card border border-border rounded-xl p-5">
+          <div className="glass-card p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold text-foreground">Recent Decks</h3>
               <button onClick={() => navigate("/my-decks")} className="text-xs text-violet-600 hover:text-violet-700 font-semibold flex items-center gap-2">
@@ -874,7 +873,7 @@ function ClassStudyingDashboard() {
 
         {/* Empty state for new users */}
         {(!customDecks || customDecks.length === 0) && (
-          <div className="bg-card border border-dashed border-border rounded-xl p-8 text-center">
+          <div className="glass-card border-dashed p-8 text-center">
             <div className="w-14 h-14 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center mx-auto mb-4">
               <Sparkles className="w-7 h-7 text-violet-600" />
             </div>
