@@ -1,0 +1,1 @@
+ALTER TABLE `custom_deck_cards` ADD `cardType` enum('basic','cloze','matching') DEFAULT 'basic' NOT NULL;

@@ -330,6 +330,13 @@
       "when": 1772994703318,
       "tag": "0046_same_toad_men",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "5",
+      "when": 1772996304491,
+      "tag": "0047_handy_doctor_faustus",
+      "breakpoints": true
     }
   ]
 }

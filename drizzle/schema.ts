@@ -704,6 +704,7 @@ export const customDeckCards = mysqlTable("custom_deck_cards", {
   back: text("back").notNull(),
   frontImageUrl: text("frontImageUrl"),
   backImageUrl: text("backImageUrl"),
+  cardType: mysqlEnum("cardType", ["basic", "cloze", "matching"]).default("basic").notNull(),
   sortOrder: int("sortOrder").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });

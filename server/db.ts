@@ -415,6 +415,7 @@ export async function getDueCustomDeckCards(userId: number, deckId?: number, lim
       back: customDeckCards.back,
       frontImageUrl: customDeckCards.frontImageUrl,
       backImageUrl: customDeckCards.backImageUrl,
+      cardType: customDeckCards.cardType,
       deckId: customDeckCards.deckId,
     })
     .from(spacedRepetitionCards)
@@ -3917,23 +3918,44 @@ export async function deleteCustomDeck(userId: number, deckId: number) {
   return true;
 }
 
-export async function addCustomDeckCard(deckId: number, front: string, back: string, frontImageUrl?: string, backImageUrl?: string) {
+export async function addCustomDeckCard(
+  deckId: number,
+  front: string,
+  back: string,
+  frontImageUrl?: string,
+  backImageUrl?: string,
+  cardType: "basic" | "cloze" | "matching" = "basic"
+) {
   const db = await getDb();
   if (!db) return null;
   const [result] = await db.insert(customDeckCards).values({
     deckId, front, back,
     frontImageUrl: frontImageUrl ?? null,
     backImageUrl: backImageUrl ?? null,
+    cardType,
     sortOrder: 0,
   });
   return result.insertId;
 }
 
-export async function updateCustomDeckCard(cardId: number, front: string, back: string, frontImageUrl?: string, backImageUrl?: string) {
+export async function updateCustomDeckCard(
+  cardId: number,
+  front: string,
+  back: string,
+  frontImageUrl?: string,
+  backImageUrl?: string,
+  cardType?: "basic" | "cloze" | "matching"
+) {
   const db = await getDb();
   if (!db) return false;
   await db.update(customDeckCards)
-    .set({ front, back, frontImageUrl: frontImageUrl ?? null, backImageUrl: backImageUrl ?? null })
+    .set({
+      front,
+      back,
+      frontImageUrl: frontImageUrl ?? null,
+      backImageUrl: backImageUrl ?? null,
+      ...(cardType !== undefined ? { cardType } : {}),
+    })
     .where(eq(customDeckCards.id, cardId));
   return true;
 }

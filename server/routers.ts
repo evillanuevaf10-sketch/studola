@@ -2458,16 +2458,55 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         return deleteCustomDeck(me.id, input.deckId);
       }),
     addCard: protectedProcedure
-      .input(z.object({ deckId: z.number(), front: z.string().min(1), back: z.string().min(1), frontImageUrl: z.string().optional(), backImageUrl: z.string().optional() }))
+      .input(z.object({
+        deckId: z.number(),
+        front: z.string().min(1),
+        back: z.string().min(1),
+        frontImageUrl: z.string().optional(),
+        backImageUrl: z.string().optional(),
+        cardType: z.enum(["basic", "cloze", "matching"]).default("basic"),
+        matchingPairs: z.array(z.object({ term: z.string().min(1), definition: z.string().min(1) })).optional(),
+      }))
       .mutation(async ({ input }) => {
-        const id = await addCustomDeckCard(input.deckId, input.front, input.back, input.frontImageUrl, input.backImageUrl);
+        if (input.cardType === "matching") {
+          if (!input.matchingPairs || input.matchingPairs.length < 4) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "Matching cards require at least 4 pairs" });
+          }
+          if (input.matchingPairs.length > 8) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "Matching cards allow at most 8 pairs" });
+          }
+        }
+        // For matching cards, serialize pairs to JSON and store in back field
+        const back = input.cardType === "matching" && input.matchingPairs
+          ? JSON.stringify(input.matchingPairs)
+          : input.back;
+        const id = await addCustomDeckCard(input.deckId, input.front, back, input.frontImageUrl, input.backImageUrl, input.cardType);
         if (!id) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
         return { id };
       }),
     updateCard: protectedProcedure
-      .input(z.object({ cardId: z.number(), front: z.string().min(1), back: z.string().min(1), frontImageUrl: z.string().optional(), backImageUrl: z.string().optional() }))
+      .input(z.object({
+        cardId: z.number(),
+        front: z.string().min(1),
+        back: z.string().min(1),
+        frontImageUrl: z.string().optional(),
+        backImageUrl: z.string().optional(),
+        cardType: z.enum(["basic", "cloze", "matching"]).optional(),
+        matchingPairs: z.array(z.object({ term: z.string().min(1), definition: z.string().min(1) })).optional(),
+      }))
       .mutation(async ({ input }) => {
-        return updateCustomDeckCard(input.cardId, input.front, input.back, input.frontImageUrl, input.backImageUrl);
+        if (input.cardType === "matching") {
+          if (!input.matchingPairs || input.matchingPairs.length < 4) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "Matching cards require at least 4 pairs" });
+          }
+          if (input.matchingPairs.length > 8) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "Matching cards allow at most 8 pairs" });
+          }
+        }
+        const back = input.cardType === "matching" && input.matchingPairs
+          ? JSON.stringify(input.matchingPairs)
+          : input.back;
+        return updateCustomDeckCard(input.cardId, input.front, back, input.frontImageUrl, input.backImageUrl, input.cardType);
       }),
     deleteCard: protectedProcedure
       .input(z.object({ cardId: z.number() }))
@@ -2558,7 +2597,10 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const deck = await getCustomDeckWithCards(me.id, input.deckId);
         if (!deck) throw new TRPCError({ code: "NOT_FOUND" });
         if (deck.cards.length < 2) throw new TRPCError({ code: "BAD_REQUEST", message: "Need at least 2 cards to generate quiz questions" });
-        const cardsText = deck.cards.map((c: { front: string; back: string }) => `Q: ${c.front}\nA: ${c.back}`).join("\n\n");
+        // Matching cards cannot be used for MC generation — skip them
+        const eligibleCards = deck.cards.filter((c: { front: string; back: string; cardType?: string }) => c.cardType !== "matching");
+        if (eligibleCards.length < 2) throw new TRPCError({ code: "BAD_REQUEST", message: "Need at least 2 non-matching cards to generate quiz questions" });
+        const cardsText = eligibleCards.map((c: { front: string; back: string }) => `Q: ${c.front}\nA: ${c.back}`).join("\n\n");
         const { generateQuiz } = await import("./claudeService");
         const result = await generateQuiz(cardsText);
         return result.quizzes.map((q) => ({

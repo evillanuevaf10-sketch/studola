@@ -13,6 +13,7 @@ import {
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { BreakModeDialog } from "@/components/BreakModeDialog";
 import { BreakModeBanner } from "@/components/BreakModeBanner";
+import { MatchingCardStudy } from "@/components/MatchingCardStudy";
 
 // ─── Quality button config ────────────────────────────────────────────────────
 const QUALITY_BUTTONS = [
@@ -56,6 +57,8 @@ export default function CustomDeckReviewPage() {
   const [showBreakDialog, setShowBreakDialog] = useState(false);
   const { data: breakStatus } = trpc.srs.breakStatus.useQuery(undefined, { staleTime: 30000 });
   const [confidenceRating, setConfidenceRating] = useState<number>(3);
+  // For matching cards: null = game in progress, number = suggested quality after game
+  const [matchingCompleted, setMatchingCompleted] = useState<number | null>(null);
 
   const cards = dueCards ?? [];
   const currentCard = cards[currentIndex];
@@ -85,6 +88,7 @@ export default function CustomDeckReviewPage() {
       utils.customDecks.getDueCount.invalidate();
     } catch {}
     setIsFlipped(false);
+    setMatchingCompleted(null); // reset for next card
     if (currentIndex + 1 >= totalCards) {
       setCompleted(true);
       playDeckComplete();
@@ -278,45 +282,67 @@ export default function CustomDeckReviewPage() {
           </div>
         )}
 
-        {/* Flashcard */}
-        <div className="flashcard-container mb-6">
-          <div className={cn("flashcard-inner", isFlipped && "flipped")}>
-            {/* Front */}
-            <div
-              className="flashcard-front glass-card flex flex-col items-center justify-center p-4 sm:p-8 cursor-pointer select-none"
-              onClick={() => { playCardFlip(); setIsFlipped(true); }}
-            >
-              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-semibold">
-                Question
-              </span>
-              {currentCard?.frontImageUrl && (
-                <img src={currentCard.frontImageUrl} alt="" className="max-h-40 rounded-xl object-contain mb-4" />
-              )}
-              <p className="text-sm sm:text-lg font-semibold text-foreground text-center leading-relaxed">
-                {currentCard?.front}
-              </p>
-              <p className="mt-6 text-xs text-muted-foreground">Tap or press Space to reveal</p>
-            </div>
-            {/* Back */}
-            <div
-              className="flashcard-back glass-card flex flex-col items-center justify-center p-4 sm:p-8 select-none border-teal-200"
-              style={{ background: "oklch(0.97 0.012 195)" }}
-            >
-              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-100 text-teal-700 border border-teal-300 font-semibold">
-                Answer
-              </span>
-              {currentCard?.backImageUrl && (
-                <img src={currentCard.backImageUrl} alt="" className="max-h-40 rounded-xl object-contain mb-4" />
-              )}
-              <p className="text-sm sm:text-base text-foreground text-center leading-relaxed">
-                {currentCard?.back}
-              </p>
+        {/* Flashcard — matching cards get the matching game */}
+        {currentCard?.cardType === "matching" ? (
+          <div className="mb-6">
+            {matchingCompleted === null ? (
+              <MatchingCardStudy
+                prompt={currentCard.front}
+                back={currentCard.back}
+                onComplete={(correct, total) => {
+                  // Suggest quality: perfect = 5, otherwise 3
+                  const suggested = correct === total ? 5 : 3;
+                  setMatchingCompleted(suggested);
+                }}
+                onSkip={() => setMatchingCompleted(3)}
+              />
+            ) : (
+              <div className="rounded-2xl border bg-card p-4 text-center">
+                <p className="text-sm font-semibold text-foreground mb-1">Matching complete!</p>
+                <p className="text-xs text-muted-foreground">Rate how well you knew these pairs:</p>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="flashcard-container mb-6">
+            <div className={cn("flashcard-inner", isFlipped && "flipped")}>
+              {/* Front */}
+              <div
+                className="flashcard-front glass-card flex flex-col items-center justify-center p-4 sm:p-8 cursor-pointer select-none"
+                onClick={() => { playCardFlip(); setIsFlipped(true); }}
+              >
+                <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 font-semibold">
+                  Question
+                </span>
+                {currentCard?.frontImageUrl && (
+                  <img src={currentCard.frontImageUrl} alt="" className="max-h-40 rounded-xl object-contain mb-4" />
+                )}
+                <p className="text-sm sm:text-lg font-semibold text-foreground text-center leading-relaxed">
+                  {currentCard?.front}
+                </p>
+                <p className="mt-6 text-xs text-muted-foreground">Tap or press Space to reveal</p>
+              </div>
+              {/* Back */}
+              <div
+                className="flashcard-back glass-card flex flex-col items-center justify-center p-4 sm:p-8 select-none border-teal-200"
+                style={{ background: "oklch(0.97 0.012 195)" }}
+              >
+                <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-100 text-teal-700 border border-teal-300 font-semibold">
+                  Answer
+                </span>
+                {currentCard?.backImageUrl && (
+                  <img src={currentCard.backImageUrl} alt="" className="max-h-40 rounded-xl object-contain mb-4" />
+                )}
+                <p className="text-sm sm:text-base text-foreground text-center leading-relaxed">
+                  {currentCard?.back}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* Rating buttons */}
-        {isFlipped ? (
+        {/* Rating buttons — show for non-matching cards when flipped, or for matching cards after game */}
+        {(currentCard?.cardType !== "matching" ? isFlipped : matchingCompleted !== null) ? (
           <div className="space-y-2">
             {/* Confidence slider */}
             <div className="mb-3 px-1">
@@ -366,15 +392,17 @@ export default function CustomDeckReviewPage() {
             </div>
           </div>
         ) : (
-          <div className="flex justify-center">
-            <Button
-              size="lg"
-              className="btn-gradient px-10"
-              onClick={() => { playCardFlip(); setIsFlipped(true); }}
-            >
-              Reveal Answer
-            </Button>
-          </div>
+          currentCard?.cardType !== "matching" ? (
+            <div className="flex justify-center">
+              <Button
+                size="lg"
+                className="btn-gradient px-10"
+                onClick={() => { playCardFlip(); setIsFlipped(true); }}
+              >
+                Reveal Answer
+              </Button>
+            </div>
+          ) : null
         )}
 
         {/* Session stats footer */}

@@ -1644,3 +1644,86 @@
 - [x] P3-C2: pnpm test all pass
 - [x] P3-C3: npx tsc --noEmit 0 errors
 - [x] P3-C4: Save checkpoint
+
+## Phase 4: Matching Cards
+
+### Schema and Migration
+- [x] P4-DB1: Add matching to cardType enum in custom_deck_cards in drizzle/schema.ts
+- [x] P4-DB2: Run pnpm drizzle-kit generate and verify SQL only alters enum on custom_deck_cards
+- [x] P4-DB3: Apply migration via webdev_execute_sql
+- [x] P4-DB4: Verify existing basic and cloze cards unaffected
+
+### Shared Types
+- [x] P4-ST1: Add MatchingPair type and parseMatchingPairs, matchingPairsToString helpers to shared/types.ts
+- [x] P4-ST2: vitest: parseMatchingPairs with valid JSON returns correct pairs
+- [x] P4-ST3: vitest: parseMatchingPairs with invalid JSON returns empty array
+
+### Server db.ts
+- [x] P4-S1: Update addCustomDeckCard: accept cardType and matchingPairs, serialize to JSON
+- [x] P4-S2: Update updateCustomDeckCard: same matchingPairs handling
+- [x] P4-S3: Update getDueCustomDeckCards: add cardType to select query
+- [x] P4-S4: vitest: addCustomDeckCard with cardType=matching and 4 pairs stores correct JSON in back
+- [x] P4-S5: vitest: getCustomDeckWithCards returns parseable JSON for matching cards
+
+### Server routers.ts
+- [x] P4-R1: Update customDecks.addCard input: add cardType enum and matchingPairs optional
+- [x] P4-R2: Validation: if cardType=matching and matchingPairs missing or less than 4 pairs throw BAD_REQUEST
+- [x] P4-R3: Update customDecks.updateCard with same validation
+- [x] P4-R4: Update generateMCForDeck: for matching cards, replace back with parsed pairs string before AI
+- [x] P4-R5: vitest: addCard with cardType=matching and no matchingPairs returns BAD_REQUEST
+- [x] P4-R6: npx tsc --noEmit 0 errors before touching frontend
+
+### Frontend Card Editor CustomDecksPage.tsx
+- [x] P4-FE1: Add cardType field to DeckCard type in CustomDecksPage.tsx
+- [x] P4-FE2: Add Matching button to card type selector row in CardEditor
+- [x] P4-FE3: When cardType=matching: hide Front/Back textareas; show pair inputs Term + Definition
+- [x] P4-FE4: Add Add Pair button (disabled when pairs=8); Remove button (disabled when pairs=4)
+- [x] P4-FE5: Show pair count label: X of 8 pairs
+- [x] P4-FE6: Save Card button disabled until all pairs have non-empty term AND definition
+- [x] P4-FE7: Show live preview below pair inputs: two shuffled columns
+- [x] P4-FE8: Editing existing matching card: pre-populate pair inputs from parseMatchingPairs(card.back)
+- [x] P4-FE9: Switching from Matching to Basic/Cloze: show confirmation dialog, clear pairs on confirm
+
+### Frontend MatchingCardStudy Component
+- [x] P4-MC1: Create client/src/components/MatchingCardStudy.tsx
+- [x] P4-MC2: Props: pairs MatchingPair[], onComplete (score: number) => void
+- [x] P4-MC3: Render two columns: shuffled terms left and shuffled definitions right
+- [x] P4-MC4: Click term selected (teal border); click definition correct=green+lock, wrong=red flash+reset
+- [x] P4-MC5: Show progress: X / Y matched
+- [x] P4-MC6: When all matched: show score 100% and call onComplete(100)
+- [x] P4-MC7: Give Up button: reveals all unmatched pairs and calls onComplete(partial score)
+- [x] P4-MC8: Verify: works with 4 pairs and 8 pairs without layout overflow
+- [x] P4-MC9: Verify: dark mode all text visible
+
+### Frontend DeckStudyModes.tsx
+- [x] P4-DM1: Add cardType field to DeckCard interface in DeckStudyModes.tsx
+- [x] P4-DM2: FlashcardMode: when card.cardType=matching, render MatchingCardStudy; onComplete advances
+- [x] P4-DM3: LearnMode: when card.cardType=matching, render MatchingCardStudy; score>=75%=Got It
+- [x] P4-DM4: generateMCForDeck: matching cards excluded from MC generation
+- [x] P4-DM5: Verify: switching between Basic, Cloze, Matching cards in same deck works without errors
+
+### Frontend CustomDeckReviewPage.tsx
+- [x] P4-CR1: When currentCard.cardType=matching: render MatchingCardStudy instead of front/back flip
+- [x] P4-CR2: After matching completes: show rating buttons with auto-suggested rating
+- [x] P4-CR3: Allow user to override auto-suggested rating
+- [x] P4-CR4: FSRS interval preview still shows on rating buttons
+- [x] P4-CR5: Confidence slider still appears after matching completes before rating buttons
+- [x] P4-CR6: Verify: matching card with frontImageUrl renders image above matching game
+
+### Frontend Card List View CustomDecksPage.tsx
+- [x] P4-CL1: Add Matching badge (purple/violet) in card list
+- [x] P4-CL2: Card list preview for matching cards: show X pairs instead of front/back text
+
+### Cross-Feature Regression
+- [x] P4-REG1: Anki import does not exist confirmed no guard needed
+- [x] P4-REG2: AI card generation does not produce cardType=matching cards
+- [x] P4-REG3: Cloze card rendering unaffected
+- [x] P4-REG4: FSRS scheduling works for matching cards
+- [x] P4-REG5: pnpm test all tests pass
+- [x] P4-REG6: npx tsc --noEmit 0 errors
+
+### Checkpoint Gate
+- [x] P4-C1: Read full Phase 4 section in todo.md every item above is checked
+- [x] P4-C2: pnpm test all pass
+- [x] P4-C3: npx tsc --noEmit 0 errors
+- [x] P4-C4: Save checkpoint

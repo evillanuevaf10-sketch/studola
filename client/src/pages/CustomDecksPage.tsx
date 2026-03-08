@@ -12,6 +12,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLocation } from "wouter";
 import { LearnMode, FlashcardMode, QuizMode } from "@/components/DeckStudyModes";
 import { DeckStats } from "@/components/DeckStats";
+import { parseMatchingPairs, matchingPairsToString } from "@shared/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type DeckCard = {
@@ -20,7 +21,9 @@ type DeckCard = {
   back: string;
   frontImageUrl?: string | null;
   backImageUrl?: string | null;
+  cardType?: "basic" | "cloze" | "matching" | null;
 };
+type MatchingPair = { term: string; definition: string };
 
 type SRSDueCard = {
   id: number;
@@ -451,25 +454,38 @@ function ShareModal({ deckId, deckTitle, onClose }: { deckId: number; deckTitle:
 
 // ─── Card Editor ──────────────────────────────────────────────────────────────
 function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?: DeckCard; onSave: () => void; onCancel: () => void }) {
+  // Determine initial cardType from the existing card
+  const initialCardType = (card?.cardType as "basic" | "cloze" | "matching" | undefined) ?? "basic";
+  const [cardType, setCardType] = useState<"basic" | "cloze" | "matching">(initialCardType);
   const [front, setFront] = useState(card?.front ?? "");
-  const [back, setBack] = useState(card?.back ?? "");
+  // For basic/cloze: back is plain text. For matching: back is serialized JSON (parsed into pairs).
+  const [back, setBack] = useState(
+    card?.cardType === "matching" ? "" : (card?.back ?? "")
+  );
+  const initPairs = (): MatchingPair[] => {
+    if (card?.cardType === "matching") {
+      const parsed = parseMatchingPairs(card.back);
+      if (parsed.length >= 4) return parsed;
+      return [...parsed, ...Array.from({ length: Math.max(0, 4 - parsed.length) }, () => ({ term: "", definition: "" }))];
+    }
+    return [{ term: "", definition: "" }, { term: "", definition: "" }, { term: "", definition: "" }, { term: "", definition: "" }];
+  };
+  const [matchingPairs, setMatchingPairs] = useState<MatchingPair[]>(initPairs);
   const [frontImageUrl, setFrontImageUrl] = useState(card?.frontImageUrl ?? "");
   const [backImageUrl, setBackImageUrl] = useState(card?.backImageUrl ?? "");
   const [uploading, setUploading] = useState<"front" | "back" | null>(null);
   const frontInputRef = useRef<HTMLInputElement>(null);
   const backInputRef = useRef<HTMLInputElement>(null);
   const utils = trpc.useUtils();
-
   const addCard = trpc.customDecks.addCard.useMutation({
     onSuccess: () => { utils.customDecks.get.invalidate({ deckId }); utils.customDecks.list.invalidate(); onSave(); },
-    onError: () => toast.error("Failed to add card"),
+    onError: (e) => toast.error(e.message || "Failed to add card"),
   });
   const updateCard = trpc.customDecks.updateCard.useMutation({
     onSuccess: () => { utils.customDecks.get.invalidate({ deckId }); onSave(); },
-    onError: () => toast.error("Failed to update card"),
+    onError: (e) => toast.error(e.message || "Failed to update card"),
   });
   const uploadImage = trpc.customDecks.uploadImage.useMutation();
-
   const handleImageUpload = useCallback(async (file: File, side: "front" | "back") => {
     setUploading(side);
     try {
@@ -487,39 +503,86 @@ function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?:
       setUploading(null);
     }
   }, [deckId]);
-
+  const updatePair = (index: number, field: "term" | "definition", value: string) => {
+    setMatchingPairs((prev) => prev.map((p, i) => i === index ? { ...p, [field]: value } : p));
+  };
+  const addPair = () => {
+    if (matchingPairs.length >= 8) { toast.error("Maximum 8 pairs allowed"); return; }
+    setMatchingPairs((prev) => [...prev, { term: "", definition: "" }]);
+  };
+  const removePair = (index: number) => {
+    if (matchingPairs.length <= 4) { toast.error("Minimum 4 pairs required"); return; }
+    setMatchingPairs((prev) => prev.filter((_, i) => i !== index));
+  };
   const handleSave = () => {
-    if (!front.trim() || !back.trim()) { toast.error("Both front and back are required"); return; }
-    if (card) {
-      updateCard.mutate({ cardId: card.id, front, back, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined });
+    if (!front.trim()) { toast.error("Front (prompt) is required"); return; }
+    if (cardType === "matching") {
+      const validPairs = matchingPairs.filter((p) => p.term.trim() && p.definition.trim());
+      if (validPairs.length < 4) { toast.error("At least 4 complete pairs are required"); return; }
+      if (validPairs.length > 8) { toast.error("Maximum 8 pairs allowed"); return; }
+      const payload = { front, back: matchingPairsToString(validPairs), cardType: "matching" as const, matchingPairs: validPairs };
+      if (card) {
+        updateCard.mutate({ cardId: card.id, ...payload, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined });
+      } else {
+        addCard.mutate({ deckId, ...payload, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined });
+      }
     } else {
-      addCard.mutate({ deckId, front, back, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined });
+      if (!back.trim()) { toast.error("Both front and back are required"); return; }
+      if (card) {
+        updateCard.mutate({ cardId: card.id, front, back, cardType, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined });
+      } else {
+        addCard.mutate({ deckId, front, back, cardType, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined });
+      }
     }
   };
-
   return (
-    <div className="border rounded-xl p-4 bg-card space-y-3">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="space-y-2">
-          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Front</label>
-          <Textarea value={front} onChange={(e) => setFront(e.target.value)} placeholder="Question or term..." rows={3} />
-          <div className="flex items-center gap-2">
-            {frontImageUrl ? (
-              <div className="relative">
-                <img src={frontImageUrl} alt="" className="h-16 rounded-lg object-cover border" />
-                <button onClick={() => setFrontImageUrl("")} className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"><X className="w-2.5 h-2.5" /></button>
-              </div>
-            ) : (
-              <Button variant="outline" size="sm" onClick={() => frontInputRef.current?.click()} disabled={uploading === "front"}>
-                <Upload className="w-3.5 h-3.5 mr-1" />{uploading === "front" ? "Uploading..." : "Add Image"}
-              </Button>
+    <div className="border rounded-xl p-4 bg-card space-y-4">
+      {/* Card type selector */}
+      <div className="flex gap-1 p-1 bg-muted rounded-lg w-fit">
+        {(["basic", "cloze", "matching"] as const).map((t) => (
+          <button
+            key={t}
+            onClick={() => {
+              if (cardType === "matching" && t !== "matching") {
+                if (!confirm("Switching away from Matching will clear all your pairs. Continue?")) return;
+                setMatchingPairs([{ term: "", definition: "" }, { term: "", definition: "" }, { term: "", definition: "" }, { term: "", definition: "" }]);
+              }
+              setCardType(t);
+            }}
+            className={cn(
+              "px-3 py-1 rounded-md text-xs font-semibold capitalize transition-all",
+              cardType === t ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
             )}
-            <input ref={frontInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], "front")} />
-          </div>
+          >
+            {t === "matching" ? "Matching" : t === "cloze" ? "Cloze" : "Basic"}
+          </button>
+        ))}
+      </div>
+      {/* Front field (always shown) */}
+      <div className="space-y-2">
+        <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+          {cardType === "matching" ? "Prompt / Title" : "Front"}
+        </label>
+        <Textarea value={front} onChange={(e) => setFront(e.target.value)} placeholder={cardType === "matching" ? "e.g. Cell Organelles" : "Question or term..."} rows={2} />
+        <div className="flex items-center gap-2">
+          {frontImageUrl ? (
+            <div className="relative">
+              <img src={frontImageUrl} alt="" className="h-16 rounded-lg object-cover border" />
+              <button onClick={() => setFrontImageUrl("")} className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"><X className="w-2.5 h-2.5" /></button>
+            </div>
+          ) : (
+            <Button variant="outline" size="sm" onClick={() => frontInputRef.current?.click()} disabled={uploading === "front"}>
+              <Upload className="w-3.5 h-3.5 mr-1" />{uploading === "front" ? "Uploading..." : "Add Image"}
+            </Button>
+          )}
+          <input ref={frontInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], "front")} />
         </div>
+      </div>
+      {/* Back field: shown for basic/cloze only */}
+      {cardType !== "matching" && (
         <div className="space-y-2">
           <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Back</label>
-          <Textarea value={back} onChange={(e) => setBack(e.target.value)} placeholder="Answer or definition..." rows={3} />
+          <Textarea value={back} onChange={(e) => setBack(e.target.value)} placeholder={cardType === "cloze" ? "Answer with {{cloze}} blanks..." : "Answer or definition..."} rows={3} />
           <div className="flex items-center gap-2">
             {backImageUrl ? (
               <div className="relative">
@@ -534,7 +597,50 @@ function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?:
             <input ref={backInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], "back")} />
           </div>
         </div>
-      </div>
+      )}
+      {/* Matching pairs editor */}
+      {cardType === "matching" && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              Pairs ({matchingPairs.length}/8) — min 4
+            </label>
+            <Button variant="outline" size="sm" onClick={addPair} disabled={matchingPairs.length >= 8}>
+              <Plus className="w-3.5 h-3.5 mr-1" />Add Pair
+            </Button>
+          </div>
+          <div className="space-y-2">
+            {matchingPairs.map((pair, i) => (
+              <div key={i} className="flex gap-2 items-start">
+                <span className="text-xs text-muted-foreground font-mono mt-2.5 w-5 shrink-0">{i + 1}</span>
+                <Input
+                  value={pair.term}
+                  onChange={(e) => updatePair(i, "term", e.target.value)}
+                  placeholder="Term"
+                  className="flex-1 text-sm"
+                />
+                <Input
+                  value={pair.definition}
+                  onChange={(e) => updatePair(i, "definition", e.target.value)}
+                  placeholder="Definition"
+                  className="flex-1 text-sm"
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 text-red-500 hover:text-red-600 shrink-0"
+                  onClick={() => removePair(i)}
+                  disabled={matchingPairs.length <= 4}
+                  title={matchingPairs.length <= 4 ? "Minimum 4 pairs required" : "Remove pair"}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">Students will drag-and-drop terms to match their definitions.</p>
+        </div>
+      )}
       <div className="flex gap-2 justify-end">
         <Button variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
         <Button size="sm" onClick={handleSave} disabled={addCard.isPending || updateCard.isPending}>
@@ -721,14 +827,32 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
                 ) : (
                   <div key={card.id} className="border rounded-xl p-4 bg-card flex gap-4 items-start">
                     <span className="text-xs text-muted-foreground font-mono mt-0.5 w-5 shrink-0">{i + 1}</span>
-                    <div className="flex-1 grid grid-cols-2 gap-4 min-w-0">
-                      <div>
-                        {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="h-12 rounded-lg object-cover mb-1 border" />}
-                        <p className="text-sm font-medium truncate">{card.front}</p>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        {card.cardType === "matching" && (
+                          <Badge variant="secondary" className="text-xs px-1.5 py-0 bg-purple-100 text-purple-700 border-purple-200">Matching</Badge>
+                        )}
+                        {card.cardType === "cloze" && (
+                          <Badge variant="secondary" className="text-xs px-1.5 py-0 bg-blue-100 text-blue-700 border-blue-200">Cloze</Badge>
+                        )}
                       </div>
-                      <div>
-                        {card.backImageUrl && <img src={card.backImageUrl} alt="" className="h-12 rounded-lg object-cover mb-1 border" />}
-                        <p className="text-sm text-muted-foreground truncate">{card.back}</p>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="h-12 rounded-lg object-cover mb-1 border" />}
+                          <p className="text-sm font-medium truncate">{card.front}</p>
+                        </div>
+                        <div>
+                          {card.cardType === "matching" ? (
+                            <p className="text-sm text-muted-foreground italic">
+                              {parseMatchingPairs(card.back).length} matching pairs
+                            </p>
+                          ) : (
+                            <>
+                              {card.backImageUrl && <img src={card.backImageUrl} alt="" className="h-12 rounded-lg object-cover mb-1 border" />}
+                              <p className="text-sm text-muted-foreground truncate">{card.back}</p>
+                            </>
+                          )}
+                        </div>
                       </div>
                     </div>
                     <div className="flex gap-1 shrink-0">

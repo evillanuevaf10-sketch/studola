@@ -1,0 +1,16 @@
+{
+  "query": "SELECT COLUMN_NAME, COLUMN_TYPE, COLUMN_DEFAULT, IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'custom_deck_cards' AND COLUMN_NAME = 'cardType';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT COLUMN_NAME, COLUMN_TYPE, COLUMN_DEFAULT, IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'custom_deck_cards' AND COLUMN_NAME = 'cardType';",
+  "rows": [
+    {
+      "COLUMN_NAME": "cardType",
+      "COLUMN_TYPE": "enum('basic','cloze')",
+      "COLUMN_DEFAULT": "basic",
+      "IS_NULLABLE": "NO"
+    }
+  ],
+  "messages": [],
+  "stdout": "COLUMN_NAME\tCOLUMN_TYPE\tCOLUMN_DEFAULT\tIS_NULLABLE\ncardType\tenum('basic','cloze')\tbasic\tNO\n",
+  "stderr": "",
+  "execution_time_ms": 54
+}

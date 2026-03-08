@@ -26,6 +26,7 @@ import {
   Trophy,
   AlertTriangle,
 } from "lucide-react";
+import { MatchingCardStudy } from "@/components/MatchingCardStudy";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -35,6 +36,7 @@ export interface DeckCard {
   back: string;
   frontImageUrl?: string | null;
   backImageUrl?: string | null;
+  cardType?: "basic" | "cloze" | "matching" | null;
 }
 
 interface MCQuestion {
@@ -155,43 +157,56 @@ export function FlashcardMode({ cards, deckId, onClose }: FlashcardModeProps) {
 
       <Progress value={progress} className="w-full max-w-2xl h-1.5" />
 
-      {/* Card */}
-      <div
-        className="w-full max-w-2xl cursor-pointer select-none"
-        style={{ perspective: "1000px" }}
-        onClick={() => setFlipped((f) => !f)}
-      >
+      {/* Card — matching cards get the matching game, others get the flip card */}
+      {card.cardType === "matching" ? (
+        <div className="w-full max-w-2xl">
+          <MatchingCardStudy
+            prompt={card.front}
+            back={card.back}
+            onComplete={(_correct, _total) => {
+              if (index < shuffled.length - 1) next();
+            }}
+            onSkip={next}
+          />
+        </div>
+      ) : (
         <div
-          className="relative w-full transition-transform duration-500"
-          style={{ transformStyle: "preserve-3d", transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)", minHeight: "260px" }}
+          className="w-full max-w-2xl cursor-pointer select-none"
+          style={{ perspective: "1000px" }}
+          onClick={() => setFlipped((f) => !f)}
         >
-          {/* Front */}
           <div
-            className="absolute inset-0 rounded-2xl border bg-card flex flex-col items-center justify-center p-8 text-center"
-            style={{ backfaceVisibility: "hidden" }}
+            className="relative w-full transition-transform duration-500"
+            style={{ transformStyle: "preserve-3d", transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)", minHeight: "260px" }}
           >
-            {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-4 border" />}
-            <p className="text-xl font-semibold leading-relaxed">{card.front}</p>
-            <p className="text-xs text-muted-foreground mt-4">Click to reveal answer</p>
-          </div>
-          {/* Back */}
-          <div
-            className="absolute inset-0 rounded-2xl border bg-teal-50 dark:bg-teal-950/30 flex flex-col items-center justify-center p-8 text-center"
-            style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
-          >
-            {card.backImageUrl && <img src={card.backImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-4 border" />}
-            <p className="text-xl font-semibold text-teal-800 dark:text-teal-200 leading-relaxed">{card.back}</p>
+            {/* Front */}
+            <div
+              className="absolute inset-0 rounded-2xl border bg-card flex flex-col items-center justify-center p-8 text-center"
+              style={{ backfaceVisibility: "hidden" }}
+            >
+              {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-4 border" />}
+              <p className="text-xl font-semibold leading-relaxed">{card.front}</p>
+              <p className="text-xs text-muted-foreground mt-4">Click to reveal answer</p>
+            </div>
+            {/* Back */}
+            <div
+              className="absolute inset-0 rounded-2xl border bg-teal-50 dark:bg-teal-950/30 flex flex-col items-center justify-center p-8 text-center"
+              style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
+            >
+              {card.backImageUrl && <img src={card.backImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-4 border" />}
+              <p className="text-xl font-semibold text-teal-800 dark:text-teal-200 leading-relaxed">{card.back}</p>
+            </div>
           </div>
         </div>
-      </div>
-
-      {/* Navigation */}
-      <div className="flex items-center gap-4">
-        <Button variant="outline" size="icon" onClick={prev} disabled={index === 0}><ChevronLeft className="w-5 h-5" /></Button>
-        <Button variant="outline" size="icon" onClick={next} disabled={index === shuffled.length - 1}><ChevronRight className="w-5 h-5" /></Button>
-      </div>
-
-      {index === shuffled.length - 1 && flipped && (
+      )}
+      {/* Navigation — only for non-matching cards */}
+      {card.cardType !== "matching" && (
+        <div className="flex items-center gap-4">
+          <Button variant="outline" size="icon" onClick={prev} disabled={index === 0}><ChevronLeft className="w-5 h-5" /></Button>
+          <Button variant="outline" size="icon" onClick={next} disabled={index === shuffled.length - 1}><ChevronRight className="w-5 h-5" /></Button>
+        </div>
+      )}
+      {index === shuffled.length - 1 && (flipped || card.cardType === "matching") && (
         <div className="flex gap-3">
           <Button variant="outline" onClick={() => { setIndex(0); setFlipped(false); }}><RotateCcw className="w-4 h-4 mr-2" />Restart</Button>
           <Button onClick={handleDone}><Check className="w-4 h-4 mr-2" />Done</Button>
@@ -379,43 +394,52 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
 
       <Progress value={progress} className="w-full max-w-2xl h-1.5" />
 
-      {/* Flashcard item */}
+      {/* Flashcard item — matching cards get the matching game */}
       {current.type === "flashcard" && (
-        <div className="w-full max-w-2xl flex flex-col items-center gap-4">
-          <div
-            className="w-full cursor-pointer select-none"
-            style={{ perspective: "1000px" }}
-            onClick={() => setFlipped((f) => !f)}
-          >
-            <div
-              className="relative w-full transition-transform duration-500"
-              style={{ transformStyle: "preserve-3d", transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)", minHeight: "220px" }}
-            >
-              <div className="absolute inset-0 rounded-2xl border bg-card flex flex-col items-center justify-center p-8 text-center" style={{ backfaceVisibility: "hidden" }}>
-                {current.card.frontImageUrl && <img src={current.card.frontImageUrl} alt="" className="max-h-28 rounded-xl object-contain mb-3 border" />}
-                <p className="text-xl font-semibold leading-relaxed">{current.card.front}</p>
-                <p className="text-xs text-muted-foreground mt-3">Click to reveal</p>
-              </div>
-              <div className="absolute inset-0 rounded-2xl border bg-teal-50 dark:bg-teal-950/30 flex flex-col items-center justify-center p-8 text-center" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
-                {current.card.backImageUrl && <img src={current.card.backImageUrl} alt="" className="max-h-28 rounded-xl object-contain mb-3 border" />}
-                <p className="text-xl font-semibold text-teal-800 dark:text-teal-200 leading-relaxed">{current.card.back}</p>
-              </div>
-            </div>
+        current.card.cardType === "matching" ? (
+          <div className="w-full max-w-2xl">
+            <MatchingCardStudy
+              prompt={current.card.front}
+              back={current.card.back}
+              onComplete={(_correct, _total) => handleFlashcardRate(true)}
+              onSkip={() => handleFlashcardRate(true)}
+            />
           </div>
-
-          {flipped && (
-            <div className="flex gap-3 w-full max-w-sm">
-              <Button variant="outline" className="flex-1 border-red-300 text-red-600 hover:bg-red-50" onClick={() => handleFlashcardRate(false)}>
-                <X className="w-4 h-4 mr-2" />Still Learning
-              </Button>
-              <Button className="flex-1 bg-teal-500 hover:bg-teal-600 text-white" onClick={() => handleFlashcardRate(true)}>
-                <Check className="w-4 h-4 mr-2" />Got It
-              </Button>
+        ) : (
+          <div className="w-full max-w-2xl flex flex-col items-center gap-4">
+            <div
+              className="w-full cursor-pointer select-none"
+              style={{ perspective: "1000px" }}
+              onClick={() => setFlipped((f) => !f)}
+            >
+              <div
+                className="relative w-full transition-transform duration-500"
+                style={{ transformStyle: "preserve-3d", transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)", minHeight: "220px" }}
+              >
+                <div className="absolute inset-0 rounded-2xl border bg-card flex flex-col items-center justify-center p-8 text-center" style={{ backfaceVisibility: "hidden" }}>
+                  {current.card.frontImageUrl && <img src={current.card.frontImageUrl} alt="" className="max-h-28 rounded-xl object-contain mb-3 border" />}
+                  <p className="text-xl font-semibold leading-relaxed">{current.card.front}</p>
+                  <p className="text-xs text-muted-foreground mt-3">Click to reveal</p>
+                </div>
+                <div className="absolute inset-0 rounded-2xl border bg-teal-50 dark:bg-teal-950/30 flex flex-col items-center justify-center p-8 text-center" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
+                  {current.card.backImageUrl && <img src={current.card.backImageUrl} alt="" className="max-h-28 rounded-xl object-contain mb-3 border" />}
+                  <p className="text-xl font-semibold text-teal-800 dark:text-teal-200 leading-relaxed">{current.card.back}</p>
+                </div>
+              </div>
             </div>
-          )}
-        </div>
+            {flipped && (
+              <div className="flex gap-3 w-full max-w-sm">
+                <Button variant="outline" className="flex-1 border-red-300 text-red-600 hover:bg-red-50" onClick={() => handleFlashcardRate(false)}>
+                  <X className="w-4 h-4 mr-2" />Still Learning
+                </Button>
+                <Button className="flex-1 bg-teal-500 hover:bg-teal-600 text-white" onClick={() => handleFlashcardRate(true)}>
+                  <Check className="w-4 h-4 mr-2" />Got It
+                </Button>
+              </div>
+            )}
+          </div>
+        )
       )}
-
       {/* MC item */}
       {current.type === "mc" && (
         <div className="w-full max-w-2xl flex flex-col gap-4">
