@@ -1449,3 +1449,18 @@
 - [x] Deck list cards: show exam name, countdown badge, mastery %, mastery progress bar
 - [x] Deck detail header: show exam name, countdown badge; Stats tab shows full per-deck dashboard
 - [x] DeckStats: mastery ring, readiness score, projected grade, exam countdown banner, exam date editor
+
+## Premium Exam Dashboard Redesign (Mar 08, 2026)
+- [x] Backend: extended getDeckStats with card-level mastery (mastered/learning/new), weak spots, velocity, retention rate, predicted score with confidence interval, 14-day heatmap, composite readiness score, letter grade
+- [x] DeckStats: full premium redesign — hero countdown banner, animated donut ring, score sparkline, heatmap, weak spots, session summary, exam-ready threshold banner
+- [x] Exam Readiness Score hero section with letter grade (A/B/C/D/F) + confidence label + urgency color coding
+- [x] Cards Mastered vs Remaining breakdown with animated SVG donut chart
+- [x] Weak Spots section: top 5 cards with lowest mastery scores
+- [x] Study Velocity metric: cards mastered per day, projected completion date
+- [x] Retention Rate metric: % of previously mastered cards still retained
+- [x] Predicted Score with confidence interval (e.g. "78% ± 8%")
+- [x] Study Consistency heatmap: last 14 days of activity on this deck
+- [x] Time to Exam hero countdown with urgency color coding (green/yellow/orange/red)
+- [x] Deck list cards: premium glassmorphism style, grade badge, countdown number, gradient mastery bar, hover glow
+- [x] Global CSS: upgraded to near-black premium dark theme (Linear/Vercel/Stripe inspired), refined borders, glass effects
+- [x] AppLayout header: premium dark style — teal glow logo, dark XP/streak chips, refined nav active states, 1px XP bar

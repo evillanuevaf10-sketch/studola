@@ -1,380 +1,499 @@
-/**
- * DeckStats.tsx
- * Per-deck dashboard: countdown to exam, projected grade, mastery ring,
- * readiness score, score trend, and session history.
- */
-
 import { trpc } from "@/lib/trpc";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Trophy, Clock, BarChart2, Zap, BookOpen, CalendarDays, Target, TrendingUp, CheckCircle2, AlertTriangle, Flame, Edit2 } from "lucide-react";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-} from "recharts";
 import { useState } from "react";
+import { CalendarDays, TrendingUp, Zap, Target, BookOpen, AlertTriangle, BarChart3, Flame, Award, ChevronRight } from "lucide-react";
+import { useLocation } from "wouter";
 import { toast } from "sonner";
 
 interface DeckStatsProps {
   deckId: number;
-  totalCards: number;
+  totalCards?: number;
   examDate?: string | null;
   examName?: string | null;
 }
 
-// ─── Mastery Ring ─────────────────────────────────────────────────────────────
-function MasteryRing({ pct }: { pct: number }) {
-  const r = 42;
-  const circ = 2 * Math.PI * r;
-  const dash = (pct / 100) * circ;
-  const color = pct >= 80 ? "#14b8a6" : pct >= 50 ? "#f59e0b" : "#ef4444";
+function daysUntil(dateStr: string): number {
+  return Math.ceil((new Date(dateStr + "T00:00:00").getTime() - Date.now()) / 86400000);
+}
+
+function gradeColor(grade: string) {
+  return grade === "A" ? "from-emerald-400 to-teal-400" :
+    grade === "B" ? "from-blue-400 to-cyan-400" :
+    grade === "C" ? "from-amber-400 to-yellow-400" :
+    grade === "D" ? "from-orange-400 to-red-400" :
+    "from-red-500 to-rose-500";
+}
+
+function gradeTextColor(grade: string) {
+  return grade === "A" ? "text-emerald-400" :
+    grade === "B" ? "text-blue-400" :
+    grade === "C" ? "text-amber-400" :
+    grade === "D" ? "text-orange-400" : "text-red-400";
+}
+
+function gradeLabel(grade: string) {
+  return grade === "A" ? "Exam Ready" :
+    grade === "B" ? "Almost There" :
+    grade === "C" ? "Keep Studying" :
+    grade === "D" ? "Needs Work" : "Just Starting";
+}
+
+function readinessMessage(composite: number, daysLeft: number | null): string {
+  if (composite >= 85) return daysLeft && daysLeft <= 7 ? "You're ready. Go crush it." : "You're on track for an A.";
+  if (composite >= 70) return daysLeft && daysLeft <= 14 ? "Push hard this week." : "Solid progress — keep the pace.";
+  if (composite >= 50) return "You're building momentum.";
+  return "Start reviewing your weak cards today.";
+}
+
+function MiniBar({ value, color = "bg-teal-500" }: { value: number; color?: string }) {
   return (
-    <svg width="100" height="100" viewBox="0 0 100 100" className="rotate-[-90deg]">
-      <circle cx="50" cy="50" r={r} fill="none" stroke="currentColor" strokeWidth="10" className="text-muted/30" />
-      <circle
-        cx="50" cy="50" r={r} fill="none"
-        stroke={color} strokeWidth="10"
-        strokeDasharray={`${dash} ${circ}`}
-        strokeLinecap="round"
-        style={{ transition: "stroke-dasharray 0.8s ease" }}
-      />
+    <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
+      <div className={`h-full rounded-full ${color} transition-all duration-700`} style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+    </div>
+  );
+}
+
+function StudyHeatmap({ heatmap }: { heatmap: { date: string; count: number }[] }) {
+  return (
+    <div className="flex items-end gap-1">
+      {heatmap.map((h, i) => {
+        const intensity = h.count === 0 ? "bg-white/5" : h.count === 1 ? "bg-teal-500/40" : "bg-teal-500/75";
+        return (
+          <div key={i} className="flex flex-col items-center gap-0.5 flex-1">
+            <div
+              className={`w-full rounded-sm ${intensity} transition-colors`}
+              style={{ height: "18px" }}
+              title={`${h.date}: ${h.count} session${h.count !== 1 ? "s" : ""}`}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function ScoreSparkline({ data }: { data: { score: number; completedAt: number }[] }) {
+  if (data.length < 2) return null;
+  const w = 200, h = 56, pad = 8;
+  const scores = data.map(d => d.score);
+  const min = Math.min(...scores), max = Math.max(...scores);
+  const range = max - min || 1;
+  const pts = data.map((d, i) => {
+    const x = pad + (i / (data.length - 1)) * (w - pad * 2);
+    const y = h - pad - ((d.score - min) / range) * (h - pad * 2);
+    return `${x},${y}`;
+  }).join(" ");
+  const lastPt = pts.split(" ").pop()!.split(",");
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className="w-full" style={{ height: 56 }}>
+      <defs>
+        <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#14b8a6" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="#14b8a6" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <polyline points={pts} fill="none" stroke="#14b8a6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <polygon points={`${pad},${h} ${pts} ${w - pad},${h}`} fill="url(#sg)" />
+      <circle cx={lastPt[0]} cy={lastPt[1]} r="4" fill="#14b8a6" />
     </svg>
   );
 }
 
-// ─── Readiness Score ──────────────────────────────────────────────────────────
-function computeReadiness(avgMastery: number, lastScore: number | null, daysLeft: number | null): number {
-  // Weighted: 40% mastery, 40% last quiz score, 20% time pressure
-  const masteryScore = avgMastery;
-  const quizScore = lastScore ?? 0;
-  let timePressure = 50; // neutral if no exam date
-  if (daysLeft !== null) {
-    if (daysLeft <= 0) timePressure = 100;
-    else if (daysLeft <= 3) timePressure = 80;
-    else if (daysLeft <= 7) timePressure = 60;
-    else if (daysLeft <= 14) timePressure = 40;
-    else timePressure = 20;
-  }
-  return Math.min(100, Math.round(0.4 * masteryScore + 0.4 * quizScore + 0.2 * timePressure));
-}
+export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
+  const [, navigate] = useLocation();
+  const [editingDate, setEditingDate] = useState(false);
+  const [dateInput, setDateInput] = useState(examDate ?? "");
+  const [nameInput, setNameInput] = useState(examName ?? "");
+  const utils = trpc.useUtils();
 
-function readinessLabel(score: number): { label: string; color: string; bg: string } {
-  if (score >= 80) return { label: "Ready", color: "text-teal-400", bg: "bg-teal-500/10 border-teal-500/20" };
-  if (score >= 60) return { label: "On Track", color: "text-yellow-400", bg: "bg-yellow-500/10 border-yellow-500/20" };
-  if (score >= 40) return { label: "Needs Work", color: "text-orange-400", bg: "bg-orange-500/10 border-orange-500/20" };
-  return { label: "At Risk", color: "text-red-400", bg: "bg-red-500/10 border-red-500/20" };
-}
-
-// ─── Exam Date Editor ─────────────────────────────────────────────────────────
-function ExamDateEditor({ deckId, examName, examDate, onSaved }: {
-  deckId: number;
-  examName?: string | null;
-  examDate?: string | null;
-  onSaved: () => void;
-}) {
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState(examName ?? "");
-  const [date, setDate] = useState(examDate ?? "");
+  const { data: stats, isLoading } = trpc.customDecks.getDeckStats.useQuery({ deckId });
   const updateMeta = trpc.customDecks.updateExamMeta.useMutation({
-    onSuccess: () => { setEditing(false); onSaved(); toast.success("Exam details saved"); },
-    onError: () => toast.error("Failed to save"),
+    onSuccess: () => {
+      utils.customDecks.get.invalidate({ deckId });
+      setEditingDate(false);
+      toast.success("Exam details updated");
+    },
+    onError: () => toast.error("Failed to update"),
   });
 
-  if (!editing) {
-    return (
-      <button
-        onClick={() => setEditing(true)}
-        className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-      >
-        <Edit2 className="w-3 h-3" />
-        {examDate ? "Edit exam date" : "Set exam date"}
-      </button>
-    );
-  }
-
-  return (
-    <div className="rounded-xl border bg-card p-4 space-y-3">
-      <p className="text-sm font-semibold">Exam Details</p>
-      <div>
-        <label className="text-xs text-muted-foreground mb-1 block">Exam Name</label>
-        <input
-          className="w-full rounded-lg border bg-background px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-          value={name}
-          onChange={e => setName(e.target.value)}
-          placeholder="e.g. Biochemistry Midterm"
-        />
-      </div>
-      <div>
-        <label className="text-xs text-muted-foreground mb-1 block">Exam Date</label>
-        <input
-          type="date"
-          className="w-full rounded-lg border bg-background px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-          value={date}
-          onChange={e => setDate(e.target.value)}
-        />
-      </div>
-      <div className="flex gap-2 justify-end">
-        <Button variant="outline" size="sm" onClick={() => setEditing(false)}>Cancel</Button>
-        <Button size="sm" onClick={() => updateMeta.mutate({ deckId, examName: name || undefined, examDate: date || undefined })} disabled={updateMeta.isPending}>
-          Save
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-// ─── Main Component ───────────────────────────────────────────────────────────
-export function DeckStats({ deckId, totalCards, examDate, examName }: DeckStatsProps) {
-  const utils = trpc.useUtils();
-  const { data, isLoading } = trpc.customDecks.getDeckStats.useQuery({ deckId });
-
-  // Countdown
-  const daysLeft = examDate
-    ? Math.ceil((new Date(examDate + "T00:00:00").getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-    : null;
+  const daysLeft = examDate ? daysUntil(examDate) : null;
+  const urgency = daysLeft !== null ? (daysLeft <= 7 ? "red" : daysLeft <= 21 ? "amber" : "teal") : "teal";
+  const urgencyGradient = urgency === "red"
+    ? "from-red-500/15 to-rose-500/5 border-red-500/25"
+    : urgency === "amber"
+    ? "from-amber-500/15 to-yellow-500/5 border-amber-500/25"
+    : "from-teal-500/15 to-emerald-500/5 border-teal-500/25";
+  const urgencyText = urgency === "red" ? "text-red-400" : urgency === "amber" ? "text-amber-400" : "text-teal-400";
+  const urgencyBar = urgency === "red"
+    ? "bg-gradient-to-r from-red-500 to-rose-400"
+    : urgency === "amber"
+    ? "bg-gradient-to-r from-amber-500 to-yellow-400"
+    : "bg-gradient-to-r from-teal-500 to-emerald-400";
 
   if (isLoading) {
     return (
-      <div className="animate-pulse space-y-3">
-        <div className="h-4 bg-muted rounded w-1/3" />
-        <div className="h-20 bg-muted rounded" />
-        <div className="h-4 bg-muted rounded w-1/2" />
+      <div className="space-y-4 animate-pulse">
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="h-24 rounded-2xl bg-white/5" />
+        ))}
       </div>
     );
   }
 
-  // Predicted grade: linear extrapolation from last 3 quiz scores
-  const trend = data?.scoreTrend ?? [];
-  let predictedScore: number | null = null;
-  if (trend.length >= 2) {
-    const last = trend[trend.length - 1].score;
-    const prev = trend[trend.length - 2].score;
-    const delta = last - prev;
-    predictedScore = Math.min(100, Math.max(0, Math.round(last + delta)));
-  }
+  if (!stats) return null;
 
-  const avgMastery = data?.avgMastery ?? 0;
-  const lastScore = data?.lastScore ?? null;
-  const readiness = computeReadiness(avgMastery, lastScore, daysLeft);
-  const readinessInfo = readinessLabel(readiness);
+  const {
+    composite = 0, letterGrade = "F", avgMastery = 0,
+    totalCards: tc = 0, masteredCount = 0, learningCount = 0, newCount = 0,
+    lastScore = null, bestScore = null,
+    predictedScore = null, predictedLow = null, predictedHigh = null,
+    retentionRate = null, velocityPerDay = 0, daysToComplete = null,
+    weakSpots = [], heatmap = [], studyDaysLast14 = 0,
+    totalSessions = 0, totalTimeMinutes = 0, scoreTrend = [],
+  } = stats;
 
-  const masteryColor =
-    avgMastery >= 80 ? "text-teal-400" : avgMastery >= 50 ? "text-yellow-400" : "text-red-400";
-
-  const hasSessions = (data?.totalSessions ?? 0) > 0;
+  const masteryPct = tc > 0 ? Math.round((masteredCount / tc) * 100) : 0;
+  const learningPct = tc > 0 ? Math.round((learningCount / tc) * 100) : 0;
+  const newPct = tc > 0 ? Math.round((newCount / tc) * 100) : 0;
+  const circ = 251.2;
 
   return (
-    <div className="space-y-5">
-      {/* ── Exam Countdown Banner ── */}
-      {examDate ? (
-        <div className={`rounded-2xl border p-4 ${daysLeft !== null && daysLeft <= 3 ? "border-red-500/30 bg-red-500/5" : "border-border/50 bg-card/50"}`}>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${daysLeft !== null && daysLeft <= 3 ? "bg-red-500/10" : "bg-teal-500/10"}`}>
-                <CalendarDays className={`w-5 h-5 ${daysLeft !== null && daysLeft <= 3 ? "text-red-400" : "text-teal-400"}`} />
-              </div>
-              <div>
-                <p className="text-sm font-semibold">{examName || "Exam"}</p>
-                <p className="text-xs text-muted-foreground">
-                  {new Date(examDate + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}
+    <div className="space-y-4 pb-8">
+
+      {/* ── Hero: Countdown + Grade ─────────────────────────────────────────── */}
+      <div className={`relative rounded-2xl border bg-gradient-to-br ${urgencyGradient} p-5 overflow-hidden`}>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.04),transparent_60%)] pointer-events-none" />
+        <div className="relative flex items-start justify-between gap-4">
+          <div className="flex-1 min-w-0">
+            {examDate ? (
+              <>
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-1">
+                  {examName || "Exam"}
                 </p>
-              </div>
-            </div>
-            <div className="text-right">
-              {daysLeft === null ? null : daysLeft <= 0 ? (
-                <Badge className="bg-red-500/20 text-red-400 border-red-500/30 text-sm font-bold">Exam Day!</Badge>
-              ) : (
-                <div>
-                  <p className={`text-2xl font-black ${daysLeft <= 3 ? "text-red-400" : daysLeft <= 7 ? "text-orange-400" : "text-foreground"}`}>{daysLeft}</p>
-                  <p className="text-xs text-muted-foreground">days left</p>
+                <div className="flex items-baseline gap-2">
+                  <span className={`text-5xl font-black leading-none ${urgencyText}`}>{daysLeft}</span>
+                  <span className="text-base font-semibold text-muted-foreground">days left</span>
                 </div>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {new Date(examDate + "T00:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+                </p>
+                <p className={`text-sm font-semibold mt-2 ${urgencyText}`}>
+                  {readinessMessage(composite, daysLeft)}
+                </p>
+              </>
+            ) : (
+              <div>
+                <p className="text-sm font-semibold text-foreground mb-1">No exam date set</p>
+                <p className="text-xs text-muted-foreground">Set your exam date to unlock the full dashboard.</p>
+              </div>
+            )}
+          </div>
+
+          {/* Letter Grade Badge */}
+          <div className="flex flex-col items-center shrink-0">
+            <div className={`relative w-[72px] h-[72px] rounded-2xl bg-gradient-to-br ${gradeColor(letterGrade)} p-[2px]`}>
+              <div className="w-full h-full rounded-[14px] bg-[#0f172a] flex flex-col items-center justify-center">
+                <span className={`text-3xl font-black leading-none ${gradeTextColor(letterGrade)}`}>{letterGrade}</span>
+              </div>
+            </div>
+            <span className={`text-[10px] font-bold mt-1.5 ${gradeTextColor(letterGrade)}`}>{gradeLabel(letterGrade)}</span>
+          </div>
+        </div>
+
+        {/* Readiness bar */}
+        <div className="mt-4">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Readiness Score</span>
+            <span className={`text-xs font-black ${urgencyText}`}>{composite}%</span>
+          </div>
+          <div className="h-2 w-full rounded-full bg-white/8 overflow-hidden">
+            <div className={`h-full rounded-full transition-all duration-1000 ${urgencyBar}`} style={{ width: `${composite}%` }} />
+          </div>
+          <p className="text-[9px] text-muted-foreground/60 mt-1">50% mastery · 30% quiz score · 20% consistency</p>
+        </div>
+
+        {/* Edit exam date */}
+        {!editingDate ? (
+          <button
+            onClick={() => setEditingDate(true)}
+            className="mt-3 text-[10px] text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2"
+          >
+            {examDate ? "Change exam date" : "Set exam date"}
+          </button>
+        ) : (
+          <div className="mt-3 flex flex-col gap-2">
+            <input
+              type="text"
+              placeholder="Exam name (e.g. Biochem Midterm)"
+              value={nameInput}
+              onChange={e => setNameInput(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-white/8 border border-white/15 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-teal-500/50"
+            />
+            <div className="flex gap-2">
+              <input
+                type="date"
+                value={dateInput}
+                onChange={e => setDateInput(e.target.value)}
+                className="flex-1 px-3 py-2 rounded-xl bg-white/8 border border-white/15 text-sm text-foreground focus:outline-none focus:border-teal-500/50"
+              />
+              <button
+                onClick={() => updateMeta.mutate({ deckId, examName: nameInput || undefined, examDate: dateInput || undefined })}
+                disabled={updateMeta.isPending}
+                className="px-4 py-2 rounded-xl bg-teal-500 text-white text-sm font-semibold hover:bg-teal-400 transition-colors disabled:opacity-50"
+              >Save</button>
+              <button onClick={() => setEditingDate(false)} className="px-3 py-2 rounded-xl bg-white/8 text-muted-foreground text-sm hover:bg-white/15 transition-colors">✕</button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ── Card Mastery Breakdown ──────────────────────────────────────────── */}
+      <div className="rounded-2xl border border-white/8 bg-white/3 backdrop-blur-sm p-5">
+        <div className="flex items-center gap-2 mb-4">
+          <div className="w-7 h-7 rounded-lg bg-teal-500/15 flex items-center justify-center">
+            <BookOpen className="w-3.5 h-3.5 text-teal-400" />
+          </div>
+          <h3 className="text-sm font-semibold text-foreground">Card Mastery</h3>
+          <span className="ml-auto text-xs text-muted-foreground">{tc} cards total</span>
+        </div>
+
+        <div className="flex items-center gap-5 mb-4">
+          {/* Donut */}
+          <div className="relative shrink-0" style={{ width: 96, height: 96 }}>
+            <svg width={96} height={96} style={{ transform: "rotate(-90deg)" }}>
+              <circle cx={48} cy={48} r={38} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={9} />
+              {masteryPct > 0 && (
+                <circle cx={48} cy={48} r={38} fill="none" stroke="#14b8a6" strokeWidth={9}
+                  strokeDasharray={`${(masteryPct / 100) * circ} ${circ}`} strokeLinecap="round"
+                  style={{ transition: "stroke-dasharray 0.8s ease" }} />
               )}
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="rounded-2xl border border-dashed p-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <CalendarDays className="w-4 h-4" />
-            <span className="text-sm">No exam date set</span>
-          </div>
-          <ExamDateEditor deckId={deckId} examName={examName} examDate={examDate} onSaved={() => utils.customDecks.get.invalidate({ deckId })} />
-        </div>
-      )}
-
-      {/* ── Mastery Ring + Readiness ── */}
-      <div className="grid grid-cols-2 gap-4">
-        {/* Mastery Ring */}
-        <div className="rounded-2xl border bg-card/50 p-4 flex flex-col items-center justify-center gap-2">
-          <div className="relative">
-            <MasteryRing pct={avgMastery} />
+              {learningPct > 0 && (
+                <circle cx={48} cy={48} r={38} fill="none" stroke="#f59e0b" strokeWidth={9}
+                  strokeDasharray={`${(learningPct / 100) * circ} ${circ}`}
+                  strokeDashoffset={`${-(masteryPct / 100) * circ}`}
+                  strokeLinecap="round" />
+              )}
+            </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className={`text-xl font-black ${masteryColor}`}>{avgMastery}%</span>
+              <span className="text-xl font-black text-foreground">{masteryPct}%</span>
+              <span className="text-[9px] text-muted-foreground">mastered</span>
             </div>
           </div>
-          <p className="text-xs text-muted-foreground font-medium">Mastery</p>
-          <p className="text-xs text-muted-foreground text-center">{totalCards} cards total</p>
+
+          {/* Legend */}
+          <div className="flex-1 space-y-2.5">
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-2 h-2 rounded-full bg-teal-500" />
+                  <span className="text-xs text-muted-foreground">Mastered</span>
+                </div>
+                <span className="text-xs font-bold text-teal-400">{masteredCount}</span>
+              </div>
+              <MiniBar value={masteryPct} color="bg-teal-500" />
+            </div>
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-2 h-2 rounded-full bg-amber-500" />
+                  <span className="text-xs text-muted-foreground">Learning</span>
+                </div>
+                <span className="text-xs font-bold text-amber-400">{learningCount}</span>
+              </div>
+              <MiniBar value={learningPct} color="bg-amber-500" />
+            </div>
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-2 h-2 rounded-full bg-white/20" />
+                  <span className="text-xs text-muted-foreground">Not started</span>
+                </div>
+                <span className="text-xs font-bold text-muted-foreground">{newCount}</span>
+              </div>
+              <MiniBar value={newPct} color="bg-white/20" />
+            </div>
+          </div>
         </div>
 
-        {/* Readiness Score */}
-        <div className={`rounded-2xl border p-4 flex flex-col items-center justify-center gap-2 ${readinessInfo.bg}`}>
-          <div className="w-12 h-12 rounded-full border-2 flex items-center justify-center" style={{ borderColor: "currentColor" }}>
-            <Target className={`w-6 h-6 ${readinessInfo.color}`} />
+        {/* Retention + Velocity */}
+        <div className="grid grid-cols-2 gap-3 pt-3 border-t border-white/6">
+          <div className="rounded-xl bg-white/3 border border-white/6 p-3">
+            <div className="flex items-center gap-1.5 mb-1">
+              <Zap className="w-3.5 h-3.5 text-amber-400" />
+              <span className="text-[10px] text-muted-foreground">Retention Rate</span>
+            </div>
+            <p className="text-2xl font-black text-foreground">
+              {retentionRate !== null ? `${retentionRate}%` : "—"}
+            </p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">of mastered cards held</p>
           </div>
-          <div className="text-center">
-            <p className={`text-2xl font-black ${readinessInfo.color}`}>{readiness}%</p>
-            <p className={`text-xs font-semibold ${readinessInfo.color}`}>{readinessInfo.label}</p>
+          <div className="rounded-xl bg-white/3 border border-white/6 p-3">
+            <div className="flex items-center gap-1.5 mb-1">
+              <TrendingUp className="w-3.5 h-3.5 text-blue-400" />
+              <span className="text-[10px] text-muted-foreground">Study Velocity</span>
+            </div>
+            <p className="text-2xl font-black text-foreground">
+              {velocityPerDay > 0 ? `${velocityPerDay}` : "—"}
+            </p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">
+              {velocityPerDay > 0
+                ? `cards/day · done in ${daysToComplete ?? "?"} days`
+                : "no recent sessions"}
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground text-center">Readiness Score</p>
         </div>
       </div>
 
-      {/* ── Projected Grade ── */}
-      {predictedScore !== null && (
-        <div className="rounded-2xl border bg-card/50 p-4">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-blue-400" />
-              <span className="text-sm font-semibold">Projected Grade</span>
-            </div>
-            <Badge className={`text-sm font-bold px-3 ${predictedScore >= 80 ? "bg-teal-500/20 text-teal-400 border-teal-500/30" : predictedScore >= 60 ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/30" : "bg-red-500/20 text-red-400 border-red-500/30"}`}>
-              {predictedScore}%
-            </Badge>
+      {/* ── Quiz Performance ────────────────────────────────────────────────── */}
+      <div className="rounded-2xl border border-white/8 bg-white/3 backdrop-blur-sm p-5">
+        <div className="flex items-center gap-2 mb-4">
+          <div className="w-7 h-7 rounded-lg bg-blue-500/15 flex items-center justify-center">
+            <Target className="w-3.5 h-3.5 text-blue-400" />
           </div>
-          <Progress value={predictedScore} className="h-2" />
-          <p className="text-xs text-muted-foreground mt-1.5">
-            Based on your last {trend.length} quiz session{trend.length !== 1 ? "s" : ""} — keep studying to improve!
-          </p>
+          <h3 className="text-sm font-semibold text-foreground">Quiz Performance</h3>
         </div>
-      )}
 
-      {!hasSessions && (
-        <div className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">
-          <BarChart2 className="w-8 h-8 mx-auto mb-2 opacity-40" />
-          <p className="text-sm font-medium">No study sessions yet</p>
-          <p className="text-xs mt-1">Complete a quiz or learn session to see your stats here</p>
-        </div>
-      )}
-
-      {hasSessions && (
-        <>
-          {/* Stat cards row */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <StatCard
-              icon={<BookOpen className="w-4 h-4 text-blue-500" />}
-              label="Sessions"
-              value={String(data!.totalSessions)}
-            />
-            <StatCard
-              icon={<Trophy className="w-4 h-4 text-yellow-500" />}
-              label="Best Score"
-              value={data!.bestScore !== null ? `${data!.bestScore}%` : "—"}
-            />
-            <StatCard
-              icon={<Zap className="w-4 h-4 text-purple-500" />}
-              label="Last Score"
-              value={data!.lastScore !== null ? `${data!.lastScore}%` : "—"}
-            />
-            <StatCard
-              icon={<Clock className="w-4 h-4 text-teal-500" />}
-              label="Study Time"
-              value={data!.totalTimeMinutes < 60 ? `${data!.totalTimeMinutes}m` : `${Math.floor(data!.totalTimeMinutes / 60)}h ${data!.totalTimeMinutes % 60}m`}
-            />
+        <div className="grid grid-cols-3 gap-3 mb-4">
+          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-3">
+            <p className="text-2xl font-black text-foreground">{lastScore !== null ? `${lastScore}%` : "—"}</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">Last score</p>
           </div>
+          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-3">
+            <p className="text-2xl font-black text-emerald-400">{bestScore !== null ? `${bestScore}%` : "—"}</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">Best score</p>
+          </div>
+          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-3">
+            <p className="text-2xl font-black text-blue-400">
+              {predictedScore !== null ? `${predictedScore}%` : "—"}
+            </p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">Predicted</p>
+          </div>
+        </div>
 
-          {/* Score trend chart */}
-          {trend.length >= 2 && (
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium">Quiz Score Trend</span>
-                {predictedScore !== null && (
-                  <Badge variant="secondary" className="text-xs">
-                    Next predicted: {predictedScore}%
-                  </Badge>
-                )}
-              </div>
-              <ResponsiveContainer width="100%" height={120}>
-                <LineChart data={trend} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                  <XAxis dataKey="completedAt" hide />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-                  <Tooltip
-                    formatter={(v: number) => [`${v}%`, "Score"]}
-                    labelFormatter={() => ""}
-                    contentStyle={{ fontSize: 12 }}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="score"
-                    stroke="hsl(var(--primary))"
-                    strokeWidth={2}
-                    dot={{ r: 3 }}
-                    activeDot={{ r: 5 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
+        {predictedScore !== null && predictedLow !== null && predictedHigh !== null && (
+          <div className="rounded-xl bg-blue-500/8 border border-blue-500/15 px-3 py-2 mb-4">
+            <p className="text-xs text-blue-300">
+              <span className="font-semibold">Predicted range:</span> {predictedLow}% – {predictedHigh}%
+              <span className="text-blue-400/50 ml-1">· based on your last {Math.min(5, scoreTrend.length)} quizzes</span>
+            </p>
+          </div>
+        )}
+
+        {scoreTrend.length >= 2 ? (
+          <div>
+            <p className="text-[9px] text-muted-foreground mb-1 uppercase tracking-wider">Score trend</p>
+            <ScoreSparkline data={scoreTrend} />
+            <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5">
+              <span>oldest</span><span>latest</span>
             </div>
-          )}
+          </div>
+        ) : (
+          <button
+            onClick={() => navigate(`/my-decks?deckId=${deckId}&mode=quiz`)}
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm font-semibold hover:bg-blue-500/20 transition-colors"
+          >
+            <Target className="w-4 h-4" /> Take your first quiz
+          </button>
+        )}
+      </div>
 
-          {/* Recent sessions */}
-          {data!.recentSessions.length > 0 && (
-            <div>
-              <p className="text-sm font-medium mb-2">Recent Sessions</p>
-              <div className="space-y-2">
-                {data!.recentSessions.map((s) => (
-                  <div key={s.id} className="flex items-center justify-between text-sm rounded-lg border px-3 py-2">
-                    <div className="flex items-center gap-2">
-                      <ModeIcon mode={s.mode} />
-                      <span className="capitalize text-muted-foreground">{s.mode.replace("_", " ")}</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                      {s.score !== null && (
-                        <span className={`font-semibold ${s.score >= 70 ? "text-teal-400" : "text-red-400"}`}>
-                          {s.score}%
-                        </span>
-                      )}
-                      <span>{s.masteredCards}/{s.totalCards} cards</span>
-                      <span>{new Date(s.completedAt).toLocaleDateString()}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+      {/* ── Study Consistency ───────────────────────────────────────────────── */}
+      <div className="rounded-2xl border border-white/8 bg-white/3 backdrop-blur-sm p-5">
+        <div className="flex items-center gap-2 mb-1">
+          <div className="w-7 h-7 rounded-lg bg-orange-500/15 flex items-center justify-center">
+            <Flame className="w-3.5 h-3.5 text-orange-400" />
+          </div>
+          <h3 className="text-sm font-semibold text-foreground">Study Consistency</h3>
+          <span className="ml-auto text-xs font-bold text-orange-400">{studyDaysLast14}/14 days</span>
+        </div>
+        <p className="text-[10px] text-muted-foreground mb-3">Last 14 days of activity on this deck</p>
+        {heatmap.length > 0 && <StudyHeatmap heatmap={heatmap} />}
+        <div className="mt-2.5 flex items-center gap-4">
+          <div className="flex items-center gap-1.5">
+            <div className="w-3 h-3 rounded-sm bg-white/5 border border-white/10" />
+            <span className="text-[9px] text-muted-foreground">No study</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <div className="w-3 h-3 rounded-sm bg-teal-500/40" />
+            <span className="text-[9px] text-muted-foreground">1 session</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <div className="w-3 h-3 rounded-sm bg-teal-500/75" />
+            <span className="text-[9px] text-muted-foreground">2+ sessions</span>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Weak Spots ──────────────────────────────────────────────────────── */}
+      {weakSpots.length > 0 && (
+        <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 backdrop-blur-sm p-5">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="w-7 h-7 rounded-lg bg-amber-500/15 flex items-center justify-center">
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
             </div>
-          )}
-        </>
-      )}
-
-      {/* Edit exam date (when already set) */}
-      {examDate && (
-        <div className="pt-2 border-t">
-          <ExamDateEditor deckId={deckId} examName={examName} examDate={examDate} onSaved={() => utils.customDecks.get.invalidate({ deckId })} />
+            <h3 className="text-sm font-semibold text-foreground">Weak Spots</h3>
+            <span className="ml-auto text-xs text-amber-400">{weakSpots.length} card{weakSpots.length !== 1 ? "s" : ""} need attention</span>
+          </div>
+          <div className="space-y-2">
+            {weakSpots.map((w: { front: string; status: string; easeFactor: number }, i: number) => (
+              <div key={i} className="flex items-start gap-2.5 rounded-xl bg-white/3 border border-amber-500/12 px-3 py-2.5">
+                <div className="w-5 h-5 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="text-[9px] font-bold text-amber-400">{i + 1}</span>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs text-foreground line-clamp-2">{w.front}</p>
+                  <p className="text-[10px] text-amber-400/70 mt-0.5">Ease: {w.easeFactor.toFixed(1)} · {w.status.toLowerCase()}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <button
+            onClick={() => navigate(`/my-decks?deckId=${deckId}&mode=learn`)}
+            className="mt-3 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold hover:bg-amber-500/20 transition-colors"
+          >
+            Review weak cards <ChevronRight className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
+
+      {/* ── Session Summary ──────────────────────────────────────────────────── */}
+      <div className="rounded-2xl border border-white/8 bg-white/3 backdrop-blur-sm p-5">
+        <div className="flex items-center gap-2 mb-3">
+          <div className="w-7 h-7 rounded-lg bg-purple-500/15 flex items-center justify-center">
+            <BarChart3 className="w-3.5 h-3.5 text-purple-400" />
+          </div>
+          <h3 className="text-sm font-semibold text-foreground">Session Summary</h3>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-3">
+            <p className="text-2xl font-black text-foreground">{totalSessions}</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">Sessions</p>
+          </div>
+          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-3">
+            <p className="text-2xl font-black text-foreground">{totalTimeMinutes}</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">Minutes</p>
+          </div>
+          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-3">
+            <p className="text-2xl font-black text-foreground">{avgMastery}%</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">Avg mastery</p>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Exam Ready Banner ────────────────────────────────────────────────── */}
+      {composite >= 85 && (
+        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/8 p-5 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0">
+            <Award className="w-5 h-5 text-emerald-400" />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-emerald-400">You're exam-ready!</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Readiness above 85%. Keep reviewing weak spots and you'll ace it.</p>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
 
-function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return (
-    <div className="rounded-xl border bg-card p-3 flex flex-col gap-1.5">
-      <div className="flex items-center gap-1.5 text-muted-foreground">
-        {icon}
-        <span className="text-xs">{label}</span>
-      </div>
-      <span className="text-lg font-bold">{value}</span>
-    </div>
-  );
-}
-
-function ModeIcon({ mode }: { mode: string }) {
-  if (mode === "learn") return <BookOpen className="w-3.5 h-3.5 text-teal-500" />;
-  if (mode === "flashcards") return <BookOpen className="w-3.5 h-3.5 text-blue-500" />;
-  if (mode === "quiz_exam") return <Zap className="w-3.5 h-3.5 text-orange-500" />;
-  return <BarChart2 className="w-3.5 h-3.5 text-purple-500" />;
-}
+export default DeckStats;

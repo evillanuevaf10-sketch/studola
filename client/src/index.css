@@ -100,48 +100,54 @@
 }
 
 /* ─── Dark Theme ─────────────────────────────────────────────────────────────
-   Base: Deep slate (#0F172A bg, #F1F5F9 text)
-   Accent: Brighter teal #2DD4BF for dark contrast
+   Premium deep dark: near-black bg (#080E1A), crisp white text, teal accent
+   Inspired by Linear, Vercel, and Stripe's dark mode design language
    ─────────────────────────────────────────────────────────────────────────── */
 .dark {
-  --background: oklch(0.129 0.042 264);    /* #0F172A — deep slate */
-  --foreground: oklch(0.951 0.007 247);    /* #F1F5F9 — light slate */
+  /* True near-black background — deeper than slate, avoids flat gray */
+  --background: oklch(0.095 0.025 264);    /* ~#080E1A — near-black with blue tint */
+  --foreground: oklch(0.960 0.005 247);    /* #F8FAFC — crisp near-white */
 
-  --card: oklch(0.208 0.044 265);          /* #1E293B — elevated slate */
-  --card-foreground: oklch(0.951 0.007 247);
-  --popover: oklch(0.208 0.044 265);
-  --popover-foreground: oklch(0.951 0.007 247);
+  /* Cards: slightly elevated, glassy feel */
+  --card: oklch(0.145 0.030 264);          /* ~#111827 — dark navy card */
+  --card-foreground: oklch(0.960 0.005 247);
+  --popover: oklch(0.165 0.032 264);       /* slightly lighter for popovers */
+  --popover-foreground: oklch(0.960 0.005 247);
 
-  /* Primary: Brighter teal for dark mode contrast */
-  --primary: oklch(0.750 0.130 181);       /* #2DD4BF */
-  --primary-foreground: oklch(0.129 0.042 264);
+  /* Primary: vivid teal — high contrast on dark */
+  --primary: oklch(0.760 0.140 181);       /* #2DD4BF — teal 400 */
+  --primary-foreground: oklch(0.095 0.025 264);
 
-  --secondary: oklch(0.279 0.041 264);     /* #334155 */
-  --secondary-foreground: oklch(0.820 0.020 247); /* #CBD5E1 */
+  /* Secondary: subtle dark surface */
+  --secondary: oklch(0.220 0.035 264);     /* ~#1E2A3A */
+  --secondary-foreground: oklch(0.840 0.015 247);
 
-  --muted: oklch(0.279 0.041 264);         /* #334155 */
-  --muted-foreground: oklch(0.650 0.030 257); /* #94A3B8 */
+  /* Muted: for subtle backgrounds and dividers */
+  --muted: oklch(0.220 0.035 264);         /* ~#1E2A3A */
+  --muted-foreground: oklch(0.580 0.025 257); /* ~#8B9CB0 — readable gray */
 
-  --accent: oklch(0.250 0.040 181);        /* Dark teal tint */
-  --accent-foreground: oklch(0.820 0.060 181);
+  /* Accent: teal-tinted surface */
+  --accent: oklch(0.200 0.038 181);
+  --accent-foreground: oklch(0.840 0.070 181);
 
   --destructive: oklch(0.620 0.215 27.3);
   --destructive-foreground: oklch(1 0 0);
 
-  --border: oklch(0.279 0.041 264);        /* #334155 — slate border */
-  --input: oklch(0.279 0.041 264);
-  --ring: oklch(0.750 0.130 181);
+  /* Borders: very subtle, barely visible */
+  --border: oklch(0.240 0.030 264);        /* ~#243044 — subtle dark border */
+  --input: oklch(0.220 0.035 264);
+  --ring: oklch(0.760 0.140 181);
 
-  --chart-1: oklch(0.750 0.130 181);
-  --chart-2: oklch(0.730 0.140 164);
-  --chart-3: oklch(0.800 0.160 85);
-  --chart-4: oklch(0.620 0.215 27.3);
-  --chart-5: oklch(0.650 0.030 257);
+  --chart-1: oklch(0.760 0.140 181);  /* teal */
+  --chart-2: oklch(0.730 0.140 164);  /* green */
+  --chart-3: oklch(0.800 0.160 85);   /* yellow */
+  --chart-4: oklch(0.620 0.215 27.3); /* red */
+  --chart-5: oklch(0.700 0.100 280);  /* purple */
 
   --color-success: oklch(0.730 0.140 164);
   --color-warning: oklch(0.800 0.160 85);
   --color-gold: oklch(0.800 0.160 85);
-  --color-teal-tint: oklch(0.208 0.040 181);
+  --color-teal-tint: oklch(0.200 0.038 181);
 }
 
 /* ─── Base Layer ─────────────────────────────────────────────────────────── */
@@ -305,7 +311,9 @@
   border: 1px solid var(--border);
 }
 .dark .glass {
-  background: oklch(0.208 0.044 265 / 0.92);
+  background: oklch(0.145 0.030 264 / 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
 .glass-card-hover {

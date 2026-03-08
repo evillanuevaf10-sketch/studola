@@ -1099,56 +1099,80 @@ export default function CustomDecksPage() {
                     ? Math.ceil((new Date(deckAny.examDate + "T00:00:00").getTime() - Date.now()) / (1000 * 60 * 60 * 24))
                     : null;
                   const masteryPct = (deck as any).masteryPct ?? 0;
+                  const urgency = daysLeft !== null ? (daysLeft <= 7 ? "red" : daysLeft <= 21 ? "amber" : "teal") : "teal";
+                  const urgencyBorder = urgency === "red" ? "border-red-500/25" : urgency === "amber" ? "border-amber-500/20" : "border-white/8";
+                  const urgencyText = urgency === "red" ? "text-red-400" : urgency === "amber" ? "text-amber-400" : "text-teal-400";
+                  const gradeColor = masteryPct >= 80 ? "from-emerald-400 to-teal-400" : masteryPct >= 60 ? "from-blue-400 to-cyan-400" : masteryPct >= 40 ? "from-amber-400 to-yellow-400" : "from-white/20 to-white/10";
+                  const gradeText = masteryPct >= 80 ? "text-emerald-400" : masteryPct >= 60 ? "text-blue-400" : masteryPct >= 40 ? "text-amber-400" : "text-muted-foreground";
+                  const gradeLabel = masteryPct >= 80 ? "A" : masteryPct >= 60 ? "B" : masteryPct >= 40 ? "C" : masteryPct > 0 ? "D" : "—";
                   return (
-                    <div key={deck.id} className="border rounded-xl p-4 bg-card hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSelectedDeckId(deck.id)}>
-                      <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center shrink-0">
-                          <BookOpen className="w-5 h-5 text-teal-600" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-semibold truncate">{deckAny.examName || deck.title}</p>
-                          {deckAny.examName && deckAny.examName !== deck.title && (
-                            <p className="text-xs text-muted-foreground truncate">{deck.title}</p>
+                    <div
+                      key={deck.id}
+                      className={`relative rounded-2xl border ${urgencyBorder} bg-white/3 backdrop-blur-sm hover:bg-white/5 transition-all duration-200 cursor-pointer overflow-hidden group`}
+                      onClick={() => setSelectedDeckId(deck.id)}
+                    >
+                      {/* Subtle gradient glow on hover */}
+                      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(20,184,166,0.06),transparent_60%)] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+                      <div className="relative p-4">
+                        <div className="flex items-start gap-3">
+                          {/* Grade badge */}
+                          <div className={`relative w-11 h-11 rounded-xl bg-gradient-to-br ${gradeColor} p-[1.5px] shrink-0`}>
+                            <div className="w-full h-full rounded-[10px] bg-[#0f172a] flex items-center justify-center">
+                              <span className={`text-base font-black ${gradeText}`}>{gradeLabel}</span>
+                            </div>
+                          </div>
+
+                          <div className="flex-1 min-w-0">
+                            <p className="font-semibold text-foreground truncate leading-tight">{deckAny.examName || deck.title}</p>
+                            {deckAny.examName && deckAny.examName !== deck.title && (
+                              <p className="text-xs text-muted-foreground truncate">{deck.title}</p>
+                            )}
+                            <div className="flex items-center gap-2 mt-1 flex-wrap">
+                              <span className="text-[10px] text-muted-foreground">{deck.cardCount} cards</span>
+                              {daysLeft !== null && (
+                                daysLeft <= 0
+                                  ? <span className="text-[10px] font-bold text-red-400 bg-red-500/15 px-1.5 py-0.5 rounded-md">Exam Day!</span>
+                                  : <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${urgency === "red" ? "bg-red-500/15 text-red-400" : urgency === "amber" ? "bg-amber-500/15 text-amber-400" : "bg-teal-500/15 text-teal-400"}`}>{daysLeft}d left</span>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Countdown number */}
+                          {daysLeft !== null && daysLeft > 0 && (
+                            <div className="text-right shrink-0">
+                              <p className={`text-2xl font-black leading-none ${urgencyText}`}>{daysLeft}</p>
+                              <p className="text-[9px] text-muted-foreground">days</p>
+                            </div>
                           )}
-                          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                            <span className="text-xs text-muted-foreground">{deck.cardCount} cards</span>
-                            {daysLeft !== null && (
-                              daysLeft <= 0
-                                ? <Badge className="text-[10px] px-1.5 py-0 bg-red-500/20 text-red-400 border-red-500/30">Exam Day!</Badge>
-                                : <Badge className={`text-[10px] px-1.5 py-0 ${daysLeft <= 7 ? "bg-orange-500/20 text-orange-400 border-orange-500/30" : "bg-teal-500/20 text-teal-400 border-teal-500/30"}`}>{daysLeft}d left</Badge>
-                            )}
-                            {masteryPct > 0 && (
-                              <Badge className="text-[10px] px-1.5 py-0 bg-purple-500/20 text-purple-400 border-purple-500/30">{masteryPct}% mastered</Badge>
-                            )}
+
+                          {/* Action buttons */}
+                          <div className="flex gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
+                            <Button variant="ghost" size="icon" className="h-7 w-7" title="Share deck" onClick={() => setSharingDeckId(deck.id)}>
+                              <Share2 className="w-3 h-3" />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setEditingDeck(deck as Deck); setNewTitle(deck.title); setNewDesc(deck.description ?? ""); }}>
+                              <Pencil className="w-3 h-3" />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500 hover:text-red-600" onClick={() => { if (confirm("Delete this deck and all its cards?")) deleteDeck.mutate({ deckId: deck.id }); }}>
+                              <Trash2 className="w-3 h-3" />
+                            </Button>
                           </div>
                         </div>
-                        <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                          <Button variant="ghost" size="icon" className="h-8 w-8" title="Share deck" onClick={() => setSharingDeckId(deck.id)}>
-                            <Share2 className="w-3.5 h-3.5" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditingDeck(deck as Deck); setNewTitle(deck.title); setNewDesc(deck.description ?? ""); }}>
-                            <Pencil className="w-3.5 h-3.5" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:text-red-600" onClick={() => { if (confirm("Delete this deck and all its cards?")) deleteDeck.mutate({ deckId: deck.id }); }}>
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </Button>
-                        </div>
-                      </div>
-                      {/* Mastery progress bar */}
-                      {masteryPct > 0 && (
+
+                        {/* Mastery bar */}
                         <div className="mt-3">
-                          <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                          <div className="flex justify-between text-[10px] text-muted-foreground mb-1">
                             <span>Mastery</span>
-                            <span>{masteryPct}%</span>
+                            <span className={gradeText}>{masteryPct}%</span>
                           </div>
-                          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                          <div className="h-1 bg-white/5 rounded-full overflow-hidden">
                             <div
-                              className={`h-full rounded-full transition-all ${masteryPct >= 80 ? "bg-teal-500" : masteryPct >= 50 ? "bg-yellow-500" : "bg-red-500"}`}
+                              className={`h-full rounded-full transition-all duration-700 ${masteryPct >= 80 ? "bg-gradient-to-r from-emerald-500 to-teal-400" : masteryPct >= 60 ? "bg-gradient-to-r from-blue-500 to-cyan-400" : masteryPct >= 40 ? "bg-gradient-to-r from-amber-500 to-yellow-400" : "bg-white/20"}`}
                               style={{ width: `${masteryPct}%` }}
                             />
                           </div>
                         </div>
-                      )}
+                      </div>
                     </div>
                   );
                 })}

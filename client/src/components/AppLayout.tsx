@@ -144,7 +144,7 @@ function SubNav({ activeTab, location, navigate, subNavMap, examSlug }: {
   const items = subNavMap[activeTab];
 
   return (
-    <div className="border-b border-border bg-background">
+    <div className="border-b border-white/6 bg-background/80 backdrop-blur-sm">
       {/* Edge-to-edge horizontal scroll on mobile, constrained on desktop */}
       <div
         className="flex items-center gap-0 -mb-px overflow-x-auto"
@@ -314,18 +314,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col bg-background">
 
       {/* ── Top Header ── */}
-      <header className="fixed top-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-b border-border">
-        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 h-[60px] flex items-center justify-between gap-3">
+      <header className="fixed top-0 left-0 right-0 z-40 bg-background/90 backdrop-blur-xl border-b border-white/6">
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 h-[58px] flex items-center justify-between gap-3">
 
           {/* Logo */}
           <button
             onClick={() => navigate("/dashboard")}
-            className="flex items-center gap-2 flex-shrink-0 group"
+            className="flex items-center gap-2.5 flex-shrink-0 group"
           >
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-teal-500/25 group-hover:shadow-teal-500/40 transition-shadow">
               <Brain className="w-4 h-4 text-white" />
             </div>
-            <span className="font-bold text-base text-foreground hidden sm:block tracking-tight">MedPass</span>
+            <span className="font-bold text-[15px] text-foreground hidden sm:block tracking-tight">MedPass</span>
           </button>
 
           {/* Desktop primary nav — 5 tabs + Community (desktop only) */}
@@ -341,8 +341,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   className={cn(
                     "relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13px] font-semibold transition-all duration-150",
                     active
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                      ? "bg-teal-500/12 text-teal-400"
+                      : "text-muted-foreground hover:text-foreground hover:bg-white/6"
                   )}
                 >
                   <item.icon className="w-4 h-4 shrink-0" />
@@ -362,8 +362,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13px] font-semibold transition-all duration-150",
                   location === "/admin"
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                    ? "bg-teal-500/12 text-teal-400"
+                    : "text-muted-foreground hover:text-foreground hover:bg-white/6"
                 )}
               >
                 <ShieldCheck className="w-4 h-4 shrink-0" />
@@ -373,21 +373,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* Right side */}
-          <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="flex items-center gap-1.5 flex-shrink-0">
             {/* XP chip */}
             <button
               onClick={() => navigate("/profile")}
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 hover:bg-amber-100 transition-colors"
+              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/15 transition-colors"
             >
-              <Star className="w-3.5 h-3.5 text-amber-500" />
-              <span className="text-xs font-bold text-amber-700">{xp.toLocaleString()}</span>
-              <span className="text-[10px] text-amber-500 font-semibold">Lv.{level}</span>
+              <Star className="w-3.5 h-3.5 text-amber-400" />
+              <span className="text-xs font-bold text-amber-400">{xp.toLocaleString()}</span>
+              <span className="text-[10px] text-amber-500/70 font-semibold">Lv.{level}</span>
             </button>
             {/* Streak chip */}
             {streak > 0 && (
-              <div className="hidden sm:flex items-center gap-1 px-2 py-1.5 rounded-xl bg-orange-50 border border-orange-200">
-                <Flame className="w-3.5 h-3.5 text-orange-500" />
-                <span className="text-xs font-bold text-orange-600">{streak}</span>
+              <div className="hidden sm:flex items-center gap-1 px-2 py-1.5 rounded-xl bg-orange-500/10 border border-orange-500/20">
+                <Flame className="w-3.5 h-3.5 text-orange-400" />
+                <span className="text-xs font-bold text-orange-400">{streak}</span>
               </div>
             )}
             {/* Changelog bell */}
@@ -433,9 +433,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* XP progress bar */}
-        <div className="h-[2px] bg-slate-100 dark:bg-slate-800">
+        <div className="h-[1px] bg-white/5">
           <div
-            className="h-full bg-gradient-to-r from-teal-400 to-cyan-500 transition-all duration-700"
+            className="h-full bg-gradient-to-r from-teal-400 to-cyan-400 transition-all duration-700"
             style={{ width: `${xpProgress * 100}%` }}
           />
         </div>

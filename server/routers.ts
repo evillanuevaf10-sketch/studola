@@ -2568,10 +2568,12 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const me = await getUserByOpenId(ctx.user.openId);
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
         const { getDb } = await import("./db");
-        const { deckQuizResults } = await import("../drizzle/schema");
-        const { eq, and, desc } = await import("drizzle-orm");
+        const { deckQuizResults, customDeckCards, spacedRepetitionCards } = await import("../drizzle/schema");
+        const { eq, and, desc, isNotNull } = await import("drizzle-orm");
         const db = await getDb();
         if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+
+        // ── Session history ──────────────────────────────────────────────────
         const results = await db.select().from(deckQuizResults)
           .where(and(eq(deckQuizResults.userId, me.id), eq(deckQuizResults.deckId, input.deckId)))
           .orderBy(desc(deckQuizResults.completedAt))
@@ -2579,13 +2581,92 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const totalSessions = results.length;
         const quizResults = results.filter((r) => r.mode === "quiz" || r.mode === "quiz_exam");
         const bestScore = quizResults.length > 0 ? Math.max(...quizResults.map((r) => r.score ?? 0)) : null;
-        const lastScore = quizResults[0]?.score ?? null;
+        const lastScore = quizResults.length > 0 ? (quizResults[0].score ?? null) : null;
         const avgMastery = totalSessions > 0
           ? Math.round(results.reduce((sum, r) => sum + (r.totalCards > 0 ? r.masteredCards / r.totalCards : 0), 0) / totalSessions * 100)
           : 0;
         const totalTimeMinutes = Math.round(results.reduce((sum, r) => sum + r.durationSeconds, 0) / 60);
         const scoreTrend = quizResults.slice(0, 10).reverse().map((r) => ({ score: r.score ?? 0, completedAt: r.completedAt }));
-        return { totalSessions, bestScore, lastScore, avgMastery, totalTimeMinutes, scoreTrend, recentSessions: results.slice(0, 5) };
+
+        // ── Card-level SRS mastery ───────────────────────────────────────────
+        const cards = await db.select({ id: customDeckCards.id, front: customDeckCards.front })
+          .from(customDeckCards).where(eq(customDeckCards.deckId, input.deckId));
+        const totalCards = cards.length;
+        const srsRows = await db.select({
+          cardId: spacedRepetitionCards.customDeckCardId,
+          cardStatus: spacedRepetitionCards.cardStatus,
+          easeFactor: spacedRepetitionCards.easeFactor,
+          repetitions: spacedRepetitionCards.repetitions,
+          lastReviewedAt: spacedRepetitionCards.lastReviewedAt,
+        }).from(spacedRepetitionCards)
+          .where(and(eq(spacedRepetitionCards.userId, me.id), isNotNull(spacedRepetitionCards.customDeckCardId)));
+        const srsMap = new Map(srsRows.filter(r => r.cardId != null).map(r => [r.cardId!, r]));
+        let masteredCount = 0, learningCount = 0, newCount = 0;
+        const weakCards: { front: string; status: string; easeFactor: number }[] = [];
+        for (const card of cards) {
+          const srs = srsMap.get(card.id);
+          if (!srs || srs.cardStatus === "NEW") { newCount++; }
+          else if (srs.cardStatus === "MASTERED") { masteredCount++; }
+          else { learningCount++; }
+          if (srs && srs.easeFactor < 2.2 && srs.repetitions > 1) {
+            weakCards.push({ front: card.front.slice(0, 80), status: srs.cardStatus, easeFactor: srs.easeFactor });
+          }
+        }
+        const weakSpots = weakCards.sort((a, b) => a.easeFactor - b.easeFactor).slice(0, 5);
+
+        // ── Retention rate ───────────────────────────────────────────────────
+        const masteredSrs = srsRows.filter(r => r.cardStatus === "MASTERED");
+        const retentionRate = masteredCount > 0 ? Math.round((masteredSrs.length / Math.max(masteredCount, 1)) * 100) : null;
+
+        // ── Study velocity ───────────────────────────────────────────────────
+        const fourteenDaysAgo = Date.now() - 14 * 86400000;
+        const recentSessions14 = results.filter(r => r.completedAt > fourteenDaysAgo);
+        const recentMastered = recentSessions14.reduce((sum, r) => sum + r.masteredCards, 0);
+        const velocityPerDay = recentSessions14.length > 0 ? Math.round((recentMastered / 14) * 10) / 10 : 0;
+        const remainingCards = totalCards - masteredCount;
+        const daysToComplete = velocityPerDay > 0 ? Math.ceil(remainingCards / velocityPerDay) : null;
+
+        // ── Predicted score with confidence interval ─────────────────────────
+        let predictedScore: number | null = null;
+        let predictedLow: number | null = null;
+        let predictedHigh: number | null = null;
+        if (quizResults.length >= 2) {
+          const scores = quizResults.slice(0, 5).map(r => r.score ?? 0);
+          const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+          const last = scores[0]; const prev = scores[1];
+          const delta = last - prev;
+          predictedScore = Math.min(100, Math.max(0, Math.round(last + delta * 0.5)));
+          const variance = scores.reduce((sum, s) => sum + Math.pow(s - avg, 2), 0) / scores.length;
+          const stdDev = Math.sqrt(variance);
+          predictedLow = Math.max(0, Math.round(predictedScore - stdDev));
+          predictedHigh = Math.min(100, Math.round(predictedScore + stdDev));
+        }
+
+        // ── Study consistency heatmap (last 14 days) ─────────────────────────
+        const heatmap: { date: string; count: number }[] = [];
+        for (let i = 13; i >= 0; i--) {
+          const d = new Date(Date.now() - i * 86400000);
+          const dateStr = d.toISOString().slice(0, 10);
+          const count = results.filter(r => new Date(r.completedAt).toISOString().slice(0, 10) === dateStr).length;
+          heatmap.push({ date: dateStr, count });
+        }
+        const studyDaysLast14 = heatmap.filter(h => h.count > 0).length;
+
+        // ── Composite readiness + letter grade ───────────────────────────────
+        const consistencyScore = Math.round((studyDaysLast14 / 14) * 100);
+        const composite = Math.round(0.5 * avgMastery + 0.3 * (lastScore ?? 0) + 0.2 * consistencyScore);
+        const letterGrade = composite >= 90 ? "A" : composite >= 80 ? "B" : composite >= 70 ? "C" : composite >= 60 ? "D" : "F";
+
+        return {
+          totalSessions, bestScore, lastScore, avgMastery, totalTimeMinutes, scoreTrend,
+          recentSessions: results.slice(0, 5),
+          totalCards, masteredCount, learningCount, newCount,
+          weakSpots, retentionRate,
+          velocityPerDay, daysToComplete,
+          predictedScore, predictedLow, predictedHigh,
+          heatmap, studyDaysLast14,
+          composite, letterGrade,
+        };
       }),
     // Update deck exam metadata (name + date)
     updateExamMeta: protectedProcedure
