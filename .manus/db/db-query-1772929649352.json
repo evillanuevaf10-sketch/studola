@@ -1,0 +1,80 @@
+{
+  "query": "SELECT id, name, description FROM badges ORDER BY name;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT id, name, description FROM badges ORDER BY name;",
+  "rows": [
+    {
+      "id": "90001",
+      "name": "Battle Blaze",
+      "description": "Win 3 Study Battles in a row"
+    },
+    {
+      "id": "30008",
+      "name": "Consistent",
+      "description": "Study 5 days in a row"
+    },
+    {
+      "id": "60001",
+      "name": "Daily Devotion",
+      "description": "Complete the Daily Challenge 7 days in a row"
+    },
+    {
+      "id": "30006",
+      "name": "Dedicated",
+      "description": "Achieve a 30-day study streak"
+    },
+    {
+      "id": "90004",
+      "name": "Early Bird",
+      "description": "Study before 7am"
+    },
+    {
+      "id": "120001",
+      "name": "Feynman Master",
+      "description": "Achieved an average Feynman explanation score of 85 or higher across 10+ attempts"
+    },
+    {
+      "id": "30001",
+      "name": "First Steps",
+      "description": "Complete your first flashcard session"
+    },
+    {
+      "id": "30005",
+      "name": "Master",
+      "description": "Pass 10 topics"
+    },
+    {
+      "id": "30007",
+      "name": "MCAT Champion",
+      "description": "Pass all MCAT topics"
+    },
+    {
+      "id": "90003",
+      "name": "Night Owl",
+      "description": "Study after midnight"
+    },
+    {
+      "id": "30003",
+      "name": "On Fire",
+      "description": "Achieve a 7-day study streak"
+    },
+    {
+      "id": "90002",
+      "name": "Perfect Week",
+      "description": "Complete 7 consecutive daily challenges"
+    },
+    {
+      "id": "30002",
+      "name": "Quiz Starter",
+      "description": "Pass your first quiz"
+    },
+    {
+      "id": "30004",
+      "name": "Scholar",
+      "description": "Earn 500 XP"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tdescription\n90001\tBattle Blaze\tWin 3 Study Battles in a row\n30008\tConsistent\tStudy 5 days in a row\n60001\tDaily Devotion\tComplete the Daily Challenge 7 days in a row\n30006\tDedicated\tAchieve a 30-day study streak\n90004\tEarly Bird\tStudy before 7am\n120001\tFeynman Master\tAchieved an average Feynman explanation score of 85 or higher across 10+ attempts\n30001\tFirst Steps\tComplete your first flashcard session\n30005\tMaster\tPass 10 topics\n30007\tMCAT Champion\tPass all MCAT topics\n90003\tNight Owl\tStudy after midnight\n30003\tOn Fire\tAchieve a 7-day study streak\n90002\tPerfect Week\tComplete 7 consecutive daily challenges\n30002\tQuiz Starter\tPass your first quiz\n30004\tScholar\tEarn 500 XP\n",
+  "stderr": "",
+  "execution_time_ms": 56
+}

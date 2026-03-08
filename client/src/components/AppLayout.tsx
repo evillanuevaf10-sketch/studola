@@ -51,7 +51,7 @@ const SUB_NAV: Record<string, SubNavItem[]> = {
     { href: "/study-plan",      label: "Study Plan" },
     { href: "/calendar",        label: "Calendar" },
     { href: "/review",          label: "SRS Review" },
-    { href: "/chat",            label: "AI Chat" },
+    { href: "/chat",            label: "AI Assistant" },
     { href: "/ai-study-hub",    label: "AI Study Hub" },
   ],
   "/practice-exams": [

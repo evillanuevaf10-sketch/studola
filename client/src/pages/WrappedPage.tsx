@@ -42,7 +42,7 @@ export default function WrappedPage() {
     { icon: <Target className="w-5 h-5" />, label: "Total Battles", value: wrapped.totalBattles ?? 0, color: "text-green-600 bg-green-50" },
   ] : [];
 
-  usePageTitle("My Year in Review");
+  usePageTitle("Monthly Wrapped");
   return (
     <AppLayout>
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-8">

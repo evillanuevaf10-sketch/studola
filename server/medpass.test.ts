@@ -226,12 +226,12 @@ describe("onboarding.getDiagnosticQuestions", () => {
     expect(data.diagnostic_exam.sections).toHaveLength(4);
   });
 
-  it("each section has exactly 5 questions", async () => {
+  it("each section has exactly 3 questions", async () => {
     const ctx = createPublicContext();
     const caller = appRouter.createCaller(ctx);
     const data = await caller.onboarding.getDiagnosticQuestions();
     for (const section of data.diagnostic_exam.sections) {
-      expect(section.questions).toHaveLength(5);
+      expect(section.questions).toHaveLength(3);
     }
   });
 

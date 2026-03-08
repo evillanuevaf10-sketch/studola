@@ -962,14 +962,14 @@ export default function ProfilePage() {
           </div>
         )}
 
-        {/* Weak Topics (AI Tutor Suggestions) */}
+        {/* Weak Topics (AI Assistant Suggestions) */}
         {weakTopics && weakTopics.length > 0 && (
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 mb-6">
             <div className="flex items-center gap-2 mb-4">
               <AlertTriangle className="w-5 h-5 text-amber-500" />
               <h2 className="font-bold text-foreground">Topics to Review</h2>
             </div>
-            <p className="text-xs text-muted-foreground mb-3">These topics have your lowest quiz scores. The AI Tutor can help!</p>
+            <p className="text-xs text-muted-foreground mb-3">These topics have your lowest quiz scores. The AI Assistant can help!</p>
             <div className="space-y-2">
               {weakTopics.map((t) => (
                 <div key={t.topicId} className="flex items-center justify-between bg-card rounded-xl border border-amber-200 px-4 py-3">

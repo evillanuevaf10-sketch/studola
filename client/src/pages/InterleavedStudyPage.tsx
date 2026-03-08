@@ -22,7 +22,7 @@ type Card = {
 export default function InterleavedStudyPage() {
   const params = useParams<{ examSlug: string; subjectSlug: string }>();
   const [, navigate] = useLocation();
-  usePageTitle("Interleaved Study");
+  usePageTitle("Mixed Review");
 
   const { data: topics } = trpc.topics.bySubject.useQuery(
     { subjectSlug: params.subjectSlug, examSlug: params.examSlug },
@@ -126,7 +126,7 @@ export default function InterleavedStudyPage() {
             <Shuffle className="w-10 h-10 text-slate-400" />
           </div>
           <h2 className="text-xl font-semibold text-foreground mb-2">No cards available</h2>
-          <p className="text-muted-foreground mb-6">Unlock at least one topic in this subject to use interleaved mode.</p>
+          <p className="text-muted-foreground mb-6">Unlock at least one topic in this subject to use Mixed Review mode.</p>
           <Button onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}`)}>
             Browse topics
           </Button>
@@ -176,7 +176,7 @@ export default function InterleavedStudyPage() {
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5">
                 <Shuffle className="w-3.5 h-3.5 text-violet-500" />
-                <span className="text-sm font-semibold text-foreground">Interleaved Study</span>
+                <span className="text-sm font-semibold text-foreground">Mixed Review</span>
               </div>
               <span className="text-sm text-muted-foreground shrink-0 ml-2">{currentIndex + 1} / {totalCards}</span>
             </div>

@@ -748,7 +748,7 @@ function ClassStudyingDashboard() {
               <Sparkles className="w-5 h-5 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="font-semibold text-sm text-foreground">AI Tutor</div>
+              <div className="font-semibold text-sm text-foreground">AI Assistant</div>
               <div className="text-xs text-muted-foreground">Ask any MCAT question</div>
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
@@ -1287,7 +1287,7 @@ function ExamPrepDashboard() {
                   <Sparkles className="w-5 h-5 text-primary" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-sm text-foreground">AI Tutor</div>
+                  <div className="font-semibold text-sm text-foreground">AI Assistant</div>
                   <div className="text-xs text-muted-foreground">Ask any MCAT question</div>
                 </div>
                 <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />

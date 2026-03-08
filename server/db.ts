@@ -2293,10 +2293,10 @@ export async function checkPerfectWeekBadge(userId: number) {
   }
 }
 
-// ─── On Fire badge check (battle win streak) ──────────────────────────────────
+// ─── Battle Blaze badge check (battle win streak) ────────────────────────────
 export async function checkOnFireBadge(userId: number, battleWinStreak: number) {
   if (battleWinStreak >= 3) {
-    await awardBadge(userId, "on-fire");
+    await awardBadge(userId, "on_fire"); // Battle Blaze badge (slug: on_fire)
   }
 }
 

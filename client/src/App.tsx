@@ -54,6 +54,7 @@ import LoginPage from "./pages/LoginPage";
 import DueCardNotifier from "./components/DueCardNotifier";
 import PageTransition from "./components/PageTransition";
 import OnboardingWizard from "./components/OnboardingWizard";
+import FirstWinFlow from "./components/FirstWinFlow";
 import { useAuth } from "./_core/hooks/useAuth";
 import { trpc } from "./lib/trpc";
 import { useLocation } from "wouter";
@@ -91,6 +92,7 @@ function OnboardingGate({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const utils = trpc.useUtils();
   const [showOnboarding, setShowOnboarding] = React.useState(false);
+  const [showFirstWin, setShowFirstWin] = React.useState(false);
   const [location] = useLocation();
 
   // Don't show onboarding on auth/public pages
@@ -104,6 +106,12 @@ function OnboardingGate({ children }: { children: React.ReactNode }) {
 
   function handleOnboardingComplete() {
     setShowOnboarding(false);
+    // Show the first win flow before going to the dashboard (Peak-End Rule)
+    setShowFirstWin(true);
+  }
+
+  function handleFirstWinComplete() {
+    setShowFirstWin(false);
     utils.auth.me.invalidate();
     utils.studyPlan.getTodayTasks.invalidate();
     utils.studyPlan.getActivePlan.invalidate();
@@ -112,6 +120,7 @@ function OnboardingGate({ children }: { children: React.ReactNode }) {
   return (
     <>
       {showOnboarding && !isPublicPage && <OnboardingWizard onComplete={handleOnboardingComplete} />}
+      {showFirstWin && !isPublicPage && <FirstWinFlow onComplete={handleFirstWinComplete} />}
       {children}
     </>
   );

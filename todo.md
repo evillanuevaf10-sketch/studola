@@ -1309,3 +1309,22 @@
 - [x] Redesign toast: minimal single-line, left accent bar (3px, color-coded), bottom-right
 - [x] Add skeleton loading state to Dashboard (full layout skeleton while stats load)
 - [x] All 207 tests passing, 0 TypeScript errors
+## Phase 5: Copy Cleanup (Mar 8, 2026 — Session 24)
+- [x] Fix battle win badge slug: "on-fire" → "on_fire" (Battle Blaze) in db.ts
+- [x] Rename "AI Chat" → "AI Assistant" in AppLayout sub-nav
+- [x] Rename "AI Tutor" → "AI Assistant" in ChatPage (title, heading, empty state)
+- [x] Rename "AI Tutor" → "AI Assistant" in AIStudyHubPage (tab label, card header, empty state)
+- [x] Rename "AI Tutor" → "AI Assistant" in Dashboard quick-access cards
+- [x] Rename "AI Tutor" → "AI Assistant" in ProfilePage weak topics section
+- [x] Rename "AI Tutor" → "AI Assistant" in ConceptDeepDiveModal badge
+- [x] Rename "Interleaved Study" → "Mixed Review" in InterleavedStudyPage (title, heading, empty state)
+- [x] Fix "My Year in Review" page title → "Monthly Wrapped" in WrappedPage
+- [x] Admin nav already correctly gated behind user?.role === "admin" (no change needed)
+- [x] All 207 tests passing, 0 TypeScript errors
+## Phase 6: Onboarding Refinement (Mar 8, 2026 — Session 24)
+- [x] 6.1 — Shorten diagnostic quiz from 20 to 12 questions (3 per MCAT section)
+- [x] 6.2 — Fix progress bar math: exam track 14%→28%→42%→57%→71%→85%→100%, class track 25%→50%→75%→100%
+- [x] 6.3 — Full-screen onboarding already implemented (fixed inset-0 z-50 bg-background) — verified no change needed
+- [x] 6.4 — Post-onboarding first win: add getFirstWinCards procedure, create FirstWinFlow component (5-card mini-session + celebration with confetti)
+- [x] Update test: "each section has exactly 3 questions" (was 5)
+- [x] All 207 tests passing, 0 TypeScript errors

@@ -2638,6 +2638,30 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         );
         return { ...result, planGenerated: true };
       }),
+    getFirstWinCards: protectedProcedure.query(async () => {
+      // Return 5 flashcards from the first available MCAT topic for the post-onboarding "first win" experience
+      const _db = await (await import("./db")).getDb();
+      if (!_db) return null;
+      const { exams, subjects, topics: topicsTable2, flashcards: flashcardsTable2 } = await import("../drizzle/schema");
+      const { eq: eq2, asc: asc2 } = await import("drizzle-orm");
+      // Find the MCAT exam
+      const mcatExam = await _db.select().from(exams).where(eq2(exams.slug, "mcat")).limit(1);
+      if (!mcatExam[0]) return null;
+      // Find the first subject in MCAT
+      const firstSubject = await _db.select().from(subjects).where(eq2(subjects.examId, mcatExam[0].id)).orderBy(asc2(subjects.sortOrder)).limit(1);
+      if (!firstSubject[0]) return null;
+      // Find the first topic in that subject
+      const firstTopic = await _db.select().from(topicsTable2).where(eq2(topicsTable2.subjectId, firstSubject[0].id)).orderBy(asc2(topicsTable2.sortOrder)).limit(1);
+      if (!firstTopic[0]) return null;
+      // Get 5 flashcards from that topic
+      const cards = await _db.select().from(flashcardsTable2).where(eq2(flashcardsTable2.topicId, firstTopic[0].id)).orderBy(asc2(flashcardsTable2.sortOrder)).limit(5);
+      return {
+        topicId: firstTopic[0].id,
+        topicName: firstTopic[0].name,
+        subjectName: firstSubject[0].name,
+        cards: cards.map(c => ({ id: c.id, front: c.front, back: c.back })),
+      };
+    }),
     updateStudyGoal: protectedProcedure
       .input(z.object({
         studyGoal: z.enum(["premed_classes", "mcat_prep", "med_student_classes", "step2_prep"]),

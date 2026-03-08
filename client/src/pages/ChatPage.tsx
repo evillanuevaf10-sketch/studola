@@ -69,7 +69,7 @@ export default function ChatPage() {
     }
   };
 
-  usePageTitle("AI Tutor");
+  usePageTitle("AI Assistant");
   return (
     <AppLayout>
       <div className="flex flex-col h-[calc(100vh-3.5rem)]">
@@ -80,7 +80,7 @@ export default function ChatPage() {
               <Brain className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h1 className="font-display font-bold text-foreground">MedPass AI Tutor</h1>
+              <h1 className="font-display font-bold text-foreground">MedPass AI Assistant</h1>
               <p className="text-xs text-muted-foreground">Personalized for your weak spots · +5 XP per question</p>
             </div>
           </div>
@@ -132,7 +132,7 @@ export default function ChatPage() {
                 <MessageSquare className="w-8 h-8 text-primary" />
               </div>
               <div>
-                <h2 className="text-xl font-display font-bold text-foreground mb-2">Your AI Tutor is ready</h2>
+                <h2 className="text-xl font-display font-bold text-foreground mb-2">Your AI Assistant is ready</h2>
                 <p className="text-muted-foreground text-sm max-w-sm">
                   Get clear, high-yield explanations for any medical concept. Optimized for MCAT, USMLE Step 1, Step 2, and shelf exams.
                   <br /><span className="text-amber-600 font-semibold">Earn +5 XP per question!</span>

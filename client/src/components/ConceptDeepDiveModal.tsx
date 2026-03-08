@@ -61,7 +61,7 @@ export default function ConceptDeepDiveModal({
             </div>
             Explain This to Me
             <span className="ml-auto text-xs font-normal text-purple-400 bg-purple-500/10 border border-purple-500/20 px-2 py-0.5 rounded-full flex items-center gap-1">
-              <Sparkles className="w-3 h-3" /> AI Tutor
+              <Sparkles className="w-3 h-3" /> AI Assistant
             </span>
           </DialogTitle>
         </DialogHeader>

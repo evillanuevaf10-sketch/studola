@@ -920,7 +920,7 @@ export default function AIStudyHubPage() {
     { id: "flashcards", label: "Flashcards", icon: <BookOpen className="w-4 h-4" />, count: flashcards.length, isLoading: flashcardsLoading },
     { id: "quiz", label: "Quiz", icon: <ClipboardList className="w-4 h-4" />, count: quizQuestions.length, isLoading: quizLoading },
     { id: "learn", label: "Learn", icon: <Brain className="w-4 h-4" /> },
-    { id: "chat", label: "AI Tutor", icon: <MessageCircle className="w-4 h-4" /> },
+    { id: "chat", label: "AI Assistant", icon: <MessageCircle className="w-4 h-4" /> },
   ];
 
   return (
@@ -1304,7 +1304,7 @@ export default function AIStudyHubPage() {
                 <CardHeader className="pb-3 shrink-0">
                   <CardTitle className="text-base font-semibold flex items-center gap-2">
                     <MessageCircle className="w-4 h-4 text-blue-500" />
-                    AI Tutor
+                    AI Assistant
                     <span className="text-xs font-normal text-muted-foreground ml-1">
                       Ask anything about your material
                     </span>
@@ -1317,7 +1317,7 @@ export default function AIStudyHubPage() {
                         <MessageCircle className="w-7 h-7 text-blue-500" />
                       </div>
                       <div className="text-center">
-                        <p className="text-sm font-medium text-foreground">Ask your AI tutor anything</p>
+                        <p className="text-sm font-medium text-foreground">Ask your AI assistant anything</p>
                         <p className="text-xs text-muted-foreground mt-1">Based on your study material</p>
                       </div>
                       <div className="flex flex-wrap gap-2 justify-center max-w-md">

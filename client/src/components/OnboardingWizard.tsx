@@ -287,20 +287,23 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   const weeksUntilExam = planPreview?.weeksUntilExam ?? 16;
   const totalTasks = planPreview?.totalTasks ?? 0;
 
-  // Progress calculation
+  // Progress calculation — exam track: 7 steps (0-6), class track: 3 steps (0, classExam, myWhy)
+  // Exam track steps: 0=goal(14%), 1=date(28%), 2=score(42%), 3=diagnostic(57%), 4=availability(71%), myWhy(85%), 6=plan(100%)
+  // Class track steps: 0=goal(25%), classExam(50%), myWhy(75%), done(100%)
   let progressValue = 0;
   if (step === 6) {
     // Final step (plan preview) = 100%
     progressValue = 100;
   } else if (myWhyStep) {
-    // My Why step = 90% for class track (completes on save), 90% for exam track (plan preview next)
-    progressValue = 90;
+    progressValue = isClassTrack ? 75 : 85;
   } else if (classExamStep) {
-    progressValue = 40;
+    progressValue = 50;
   } else if (step === 0) {
-    progressValue = 10;
+    progressValue = isClassTrack ? 25 : 14;
   } else {
-    progressValue = 10 + step * 16;
+    // Exam track: steps 1-4 map to 28%, 42%, 57%, 71%
+    const examStepPcts = [14, 28, 42, 57, 71];
+    progressValue = examStepPcts[step] ?? 14;
   }
 
   return (
@@ -609,7 +612,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               </div>
               <div>
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white">Quick Diagnostic</h2>
-                <p className="text-sm text-gray-500 dark:text-gray-400">20 questions · No time limit · Finds your weak spots</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">12 questions · No time limit · Finds your weak spots</p>
               </div>
             </div>
 
