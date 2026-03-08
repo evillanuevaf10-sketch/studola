@@ -1108,17 +1108,24 @@ export default function CustomDecksPage() {
                   return (
                     <div
                       key={deck.id}
-                      className={`relative rounded-2xl border ${urgencyBorder} bg-white/3 backdrop-blur-sm hover:bg-white/5 transition-all duration-200 cursor-pointer overflow-hidden group`}
+                      className="relative rounded-2xl cursor-pointer overflow-hidden group transition-all duration-200"
+                      style={{
+                        background: 'oklch(0.118 0.022 264)',
+                        border: `1px solid ${urgency === 'red' ? 'oklch(0.55 0.18 25 / 0.30)' : urgency === 'amber' ? 'oklch(0.75 0.15 65 / 0.25)' : 'oklch(0.255 0.028 264)'}`,
+                        boxShadow: '0 2px 12px rgba(0,0,0,0.25)'
+                      }}
                       onClick={() => setSelectedDeckId(deck.id)}
                     >
-                      {/* Subtle gradient glow on hover */}
-                      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(20,184,166,0.06),transparent_60%)] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+                      {/* Top accent line */}
+                      <div className="absolute top-0 left-0 right-0 h-px" style={{ background: urgency === 'red' ? 'linear-gradient(90deg, transparent, oklch(0.55 0.18 25 / 0.5), transparent)' : urgency === 'amber' ? 'linear-gradient(90deg, transparent, oklch(0.75 0.15 65 / 0.4), transparent)' : 'linear-gradient(90deg, transparent, oklch(0.760 0.145 181 / 0.25), transparent)' }} />
+                      {/* Hover glow */}
+                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{ background: 'radial-gradient(ellipse at top right, oklch(0.760 0.145 181 / 0.05), transparent 60%)' }} />
                       <div className="relative p-4">
                         <div className="flex items-start gap-3">
                           {/* Grade badge */}
-                          <div className={`relative w-11 h-11 rounded-xl bg-gradient-to-br ${gradeColor} p-[1.5px] shrink-0`}>
-                            <div className="w-full h-full rounded-[10px] bg-[#0f172a] flex items-center justify-center">
-                              <span className={`text-base font-black ${gradeText}`}>{gradeLabel}</span>
+                          <div className={`relative w-12 h-12 rounded-xl bg-gradient-to-br ${gradeColor} p-[1.5px] shrink-0`}>
+                            <div className="w-full h-full rounded-[10px] flex items-center justify-center" style={{ background: 'oklch(0.088 0.022 264)' }}>
+                              <span className={`text-lg font-black ${gradeText}`}>{gradeLabel}</span>
                             </div>
                           </div>
 

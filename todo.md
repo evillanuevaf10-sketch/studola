@@ -1464,3 +1464,18 @@
 - [x] Deck list cards: premium glassmorphism style, grade badge, countdown number, gradient mastery bar, hover glow
 - [x] Global CSS: upgraded to near-black premium dark theme (Linear/Vercel/Stripe inspired), refined borders, glass effects
 - [x] AppLayout header: premium dark style — teal glow logo, dark XP/streak chips, refined nav active states, 1px XP bar
+
+## Premium Design Overhaul v2 (Mar 08, 2026)
+- [x] Fix broken index.css (missing closing brace in @layer components)
+- [x] Rebuild CSS foundation: near-black bg (oklch 0.088), elevated card bg (oklch 0.118), border system (oklch 0.255), glass-card utility, progress-bar-track/fill utilities
+- [x] Dashboard welcome row: gradient name text (teal), larger heading (38px font-black), exam countdown pill
+- [x] Dashboard section dividers: teal-colored "TODAY'S FOCUS" with gradient line, muted "PROGRESS" / "QUICK ACCESS"
+- [x] Dashboard stat row: 4 cards with 3xl font-black numbers, icon containers, per-card accent top lines
+- [x] Dashboard Next Action card: glass-card with teal top accent, gradient Start button with glow
+- [x] Dashboard Continue Banner: glass-card with teal icon container
+- [x] Dashboard XP card: glass-card with teal top accent, refined chips
+- [x] Dashboard right column: glass-card for weak area, score predictor, badges, bookmarks
+- [x] AppLayout header: darker background (oklch 0.088), glowing teal logo, active nav = text-primary only (no bg pill), 2px XP bar with glow
+- [x] AppLayout sub-nav: darker background, active tab = bottom 2px teal line (no border-b)
+- [x] AppLayout mobile bottom bar: darker background matching header
+- [x] Deck list cards: premium dark card (oklch 0.118 bg), urgency-coded border + top accent line, hover glow, larger grade badge (12px)

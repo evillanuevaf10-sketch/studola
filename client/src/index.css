@@ -4,15 +4,14 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ─── Design Tokens ──────────────────────────────────────────────────────────
-   Phase 0 Premium Foundation
-   Palette: Cool Slate base + ONE Teal accent (#0D9488)
-   Inspired by: Stripe (#0A2540 base, #635BFF accent) + Robinhood (mono + one accent)
+   Premium Foundation: Cool Slate base + ONE Teal accent
+   Inspired by: Linear, Vercel, Stripe dark mode
    ─────────────────────────────────────────────────────────────────────────── */
 @theme inline {
-  --radius-sm: 0.375rem;   /* 6px  — inputs, badges */
-  --radius-md: 0.5rem;     /* 8px  — buttons */
-  --radius-lg: 0.75rem;    /* 12px — cards */
-  --radius-xl: 1rem;       /* 16px — modals */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
   --radius: 0.75rem;
 
   --color-background: var(--background);
@@ -43,111 +42,71 @@
   --font-display: 'Inter', system-ui, sans-serif;
 }
 
-/* ─── Light Theme ────────────────────────────────────────────────────────────
-   Base: Cool Slate (#FAFAFA bg, #0F172A text)
-   Accent: ONE Teal (#0D9488)
-   Secondary text: Slate gray (#64748B)
-   Border: Barely-there slate (#E2E8F0)
-   ─────────────────────────────────────────────────────────────────────────── */
+/* ─── Light Theme ──────────────────────────────────────────────────────────── */
 :root {
-  /* Backgrounds */
-  --background: oklch(0.988 0.002 247);    /* #FAFAFA — cool near-white */
-  --foreground: oklch(0.129 0.042 264);    /* #0F172A — slate near-black */
-
-  /* Surfaces */
-  --card: oklch(1.0 0 0);                  /* #FFFFFF — pure white cards */
+  --background: oklch(0.988 0.002 247);
+  --foreground: oklch(0.129 0.042 264);
+  --card: oklch(1.0 0 0);
   --card-foreground: oklch(0.129 0.042 264);
   --popover: oklch(1.0 0 0);
   --popover-foreground: oklch(0.129 0.042 264);
-
-  /* Primary: Deep Teal #0D9488 — the ONE accent color */
   --primary: oklch(0.600 0.118 181);
   --primary-foreground: oklch(1 0 0);
-
-  /* Secondary: Very light slate for subtle backgrounds */
-  --secondary: oklch(0.968 0.007 247);     /* #F1F5F9 */
-  --secondary-foreground: oklch(0.279 0.041 264); /* #334155 */
-
-  /* Muted: Slate grays */
-  --muted: oklch(0.968 0.007 247);         /* #F1F5F9 */
-  --muted-foreground: oklch(0.554 0.046 257); /* #64748B — slate gray */
-
-  /* Accent: Pale teal tint for hover states */
-  --accent: oklch(0.951 0.025 181);        /* #F0FDFA — very pale teal */
-  --accent-foreground: oklch(0.400 0.080 181); /* Dark teal text on accent */
-
-  /* Semantic colors */
-  --destructive: oklch(0.577 0.215 27.3);  /* #DC2626 — red */
+  --secondary: oklch(0.968 0.007 247);
+  --secondary-foreground: oklch(0.279 0.041 264);
+  --muted: oklch(0.968 0.007 247);
+  --muted-foreground: oklch(0.554 0.046 257);
+  --accent: oklch(0.951 0.025 181);
+  --accent-foreground: oklch(0.400 0.080 181);
+  --destructive: oklch(0.577 0.215 27.3);
   --destructive-foreground: oklch(1 0 0);
-
-  /* Borders & inputs */
-  --border: oklch(0.929 0.013 255);        /* #E2E8F0 — slate border */
+  --border: oklch(0.929 0.013 255);
   --input: oklch(0.929 0.013 255);
-  --ring: oklch(0.600 0.118 181);          /* Teal focus ring */
-
-  /* Chart colors — teal family, semantic */
-  --chart-1: oklch(0.600 0.118 181);       /* Teal — primary */
-  --chart-2: oklch(0.696 0.140 164);       /* Green — success */
-  --chart-3: oklch(0.750 0.160 85);        /* Amber — warning */
-  --chart-4: oklch(0.577 0.215 27.3);      /* Red — error */
-  --chart-5: oklch(0.554 0.046 257);       /* Slate — neutral */
-
-  /* Custom semantic tokens */
-  --color-success: oklch(0.696 0.140 164); /* #16A34A — green */
-  --color-warning: oklch(0.750 0.160 85);  /* #D97706 — amber */
-  --color-gold: oklch(0.750 0.160 85);     /* #F59E0B — warm gold (badges) */
-  --color-teal-tint: oklch(0.951 0.025 181); /* #F0FDFA — pale teal */
+  --ring: oklch(0.600 0.118 181);
+  --chart-1: oklch(0.600 0.118 181);
+  --chart-2: oklch(0.696 0.140 164);
+  --chart-3: oklch(0.750 0.160 85);
+  --chart-4: oklch(0.577 0.215 27.3);
+  --chart-5: oklch(0.554 0.046 257);
+  --color-success: oklch(0.696 0.140 164);
+  --color-warning: oklch(0.750 0.160 85);
+  --color-gold: oklch(0.750 0.160 85);
+  --color-teal-tint: oklch(0.951 0.025 181);
 }
 
 /* ─── Dark Theme ─────────────────────────────────────────────────────────────
-   Premium deep dark: near-black bg (#080E1A), crisp white text, teal accent
-   Inspired by Linear, Vercel, and Stripe's dark mode design language
+   Deep near-black (#080C14) — Linear/Vercel/Stripe inspired
+   Cards clearly elevated above background with top-edge highlight
    ─────────────────────────────────────────────────────────────────────────── */
 .dark {
-  /* True near-black background — deeper than slate, avoids flat gray */
-  --background: oklch(0.095 0.025 264);    /* ~#080E1A — near-black with blue tint */
-  --foreground: oklch(0.960 0.005 247);    /* #F8FAFC — crisp near-white */
-
-  /* Cards: slightly elevated, glassy feel */
-  --card: oklch(0.145 0.030 264);          /* ~#111827 — dark navy card */
-  --card-foreground: oklch(0.960 0.005 247);
-  --popover: oklch(0.165 0.032 264);       /* slightly lighter for popovers */
-  --popover-foreground: oklch(0.960 0.005 247);
-
-  /* Primary: vivid teal — high contrast on dark */
-  --primary: oklch(0.760 0.140 181);       /* #2DD4BF — teal 400 */
-  --primary-foreground: oklch(0.095 0.025 264);
-
-  /* Secondary: subtle dark surface */
-  --secondary: oklch(0.220 0.035 264);     /* ~#1E2A3A */
-  --secondary-foreground: oklch(0.840 0.015 247);
-
-  /* Muted: for subtle backgrounds and dividers */
-  --muted: oklch(0.220 0.035 264);         /* ~#1E2A3A */
-  --muted-foreground: oklch(0.580 0.025 257); /* ~#8B9CB0 — readable gray */
-
-  /* Accent: teal-tinted surface */
-  --accent: oklch(0.200 0.038 181);
-  --accent-foreground: oklch(0.840 0.070 181);
-
+  --background: oklch(0.088 0.022 264);
+  --foreground: oklch(0.965 0.004 247);
+  --card: oklch(0.155 0.028 264);
+  --card-foreground: oklch(0.965 0.004 247);
+  --popover: oklch(0.175 0.030 264);
+  --popover-foreground: oklch(0.965 0.004 247);
+  --primary: oklch(0.760 0.145 181);
+  --primary-foreground: oklch(0.088 0.022 264);
+  --secondary: oklch(0.215 0.032 264);
+  --secondary-foreground: oklch(0.850 0.012 247);
+  --muted: oklch(0.215 0.032 264);
+  --muted-foreground: oklch(0.560 0.022 257);
+  --accent: oklch(0.195 0.036 181);
+  --accent-foreground: oklch(0.840 0.075 181);
   --destructive: oklch(0.620 0.215 27.3);
   --destructive-foreground: oklch(1 0 0);
-
-  /* Borders: very subtle, barely visible */
-  --border: oklch(0.240 0.030 264);        /* ~#243044 — subtle dark border */
-  --input: oklch(0.220 0.035 264);
-  --ring: oklch(0.760 0.140 181);
-
-  --chart-1: oklch(0.760 0.140 181);  /* teal */
-  --chart-2: oklch(0.730 0.140 164);  /* green */
-  --chart-3: oklch(0.800 0.160 85);   /* yellow */
-  --chart-4: oklch(0.620 0.215 27.3); /* red */
-  --chart-5: oklch(0.700 0.100 280);  /* purple */
-
+  --border: oklch(0.255 0.028 264);
+  --input: oklch(0.215 0.032 264);
+  --ring: oklch(0.760 0.145 181);
+  --chart-1: oklch(0.760 0.145 181);
+  --chart-2: oklch(0.730 0.140 164);
+  --chart-3: oklch(0.800 0.160 85);
+  --chart-4: oklch(0.620 0.215 27.3);
+  --chart-5: oklch(0.700 0.100 280);
   --color-success: oklch(0.730 0.140 164);
   --color-warning: oklch(0.800 0.160 85);
   --color-gold: oklch(0.800 0.160 85);
-  --color-teal-tint: oklch(0.200 0.038 181);
+  --color-teal-tint: oklch(0.195 0.036 181);
 }
 
 /* ─── Base Layer ─────────────────────────────────────────────────────────── */
@@ -160,7 +119,6 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Smooth theme transition */
   html.theme-transitioning,
   html.theme-transitioning *,
   html.theme-transitioning *::before,
@@ -173,48 +131,44 @@
     @apply bg-background text-foreground font-sans;
     min-height: 100vh;
     overflow-x: hidden;
-    font-size: 15px;           /* Tighter than 16px — more premium */
+    font-size: 15px;
     line-height: 1.6;
-    letter-spacing: -0.01em;   /* Inter's optimal rendering */
+    letter-spacing: -0.01em;
   }
 
-  /* ─── Typography Scale — 5 levels, strict (Phase 0) ─────────────────────
-     Display: 32px/700  — Page titles, one per page
-     Heading: 20px/600  — Section headings, 2-4 per page
-     Body:    15px/400  — Paragraphs, card content (set on body)
-     Caption: 13px/500  — Labels, timestamps, metadata
-     Micro:   11px/500  — Tooltips, fine print (rarely used)
-     ──────────────────────────────────────────────────────────────────────── */
+  /* Premium dark: subtle teal radial glow at top-center for depth */
+  .dark body {
+    background-image:
+      radial-gradient(ellipse 90% 45% at 50% -5%, oklch(0.760 0.145 181 / 0.055) 0%, transparent 70%),
+      radial-gradient(ellipse 55% 28% at 85% 15%, oklch(0.700 0.100 280 / 0.025) 0%, transparent 60%);
+  }
+
+  /* ─── Typography Scale ─────────────────────────────────────────────────── */
   h1 {
-    font-family: 'Inter', system-ui, sans-serif;
     font-size: 32px;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.03em;
   }
   h2 {
-    font-family: 'Inter', system-ui, sans-serif;
     font-size: 20px;
     font-weight: 600;
     line-height: 1.3;
     letter-spacing: -0.02em;
   }
   h3 {
-    font-family: 'Inter', system-ui, sans-serif;
     font-size: 15px;
     font-weight: 600;
     line-height: 1.5;
     letter-spacing: -0.01em;
   }
   h4, h5, h6 {
-    font-family: 'Inter', system-ui, sans-serif;
     font-weight: 500;
     font-size: 13px;
     line-height: 1.5;
     letter-spacing: 0;
   }
 
-  /* Interactive elements */
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   [type="button"]:not(:disabled),
@@ -224,7 +178,6 @@
     @apply cursor-pointer;
   }
 
-  /* Button press feedback — scale 0.97 on press (Apple physicality) */
   button:not(:disabled):active,
   [role="button"]:not([aria-disabled="true"]):active {
     transform: scale(0.97);
@@ -252,7 +205,7 @@
 /* ─── Components ──────────────────────────────────────────────────────────── */
 @layer components {
 
-/* ─── Page Transitions (Phase 4 prep — added here for global availability) ── */
+/* ─── Page Transitions ────────────────────────────────────────────────────── */
 @keyframes page-fade-in {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -261,7 +214,7 @@
   animation: page-fade-in 150ms ease-out forwards;
 }
 
-/* ─── Gradient Text (Teal only) ───────────────────────────────────────────── */
+/* ─── Gradient Text ───────────────────────────────────────────────────────── */
 .gradient-text,
 .gradient-text-green,
 .text-gradient {
@@ -283,17 +236,46 @@
   animation: shimmer 3s linear infinite;
 }
 
-/* ─── Card System — ONE style (Phase 0: single elevation language) ───────────
-   Flat:    Default — white bg, 1px border, subtle shadow
-   Raised:  Hover / dropdowns — lift + deeper shadow, NO color change
-   Modal:   Dialogs / sheets — strong shadow
-   ─────────────────────────────────────────────────────────────────────────── */
+/* ─── Section Label ───────────────────────────────────────────────────────── */
+/* Use for section headings: "TODAY'S FOCUS", "PROGRESS", etc. */
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* ─── Stat Numbers ────────────────────────────────────────────────────────── */
+.stat-number {
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.stat-number-sm {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Card System ─────────────────────────────────────────────────────────── */
 .glass-card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
   transition: box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease;
+}
+/* Dark: top-edge highlight + layered depth shadow */
+.dark .glass-card {
+  box-shadow:
+    0 0 0 1px oklch(0.255 0.028 264),
+    0 1px 0 0 oklch(1 0 0 / 0.05) inset,
+    0 4px 20px rgba(0,0,0,0.30);
 }
 .glass-card:hover {
   box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
@@ -301,205 +283,130 @@
   border-color: oklch(0.600 0.118 181 / 0.25);
 }
 .dark .glass-card:hover {
-  border-color: oklch(0.750 0.130 181 / 0.30);
+  box-shadow:
+    0 0 0 1px oklch(0.760 0.145 181 / 0.35),
+    0 1px 0 0 oklch(1 0 0 / 0.07) inset,
+    0 8px 32px rgba(0,0,0,0.40);
+  transform: translateY(-2px);
+  border-color: oklch(0.760 0.145 181 / 0.35);
+}
+
+/* Teal accent card — for CTAs and featured content */
+.card-teal-accent {
+  background: var(--card);
+  border: 1px solid oklch(0.760 0.145 181 / 0.20);
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.dark .card-teal-accent {
+  background: oklch(0.155 0.028 264);
+  border-color: oklch(0.760 0.145 181 / 0.25);
+  box-shadow:
+    0 0 0 1px oklch(0.760 0.145 181 / 0.15),
+    0 4px 24px rgba(0,0,0,0.30);
+}
+.card-teal-accent::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, oklch(0.760 0.145 181 / 0.50), transparent);
+}
+
+/* Stat card — for Progress Snapshot numbers */
+.card-stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  transition: box-shadow 200ms ease, border-color 200ms ease;
+}
+.dark .card-stat {
+  box-shadow:
+    0 0 0 1px oklch(0.255 0.028 264),
+    0 1px 0 0 oklch(1 0 0 / 0.04) inset,
+    0 4px 16px rgba(0,0,0,0.20);
+}
+.dark .card-stat:hover {
+  border-color: oklch(0.760 0.145 181 / 0.30);
+  box-shadow:
+    0 0 0 1px oklch(0.760 0.145 181 / 0.25),
+    0 1px 0 0 oklch(1 0 0 / 0.05) inset,
+    0 6px 24px rgba(0,0,0,0.30);
 }
 
 .glass {
   background: oklch(1.0 0 0 / 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border);
+  border: 1px solid oklch(1.0 0 0 / 0.12);
 }
 .dark .glass {
-  background: oklch(0.145 0.030 264 / 0.88);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: oklch(0.155 0.028 264 / 0.85);
+  border-color: oklch(0.255 0.028 264 / 0.60);
 }
 
-.glass-card-hover {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
-  transition: box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease;
-}
-.glass-card-hover:hover {
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
-  transform: translateY(-2px);
-  border-color: oklch(0.600 0.118 181 / 0.25);
-}
-
-/* Elevated — for dropdowns, popovers */
-.card-elevated {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06);
-}
-
-/* Modal — for dialogs, sheets */
-.card-modal {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: 0 8px 40px rgba(0,0,0,0.14), 0 4px 16px rgba(0,0,0,0.08);
-}
-
-/* ─── Card Hover (utility alias) ──────────────────────────────────────────── */
-.card-hover {
-  transition: box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease;
-}
-.card-hover:hover {
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
-  transform: translateY(-2px);
-  border-color: oklch(0.600 0.118 181 / 0.25);
-}
-
-/* ─── Glow Effects (Teal only) ────────────────────────────────────────────── */
-.glow-teal,
-.glow-blue,
-.glow-purple { box-shadow: 0 0 20px oklch(0.600 0.118 181 / 0.22); }
-.glow-green  { box-shadow: 0 0 20px oklch(0.696 0.140 164 / 0.22); }
-.glow-primary { box-shadow: 0 4px 20px oklch(0.600 0.118 181 / 0.22); }
-.glow-sm     { box-shadow: 0 2px 10px oklch(0.600 0.118 181 / 0.15); }
-.glow-pink   { box-shadow: 0 0 20px oklch(0.750 0.160 85 / 0.22); }
-
-/* ─── Buttons (Phase 0: Primary solid teal + Ghost — two variants only) ──────
-   Primary: Filled teal — ONE CTA per viewport
-   Ghost:   Transparent + teal text — secondary actions
-   Outline: Teal border + teal text — alternative secondary (kept for shadcn compat)
-   ─────────────────────────────────────────────────────────────────────────── */
+/* ─── Buttons ─────────────────────────────────────────────────────────────── */
 .btn-gradient {
-  background: oklch(0.600 0.118 181);
+  background: linear-gradient(135deg, oklch(0.600 0.118 181), oklch(0.696 0.140 164));
   color: white;
-  font-weight: 600;
-  font-size: 13px;
-  font-family: 'Inter', system-ui, sans-serif;
+  border: none;
   border-radius: 8px;
-  height: 40px;
-  padding: 0 16px;
-  transition: background 200ms ease, transform 100ms ease, box-shadow 200ms ease;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 0.5rem 1.25rem;
+  transition: opacity 150ms ease, transform 100ms ease, box-shadow 150ms ease;
+  box-shadow: 0 2px 8px oklch(0.600 0.118 181 / 0.30);
 }
 .btn-gradient:hover {
-  background: oklch(0.550 0.118 181);
-  box-shadow: 0 4px 12px oklch(0.600 0.118 181 / 0.25);
+  opacity: 0.92;
+  box-shadow: 0 4px 16px oklch(0.600 0.118 181 / 0.40);
 }
-.btn-gradient:active {
-  transform: scale(0.97);
-}
+.btn-gradient:active { transform: scale(0.97); }
 
-.btn-gradient-green {
-  background: oklch(0.696 0.140 164);
-  color: white;
-  font-weight: 600;
-  font-size: 13px;
-  border-radius: 8px;
-  height: 40px;
-  padding: 0 16px;
-  transition: background 200ms ease;
-}
-.btn-gradient-green:hover {
-  background: oklch(0.650 0.140 164);
-}
-
-/* ─── Stat Cards (all same style — no color rainbow) ─────────────────────── */
-.stat-card-purple,
-.stat-card-teal,
-.stat-card-green,
-.stat-card-pink,
-.stat-card-orange {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
-}
-
-/* ─── XP Progress Bar ─────────────────────────────────────────────────────── */
-.xp-bar {
-  height: 6px;
-  border-radius: 9999px;
+/* ─── Progress Bar ────────────────────────────────────────────────────────── */
+.progress-bar-track {
   background: var(--muted);
+  border-radius: 9999px;
+  overflow: hidden;
+  height: 6px;
+}
+.progress-bar-fill {
+  background: linear-gradient(90deg, oklch(0.600 0.118 181), oklch(0.696 0.140 164));
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ─── XP Bar ──────────────────────────────────────────────────────────────── */
+.xp-bar-track {
+  height: 3px;
+  background: var(--border);
+  border-radius: 9999px;
+  overflow: hidden;
 }
 .xp-bar-fill {
   height: 100%;
+  background: linear-gradient(90deg, oklch(0.600 0.118 181), oklch(0.696 0.140 164));
   border-radius: 9999px;
-  background: oklch(0.600 0.118 181);
-  transition: width 400ms ease-out;
+  transition: width 800ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ─── Progress Bar ────────────────────────────────────────────────────────── */
-.progress-bar {
-  height: 5px;
-  border-radius: 9999px;
-  background: var(--muted);
-  overflow: hidden;
-}
-.progress-bar-fill {
-  height: 100%;
-  border-radius: 9999px;
-  background: oklch(0.600 0.118 181);
-  transition: width 400ms ease-out;
-}
-
-/* ─── Flashcard 3D Flip ───────────────────────────────────────────────────── */
-.flashcard-container { perspective: 1200px; }
-.flashcard-inner {
-  display: grid;
-  width: 100%;
-  transition: transform 300ms ease-in-out;
-  transform-style: preserve-3d;
-}
-.flashcard-inner.flipped { transform: rotateY(180deg); }
-.flashcard-front, .flashcard-back {
-  grid-area: 1 / 1;
-  width: 100%;
-  min-height: 220px;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  border-radius: 12px;
-}
-.flashcard-back { transform: rotateY(180deg); }
-
-@keyframes swipe-right { to { transform: translateX(130%) rotate(22deg); opacity: 0; } }
-@keyframes swipe-left  { to { transform: translateX(-130%) rotate(-22deg); opacity: 0; } }
-.swipe-right { animation: swipe-right 0.38s ease-out forwards; }
-.swipe-left  { animation: swipe-left 0.38s ease-out forwards; }
-@keyframes swipe-right-flipped { to { transform: rotateY(180deg) translateX(-130%) rotate(-22deg); opacity: 0; } }
-@keyframes swipe-left-flipped  { to { transform: rotateY(180deg) translateX(130%) rotate(22deg); opacity: 0; } }
-.flashcard-inner.flipped.swipe-right { animation: swipe-right-flipped 0.38s ease-out forwards; }
-.flashcard-inner.flipped.swipe-left  { animation: swipe-left-flipped 0.38s ease-out forwards; }
-
-/* ─── Quiz Options ────────────────────────────────────────────────────────── */
-.quiz-option {
-  background: var(--card);
-  border: 2px solid var(--border);
-  border-radius: 12px;
-  cursor: pointer;
-  transition: all 200ms ease;
-  padding: 1rem 1.25rem;
-}
-.quiz-option:hover {
-  border-color: oklch(0.600 0.118 181 / 0.50);
-  background: var(--color-teal-tint);
-}
-.quiz-option.selected {
-  border-color: oklch(0.600 0.118 181);
-  background: oklch(0.600 0.118 181 / 0.07);
-}
-.quiz-option.correct {
-  border-color: oklch(0.696 0.140 164);
-  background: oklch(0.696 0.140 164 / 0.07);
-}
-.quiz-option.incorrect {
-  border-color: oklch(0.577 0.215 27.3);
-  background: oklch(0.577 0.215 27.3 / 0.07);
-}
-
-/* ─── Navigation ──────────────────────────────────────────────────────────── */
-.nav-active {
+/* ─── Nav ─────────────────────────────────────────────────────────────────── */
+.nav-item-active {
   background: oklch(0.600 0.118 181 / 0.10);
-  color: oklch(0.500 0.118 181);
+  color: oklch(0.600 0.118 181);
   border-radius: 10px;
+}
+.dark .nav-item-active {
+  background: oklch(0.760 0.145 181 / 0.14);
+  color: oklch(0.760 0.145 181);
 }
 .nav-glass {
   background: oklch(1.0 0 0 / 0.92);
@@ -508,7 +415,10 @@
   border-bottom: 1px solid var(--border);
 }
 .dark .nav-glass {
-  background: oklch(0.129 0.042 264 / 0.92);
+  background: oklch(0.088 0.022 264 / 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid oklch(0.255 0.028 264);
 }
 
 /* ─── Topic States ────────────────────────────────────────────────────────── */
@@ -673,7 +583,7 @@
 }
 .animate-reward-reveal { animation: reward-reveal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
 
-/* ─── Hero Gradient (subtle teal radial) ─────────────────────────────────── */
+/* ─── Hero Gradient ───────────────────────────────────────────────────────── */
 .hero-gradient {
   background:
     radial-gradient(ellipse 70% 50% at 50% -10%, oklch(0.600 0.118 181 / 0.07) 0%, transparent 65%);

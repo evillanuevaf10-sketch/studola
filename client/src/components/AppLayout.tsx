@@ -144,13 +144,11 @@ function SubNav({ activeTab, location, navigate, subNavMap, examSlug }: {
   const items = subNavMap[activeTab];
 
   return (
-    <div className="border-b border-white/6 bg-background/80 backdrop-blur-sm">
-      {/* Edge-to-edge horizontal scroll on mobile, constrained on desktop */}
+    <div style={{ borderBottom: '1px solid oklch(0.255 0.028 264)', background: 'oklch(0.088 0.022 264 / 0.95)' }}>
       <div
-        className="flex items-center gap-0 -mb-px overflow-x-auto"
+        className="flex items-center gap-0 overflow-x-auto"
         style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}
       >
-        {/* Left padding spacer */}
         <div className="shrink-0 w-3 sm:w-6" />
         {items.map((item) => {
           const examHref = `/exam/${examSlug}`;
@@ -160,18 +158,20 @@ function SubNav({ activeTab, location, navigate, subNavMap, examSlug }: {
               key={item.href}
               onClick={() => navigate(item.href)}
               className={cn(
-                "shrink-0 flex items-center gap-1.5 px-3 py-3 text-[13px] font-medium whitespace-nowrap border-b-2 transition-colors",
+                "shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 text-[13px] whitespace-nowrap transition-colors relative",
                 active
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
+                  ? "text-primary font-semibold"
+                  : "font-medium text-muted-foreground hover:text-foreground"
               )}
             >
               {item.icon && <item.icon className="w-3.5 h-3.5 shrink-0" />}
               {item.label}
+              {active && (
+                <span className="absolute bottom-0 left-3.5 right-3.5 h-[2px] rounded-full" style={{ background: 'oklch(0.760 0.145 181)' }} />
+              )}
             </button>
           );
         })}
-        {/* Right padding spacer */}
         <div className="shrink-0 w-3 sm:w-6" />
       </div>
     </div>
@@ -186,7 +186,7 @@ function MobileTabBar({ location, navigate, activeTab, dueCount, primaryNav }: {
   primaryNav: NavItem[];
 }) {
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-border safe-area-bottom">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 safe-area-bottom" style={{ background: 'oklch(0.088 0.022 264 / 0.96)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', borderTop: '1px solid oklch(0.255 0.028 264)' }}>
       <div className="flex items-stretch h-[60px]">
         {primaryNav.map((tab) => {         const active = activeTab === tab.href;
           const showBadge = tab.badge && dueCount > 0;
@@ -314,7 +314,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col bg-background">
 
       {/* ── Top Header ── */}
-      <header className="fixed top-0 left-0 right-0 z-40 bg-background/90 backdrop-blur-xl border-b border-white/6">
+      <header className="fixed top-0 left-0 right-0 z-40" style={{ background: 'oklch(0.088 0.022 264 / 0.92)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', borderBottom: '1px solid oklch(0.255 0.028 264)' }}>
         <div className="max-w-screen-xl mx-auto px-4 sm:px-6 h-[58px] flex items-center justify-between gap-3">
 
           {/* Logo */}
@@ -322,7 +322,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             onClick={() => navigate("/dashboard")}
             className="flex items-center gap-2.5 flex-shrink-0 group"
           >
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-teal-500/25 group-hover:shadow-teal-500/40 transition-shadow">
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg, oklch(0.760 0.145 181), oklch(0.696 0.140 164))', boxShadow: '0 0 16px oklch(0.760 0.145 181 / 0.35), 0 2px 8px rgba(0,0,0,0.3)' }}>
               <Brain className="w-4 h-4 text-white" />
             </div>
             <span className="font-bold text-[15px] text-foreground hidden sm:block tracking-tight">MedPass</span>
@@ -341,8 +341,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   className={cn(
                     "relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13px] font-semibold transition-all duration-150",
                     active
-                      ? "bg-teal-500/12 text-teal-400"
-                      : "text-muted-foreground hover:text-foreground hover:bg-white/6"
+                      ? "text-primary font-semibold"
+                      : "text-muted-foreground hover:text-foreground hover:bg-white/5"
                   )}
                 >
                   <item.icon className="w-4 h-4 shrink-0" />
@@ -362,8 +362,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13px] font-semibold transition-all duration-150",
                   location === "/admin"
-                    ? "bg-teal-500/12 text-teal-400"
-                    : "text-muted-foreground hover:text-foreground hover:bg-white/6"
+                    ? "text-primary font-semibold"
+                    : "text-muted-foreground hover:text-foreground hover:bg-white/5"
                 )}
               >
                 <ShieldCheck className="w-4 h-4 shrink-0" />
@@ -433,10 +433,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* XP progress bar */}
-        <div className="h-[1px] bg-white/5">
+        <div className="h-[2px]" style={{ background: 'oklch(0.255 0.028 264)' }}>
           <div
-            className="h-full bg-gradient-to-r from-teal-400 to-cyan-400 transition-all duration-700"
-            style={{ width: `${xpProgress * 100}%` }}
+            style={{ width: `${xpProgress * 100}%`, background: 'linear-gradient(90deg, oklch(0.760 0.145 181), oklch(0.696 0.140 164))', height: '100%', transition: 'width 800ms cubic-bezier(0.22, 1, 0.36, 1)', boxShadow: '0 0 8px oklch(0.760 0.145 181 / 0.5)' }}
           />
         </div>
 
