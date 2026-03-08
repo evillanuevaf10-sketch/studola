@@ -23,23 +23,42 @@ const queryClient = new QueryClient({
   },
 });
 
-const redirectToLoginIfUnauthorized = (error: unknown) => {
+// Only redirect to login when a *protected* procedure explicitly rejects with
+// UNAUTHED_ERR_MSG. We intentionally skip auth.me because that query is the
+// source of truth for session state — its null result is handled by useAuth.
+// We also skip the redirect if we're already on /login or if the error is a
+// transient network failure (not a TRPCClientError with the exact message).
+let redirectScheduled = false;
+const redirectToLoginIfUnauthorized = (error: unknown, queryKey?: readonly unknown[]) => {
   if (!(error instanceof TRPCClientError)) return;
   if (typeof window === "undefined") return;
 
   const isUnauthorized = error.message === UNAUTHED_ERR_MSG;
-
   if (!isUnauthorized) return;
 
+  // Don't redirect for auth.me — useAuth handles that gracefully.
+  const key = queryKey?.[0];
+  if (typeof key === "string" && key.includes("auth.me")) return;
+  if (Array.isArray(key) && key[0] === "auth" && key[1] === "me") return;
+
   if (window.location.pathname === "/login") return;
+
+  // Debounce: only redirect once per 3 seconds to avoid redirect storms.
+  if (redirectScheduled) return;
+  redirectScheduled = true;
+  setTimeout(() => { redirectScheduled = false; }, 3000);
+
   window.location.href = "/login";
 };
 
 queryClient.getQueryCache().subscribe(event => {
   if (event.type === "updated" && event.action.type === "error") {
     const error = event.query.state.error;
-    redirectToLoginIfUnauthorized(error);
-    console.error("[API Query Error]", error);
+    redirectToLoginIfUnauthorized(error, event.query.queryKey);
+    // Only log non-auth errors to reduce noise
+    if (!(error instanceof TRPCClientError && error.message === UNAUTHED_ERR_MSG)) {
+      console.error("[API Query Error]", error);
+    }
   }
 });
 
@@ -47,7 +66,9 @@ queryClient.getMutationCache().subscribe(event => {
   if (event.type === "updated" && event.action.type === "error") {
     const error = event.mutation.state.error;
     redirectToLoginIfUnauthorized(error);
-    console.error("[API Mutation Error]", error);
+    if (!(error instanceof TRPCClientError && error.message === UNAUTHED_ERR_MSG)) {
+      console.error("[API Mutation Error]", error);
+    }
   }
 });
 

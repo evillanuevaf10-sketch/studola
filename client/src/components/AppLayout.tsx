@@ -198,7 +198,10 @@ function MobileTabBar({ location, navigate, activeTab, dueCount }: {
 
 // ─── Main Layout ──────────────────────────────────────────────────────────────
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, isAuthenticated, loading, logout } = useAuth();
+  // redirectOnUnauthenticated uses the confirmed-unauthenticated guard in useAuth,
+  // so it only redirects after the server explicitly returns null (not on errors or
+  // transient network failures). This prevents spurious logouts during navigation.
+  const { user, isAuthenticated, loading, logout } = useAuth({ redirectOnUnauthenticated: true });
   const { theme, toggleTheme } = useTheme();
   const [location, navigate] = useLocation();
 
@@ -219,9 +222,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
+  // Show a neutral screen while the redirect is in progress.
+  // Never call window.location.href in render — it causes infinite loops.
   if (!isAuthenticated) {
-    window.location.href = "/login";
-    return null;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center shadow-lg">
+            <Brain className="w-5 h-5 text-white" />
+          </div>
+          <p className="text-sm text-muted-foreground">Redirecting...</p>
+        </div>
+      </div>
+    );
   }
 
   const xp = stats?.xp ?? 0;

@@ -1,6 +1,6 @@
 import { trpc } from "@/lib/trpc";
 import { TRPCClientError } from "@trpc/client";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
 type UseAuthOptions = {
   redirectOnUnauthenticated?: boolean;
@@ -13,8 +13,15 @@ export function useAuth(options?: UseAuthOptions) {
   const utils = trpc.useUtils();
 
   const meQuery = trpc.auth.me.useQuery(undefined, {
-    retry: false,
+    // Retry once on failure — transient network errors must not log the user out.
+    retry: 1,
+    retryDelay: 1500,
+    // Cache the session for 5 minutes — avoids re-fetching on every navigation.
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    // Don't refetch just because the user switched tabs or reconnected.
     refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   const logoutMutation = trpc.auth.logout.useMutation({
@@ -47,6 +54,8 @@ export function useAuth(options?: UseAuthOptions) {
     );
     return {
       user: meQuery.data ?? null,
+      // Only show loading while the initial fetch is in flight.
+      // After the first result (success or failure), loading is false.
       loading: meQuery.isLoading || logoutMutation.isPending,
       error: meQuery.error ?? logoutMutation.error ?? null,
       isAuthenticated: Boolean(meQuery.data),
@@ -59,9 +68,24 @@ export function useAuth(options?: UseAuthOptions) {
     logoutMutation.isPending,
   ]);
 
+  // Track whether we've confirmed the user is NOT logged in after a real fetch
+  // (not just a loading state). This prevents redirecting on transient errors.
+  const confirmedUnauthenticated = useRef(false);
+  useEffect(() => {
+    if (meQuery.isSuccess && !meQuery.data) {
+      confirmedUnauthenticated.current = true;
+    }
+    if (meQuery.data) {
+      confirmedUnauthenticated.current = false;
+    }
+  }, [meQuery.isSuccess, meQuery.data]);
+
   useEffect(() => {
     if (!redirectOnUnauthenticated) return;
     if (meQuery.isLoading || logoutMutation.isPending) return;
+    // Only redirect if we have a confirmed successful response that returned null
+    // (i.e., the server explicitly said "no session"). Don't redirect on errors.
+    if (!confirmedUnauthenticated.current) return;
     if (state.user) return;
     if (typeof window === "undefined") return;
     if (window.location.pathname === redirectPath) return;
@@ -73,6 +97,7 @@ export function useAuth(options?: UseAuthOptions) {
     redirectPath,
     logoutMutation.isPending,
     meQuery.isLoading,
+    meQuery.isSuccess,
     state.user,
   ]);
 

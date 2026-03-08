@@ -1360,3 +1360,12 @@
 - [x] Add /study route in App.tsx
 - [x] Make Study Mode primary CTA on TopicPage (large featured card)
 - [x] Demote Flashcards and Quiz to secondary 2-column grid on TopicPage
+
+## Auth Persistence Fixes (Mar 08, 2026)
+- [x] Add `app.set("trust proxy", 1)` to Express so X-Forwarded-Proto is respected and cookies get Secure=true behind the Manus reverse proxy
+- [x] Fix useAuth: add retry:1, staleTime:5min, gcTime:10min, refetchOnWindowFocus:false, refetchOnReconnect:false
+- [x] Fix useAuth: only redirect when server explicitly returns null (confirmedUnauthenticated ref), not on transient errors
+- [x] Fix AppLayout: use redirectOnUnauthenticated:true instead of imperative window.location.href in render
+- [x] Fix AppLayout: show neutral "Redirecting..." screen instead of null during redirect
+- [x] Fix main.tsx: skip auth.me errors in redirectToLoginIfUnauthorized (useAuth handles those)
+- [x] Fix main.tsx: add 3-second debounce to prevent redirect storms
