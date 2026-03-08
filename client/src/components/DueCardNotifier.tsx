@@ -2,16 +2,27 @@ import { useEffect, useRef } from "react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 /**
  * Fires in-app toasts for:
  * 1. Due flashcards (once per session, opt-in only)
  * 2. Streak rescue reminder at 8pm if user hasn't studied today
+ *
+ * Both queries are disabled until the user is authenticated to prevent
+ * "Please login" errors on the /login page.
  */
 export default function DueCardNotifier() {
   const [, navigate] = useLocation();
-  const { data: stats } = trpc.gamification.stats.useQuery();
-  const { data: pushSub } = trpc.pushNotifications.getSubscription.useQuery();
+  const { user } = useAuth();
+  const isLoggedIn = !!user;
+
+  const { data: stats } = trpc.gamification.stats.useQuery(undefined, {
+    enabled: isLoggedIn,
+  });
+  const { data: pushSub } = trpc.pushNotifications.getSubscription.useQuery(undefined, {
+    enabled: isLoggedIn,
+  });
   const notified = useRef(false);
   const streakNotified = useRef(false);
 
