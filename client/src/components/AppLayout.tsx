@@ -146,7 +146,7 @@ function SubNav({ activeTab, location, navigate, subNavMap, examSlug }: {
   const items = subNavMap[activeTab];
 
   return (
-    <div className="border-b border-border bg-background/95 backdrop-blur-xl">
+    <div className="border-b border-border/50 bg-background/80 backdrop-blur-2xl">
       <div
         className="flex items-center gap-0 overflow-x-auto"
         style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}
@@ -188,7 +188,7 @@ function MobileTabBar({ location, navigate, activeTab, dueCount, primaryNav }: {
   primaryNav: NavItem[];
 }) {
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 safe-area-bottom bg-background/95 backdrop-blur-xl border-t border-border">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 safe-area-bottom bg-background/80 backdrop-blur-2xl border-t border-border/50 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
       <div className="flex items-stretch h-[60px]">
         {primaryNav.map((tab) => {         const active = activeTab === tab.href;
           const showBadge = tab.badge && dueCount > 0;
@@ -318,8 +318,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col bg-background">
 
       {/* ── Top Header ── */}
-      <header className="fixed top-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-xl border-b border-border">
-        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 h-[58px] flex items-center justify-between gap-3">
+      <header className="fixed top-0 left-0 right-0 z-40 bg-background/80 backdrop-blur-2xl border-b border-border/50 shadow-sm">
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-8 h-[60px] flex items-center justify-between gap-4">
 
           {/* Logo */}
           <button
@@ -329,11 +329,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-gradient-to-br from-violet-500 to-violet-400 shadow-lg shadow-violet-500/25">
               <Brain className="w-4 h-4 text-white" />
             </div>
-            <span className="font-bold text-[15px] text-foreground hidden sm:block tracking-tight">Medola</span>
+            <span className="font-display font-800 text-[17px] text-foreground hidden sm:block tracking-tight">Medola</span>
           </button>
 
           {/* Desktop primary nav — 5 tabs + Community (desktop only) */}
-          <nav className="hidden md:flex items-center gap-0.5 flex-1 justify-center">
+          <nav className="hidden md:flex items-center gap-1 flex-1 justify-center">
             {[...dynamicPrimaryNav, ...DESKTOP_EXTRA_NAV].map((item) => {
               const active = activeTab === item.href;
               const showBadge = item.badge && dueCount > 0;
@@ -343,10 +343,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   id={(item as any).tourId}
                   onClick={() => navigate(item.href)}
                   className={cn(
-                    "relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13px] font-semibold transition-all duration-150",
+                    "relative flex items-center gap-1.5 px-4 py-2 rounded-xl text-[13px] font-semibold transition-all duration-200",
                     active
-                      ? "text-primary font-semibold"
-                      : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                      ? "text-primary bg-primary/8 font-semibold"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                   )}
                 >
                   <item.icon className="w-4 h-4 shrink-0" />
@@ -437,9 +437,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* XP progress bar */}
-        <div className="h-[2px] bg-border">
+        <div className="h-[3px] bg-border/30">
           <div
-            className="h-full bg-gradient-to-r from-violet-500 to-violet-400 transition-all duration-700 ease-out shadow-[0_0_8px_rgba(167,139,250,0.5)]"
+            className="h-full bg-gradient-to-r from-violet-500 via-violet-400 to-fuchsia-400 transition-all duration-1000 ease-out shadow-[0_0_12px_rgba(167,139,250,0.6)]  rounded-full"
             style={{ width: `${xpProgress * 100}%` }}
           />
         </div>
