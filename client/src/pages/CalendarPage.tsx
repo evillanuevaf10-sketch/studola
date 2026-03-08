@@ -140,7 +140,7 @@ export default function CalendarPage() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+            <h1 className="text-3xl font-display font-800 tracking-tight text-foreground flex items-center gap-2">
               <CalendarDays className="w-6 h-6 text-violet-400" />
               Study Calendar
             </h1>

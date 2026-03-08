@@ -98,7 +98,7 @@ function SectionBreakScreen({
           <Coffee className="w-8 h-8 text-violet-400" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-foreground mb-2">Section Complete</h2>
+          <h2 className="text-3xl font-display font-800 tracking-tight text-foreground mb-2">Section Complete</h2>
           <p className="text-muted-foreground">
             Take a short break. When you're ready, continue to:
           </p>
@@ -136,7 +136,7 @@ function SubmitConfirmScreen({
           <AlertTriangle className="w-8 h-8 text-amber-400" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-foreground mb-2">Submit Exam?</h2>
+          <h2 className="text-3xl font-display font-800 tracking-tight text-foreground mb-2">Submit Exam?</h2>
           {unansweredCount > 0 && (
             <p className="text-amber-400 text-sm mb-1">{unansweredCount} question{unansweredCount !== 1 ? "s" : ""} unanswered</p>
           )}
@@ -513,8 +513,8 @@ export default function PracticeExamTakePage() {
               );
             })}
             <div className="mt-auto pt-4 border-t border-border/50 flex gap-2 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-emerald-500/20 inline-block" /> Answered</span>
-              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-orange-500/20 inline-block" /> Flagged</span>
+              <span className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-emerald-500/20 inline-block" /> Answered</span>
+              <span className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-orange-500/20 inline-block" /> Flagged</span>
             </div>
           </div>
           <div className="flex-1 bg-black/40" onClick={() => setShowNav(false)} />

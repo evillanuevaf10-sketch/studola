@@ -52,7 +52,7 @@ export default function WrappedPage() {
             <Sparkles className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Monthly Wrapped</h1>
+            <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Monthly Wrapped</h1>
             <p className="text-sm text-muted-foreground">Your study story, one month at a time</p>
           </div>
         </div>
@@ -132,7 +132,7 @@ export default function WrappedPage() {
                     <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center mx-auto", s.color)}>
                       {s.icon}
                     </div>
-                    <p className="text-xl font-bold text-foreground">{s.value}</p>
+                    <p className="text-2xl font-display font-700 tracking-tight text-foreground">{s.value}</p>
                     <p className="text-xs text-muted-foreground leading-tight">{s.label}</p>
                   </CardContent>
                 </Card>

@@ -104,7 +104,7 @@ export default function FirstWinFlow({ onComplete }: FirstWinFlowProps) {
           <div className="w-14 h-14 rounded-full bg-violet-100 flex items-center justify-center mx-auto mb-4">
             <Sparkles className="w-7 h-7 text-violet-600" />
           </div>
-          <h2 className="text-xl font-bold text-foreground mb-2">You're all set!</h2>
+          <h2 className="text-2xl font-display font-700 tracking-tight text-foreground mb-2">You're all set!</h2>
           <p className="text-sm text-muted-foreground mb-6">Your study plan is ready. Let's get started.</p>
           <Button onClick={onComplete} className="bg-violet-600 hover:bg-violet-700 text-white px-8">
             Go to Dashboard <ChevronRight className="w-4 h-4 ml-1" />
@@ -122,7 +122,7 @@ export default function FirstWinFlow({ onComplete }: FirstWinFlowProps) {
           <div className="w-16 h-16 rounded-2xl bg-violet-100 flex items-center justify-center mx-auto mb-6">
             <BookOpen className="w-8 h-8 text-violet-600" />
           </div>
-          <h2 className="text-2xl font-bold text-foreground mb-3">
+          <h2 className="text-3xl font-display font-800 tracking-tight text-foreground mb-3">
             Let's learn your first 5 concepts
           </h2>
           <p className="text-muted-foreground mb-2">

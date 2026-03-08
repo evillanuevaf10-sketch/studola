@@ -127,7 +127,7 @@ export default function ExamComparisonPage() {
                   <div className="flex items-center justify-center gap-3">
                     <span className="text-lg text-muted-foreground tabular-nums">{prev ?? "—"}</span>
                     <span className="text-muted-foreground">→</span>
-                    <span className="text-lg font-bold text-foreground tabular-nums">{latest ?? "—"}</span>
+                    <span className="text-xl font-display font-700 text-foreground tabular-nums">{latest ?? "—"}</span>
                   </div>
                   {diff !== null && (
                     <div className={`text-xs mt-1 font-medium ${diff > 0 ? "text-emerald-400" : diff < 0 ? "text-red-400" : "text-muted-foreground"}`}>

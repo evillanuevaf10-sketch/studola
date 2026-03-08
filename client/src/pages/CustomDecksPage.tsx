@@ -437,7 +437,7 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
         {tab === "link" && (
           !shareToken ? (
             <>
-              <p className="text-sm text-muted-foreground mb-4">
+              <p className="text-base text-muted-foreground mb-4">
                 Generate a shareable link so others can import your deck into their own library.
               </p>
               <div className="border rounded-xl p-4 mb-4 space-y-3">
@@ -446,7 +446,7 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
                   <button
                     onClick={() => setIsPublic(false)}
                     className={cn(
-                      "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-sm",
+                      "flex flex-col items-center gap-1.5 p-4 rounded-xl border-2 transition-all text-sm",
                       !isPublic ? "border-violet-500 bg-violet-50 text-violet-700" : "border-border text-muted-foreground hover:border-muted-foreground"
                     )}
                   >
@@ -457,7 +457,7 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
                   <button
                     onClick={() => setIsPublic(true)}
                     className={cn(
-                      "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-sm",
+                      "flex flex-col items-center gap-1.5 p-4 rounded-xl border-2 transition-all text-sm",
                       isPublic ? "border-blue-500 bg-blue-50 text-blue-700" : "border-border text-muted-foreground hover:border-muted-foreground"
                     )}
                   >
@@ -513,7 +513,7 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
                 </p>
                 <a
                   href="/marketplace"
-                  className="text-xs font-semibold text-violet-700 hover:text-violet-800 underline underline-offset-2 flex items-center gap-1"
+                  className="text-xs font-semibold text-violet-700 hover:text-violet-800 underline underline-offset-2 flex items-center gap-2"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />View on Marketplace
                 </a>
@@ -522,7 +522,7 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
             </>
           ) : (
             <>
-              <p className="text-sm text-muted-foreground mb-4">
+              <p className="text-base text-muted-foreground mb-4">
                 Publish this deck to the Marketplace so the community can discover, clone, and rate it.
               </p>
 
@@ -876,7 +876,7 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
         </div>
         <div className="flex items-start justify-between mb-4">
           <div>
-            <h1 className="text-2xl font-bold">{(deck as any).examName || deck.title}</h1>
+            <h1 className="text-3xl font-display font-bold">{(deck as any).examName || deck.title}</h1>
             {(deck as any).examName && (deck as any).examName !== deck.title && (
               <p className="text-sm text-muted-foreground mt-0.5">{deck.title}</p>
             )}
@@ -1072,7 +1072,7 @@ function CreateDeckForm({ onCancel, onCreate }: { onCancel: () => void; onCreate
           <div className="w-12 h-12 rounded-2xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center mx-auto mb-3">
             <CalendarDays className="w-6 h-6 text-violet-600" />
           </div>
-          <h3 className="text-lg font-bold text-foreground">What's your next exam?</h3>
+          <h3 className="text-xl font-display font-700 text-foreground">What's your next exam?</h3>
           <p className="text-sm text-muted-foreground mt-1">We'll build a study plan around your deadline.</p>
         </div>
 
@@ -1099,7 +1099,7 @@ function CreateDeckForm({ onCancel, onCreate }: { onCancel: () => void; onCreate
               min={new Date().toISOString().split("T")[0]}
             />
             {examDate && (
-              <p className="text-xs text-violet-600 mt-1.5 flex items-center gap-1">
+              <p className="text-xs text-violet-600 mt-1.5 flex items-center gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 We'll create a study plan for this date
               </p>
@@ -1127,7 +1127,7 @@ function CreateDeckForm({ onCancel, onCreate }: { onCancel: () => void; onCreate
         <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mx-auto mb-3">
           <BookOpen className="w-6 h-6 text-blue-600" />
         </div>
-        <h3 className="text-lg font-bold text-foreground">Name your deck</h3>
+        <h3 className="text-xl font-display font-700 text-foreground">Name your deck</h3>
         <p className="text-sm text-muted-foreground mt-1">This is how it'll appear in your library.</p>
       </div>
 
@@ -1198,7 +1198,7 @@ function CommunityDecksTab() {
             <div className="flex items-center gap-3 mt-1">
               <span className="text-xs text-muted-foreground">{deck.cardCount} cards</span>
               {deck.importCount > 0 && (
-                <span className="text-xs text-muted-foreground flex items-center gap-1">
+                <span className="text-xs text-muted-foreground flex items-center gap-2">
                   <Download className="w-3 h-3" />{deck.importCount} imports
                 </span>
               )}
@@ -1294,7 +1294,7 @@ export default function CustomDecksPage() {
 
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold">My Decks</h1>
+            <h1 className="text-3xl font-display font-bold">My Decks</h1>
             <p className="text-muted-foreground text-sm mt-1">
               Create and study your own custom flashcard decks with spaced repetition
             </p>
@@ -1471,7 +1471,7 @@ export default function CustomDecksPage() {
                   <BookOpen className="w-8 h-8 text-muted-foreground" />
                 </div>
                 <h3 className="font-semibold text-lg mb-1">No decks yet</h3>
-                <p className="text-muted-foreground text-sm mb-4">Create your first custom flashcard deck to get started.</p>
+                <p className="text-muted-foreground text-base mb-4">Create your first custom flashcard deck to get started.</p>
                 <Button onClick={() => setCreating(true)} className="btn-gradient"><Plus className="w-4 h-4 mr-2" />Create Deck</Button>
               </div>
             )}

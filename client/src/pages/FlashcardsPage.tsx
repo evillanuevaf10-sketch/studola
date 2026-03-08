@@ -603,7 +603,7 @@ export default function FlashcardsPage() {
         {mnemonic && (
           <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-xl">
             <div className="flex items-center justify-between mb-1">
-              <p className="text-xs font-semibold text-amber-700 flex items-center gap-1"><Lightbulb className="w-3.5 h-3.5" /> Memory Trick</p>
+              <p className="text-xs font-semibold text-amber-700 flex items-center gap-2"><Lightbulb className="w-3.5 h-3.5" /> Memory Trick</p>
               <button onClick={() => setMnemonic(null)} className="text-muted-foreground hover:text-foreground"><X className="w-3.5 h-3.5" /></button>
             </div>
             <p className="text-xs text-amber-900">{mnemonic}</p>
@@ -612,9 +612,9 @@ export default function FlashcardsPage() {
 
         {/* Voice result panel */}
         {voiceResult && (
-          <div className={cn("mb-3 p-3 rounded-xl border", voiceResult.correct ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200")}>
+          <div className={cn("mb-3 p-4 rounded-xl border", voiceResult.correct ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200")}>
             <div className="flex items-center justify-between mb-1">
-              <p className={cn("text-xs font-semibold flex items-center gap-1", voiceResult.correct ? "text-green-700" : "text-red-700")}>
+              <p className={cn("text-xs font-semibold flex items-center gap-2", voiceResult.correct ? "text-green-700" : "text-red-700")}>
                 {voiceResult.correct ? <CheckCircle className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
                 {voiceResult.correct ? "Correct!" : "Not quite"} &mdash; Score: {voiceResult.score}/5
               </p>

@@ -74,7 +74,7 @@ function TopicDeckView({ token }: { token: string }) {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <Badge className="bg-white/20 text-white border-white/30 mb-3 text-xs">Shared Deck</Badge>
-                <h1 className="text-2xl font-bold mb-1">{deck.title}</h1>
+                <h1 className="text-3xl font-display font-bold mb-1">{deck.title}</h1>
                 {deck.description && <p className="text-white/80 text-sm">{deck.description}</p>}
               </div>
               <div className="w-14 h-14 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
@@ -108,7 +108,7 @@ function TopicDeckView({ token }: { token: string }) {
                   <CheckCircle className="w-7 h-7 text-violet-500" />
                 </div>
                 <h3 className="font-semibold text-foreground mb-1">Deck Added to Your SRS Queue!</h3>
-                <p className="text-sm text-muted-foreground mb-4">All {deck.cardCount} cards are now in your spaced repetition review queue.</p>
+                <p className="text-base text-muted-foreground mb-4">All {deck.cardCount} cards are now in your spaced repetition review queue.</p>
                 <div className="flex gap-3">
                   <Button variant="outline" onClick={() => navigate("/review")}>Start Reviewing</Button>
                   <Button onClick={() => navigate("/dashboard")}>Go to Dashboard</Button>
@@ -199,7 +199,7 @@ function CustomDeckView({ token }: { token: string }) {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <Badge className="bg-white/20 text-white border-white/30 mb-3 text-xs"><Layers className="w-3 h-3 mr-1" />Custom Deck</Badge>
-                <h1 className="text-2xl font-bold mb-1">{deck.title}</h1>
+                <h1 className="text-3xl font-display font-bold mb-1">{deck.title}</h1>
                 {deck.description && <p className="text-white/80 text-sm">{deck.description}</p>}
               </div>
               <div className="w-14 h-14 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
@@ -233,7 +233,7 @@ function CustomDeckView({ token }: { token: string }) {
                   <CheckCircle className="w-7 h-7 text-blue-500" />
                 </div>
                 <h3 className="font-semibold text-foreground mb-1">Deck Added to My Decks!</h3>
-                <p className="text-sm text-muted-foreground mb-4">All {deck.cardCount} cards are now in your custom deck library with SRS scheduling.</p>
+                <p className="text-base text-muted-foreground mb-4">All {deck.cardCount} cards are now in your custom deck library with SRS scheduling.</p>
                 <div className="flex gap-3">
                   <Button variant="outline" onClick={() => navigate("/my-decks")}>Go to My Decks</Button>
                   <Button onClick={() => navigate("/dashboard")}>Dashboard</Button>

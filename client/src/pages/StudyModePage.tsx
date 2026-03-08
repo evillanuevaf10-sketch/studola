@@ -363,7 +363,7 @@ function CompletePhase({
         )}>
           {pct >= 80 ? "🎉" : "💪"}
         </div>
-        <h2 className="text-2xl font-bold text-foreground">
+        <h2 className="text-3xl font-display font-800 tracking-tight text-foreground">
           {pct >= 80 ? "Session Complete!" : "Keep Practicing!"}
         </h2>
         <p className="text-muted-foreground">
@@ -380,7 +380,7 @@ function CompletePhase({
           <div className="text-xs text-muted-foreground mt-1">Mastered</div>
         </div>
         <div className="bg-card border border-border rounded-xl p-4">
-          <div className="text-2xl font-bold text-foreground">{pct}%</div>
+          <div className="text-3xl font-display font-800 tracking-tight text-foreground">{pct}%</div>
           <div className="text-xs text-muted-foreground mt-1">Score</div>
         </div>
         <div className="bg-card border border-border rounded-xl p-4">
@@ -542,7 +542,7 @@ export default function StudyModePage() {
         {!isLoading && phase !== "loading" && cards?.length === 0 && (
           <div className="flex flex-col items-center gap-4 py-20 text-center">
             <Trophy className="w-12 h-12 text-amber-500" />
-            <h2 className="text-xl font-bold text-foreground">All Caught Up!</h2>
+            <h2 className="text-2xl font-display font-700 tracking-tight text-foreground">All Caught Up!</h2>
             <p className="text-muted-foreground max-w-sm">
               No cards are due for review right now. Come back later or use Flashcard mode to browse all cards.
             </p>

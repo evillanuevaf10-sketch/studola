@@ -115,7 +115,7 @@ export default function PublicProfilePage() {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
         <Trophy className="w-16 h-16 text-slate-300" />
-        <h1 className="text-2xl font-bold text-foreground">Profile not found</h1>
+        <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Profile not found</h1>
         <p className="text-muted-foreground">This student profile doesn't exist or has been removed.</p>
         <button onClick={() => navigate("/")} className="mt-2 px-5 py-2 rounded-full bg-violet-500 text-white font-semibold hover:bg-violet-600 transition-colors">
           Go to Medola
@@ -196,7 +196,7 @@ export default function PublicProfilePage() {
             <span className="text-4xl font-bold text-white">{initials}</span>
           </div>
           <div className="flex items-center justify-center gap-2 mb-1">
-            <h1 className="text-2xl font-bold text-foreground">{profile.name || "Student"}</h1>
+            <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">{profile.name || "Student"}</h1>
             {profile.lastActiveAt && (Date.now() - new Date(profile.lastActiveAt).getTime() < 86400000) && (
               <span className="w-2.5 h-2.5 rounded-full bg-green-400 border-2 border-white flex-shrink-0" title="Active in last 24h" />
             )}
@@ -210,7 +210,7 @@ export default function PublicProfilePage() {
           <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground mb-2">
             <span>Member since {memberSince}</span>
             {(profile.profileViews ?? 0) > 0 && (
-              <span className="flex items-center gap-1"><Eye className="w-3 h-3" /> {profile.profileViews} view{profile.profileViews !== 1 ? "s" : ""}</span>
+              <span className="flex items-center gap-2"><Eye className="w-3 h-3" /> {profile.profileViews} view{profile.profileViews !== 1 ? "s" : ""}</span>
             )}
           </div>
 

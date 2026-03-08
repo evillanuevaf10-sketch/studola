@@ -103,7 +103,7 @@ export default function FeynmanPage() {
               <div className="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/30 flex items-center justify-center">
                 <Brain className="w-4 h-4 text-purple-400" />
               </div>
-              <h1 className="text-xl font-bold text-foreground">Feynman Mode</h1>
+              <h1 className="text-3xl font-display font-display font-700 tracking-tight text-foreground">Feynman Mode</h1>
             </div>
             <p className="text-sm text-muted-foreground">
               {topic?.name ? `Topic: ${topic.name}` : "Loading topic..."}

@@ -74,7 +74,7 @@ export default function MyWhyPage() {
       <div className="container py-8 max-w-2xl">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2 mb-2">
+          <h1 className="text-3xl font-display font-800 tracking-tight text-foreground flex items-center gap-2 mb-2">
             <Heart className="w-6 h-6 text-pink-400" />
             My Why
           </h1>
@@ -228,7 +228,7 @@ export default function MyWhyPage() {
             </blockquote>
           ) : (
             <div className="text-center py-4">
-              <p className="text-muted-foreground text-sm mb-4">
+              <p className="text-muted-foreground text-base mb-4">
                 You haven't set your "Why" yet. Having a clear motivation helps you push through tough study sessions.
               </p>
               <Button

@@ -208,7 +208,7 @@ export default function StudyRoomsPage() {
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+            <h1 className="text-3xl font-display font-800 tracking-tight text-foreground flex items-center gap-2">
               <Users className="w-6 h-6 text-violet-400" />
               Peer Study Rooms
             </h1>
@@ -395,13 +395,13 @@ export default function StudyRoomsPage() {
                           <div className="w-1.5 h-1.5 rounded-full bg-green-400 mr-1 animate-pulse" />
                           Active
                         </Badge>
-                        <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        <span className="text-xs text-muted-foreground flex items-center gap-2">
                           <Timer className="w-3 h-3" />
                           {room.pomodoroMinutes}min
                         </span>
                       </div>
                     </div>
-                    <span className="text-xs text-muted-foreground flex items-center gap-1">
+                    <span className="text-xs text-muted-foreground flex items-center gap-2">
                       <Zap className="w-3 h-3 text-amber-400" />
                       +25 XP
                     </span>

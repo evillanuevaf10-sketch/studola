@@ -97,7 +97,7 @@ export default function FeynmanDeckPage() {
         </div>
 
         <div>
-          <h1 className="text-2xl font-bold">{deck.title}</h1>
+          <h1 className="text-3xl font-display font-bold">{deck.title}</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Explain this topic as if you're teaching it to someone who has never heard of it. The simpler and clearer, the better.
           </p>

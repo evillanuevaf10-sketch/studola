@@ -307,8 +307,8 @@ export default function ProfilePage() {
               {(user?.name || "?")[0].toUpperCase()}
             </span>
           </div>
-          <h1 className="text-2xl font-display font-bold text-foreground mb-1">{user?.name || "Student"}</h1>
-          <p className="text-muted-foreground text-sm mb-4">{user?.email}</p>
+          <h1 className="text-3xl font-display font-display font-bold text-foreground mb-1">{user?.name || "Student"}</h1>
+          <p className="text-muted-foreground text-base mb-4">{user?.email}</p>
           <div className="flex items-center justify-center gap-3 flex-wrap">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-bold">
               <Zap className="w-4 h-4" /> Level {stats?.level || 1}
@@ -820,7 +820,7 @@ export default function ProfilePage() {
                 key={opt.value}
                 onClick={() => updateStudyGoal.mutate({ studyGoal: opt.value })}
                 disabled={updateStudyGoal.isPending}
-                className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all ${
+                className={`flex items-center gap-2.5 p-4 rounded-xl border text-left transition-all ${
                   currentGoal === opt.value
                     ? "border-violet-400 bg-violet-50 ring-1 ring-violet-300"
                     : "border-border hover:border-violet-200 hover:bg-violet-50/50"
@@ -1338,7 +1338,7 @@ export default function ProfilePage() {
                 {feynmanHistory.map((f) => {
                   const score = f.aiScore ?? 0;
                   return (
-                  <div key={f.id} className="flex items-center gap-3 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
+                  <div key={f.id} className="flex items-center gap-4 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-sm text-foreground truncate">{f.topicName}</p>
                       <p className="text-xs text-muted-foreground">{new Date(f.createdAt).toLocaleDateString()}</p>

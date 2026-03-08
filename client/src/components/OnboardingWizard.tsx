@@ -427,7 +427,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   <button
                     key={goal.id}
                     onClick={() => setStudyGoal(goal.id)}
-                    className={`flex items-start gap-4 p-4 rounded-xl border-2 text-left transition-all ${
+                    className={`flex items-start gap-4 p-5 rounded-xl border-2 text-left transition-all ${
                       isSelected
                         ? `${goal.borderColor} ${goal.bgColor}`
                         : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"

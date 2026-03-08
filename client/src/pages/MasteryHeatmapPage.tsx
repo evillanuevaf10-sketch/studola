@@ -261,7 +261,7 @@ export default function MasteryHeatmapPage() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <h1 className="text-2xl font-display font-bold text-foreground">Mastery Heatmap</h1>
+            <h1 className="text-3xl font-display font-display font-bold text-foreground">Mastery Heatmap</h1>
             <p className="text-sm text-muted-foreground">Every topic colored by your best quiz score</p>
           </div>
           <button
@@ -283,15 +283,15 @@ export default function MasteryHeatmapPage() {
         {!isLoading && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
             <div className="bg-card border border-border rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-foreground">{masteredTopics}</p>
+              <p className="text-3xl font-display font-800 tracking-tight text-foreground">{masteredTopics}</p>
               <p className="text-xs text-muted-foreground mt-0.5">Mastered (≥80%)</p>
             </div>
             <div className="bg-card border border-border rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-foreground">{totalTopics}</p>
+              <p className="text-3xl font-display font-800 tracking-tight text-foreground">{totalTopics}</p>
               <p className="text-xs text-muted-foreground mt-0.5">Total Topics</p>
             </div>
             <div className="bg-card border border-border rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-foreground">{avgScore}%</p>
+              <p className="text-3xl font-display font-800 tracking-tight text-foreground">{avgScore}%</p>
               <p className="text-xs text-muted-foreground mt-0.5">Average Score</p>
             </div>
             <div className="bg-card border border-border rounded-xl p-4 text-center">
@@ -409,7 +409,7 @@ export default function MasteryHeatmapPage() {
               {hoveredTopic.bestScore > 0 && ` — Best score: ${hoveredTopic.bestScore}%`}
             </p>
             {isWeakTopic(hoveredTopic.bestScore, hoveredTopic.status) && (
-              <p className="text-xs text-orange-500 font-medium mt-0.5 flex items-center gap-1">
+              <p className="text-xs text-orange-500 font-medium mt-0.5 flex items-center gap-2">
                 <Plus className="w-3 h-3" /> Click to add to study plan
               </p>
             )}

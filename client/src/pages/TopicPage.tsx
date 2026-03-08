@@ -128,7 +128,7 @@ export default function TopicPage() {
                   </div>
                 </div>
               </div>
-              <p className="text-sm text-muted-foreground mb-4">
+              <p className="text-base text-muted-foreground mb-4">
                 The smartest way to study. Cards are introduced in batches, wrong answers go into a penalty box and repeat until mastered, and the SM-2 algorithm schedules future reviews automatically.
               </p>
               <Button
@@ -228,7 +228,7 @@ export default function TopicPage() {
                     </div>
                   </div>
                 )}
-                <p className="text-sm text-muted-foreground mb-4">
+                <p className="text-base text-muted-foreground mb-4">
                   {passagesUnlocked && passageCount > 0
                     ? completedPassages === passageCount && passageCount > 0
                       ? "All passages completed! Great work."
@@ -283,7 +283,7 @@ export default function TopicPage() {
                 <div className="space-y-2">
                   {segmentLb.slice(0, 5).map((entry, idx) => (
                     <div key={entry.userId} className={cn(
-                      "flex items-center gap-3 p-3 rounded-xl border",
+                      "flex items-center gap-3 p-4 rounded-xl border",
                       idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-card border-border"
                     )}>
                       <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
@@ -304,7 +304,7 @@ export default function TopicPage() {
                 <h2 className="text-xl font-display font-semibold text-foreground mb-4">Quiz History</h2>
                 <div className="space-y-2">
                   {history.slice(0, 5).map((attempt) => (
-                    <div key={attempt.id} className="flex items-center gap-4 rounded-xl border border-border bg-card px-5 py-3">
+                    <div key={attempt.id} className="flex items-center gap-5 rounded-xl border border-border bg-card px-5 py-3">
                       <div className={cn("w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0", attempt.passed ? "bg-emerald-500/20" : "bg-red-500/20")}>
                         {attempt.passed ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <BarChart2 className="w-4 h-4 text-red-400" />}
                       </div>

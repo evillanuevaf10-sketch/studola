@@ -323,7 +323,7 @@ function RegenerateModal({ onConfirm, onCancel, isLoading }: {
             <X className="w-5 h-5" />
           </button>
         </div>
-        <h2 className="text-lg font-bold text-gray-900 dark:text-foreground mb-2">Regenerate Study Plan?</h2>
+        <h2 className="text-lg font-display font-700 text-gray-900 dark:text-foreground mb-2">Regenerate Study Plan?</h2>
         <p className="text-sm text-gray-600 mb-6">
           This will deactivate your current plan and restart the onboarding wizard so you can create a fresh plan. Your completed sessions and exam scores are preserved.
         </p>
@@ -478,7 +478,7 @@ export default function StudyPlanPage() {
           </div>
           {isClassTrack ? (
             <>
-              <h1 className="text-2xl font-bold text-foreground mb-2">Build Your Class Study Plan</h1>
+              <h1 className="text-3xl font-display font-800 tracking-tight text-foreground mb-2">Build Your Class Study Plan</h1>
               <p className="text-muted-foreground mb-2">
                 You're on the class-studying track. Your AI study plan is built around your specific class and exam date — not a standardized board exam schedule.
               </p>
@@ -510,7 +510,7 @@ export default function StudyPlanPage() {
             </>
           ) : (
             <>
-              <h1 className="text-2xl font-bold text-foreground mb-2">No Study Plan Yet</h1>
+              <h1 className="text-3xl font-display font-800 tracking-tight text-foreground mb-2">No Study Plan Yet</h1>
               <p className="text-muted-foreground mb-2">
                 Your personalized {examLabel} study plan is generated during onboarding. It adapts to your exam date, availability, and diagnostic results.
               </p>
@@ -567,7 +567,7 @@ export default function StudyPlanPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-foreground flex items-center gap-2">
+            <h1 className="text-3xl font-display font-bold text-gray-900 dark:text-foreground flex items-center gap-2">
               <Sparkles className="w-6 h-6 text-violet-600" />
               My Study Plan
             </h1>
@@ -687,15 +687,15 @@ export default function StudyPlanPage() {
 
         {/* Legend */}
         <div className="flex items-center gap-4 mt-3 text-xs text-gray-500 flex-wrap">
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded bg-blue-200" />
             <span>Topic Study</span>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded bg-purple-200" />
             <span>Practice Exam</span>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded bg-orange-200" />
             <span>Review</span>
           </div>

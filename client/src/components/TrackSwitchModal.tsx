@@ -232,7 +232,7 @@ export default function TrackSwitchModal({ newGoal, onComplete }: TrackSwitchMod
                 </span>
                 <Sparkles className="w-3.5 h-3.5 text-primary" />
               </div>
-              <h2 className="text-xl font-bold text-foreground leading-tight">{current.title}</h2>
+              <h2 className="text-2xl font-display font-700 tracking-tight text-foreground leading-tight">{current.title}</h2>
               <p className="text-sm text-muted-foreground mt-0.5">{current.subtitle}</p>
             </div>
           </div>

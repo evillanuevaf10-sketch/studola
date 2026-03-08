@@ -119,7 +119,7 @@ export default function ScorePredictorPage() {
         <div className="max-w-2xl mx-auto px-4 py-8">
           <div className="flex items-center gap-3 mb-6">
             <Button variant="ghost" size="sm" onClick={() => { setDrillSection(null); setDrillAnswers({}); }}>← Back</Button>
-            <h2 className="text-xl font-bold">{SECTION_META[drillSection]?.label} Section Drill</h2>
+            <h2 className="text-xl font-display font-700 tracking-tight">{SECTION_META[drillSection]?.label} Section Drill</h2>
           </div>
           {loadingDrill ? (
             <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-violet-500" /></div>
@@ -164,7 +164,7 @@ export default function ScorePredictorPage() {
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
         {/* Header */}
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
+          <h1 className="text-3xl font-display font-bold flex items-center gap-2">
             <TrendingUp className="w-6 h-6 text-violet-500" />
             Score Predictor
           </h1>
@@ -304,7 +304,7 @@ export default function ScorePredictorPage() {
                         <p className="text-lg font-bold text-emerald-700">You\'ve reached your goal score of {targetScore}! <PartyPopper className="w-5 h-5 inline-block text-emerald-600" /></p>
                       ) : readiness.date ? (
                         <>
-                          <p className="text-lg font-bold text-foreground">{readiness.date}</p>
+                          <p className="text-xl font-display font-700 text-foreground">{readiness.date}</p>
                           <p className={`text-xs mt-0.5 ${readiness.onTrack ? "text-emerald-600" : "text-amber-600"}`}>
                             {readiness.daysNeeded} days at your current pace to reach {targetScore}
                             {readiness.onTrack ? " — you\\'re on track!" : " — consider increasing your daily study time"}                          </p>

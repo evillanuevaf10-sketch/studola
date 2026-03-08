@@ -306,7 +306,7 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
           <Trophy className="w-12 h-12 text-emerald-500" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-foreground">All {flashcards.length} cards mastered!</h2>
+          <h2 className="text-3xl font-display font-800 tracking-tight text-foreground">All {flashcards.length} cards mastered!</h2>
           <p className="text-muted-foreground mt-1">
             You answered every card correctly. Your brain has locked this in.
           </p>
@@ -881,7 +881,7 @@ export default function AIStudyHubPage() {
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center shadow-sm mx-auto mb-3">
             <Brain className="w-6 h-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground tracking-tight">Review Builder</h1>
+          <h1 className="text-3xl font-display font-800 tracking-tight text-foreground tracking-tight">Review Builder</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Upload your notes, slides, or videos — get a complete review set instantly.
           </p>
@@ -1210,7 +1210,7 @@ export default function AIStudyHubPage() {
                           <p className="text-sm leading-relaxed text-foreground flex-1">
                             {flipped ? card.back : card.front}
                           </p>
-                          <div className="mt-3 flex items-center gap-1">
+                          <div className="mt-3 flex items-center gap-2">
                             {[...Array(3)].map((_, dot) => (
                               <div
                                 key={dot}

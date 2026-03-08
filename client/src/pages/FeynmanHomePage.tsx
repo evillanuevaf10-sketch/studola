@@ -29,7 +29,7 @@ function ClassFeynmanHome() {
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
+            <h1 className="text-3xl font-display font-bold flex items-center gap-2">
               <Lightbulb className="w-6 h-6 text-amber-400" />
               Feynman Mode
             </h1>
@@ -73,7 +73,7 @@ function ClassFeynmanHome() {
             <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
               <Brain className="w-8 h-8 text-primary" />
             </div>
-            <h3 className="text-lg font-bold text-foreground mb-2">No decks yet</h3>
+            <h3 className="text-xl font-display font-700 text-foreground mb-2">No decks yet</h3>
             <p className="text-sm text-muted-foreground mb-5 max-w-sm mx-auto">
               Upload your class notes or materials to generate flashcard decks, then come back here to test your understanding with Feynman Mode.
             </p>
@@ -197,7 +197,7 @@ function ExamFeynmanHome() {
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
+            <h1 className="text-3xl font-display font-bold flex items-center gap-2">
               <Lightbulb className="w-6 h-6 text-amber-400" />
               Feynman Mode
             </h1>
@@ -247,7 +247,7 @@ function ExamFeynmanHome() {
             <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
               <Brain className="w-8 h-8 text-primary" />
             </div>
-            <h3 className="text-lg font-bold text-foreground mb-2">Feynman Mode unlocks after your first study session</h3>
+            <h3 className="text-xl font-display font-700 text-foreground mb-2">Feynman Mode unlocks after your first study session</h3>
             <p className="text-sm text-muted-foreground mb-5 max-w-sm mx-auto">Study at least one topic to start teaching it back — the best way to find gaps in your knowledge.</p>
             <div className="flex gap-3 justify-center">
               <Button onClick={() => navigate(`/exam/${examSlug}`)}>Study a Topic First</Button>

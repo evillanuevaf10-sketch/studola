@@ -208,7 +208,7 @@ export default function BattlesPage() {
               <Swords className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-foreground">Study Battles</h1>
+              <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Study Battles</h1>
               <p className="text-sm text-muted-foreground">Challenge other students head-to-head. Winner takes XP.</p>
             </div>
           </div>
@@ -398,7 +398,7 @@ export default function BattlesPage() {
               {showBossHistory && (
                 <div className="space-y-2">
                   {bossBattleHistory.map((b) => (
-                    <div key={b.id} className="flex items-center gap-3 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
+                    <div key={b.id} className="flex items-center gap-4 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
                       <div className={cn(
                         "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0",
                         b.passed ? "bg-amber-500/20 text-amber-400" : "bg-red-500/20 text-red-400"
@@ -454,7 +454,7 @@ export default function BattlesPage() {
                     <div className="w-16 h-16 rounded-full bg-violet-100 flex items-center justify-center mx-auto">
                       <Share2 className="w-8 h-8 text-purple-600" />
                     </div>
-                    <h3 className="text-xl font-bold text-foreground">Challenge Created!</h3>
+                    <h3 className="text-2xl font-display font-700 tracking-tight text-foreground">Challenge Created!</h3>
                     <p className="text-sm text-muted-foreground">Share this code with your opponent. They have 24 hours to complete it.</p>
                     <div className="bg-muted/40 rounded-xl p-4 flex items-center justify-between">
                       <span className="text-2xl font-mono font-bold tracking-widest text-foreground">{asyncResult.code}</span>
@@ -468,7 +468,7 @@ export default function BattlesPage() {
                 ) : (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-bold text-foreground">Send Async Challenge</h3>
+                      <h3 className="text-xl font-display font-700 text-foreground">Send Async Challenge</h3>
                       <button onClick={() => setAsyncView(false)} className="text-muted-foreground hover:text-foreground">×</button>
                     </div>
                     <p className="text-sm text-muted-foreground">Pick a topic and XP wager. Your opponent has 24h to complete their side.</p>
@@ -518,7 +518,7 @@ export default function BattlesPage() {
           <button onClick={() => setView("lobby")} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft className="w-4 h-4" /> Back
           </button>
-          <h1 className="text-2xl font-bold text-foreground">
+          <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">
             {challengeOpponent ? `Challenge ${challengeOpponent}` : "Create a Challenge"}
           </h1>
           {challengeOpponent && (
@@ -587,7 +587,7 @@ export default function BattlesPage() {
             <Users className="w-10 h-10 text-violet-600" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Waiting for opponent…</h1>
+            <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Waiting for opponent…</h1>
             <p className="text-muted-foreground mt-1 text-sm">Share this code with your opponent to start the battle</p>
           </div>
           <div className="bg-muted/30 border-2 border-dashed border-border rounded-xl p-6">
@@ -628,7 +628,7 @@ export default function BattlesPage() {
         <AppLayout>
           <div className="max-w-md mx-auto px-4 py-16 text-center space-y-4">
             <CheckCircle className="w-16 h-16 text-green-500 mx-auto" />
-            <h2 className="text-xl font-bold text-foreground">You finished!</h2>
+            <h2 className="text-2xl font-display font-700 tracking-tight text-foreground">You finished!</h2>
             <p className="text-muted-foreground">Waiting for your opponent to finish… ({oppDone}/{totalQ} answered)</p>
             <div className="w-full bg-slate-100 rounded-full h-2 mt-2">
               <div className="bg-violet-500 h-2 rounded-full transition-all" style={{ width: `${(oppDone / totalQ) * 100}%` }} />
@@ -648,8 +648,8 @@ export default function BattlesPage() {
               <span className="font-bold text-foreground">{battleState?.topicName ?? "Battle"}</span>
             </div>
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-violet-500" /> You: {myDone}/{totalQ}</span>
-              <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5 text-orange-400" /> Opp: {oppDone}/{totalQ}</span>
+              <span className="flex items-center gap-2"><Zap className="w-3.5 h-3.5 text-violet-500" /> You: {myDone}/{totalQ}</span>
+              <span className="flex items-center gap-2"><Users className="w-3.5 h-3.5 text-orange-400" /> Opp: {oppDone}/{totalQ}</span>
             </div>
           </div>
 

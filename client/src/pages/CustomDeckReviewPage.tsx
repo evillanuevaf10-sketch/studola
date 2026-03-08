@@ -137,7 +137,7 @@ export default function CustomDeckReviewPage() {
           <div className="w-20 h-20 rounded-full bg-violet-50 border-2 border-violet-200 flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-10 h-10 text-violet-500" />
           </div>
-          <h1 className="text-2xl font-display font-bold text-foreground mb-2">All caught up!</h1>
+          <h1 className="text-3xl font-display font-display font-bold text-foreground mb-2">All caught up!</h1>
           <p className="text-muted-foreground mb-6">
             No cards are due for review in <strong>{deckInfo?.title ?? "this deck"}</strong> right now. Come back later or study all cards from the deck page.
           </p>
@@ -162,7 +162,7 @@ export default function CustomDeckReviewPage() {
           <div className="w-20 h-20 rounded-full bg-violet-50 border-2 border-violet-200 flex items-center justify-center mx-auto mb-6">
             <Star className="w-10 h-10 text-violet-500" />
           </div>
-          <h1 className="text-2xl font-display font-bold text-foreground mb-2">Session Complete!</h1>
+          <h1 className="text-3xl font-display font-display font-bold text-foreground mb-2">Session Complete!</h1>
           <p className="text-muted-foreground mb-6">
             You reviewed {totalReviewed} card{totalReviewed !== 1 ? "s" : ""} from <strong>{deckInfo?.title ?? "your deck"}</strong> with {pct}% accuracy.
           </p>
@@ -352,8 +352,8 @@ export default function CustomDeckReviewPage() {
               </div>
               {/* Back */}
               <div
-                className="flashcard-back glass-card flex flex-col items-center justify-center p-4 sm:p-8 select-none border-violet-200"
-                className="bg-primary/10"
+                className="flashcard-back glass-card flex flex-col items-center justify-center p-4 sm:p-8 select-none border-violet-200 bg-primary/10"
+
               >
                 <span className="mb-4 text-xs px-3 py-1 rounded-full bg-violet-100 text-violet-700 border border-violet-300 font-semibold">
                   Answer
@@ -375,7 +375,7 @@ export default function CustomDeckReviewPage() {
             {/* Confidence slider */}
             <div className="mb-3 px-1">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs text-muted-foreground flex items-center gap-1">
+                <span className="text-xs text-muted-foreground flex items-center gap-2">
                   <Star className="w-3 h-3 text-yellow-400" />
                   Confidence before revealing
                 </span>
@@ -435,11 +435,11 @@ export default function CustomDeckReviewPage() {
 
         {/* Session stats footer */}
         <div className="mt-8 flex items-center justify-center gap-6 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1">
+          <span className="flex items-center gap-2">
             <CheckCircle className="w-3.5 h-3.5 text-green-500" />
             {correctCount} correct
           </span>
-          <span className="flex items-center gap-1">
+          <span className="flex items-center gap-2">
             <Brain className="w-3.5 h-3.5 text-violet-500" />
             {totalReviewed} reviewed
           </span>

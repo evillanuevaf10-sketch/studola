@@ -248,7 +248,7 @@ export default function LiveArenaPage() {
             <div className="w-16 h-16 bg-gradient-to-br from-violet-500 to-pink-500 rounded-xl flex items-center justify-center mx-auto">
               <Zap className="w-8 h-8 text-white" />
             </div>
-            <h1 className="text-3xl font-bold text-foreground">Live Arena</h1>
+            <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Live Arena</h1>
             <p className="text-sm text-muted-foreground">Real-time multiplayer MCAT quizzes. Race your friends to the top.</p>
           </div>
 
@@ -301,7 +301,7 @@ export default function LiveArenaPage() {
         <div className="max-w-md mx-auto px-4 py-6 space-y-5">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-bold text-foreground">Waiting Room</h2>
+              <h2 className="text-2xl font-display font-700 tracking-tight text-foreground">Waiting Room</h2>
               <p className="text-sm text-muted-foreground">Share this code with friends</p>
             </div>
             <Button size="sm" variant="ghost" onClick={handleLeave} className="text-muted-foreground">Leave</Button>
@@ -587,7 +587,7 @@ export default function LiveArenaPage() {
         <div className="max-w-md mx-auto px-4 py-6 space-y-5">
           <div className="text-center space-y-2">
             <Trophy className="w-14 h-14 text-yellow-500 mx-auto" />
-            <h2 className="text-2xl font-bold text-foreground">Game Over!</h2>
+            <h2 className="text-3xl font-display font-800 tracking-tight text-foreground">Game Over!</h2>
             {myRank > 0 && (
               <p className="text-sm text-muted-foreground">
                 You finished <span className="font-bold text-foreground">#{myRank}</span> with <span className="font-bold text-violet-600">{myScore.toLocaleString()} pts</span>
@@ -604,7 +604,7 @@ export default function LiveArenaPage() {
             <CardContent className="space-y-2">
               {leaderboard.map((p, i) => (
                 <div key={p.userId} className={cn(
-                  "flex items-center gap-3 p-3 rounded-xl border-2",
+                  "flex items-center gap-3 p-4 rounded-xl border-2",
                   i === 0 ? "bg-yellow-50 border-yellow-300" :
                   i === 1 ? "bg-slate-50 border-slate-200" :
                   i === 2 ? "bg-amber-50 border-amber-200" :
@@ -623,7 +623,7 @@ export default function LiveArenaPage() {
           </Card>
 
           <div className="flex gap-3">
-            <Button onClick={handleLeave} variant="outline" className="flex-1 flex items-center gap-1">
+            <Button onClick={handleLeave} variant="outline" className="flex-1 flex items-center gap-2">
               <RotateCcw className="w-4 h-4" />New Game
             </Button>
             {isHost && (
@@ -634,7 +634,7 @@ export default function LiveArenaPage() {
                   setMyStreak(0);
                   setLeaderboard([]);
                 }}
-                className="flex-1 bg-violet-600 hover:bg-violet-700 text-white flex items-center gap-1"
+                className="flex-1 bg-violet-600 hover:bg-violet-700 text-white flex items-center gap-2"
               >
                 <Play className="w-4 h-4" />Play Again
               </Button>

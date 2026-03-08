@@ -110,7 +110,7 @@ export default function SpinWheelPage() {
     <AppLayout>
       <div className="max-w-lg mx-auto px-4 py-8">
         <div className="mb-6 text-center">
-          <h1 className="text-2xl font-bold text-foreground">Spin the Wheel</h1>
+          <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Spin the Wheel</h1>
           <p className="text-muted-foreground text-sm mt-1">Spin once per day for a random topic challenge</p>
         </div>
 
@@ -252,7 +252,7 @@ export default function SpinWheelPage() {
             <Card className="bg-gradient-to-br from-purple-50 to-blue-50 border-purple-200">
               <CardContent className="py-8 text-center">
                 <Trophy className="w-14 h-14 text-yellow-500 mx-auto mb-4" />
-                <h2 className="text-2xl font-bold text-foreground mb-1">
+                <h2 className="text-3xl font-display font-800 tracking-tight text-foreground mb-1">
                   {score}/{questions.length}
                 </h2>
                 <p className="text-muted-foreground mb-4">
@@ -290,7 +290,7 @@ export default function SpinWheelPage() {
             {showHistory && (
               <div className="space-y-2">
                 {spinHistory.map((s: { id: number; topicName: string; completedAt: Date; score: number; total: number; xpEarned: number }) => (
-                  <div key={s.id} className="flex items-center gap-3 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
+                  <div key={s.id} className="flex items-center gap-4 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
                     <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
                       <Zap className="w-4 h-4 text-purple-600" />
                     </div>

@@ -85,7 +85,7 @@ function DeckRecallQuiz() {
       <AppLayout>
         <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
           <div>
-            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+            <h1 className="text-3xl font-display font-800 tracking-tight text-foreground flex items-center gap-2">
               <Sliders className="w-6 h-6 text-violet-500" />
               Build a Practice Quiz
             </h1>
@@ -343,7 +343,7 @@ export default function CustomPracticeTestPage() {
       <AppLayout>
         <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
           <div>
-            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+            <h1 className="text-3xl font-display font-800 tracking-tight text-foreground flex items-center gap-2">
               <Sliders className="w-6 h-6 text-violet-500" />
               Build a Practice Test
             </h1>
@@ -546,7 +546,7 @@ export default function CustomPracticeTestPage() {
               variant="outline"
               onClick={() => { setCurrentIdx(i => Math.max(0, i - 1)); setShowExplanation(false); }}
               disabled={currentIdx === 0}
-              className="flex items-center gap-1"
+              className="flex items-center gap-2"
             >
               <ChevronLeft className="w-4 h-4" />Prev
             </Button>
@@ -574,7 +574,7 @@ export default function CustomPracticeTestPage() {
               variant="outline"
               onClick={() => { setCurrentIdx(i => Math.min(questions.length - 1, i + 1)); setShowExplanation(false); }}
               disabled={currentIdx === questions.length - 1}
-              className="flex items-center gap-1"
+              className="flex items-center gap-2"
             >
               Next<ChevronRight className="w-4 h-4" />
             </Button>
@@ -599,7 +599,7 @@ export default function CustomPracticeTestPage() {
                 <Button
                   onClick={() => { setTestState("builder"); setQuestions([]); }}
                   variant="outline"
-                  className="flex items-center gap-1"
+                  className="flex items-center gap-2"
                 >
                   <RotateCcw className="w-4 h-4" />New Test
                 </Button>
@@ -611,7 +611,7 @@ export default function CustomPracticeTestPage() {
                     if (timed && testData?.timeLimitSeconds) setTimeLeft(testData.timeLimitSeconds);
                     setTestState("active");
                   }}
-                  className="bg-violet-600 hover:bg-violet-700 text-white flex items-center gap-1"
+                  className="bg-violet-600 hover:bg-violet-700 text-white flex items-center gap-2"
                 >
                   <RotateCcw className="w-4 h-4" />Retry Same Test
                 </Button>

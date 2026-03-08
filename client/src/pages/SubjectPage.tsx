@@ -52,7 +52,7 @@ export default function SubjectPage() {
         {/* Subject header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-1">
-            <h1 className="text-3xl font-bold text-foreground">{subject?.name}</h1>
+            <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">{subject?.name}</h1>
             {subjectCrowned && (
               <span className="flex items-center gap-1 text-sm px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">
                 <Crown className="w-4 h-4" /> Mastered
@@ -87,7 +87,7 @@ export default function SubjectPage() {
             <div className="space-y-2">
               {bossBattleLb.slice(0, 5).map((entry, idx) => (
                 <div key={entry.userId} className={cn(
-                  "flex items-center gap-3 p-3 rounded-xl border",
+                  "flex items-center gap-3 p-4 rounded-xl border",
                   idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-card border-border"
                 )}>
                   <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
@@ -127,7 +127,7 @@ export default function SubjectPage() {
             <div className="space-y-2">
               {(lbTab === "topScore" ? twoTierLb.topScore : twoTierLb.mostDedicated).slice(0, 5).map((entry, idx) => (
                 <div key={entry.userId} className={cn(
-                  "flex items-center gap-3 p-3 rounded-xl border",
+                  "flex items-center gap-3 p-4 rounded-xl border",
                   idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-card border-border"
                 )}>
                   <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
@@ -274,7 +274,7 @@ export default function SubjectPage() {
                 </p>
               </div>
               {progressPct >= 50 && allPassagesCompleted && (
-                <div className="text-amber-500 font-semibold text-sm flex items-center gap-1">
+                <div className="text-amber-500 font-semibold text-sm flex items-center gap-2">
                   <Trophy className="w-4 h-4" /> 400+ XP
                 </div>
               )}

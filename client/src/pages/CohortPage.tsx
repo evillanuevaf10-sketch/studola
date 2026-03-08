@@ -100,7 +100,7 @@ export default function CohortPage() {
       <AppLayout>
       <div className="container py-8 max-w-2xl">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold flex items-center gap-2">
+          <h1 className="text-3xl font-display font-800 tracking-tight flex items-center gap-2">
             <Building2 className="h-8 w-8 text-violet-500" />
             Cohort / Institutional Mode
           </h1>
@@ -220,7 +220,7 @@ export default function CohortPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Building2 className="h-6 w-6 text-violet-500" />
-            <h1 className="text-2xl font-bold">{myCohort.name}</h1>
+            <h1 className="text-3xl font-display font-bold">{myCohort.name}</h1>
             {isAdmin && <Badge className="bg-violet-500 text-white text-xs">Admin</Badge>}
           </div>
           {myCohort.institution && (

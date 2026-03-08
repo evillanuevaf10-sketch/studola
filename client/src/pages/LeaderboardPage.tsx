@@ -288,7 +288,7 @@ export default function LeaderboardPage() {
                 <div
                   key={entry.id}
                   className={cn(
-                    "flex items-center gap-4 rounded-xl border px-5 py-4 transition-all shadow-sm",
+                    "flex items-center gap-5 rounded-xl border px-5 py-4 transition-all shadow-sm",
                     isCurrentUser ? "border-primary/30 bg-primary/5" : "bg-card border-border hover:border-slate-300"
                   )}
                 >
@@ -409,7 +409,7 @@ export default function LeaderboardPage() {
               </div>
             ) : groupsLb.map((g, idx) => (
               <div key={g.groupId} className={cn(
-                "flex items-center gap-3 p-4 rounded-xl border transition-all",
+                "flex items-center gap-3 p-5 rounded-xl border transition-all",
                 idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-card border-border"
               )}>
                 <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black",
@@ -443,7 +443,7 @@ export default function LeaderboardPage() {
               const total = Number(p.totalRatings);
               const hardPct = total > 0 ? Math.round((Number(p.hardCount) / total) * 100) : 0;
               return (
-                <div key={p.passageId} className="flex items-center gap-3 p-4 rounded-xl border bg-card border-border">
+                <div key={p.passageId} className="flex items-center gap-3 p-5 rounded-xl border bg-card border-border">
                   <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black flex-shrink-0",
                     idx === 0 ? "bg-red-500 text-white" : idx === 1 ? "bg-orange-500 text-white" : idx === 2 ? "bg-amber-500 text-white" : "bg-slate-100 text-muted-foreground"
                   )}>{idx + 1}</div>
@@ -491,7 +491,7 @@ export default function LeaderboardPage() {
               const isCurrentUser = user && entry.name === user.name;
               return (
                 <div key={entry.userId} className={cn(
-                  "flex items-center gap-3 p-4 rounded-xl border transition-all",
+                  "flex items-center gap-3 p-5 rounded-xl border transition-all",
                   isCurrentUser ? "bg-violet-50 border-violet-300 ring-1 ring-violet-400" :
                   idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-card border-border"
                 )}>

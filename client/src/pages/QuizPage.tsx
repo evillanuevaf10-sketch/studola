@@ -255,7 +255,7 @@ export default function QuizPage() {
           <Button variant="ghost" size="sm" className="mb-6" onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}`)}>
             <ArrowLeft className="w-4 h-4 mr-1" />Back
           </Button>
-          <h1 className="text-2xl font-bold mb-1">{topic?.name}</h1>
+          <h1 className="text-3xl font-display font-bold mb-1">{topic?.name}</h1>
           <div className="flex items-center justify-between mb-8">
             <p className="text-muted-foreground text-sm">{questions.length} questions · Choose your mode</p>
             <button
@@ -363,7 +363,7 @@ export default function QuizPage() {
                 <div
                   key={i}
                   className={cn(
-                    "flex items-center gap-3 rounded-xl border px-4 py-3",
+                    "flex items-center gap-4 rounded-xl border px-4 py-3",
                     a.correct ? "border-violet-200 bg-violet-50" : "border-red-200 bg-red-50"
                   )}
                 >

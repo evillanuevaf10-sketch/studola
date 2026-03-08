@@ -219,7 +219,7 @@ export default function CommunityQuestionsPage() {
       <div className="min-h-screen bg-slate-900">
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-white">Community Questions</h1>
+          <h1 className="text-3xl font-display font-bold text-white">Community Questions</h1>
           <p className="text-white/50 text-sm mt-1">Submit questions, vote on others, and help build the question bank</p>
         </div>
 
@@ -290,8 +290,8 @@ export default function CommunityQuestionsPage() {
                     <div className="flex items-center gap-3 mt-2 text-xs text-white/40">
                       <span>{q.topicName}</span>
                       <span>·</span>
-                      <span className="flex items-center gap-1"><ThumbsUp className="w-3 h-3" />{q.upvotes}</span>
-                      <span className="flex items-center gap-1"><ThumbsDown className="w-3 h-3" />{q.downvotes}</span>
+                      <span className="flex items-center gap-2"><ThumbsUp className="w-3 h-3" />{q.upvotes}</span>
+                      <span className="flex items-center gap-2"><ThumbsDown className="w-3 h-3" />{q.downvotes}</span>
                       {q.promotedToOfficial && <Badge className="bg-green-500/20 text-green-300 border-green-500/30 text-xs">Promoted!</Badge>}
                     </div>
                   </CardContent>

@@ -329,7 +329,7 @@ export default function PassageReaderPage() {
               </div>
 
               {/* Difficulty Rating */}
-              <div className="mb-6 p-4 rounded-xl border border-border bg-slate-50">
+              <div className="mb-6 p-5 rounded-xl border border-border bg-slate-50">
                 <p className="text-sm font-semibold text-foreground mb-3 text-center">How difficult was this passage?</p>
                 <div className="flex gap-2 justify-center mb-2">
                   {(["easy", "medium", "hard"] as const).map((r) => (

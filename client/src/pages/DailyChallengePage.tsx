@@ -23,7 +23,7 @@ function DeckRecallChallenge({ onComplete }: { onComplete: (score: number, xp: n
     return (
       <div className="flex flex-col items-center justify-center py-16 gap-3">
         <div className="w-8 h-8 rounded-full border-2 border-violet-500 border-t-transparent animate-spin" />
-        <p className="text-sm text-muted-foreground">Loading your cards…</p>
+        <p className="text-base text-muted-foreground">Loading your cards…</p>
       </div>
     );
   }
@@ -33,7 +33,7 @@ function DeckRecallChallenge({ onComplete }: { onComplete: (score: number, xp: n
       <div className="text-center py-12">
         <Layers className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
         <h3 className="font-semibold text-foreground mb-2">No cards yet</h3>
-        <p className="text-sm text-muted-foreground mb-4">
+        <p className="text-base text-muted-foreground mb-4">
           Add flashcards to your decks in the Review Builder to unlock Daily Challenge.
         </p>
         <Button variant="outline" onClick={() => window.location.href = "/ai-study-hub"}>
@@ -263,12 +263,12 @@ export default function DailyChallengePage() {
                     <div className="w-16 h-16 rounded-full bg-violet-50 border-2 border-violet-200 flex items-center justify-center mx-auto mb-4">
                       <CheckCircle className="w-8 h-8 text-violet-500" />
                     </div>
-                    <h2 className="text-2xl font-bold text-foreground mb-2">Already Completed!</h2>
+                    <h2 className="text-3xl font-display font-800 tracking-tight text-foreground mb-2">Already Completed!</h2>
                     <p className="text-muted-foreground mb-1">
                       You scored <strong>{challenge.score}%</strong> and earned{" "}
                       <strong>{challenge.xpEarned} XP</strong> today.
                     </p>
-                    <p className="text-sm text-muted-foreground mb-6">Come back tomorrow for a new challenge.</p>
+                    <p className="text-base text-muted-foreground mb-6">Come back tomorrow for a new challenge.</p>
                     <Button onClick={() => navigate("/dashboard")} className="w-full max-w-xs mx-auto">
                       Back to Dashboard
                     </Button>
@@ -276,7 +276,7 @@ export default function DailyChallengePage() {
                 ) : (
                   <>
                     <Zap className="w-16 h-16 text-violet-500 mx-auto mb-4" />
-                    <h2 className="text-2xl font-bold text-foreground mb-2">Ready for today's challenge?</h2>
+                    <h2 className="text-3xl font-display font-800 tracking-tight text-foreground mb-2">Ready for today's challenge?</h2>
                     {isClassTrack ? (
                       <p className="text-muted-foreground mb-1">
                         10 random cards from your decks · Recall mode

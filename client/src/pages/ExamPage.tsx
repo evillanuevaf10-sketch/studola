@@ -58,7 +58,7 @@ export default function ExamPage() {
             <BookOpen className="w-10 h-10 text-primary" />
           </div>
           <span className="text-xs font-bold uppercase tracking-widest bg-primary/10 text-primary px-3 py-1.5 rounded-full border border-primary/20 mb-4">Coming Soon</span>
-          <h1 className="text-3xl font-bold text-foreground mb-3">USMLE Step 2 CK</h1>
+          <h1 className="text-3xl font-display font-800 tracking-tight text-foreground mb-3">USMLE Step 2 CK</h1>
           <p className="text-muted-foreground max-w-md text-sm leading-relaxed">
             Step 2 CK content is under development. We're building comprehensive question banks, flashcard decks, and clinical reasoning passages — stay tuned.
           </p>
@@ -84,9 +84,9 @@ export default function ExamPage() {
           </div>
         ) : (
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-foreground mb-1">{exam?.name}</h1>
+            <h1 className="text-3xl font-display font-800 tracking-tight text-foreground mb-1">{exam?.name}</h1>
             {/* Single summary line instead of full description paragraph */}
-            <p className="text-sm text-muted-foreground mb-6">
+            <p className="text-base text-muted-foreground mb-6">
               {subjects?.length ?? 7} subjects · {totalTopics > 0 ? totalTopics : "48"} topics · Track your mastery
             </p>
             {/* Overall exam progress — only show if user has started */}

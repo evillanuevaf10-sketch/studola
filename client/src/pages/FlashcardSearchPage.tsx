@@ -22,7 +22,7 @@ export default function FlashcardSearchPage() {
     <AppLayout>
       <div className="container py-6 max-w-3xl">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold mb-1">Flashcard Search</h1>
+          <h1 className="text-3xl font-display font-bold mb-1">Flashcard Search</h1>
           <p className="text-muted-foreground text-sm">Search across all flashcards by keyword</p>
         </div>
 

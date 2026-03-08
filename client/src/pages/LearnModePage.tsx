@@ -694,8 +694,8 @@ function CompleteScreen({
             <div className="border-t border-border/40 pt-2.5 flex justify-between items-center">
               <span className="text-sm font-bold text-foreground">Total</span>
               <span
-                className="text-lg font-black"
-                className="text-primary"
+                className="text-lg font-black text-primary"
+
               >
                 +{totalXp} XP
               </span>
@@ -727,8 +727,8 @@ function CompleteScreen({
           {!isAllMastered && (
             <Button
               onClick={onRestart}
-              className="w-full h-12 font-bold rounded-xl"
-              className="bg-primary text-primary-foreground"
+              className="w-full h-12 font-bold rounded-xl bg-primary text-primary-foreground"
+
             >
               <RotateCcw className="w-4 h-4 mr-2" />
               Study {missedCount} Missed Card{missedCount !== 1 ? "s" : ""}

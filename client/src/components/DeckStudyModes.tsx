@@ -494,7 +494,7 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
               const text = current.question[`option${opt}` as keyof typeof current.question] as string;
               const isCorrect = opt === current.question.correctOption;
               const isSelected = selectedOption === opt;
-              let cls = "w-full text-left p-4 rounded-xl border-2 transition-all ";
+              let cls = "w-full text-left p-5 rounded-xl border-2 transition-all ";
               if (!selectedOption) {
                 cls += "hover:border-purple-300 hover:bg-purple-50/30 border-border bg-card";
               } else if (isCorrect) {
@@ -733,7 +733,7 @@ export function QuizMode({ cards, deckId, onClose }: QuizModeProps) {
             const text = q[`option${opt}` as keyof typeof q] as string;
             const isCorrect = opt === q.correctOption;
             const isSelected = userAnswer === opt;
-            let cls = "w-full text-left p-4 rounded-xl border-2 transition-all ";
+            let cls = "w-full text-left p-5 rounded-xl border-2 transition-all ";
             if (examMode) {
               cls += isSelected ? "border-purple-400 bg-purple-50 dark:bg-purple-950/30" : "hover:border-purple-300 hover:bg-purple-50/30 border-border bg-card";
             } else if (!userAnswer) {

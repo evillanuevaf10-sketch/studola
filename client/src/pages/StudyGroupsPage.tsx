@@ -349,7 +349,7 @@ export default function StudyGroupsPage() {
                 <div className="w-10 h-10 rounded-full bg-violet-100 border-2 border-violet-300 flex items-center justify-center">
                   <Users className="w-5 h-5 text-violet-600" />
                 </div>
-                <h1 className="text-2xl font-display font-800 text-foreground">Study Groups</h1>
+                <h1 className="text-3xl font-display font-display font-800 text-foreground">Study Groups</h1>
               </div>
               <p className="text-sm text-muted-foreground ml-13 pl-0.5">Study together, compete together.</p>
             </div>
@@ -915,7 +915,7 @@ export default function StudyGroupsPage() {
             ) : (
               detail.members.map((member, idx) => (
                 <div key={member.userId}
-                  className={cn("flex items-center gap-3 p-3 rounded-xl border transition-all",
+                  className={cn("flex items-center gap-3 p-4 rounded-xl border transition-all",
                     idx === 0 ? "bg-amber-50 border-amber-200" : idx === 1 ? "bg-slate-50 border-slate-200" : idx === 2 ? "bg-orange-50 border-orange-200" : "bg-card border-border"
                   )}>
                   <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold",
@@ -1117,7 +1117,7 @@ export default function StudyGroupsPage() {
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Leaderboard</p>
                 {(challengeResults ?? []).map((r, idx) => (
                   <div key={r.userId} className={cn(
-                    "flex items-center gap-3 p-3 rounded-xl border",
+                    "flex items-center gap-3 p-4 rounded-xl border",
                     idx === 0 ? "bg-amber-50 border-amber-200" : "bg-card border-border"
                   )}>
                     <div className={cn("w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold",
@@ -1132,7 +1132,7 @@ export default function StudyGroupsPage() {
             {/* Active but not yet answered */}
             {activeChallenge && !challengeSubmitted && !activeChallenge.submitted && !challengeQuestions && (
               <div className="flex items-center justify-center py-12">
-                <p className="text-sm text-muted-foreground">Loading challenge…</p>
+                <p className="text-base text-muted-foreground">Loading challenge…</p>
               </div>
             )}
           </div>

@@ -47,7 +47,7 @@ function StarRating({ rating, count, size = "sm" }: { rating: number | null; cou
   const stars = rating ?? 0;
   const starSize = size === "md" ? "w-5 h-5" : "w-3.5 h-3.5";
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-2">
       <div className="flex">
         {[1, 2, 3, 4, 5].map((i) => (
           <Star
@@ -164,11 +164,11 @@ function DeckCard({
 
       {/* Stats row */}
       <div className="flex items-center gap-4 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1">
+        <span className="flex items-center gap-2">
           <BookOpen className="w-3.5 h-3.5" />
           {deck.cardCount} cards
         </span>
-        <span className="flex items-center gap-1">
+        <span className="flex items-center gap-2">
           <Copy className="w-3.5 h-3.5" />
           {deck.cloneCount} clones
         </span>
@@ -276,7 +276,7 @@ function DeckDetailDrawer({
         </div>
 
         {/* Stats */}
-        <div className="flex items-center gap-6 text-sm text-muted-foreground mb-4">
+        <div className="flex items-center gap-6 text-base text-muted-foreground mb-4">
           <span className="flex items-center gap-1.5">
             <BookOpen className="w-4 h-4" /> {deck.cardCount} cards
           </span>
@@ -455,7 +455,7 @@ export default function MarketplacePage() {
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground">Deck Marketplace</h1>
+          <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Deck Marketplace</h1>
           <p className="text-muted-foreground mt-1">
             Browse, clone, and rate community-created study decks.
           </p>

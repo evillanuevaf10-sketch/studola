@@ -201,7 +201,7 @@ export default function AdminPage() {
           <div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center mx-auto">
             <ShieldOff className="w-8 h-8 text-red-400" />
           </div>
-          <h1 className="text-2xl font-display font-bold text-foreground">Access Denied</h1>
+          <h1 className="text-3xl font-display font-display font-bold text-foreground">Access Denied</h1>
           <p className="text-muted-foreground">You need admin privileges to view this page.</p>
           <Button onClick={() => navigate("/dashboard")} variant="outline">Back to Dashboard</Button>
         </div>
@@ -414,7 +414,7 @@ export default function AdminPage() {
               </div>
             )}
 
-            {qLoading && <p className="text-sm text-muted-foreground">Loading questions…</p>}
+            {qLoading && <p className="text-base text-muted-foreground">Loading questions…</p>}
             {topicQuestions && topicQuestions.length === 0 && <p className="text-sm text-muted-foreground">No questions found for this topic.</p>}
             {topicQuestions && topicQuestions.length > 0 && (
               <div className="space-y-3">
@@ -543,7 +543,7 @@ export default function AdminPage() {
               </div>
             )}
 
-            {fcLoading && <p className="text-sm text-muted-foreground">Loading flashcards…</p>}
+            {fcLoading && <p className="text-base text-muted-foreground">Loading flashcards…</p>}
             {topicFlashcards && topicFlashcards.length === 0 && <p className="text-sm text-muted-foreground">No flashcards found for this topic.</p>}
             {topicFlashcards && topicFlashcards.length > 0 && (
               <div className="space-y-3">
