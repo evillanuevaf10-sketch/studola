@@ -448,7 +448,7 @@ export default function BattlesPage() {
           {/* Async challenge creation panel */}
           {asyncView && (
             <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-              <div className="bg-card rounded-xl p-6 w-full max-w-md shadow-2xl">
+              <div className="glass-card p-6 w-full max-w-md shadow-2xl">
                 {asyncResult ? (
                   <div className="text-center space-y-4">
                     <div className="w-16 h-16 rounded-full bg-violet-100 flex items-center justify-center mx-auto">

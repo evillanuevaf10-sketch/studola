@@ -337,7 +337,7 @@ export default function QuizPage() {
           </p>
 
           <div className="grid grid-cols-3 gap-4 mb-8">
-            <div className="bg-white dark:bg-card border border-border rounded-2xl p-4 text-center shadow-sm">
+            <div className="bg-card dark:bg-card border border-border rounded-2xl p-4 text-center shadow-sm">
               <div className={cn("text-3xl font-display font-800", passed ? "text-violet-600" : "text-red-500")}>
                 {Math.round(result.score)}%
               </div>
@@ -448,7 +448,7 @@ export default function QuizPage() {
         </div>
 
         {/* Question card */}
-        <div className="bg-white dark:bg-card border border-border rounded-2xl p-6 mb-5 shadow-sm">
+        <div className="bg-card dark:bg-card border border-border rounded-2xl p-6 mb-5 shadow-sm">
           <p className="text-foreground leading-relaxed text-base font-medium">{currentQuestion?.question}</p>
         </div>
 
@@ -459,11 +459,11 @@ export default function QuizPage() {
             const isCorrect = label === currentQuestion?.correctOption;
             const showResult = !!selectedOption;
 
-            let optionClass = "bg-white border-border text-foreground hover:border-violet-400 hover:bg-violet-50 cursor-pointer";
+            let optionClass = "bg-card border-border text-foreground hover:border-violet-400 hover:bg-violet-50 cursor-pointer";
             if (showResult) {
               if (isCorrect) optionClass = "border-violet-400 bg-violet-50 text-violet-800";
               else if (isSelected && !isCorrect) optionClass = "border-red-400 bg-red-50 text-red-800";
-              else optionClass = "bg-white border-border text-muted-foreground opacity-50 cursor-default";
+              else optionClass = "bg-card border-border text-muted-foreground opacity-50 cursor-default";
             }
 
             const animClass = showResult && isCorrect && answerAnim === "correct"
@@ -519,7 +519,7 @@ export default function QuizPage() {
             <button
               onClick={() => { rateQuestion.mutate({ questionId: currentQuestion.id, rating: "up" }); setRatedQuestions((r) => ({ ...r, [currentQuestion.id]: "up" })); }}
               className={cn("flex items-center gap-1 px-2 py-1 rounded-lg border transition-colors",
-                ratedQuestions[currentQuestion.id] === "up" ? "bg-green-100 border-green-300 text-green-700" : "bg-white border-border hover:border-green-300 text-muted-foreground"
+                ratedQuestions[currentQuestion.id] === "up" ? "bg-green-100 border-green-300 text-green-700" : "bg-card border-border hover:border-green-300 text-muted-foreground"
               )}
             >
               <ThumbsUp className="w-3.5 h-3.5" /> Good
@@ -527,7 +527,7 @@ export default function QuizPage() {
             <button
               onClick={() => { rateQuestion.mutate({ questionId: currentQuestion.id, rating: "down" }); setRatedQuestions((r) => ({ ...r, [currentQuestion.id]: "down" })); }}
               className={cn("flex items-center gap-1 px-2 py-1 rounded-lg border transition-colors",
-                ratedQuestions[currentQuestion.id] === "down" ? "bg-red-100 border-red-300 text-red-700" : "bg-white border-border hover:border-red-300 text-muted-foreground"
+                ratedQuestions[currentQuestion.id] === "down" ? "bg-red-100 border-red-300 text-red-700" : "bg-card border-border hover:border-red-300 text-muted-foreground"
               )}
             >
               <ThumbsDown className="w-3.5 h-3.5" /> Confusing
@@ -542,7 +542,7 @@ export default function QuizPage() {
               }}
               disabled={flaggedQuestions.has(currentQuestion.id)}
               className={cn("flex items-center gap-1 px-2 py-1 rounded-lg border transition-colors ml-auto",
-                flaggedQuestions.has(currentQuestion.id) ? "bg-red-100 border-red-300 text-red-700" : "bg-white border-border hover:border-red-300 text-muted-foreground"
+                flaggedQuestions.has(currentQuestion.id) ? "bg-red-100 border-red-300 text-red-700" : "bg-card border-border hover:border-red-300 text-muted-foreground"
               )}
             >
               <Flag className="w-3.5 h-3.5" /> {flaggedQuestions.has(currentQuestion.id) ? "Flagged" : "Flag"}

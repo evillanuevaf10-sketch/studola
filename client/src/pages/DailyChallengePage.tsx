@@ -243,7 +243,7 @@ export default function DailyChallengePage() {
         </div>
 
         {/* Card */}
-        <div className="bg-card rounded-xl shadow-sm border border-border overflow-hidden">
+        <div className="glass-card overflow-hidden">
           {/* Progress bar (quiz step) */}
           {step === "quiz" && (
             <div className="h-1.5 bg-slate-100">

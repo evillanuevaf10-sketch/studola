@@ -274,7 +274,7 @@ export default function ProfilePage() {
           <div
             key={badge.id}
             className={cn(
-              "bg-card rounded-xl border p-4 text-center transition-all shadow-sm",
+              "glass-card p-4 text-center transition-all shadow-sm",
               earned ? "border-amber-200 shadow-amber-50" : "border-border opacity-50 grayscale"
             )}
           >
@@ -432,7 +432,7 @@ export default function ProfilePage() {
         </div>
 
         {/* ── Bio / Tagline Card ── */}
-        <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
+        <div className="glass-card shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-400 to-purple-500 flex items-center justify-center flex-shrink-0">
@@ -587,7 +587,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Username Card */}
-        <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
+        <div className="glass-card shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-400 to-violet-400 flex items-center justify-center flex-shrink-0">
@@ -664,7 +664,7 @@ export default function ProfilePage() {
           const pct = Math.round((done / steps.length) * 100);
           if (pct === 100) return null;
           return (
-            <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
+            <div className="glass-card shadow-sm p-4 mb-4">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-sm font-bold text-foreground">Profile completion</p>
                 <span className="text-sm font-bold text-violet-600">{pct}%</span>
@@ -689,7 +689,7 @@ export default function ProfilePage() {
 
         {/* Review Activity Heatmap */}
         {heatmapData && heatmapData.length > 0 && (
-          <div className="bg-card rounded-xl border border-border shadow-sm p-5 mb-4">
+          <div className="glass-card shadow-sm p-5 mb-4">
             <div className="flex items-center gap-2 mb-4">
               <div className="w-8 h-8 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
                 <Calendar className="w-4 h-4 text-violet-600" />
@@ -739,7 +739,7 @@ export default function ProfilePage() {
         )}
 
         {/* Exam Date Picker */}
-        <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
+        <div className="glass-card shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 flex-1 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0">
@@ -804,7 +804,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Study Track Switcher */}
-        <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
+        <div className="glass-card shadow-sm p-4 mb-4">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
               <GraduationCap className="w-4 h-4 text-violet-600" />
@@ -842,7 +842,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Replay Tour */}
-        <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
+        <div className="glass-card shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
@@ -863,7 +863,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Email Notification Preferences */}
-        <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
+        <div className="glass-card shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center flex-shrink-0">
@@ -892,7 +892,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Push Notification Preferences */}
-        <div className="bg-card rounded-xl border border-border shadow-sm p-4 mb-4">
+        <div className="glass-card shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
@@ -992,7 +992,7 @@ export default function ProfilePage() {
             <p className="text-xs text-muted-foreground mb-3">These topics have your lowest quiz scores. The AI Assistant can help!</p>
             <div className="space-y-2">
               {weakTopics.map((t) => (
-                <div key={t.topicId} className="flex items-center justify-between bg-card rounded-xl border border-amber-200 px-4 py-3">
+                <div key={t.topicId} className="flex items-center justify-between glass-card border-amber-200 px-4 py-3">
                   <div className="flex items-center gap-2">
                     <Target className="w-4 h-4 text-amber-500" />
                     <span className="text-sm font-semibold text-foreground">{t.topicName}</span>
@@ -1233,7 +1233,7 @@ export default function ProfilePage() {
                 const canAfford = (stats?.xp ?? 0) >= (item.cost ?? 0);
                 return (
                   <div key={item.id} className={cn(
-                    "bg-card rounded-xl border p-4 text-center shadow-sm transition-all",
+                    "glass-card p-4 text-center shadow-sm transition-all",
                     equipped ? "border-violet-400 ring-2 ring-violet-200" : owned ? "border-violet-200" : "border-border"
                   )}>
                     <div className="text-3xl mb-2">{(item as any).icon ? <span>{(item as any).icon}</span> : <Palette className="w-7 h-7 text-muted-foreground mx-auto" />}</div>

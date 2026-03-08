@@ -190,7 +190,7 @@ export default function PublicProfilePage() {
 
       <div className="max-w-xl mx-auto px-4 py-10">
         {/* Profile Card */}
-        <div className="bg-card rounded-xl border border-border shadow-sm p-8 mb-6 text-center">
+        <div className="glass-card shadow-sm p-8 mb-6 text-center">
           {/* Avatar */}
           <div className="w-24 h-24 rounded-full bg-gradient-to-br from-violet-400 to-violet-400 flex items-center justify-center mx-auto mb-4 shadow-md">
             <span className="text-4xl font-bold text-white">{initials}</span>
@@ -274,7 +274,7 @@ export default function PublicProfilePage() {
 
         {/* Endorsements */}
         {me && !isOwnProfile && (
-          <div className="bg-card rounded-xl border border-border shadow-sm p-5 mb-6">
+          <div className="glass-card shadow-sm p-5 mb-6">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="font-bold text-foreground flex items-center gap-2">
@@ -309,7 +309,7 @@ export default function PublicProfilePage() {
 
         {/* Badges */}
         {profile.badges && profile.badges.length > 0 && (
-          <div className="bg-card rounded-xl border border-border shadow-sm p-6 mb-6">
+          <div className="glass-card shadow-sm p-6 mb-6">
             <h2 className="font-bold text-foreground mb-4 flex items-center gap-2">
               <Trophy className="w-4 h-4 text-amber-500" />
               Badges Earned
@@ -331,7 +331,7 @@ export default function PublicProfilePage() {
 
         {/* Activity Feed */}
         {activityFeed && activityFeed.length > 0 && (
-          <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+          <div className="glass-card p-6">
             <h3 className="font-bold text-base text-foreground mb-4 flex items-center gap-2">
               <Zap className="w-4 h-4 text-violet-500" /> Recent Activity
             </h3>

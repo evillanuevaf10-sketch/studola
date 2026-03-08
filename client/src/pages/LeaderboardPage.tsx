@@ -85,7 +85,7 @@ export default function LeaderboardPage() {
       {/* Monthly Ceremony Modal */}
       {showCeremony && seasonEnd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-card rounded-xl shadow-2xl w-full max-w-sm overflow-hidden">
+          <div className="glass-card shadow-2xl w-full max-w-sm overflow-hidden">
             <div className="bg-gradient-to-br from-amber-400 to-orange-500 p-8 text-center">
               <PartyPopper className="w-16 h-16 text-white mx-auto mb-3" />
               <h2 className="text-2xl font-display font-black text-white mb-1">Season Ending Soon!</h2>

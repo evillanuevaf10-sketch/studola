@@ -182,7 +182,7 @@ function DroppableDay({
           ? "border-violet-400 bg-violet-50"
           : isPastDay
           ? "border-gray-200 bg-gray-50"
-          : "border-gray-200 bg-white"
+          : "border-gray-200 bg-card"
       }`}
     >
       {/* Day header */}
@@ -314,7 +314,7 @@ function RegenerateModal({ onConfirm, onCancel, isLoading }: {
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6">
+      <div className="bg-card rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6">
         <div className="flex items-start justify-between mb-4">
           <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center">
             <AlertTriangle className="w-5 h-5 text-amber-600" />
@@ -582,7 +582,7 @@ export default function StudyPlanPage() {
 
           <div className="flex items-center gap-3">
             {/* Progress */}
-            <div className="bg-white border border-gray-200 rounded-xl px-4 py-3 min-w-[180px]">
+            <div className="bg-card border border-gray-200 rounded-xl px-4 py-3 min-w-[180px]">
               <div className="flex justify-between items-center mb-1">
                 <span className="text-xs text-gray-500">Overall Progress</span>
                 <span className="text-xs font-bold text-violet-600">{progressPct}%</span>
@@ -702,7 +702,7 @@ export default function StudyPlanPage() {
         </div>
 
         {/* Score Trend Chart */}
-        <div className="mt-8 bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+        <div className="mt-8 bg-card border border-gray-200 rounded-2xl p-5 shadow-sm">
           <h2 className="text-base font-semibold text-gray-900 dark:text-foreground mb-1 flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-indigo-600" />
             Score Progression
@@ -727,7 +727,7 @@ export default function StudyPlanPage() {
                 .map((task: any) => (
                   <div
                     key={task.id}
-                    className="bg-white border border-gray-200 rounded-xl p-4 flex items-center justify-between hover:border-purple-300 transition-colors cursor-pointer"
+                    className="bg-card border border-gray-200 rounded-xl p-4 flex items-center justify-between hover:border-purple-300 transition-colors cursor-pointer"
                     onClick={() => navigate(`/practice-exams/${task.contentId}/take`)}
                   >
                     <div>

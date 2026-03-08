@@ -78,7 +78,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
   usePageTitle("Dashboard");
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-card rounded-xl shadow-2xl w-full max-w-lg overflow-hidden max-h-[90vh] flex flex-col">
+      <div className="glass-card shadow-2xl w-full max-w-lg overflow-hidden max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="bg-gradient-to-r from-violet-500 to-violet-400 p-5 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -212,7 +212,7 @@ function WeakAreaDrillModal({ onClose }: { onClose: () => void }) {
   if (isLoading || !questions) {
     return (
       <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-        <div className="bg-card rounded-xl p-8 text-center">
+        <div className="glass-card p-8 text-center">
           <div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-base text-muted-foreground">Loading your weak-area drill…</p>
         </div>
@@ -223,7 +223,7 @@ function WeakAreaDrillModal({ onClose }: { onClose: () => void }) {
   if (questions.length === 0) {
     return (
       <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-        <div className="bg-card rounded-xl p-8 max-w-sm w-full text-center">
+        <div className="glass-card p-8 max-w-sm w-full text-center">
           <Target className="w-10 h-10 text-violet-500 mx-auto mb-3" />
           <p className="font-bold text-foreground mb-2">No weak areas yet!</p>
           <p className="text-base text-muted-foreground mb-4">Complete some quizzes first to identify your weak spots.</p>
@@ -240,7 +240,7 @@ function WeakAreaDrillModal({ onClose }: { onClose: () => void }) {
     const pct = Math.round((totalCorrect / questions.length) * 100);
     return (
       <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-        <div className="bg-card rounded-xl p-8 max-w-sm w-full text-center">
+        <div className="glass-card p-8 max-w-sm w-full text-center">
           <div className="w-16 h-16 rounded-full bg-orange-50 border-2 border-orange-200 flex items-center justify-center mx-auto mb-4">
             <Target className="w-8 h-8 text-orange-500" />
           </div>
@@ -279,7 +279,7 @@ function WeakAreaDrillModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-      <div className="bg-card rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div className="glass-card w-full max-w-lg shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="bg-gradient-to-r from-orange-500 to-red-500 px-5 py-4 flex items-center justify-between">
           <div>
@@ -359,7 +359,7 @@ function SectionDrillModal({ section, accuracy, onClose }: { section: string; ac
   if (isLoading || !questions) {
     return (
       <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-        <div className="bg-card rounded-xl p-8 text-center">
+        <div className="glass-card p-8 text-center">
           <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-base text-muted-foreground">Loading {label} questions…</p>
         </div>
@@ -370,7 +370,7 @@ function SectionDrillModal({ section, accuracy, onClose }: { section: string; ac
   if (questions.length === 0) {
     return (
       <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-        <div className="bg-card rounded-xl p-8 max-w-sm w-full text-center">
+        <div className="glass-card p-8 max-w-sm w-full text-center">
           <BookOpen className="w-10 h-10 text-blue-500 mx-auto mb-3" />
           <p className="font-bold text-foreground mb-2">No questions yet for {label}</p>
           <p className="text-base text-muted-foreground mb-4">Questions for this section haven't been loaded yet.</p>
@@ -387,7 +387,7 @@ function SectionDrillModal({ section, accuracy, onClose }: { section: string; ac
     const pct = Math.round((totalCorrect / questions.length) * 100);
     return (
       <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-        <div className="bg-card rounded-xl p-8 max-w-sm w-full text-center">
+        <div className="glass-card p-8 max-w-sm w-full text-center">
           <div className={cn("w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4", colors.ring.split(" ")[1])}>
             <TrendingUp className="w-8 h-8 text-blue-600" />
           </div>
@@ -430,7 +430,7 @@ function SectionDrillModal({ section, accuracy, onClose }: { section: string; ac
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-      <div className="bg-card rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div className="glass-card w-full max-w-lg shadow-2xl overflow-hidden">
         <div className={cn("bg-gradient-to-r px-5 py-4 flex items-center justify-between", colors.header)}>
           <div>
             <p className="text-xs text-white/80 font-semibold uppercase tracking-wide">{label} Drill</p>
@@ -1050,24 +1050,24 @@ function ExamPrepDashboard() {
       <AppLayout>
         <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-8 lg:py-10 space-y-8">
           <div className="space-y-2"><Skeleton className="h-8 w-48" /><Skeleton className="h-4 w-72" /></div>
-          <div className="bg-card rounded-xl border border-border shadow-sm p-6 space-y-3">
+          <div className="glass-card shadow-sm p-6 space-y-3">
             <Skeleton className="h-5 w-32" /><Skeleton className="h-16 w-full" /><Skeleton className="h-9 w-28" />
           </div>
           <div className="space-y-3">
             <Skeleton className="h-5 w-40" />
-            <div className="bg-card rounded-xl border border-border shadow-sm">
+            <div className="glass-card shadow-sm">
               <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-border">
                 {[0,1,2,3].map(i => (<div key={i} className="p-4 flex flex-col items-center gap-2"><Skeleton className="w-5 h-5 rounded-full" /><Skeleton className="h-6 w-12" /><Skeleton className="h-3 w-20" /></div>))}
               </div>
             </div>
-            <div className="bg-card rounded-xl border border-border shadow-sm p-4 space-y-2">
+            <div className="glass-card shadow-sm p-4 space-y-2">
               <Skeleton className="h-4 w-32" /><Skeleton className="h-2 w-full rounded-full" />
             </div>
           </div>
           <div className="space-y-3">
             <Skeleton className="h-5 w-32" />
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {[0,1,2].map(i => (<div key={i} className="bg-card rounded-xl border border-border shadow-sm p-4 space-y-2"><Skeleton className="w-8 h-8 rounded-lg" /><Skeleton className="h-4 w-24" /><Skeleton className="h-3 w-32" /></div>))}
+              {[0,1,2].map(i => (<div key={i} className="glass-card shadow-sm p-4 space-y-2"><Skeleton className="w-8 h-8 rounded-lg" /><Skeleton className="h-4 w-24" /><Skeleton className="h-3 w-32" /></div>))}
             </div>
           </div>
         </div>
@@ -1666,7 +1666,7 @@ function ExamPrepDashboard() {
                 )}
                 <div className="grid grid-cols-2 gap-2">
                   {scorePrediction.sections.map((s) => (
-                    <button key={s.name} onClick={() => setActiveSectionDrill({ section: s.name, accuracy: s.accuracy ?? null })} className="bg-card rounded-xl p-2.5 text-center border border-border hover:border-primary/30 hover:bg-primary/5 transition-all cursor-pointer" title={`Drill ${s.label}`}>
+                    <button key={s.name} onClick={() => setActiveSectionDrill({ section: s.name, accuracy: s.accuracy ?? null })} className="glass-card p-2.5 text-center border border-border hover:border-primary/30 hover:bg-primary/5 transition-all cursor-pointer" title={`Drill ${s.label}`}>
                       <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide mb-0.5">{s.label}</p>
                       {s.sectionScore != null ? (
                         <p className="text-base font-black text-primary">{s.sectionScore}</p>
