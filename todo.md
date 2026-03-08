@@ -1479,3 +1479,18 @@
 - [x] AppLayout sub-nav: darker background, active tab = bottom 2px teal line (no border-b)
 - [x] AppLayout mobile bottom bar: darker background matching header
 - [x] Deck list cards: premium dark card (oklch 0.118 bg), urgency-coded border + top accent line, hover glow, larger grade badge (12px)
+
+## Adaptive Study Algorithm — Quizlet Learn Mode (Mar 08, 2026)
+- [x] Schema already had all SM-2 fields (easeFactor, interval, repetitions, nextReviewAt, cardStatus)
+- [x] Backend: getLearnSessionBatch — smart card selection (overdue > struggling > new, batchSize=10)
+- [x] Backend: updateLearnModeCard — SM-2 scheduling (ease factor, interval, repetitions, cardStatus)
+- [x] Backend: getLearnDeckStats — dueCount, newCount, masteredCount, learningCount, totalCards
+- [x] Backend: learnMode router — startSession, answerCard (SM-2 + XP), completeSession (bonus XP), deckStats
+- [x] Frontend: LearnModePage at /decks/:deckId/learn — full-page adaptive session
+- [x] Frontend: IntroScreen — session breakdown (new vs review), how-it-works steps
+- [x] Frontend: QuizCard — 3 quiz modes (show_answer, multiple_choice, typed); auto-selected by card status/length
+- [x] Frontend: CompleteScreen — mastered/missed/score stats, XP earned, restart missed cards
+- [x] Frontend: session queue — correct removes card, incorrect recycles to back half of queue
+- [x] Frontend: Learn button in deck detail → navigates to /decks/:deckId/learn
+- [x] Route: /decks/:deckId/learn added to App.tsx
+- [x] Tests: 12 SM-2 + session queue unit tests (all passing); all 219 tests pass, 0 TS errors

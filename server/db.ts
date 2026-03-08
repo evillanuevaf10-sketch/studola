@@ -6292,3 +6292,177 @@ export async function setUserPasswordHash(userId: number, passwordHash: string) 
   if (!db) throw new Error("DB unavailable");
   await db.update(users).set({ passwordHash }).where(eq(users.id, userId));
 }
+
+// ─── Adaptive Learn Mode (Quizlet-style) ─────────────────────────────────────
+
+/**
+ * SM-2 algorithm: compute next review date and updated fields.
+ * quality: 0-5 (0-2 = fail, 3-5 = pass)
+ */
+function computeSM2(card: { easeFactor: number; interval: number; repetitions: number }, quality: number) {
+  let { easeFactor, interval, repetitions } = card;
+  if (quality >= 3) {
+    if (repetitions === 0) interval = 1;
+    else if (repetitions === 1) interval = 6;
+    else interval = Math.round(interval * easeFactor);
+    repetitions += 1;
+    easeFactor = Math.max(1.3, easeFactor + 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
+  } else {
+    repetitions = 0;
+    interval = 1;
+    easeFactor = Math.max(1.3, easeFactor - 0.2);
+  }
+  const nextReviewAt = new Date();
+  nextReviewAt.setDate(nextReviewAt.getDate() + interval);
+  let cardStatus: "NEW" | "LEARNING" | "REVIEW" | "MASTERED";
+  if (quality < 3) {
+    cardStatus = "LEARNING";
+  } else if (repetitions >= 5 && interval >= 21) {
+    cardStatus = "MASTERED";
+  } else {
+    cardStatus = "REVIEW";
+  }
+  return { easeFactor, interval, repetitions, nextReviewAt, cardStatus };
+}
+
+/**
+ * Get a batch of cards for a Learn Mode session on a custom deck.
+ * Priority: REVIEW overdue → LEARNING → NEW (max 5 new per session)
+ * Cap: batchSize (default 10, max 15)
+ */
+export async function getLearnSessionBatch(userId: number, deckId: number, batchSize = 10) {
+  const db = await getDb();
+  if (!db) return { cards: [] as Array<{ id: number; deckId: number; front: string; back: string; frontImageUrl: string | null; backImageUrl: string | null; sortOrder: number; createdAt: Date; isNew: boolean; srsStatus: string }>, totalInDeck: 0 };
+
+  const allCards = await db
+    .select()
+    .from(customDeckCards)
+    .where(eq(customDeckCards.deckId, deckId))
+    .orderBy(asc(customDeckCards.sortOrder));
+
+  if (allCards.length === 0) return { cards: [], totalInDeck: 0 };
+
+  const cardIds = allCards.map((c) => c.id);
+
+  const srRecords = await db
+    .select()
+    .from(spacedRepetitionCards)
+    .where(and(eq(spacedRepetitionCards.userId, userId), inArray(spacedRepetitionCards.customDeckCardId, cardIds)));
+
+  const srMap = new Map(srRecords.map((r) => [r.customDeckCardId!, r]));
+  const now = new Date();
+
+  const overdueBucket: typeof allCards = [];
+  const learningBucket: typeof allCards = [];
+  const newBucket: typeof allCards = [];
+
+  for (const card of allCards) {
+    const sr = srMap.get(card.id);
+    if (!sr || sr.cardStatus === "NEW") {
+      newBucket.push(card);
+    } else if (sr.cardStatus === "LEARNING") {
+      learningBucket.push(card);
+    } else if (sr.cardStatus === "MASTERED") {
+      if (sr.nextReviewAt <= now) overdueBucket.push(card);
+    } else {
+      if (sr.nextReviewAt <= now) overdueBucket.push(card);
+    }
+  }
+
+  const batch: Array<typeof allCards[0] & { isNew: boolean; srsStatus: string }> = [];
+  const MAX_NEW = 5;
+  let newAdded = 0;
+
+  for (const c of overdueBucket) {
+    if (batch.length >= batchSize) break;
+    batch.push({ ...c, isNew: false, srsStatus: srMap.get(c.id)?.cardStatus ?? "REVIEW" });
+  }
+  for (const c of learningBucket) {
+    if (batch.length >= batchSize) break;
+    batch.push({ ...c, isNew: false, srsStatus: "LEARNING" });
+  }
+  for (const c of newBucket) {
+    if (batch.length >= batchSize) break;
+    if (newAdded >= MAX_NEW) break;
+    batch.push({ ...c, isNew: true, srsStatus: "NEW" });
+    newAdded++;
+  }
+
+  if (batch.length === 0) {
+    const mastered = allCards.filter((c) => srMap.get(c.id)?.cardStatus === "MASTERED");
+    for (const c of mastered.slice(0, batchSize)) {
+      batch.push({ ...c, isNew: false, srsStatus: "MASTERED" });
+    }
+    if (batch.length === 0) {
+      for (const c of newBucket.slice(0, batchSize)) {
+        batch.push({ ...c, isNew: true, srsStatus: "NEW" });
+      }
+    }
+  }
+
+  return { cards: batch, totalInDeck: allCards.length };
+}
+
+/**
+ * Update a card's SM-2 fields after a Learn Mode answer.
+ */
+export async function updateLearnModeCard(userId: number, customDeckCardId: number, correct: boolean) {
+  const db = await getDb();
+  if (!db) return { newStatus: "LEARNING" as const, interval: 1, nextReviewAt: new Date() };
+
+  const card = await getOrCreateCustomDeckSRCard(userId, customDeckCardId);
+  if (!card) return { newStatus: "LEARNING" as const, interval: 1, nextReviewAt: new Date() };
+
+  const quality = correct ? 4 : 1;
+  const { easeFactor, interval, repetitions, nextReviewAt, cardStatus } = computeSM2(card, quality);
+
+  await db
+    .update(spacedRepetitionCards)
+    .set({ easeFactor, interval, repetitions, nextReviewAt, lastReviewedAt: new Date(), cardStatus })
+    .where(and(eq(spacedRepetitionCards.userId, userId), eq(spacedRepetitionCards.customDeckCardId, customDeckCardId)));
+
+  return { newStatus: cardStatus, interval, nextReviewAt };
+}
+
+/**
+ * Get Learn Mode stats for a deck: due, new, learning, mastered counts.
+ */
+export async function getLearnDeckStats(userId: number, deckId: number) {
+  const db = await getDb();
+  if (!db) return { dueCount: 0, newCount: 0, masteredCount: 0, learningCount: 0, totalCards: 0 };
+
+  const allCards = await db
+    .select({ id: customDeckCards.id })
+    .from(customDeckCards)
+    .where(eq(customDeckCards.deckId, deckId));
+
+  if (allCards.length === 0) return { dueCount: 0, newCount: 0, masteredCount: 0, learningCount: 0, totalCards: 0 };
+
+  const cardIds = allCards.map((c) => c.id);
+  const srRecords = await db
+    .select()
+    .from(spacedRepetitionCards)
+    .where(and(eq(spacedRepetitionCards.userId, userId), inArray(spacedRepetitionCards.customDeckCardId, cardIds)));
+
+  const srMap = new Map(srRecords.map((r) => [r.customDeckCardId!, r]));
+  const now = new Date();
+
+  let dueCount = 0, newCount = 0, masteredCount = 0, learningCount = 0;
+
+  for (const card of allCards) {
+    const sr = srMap.get(card.id);
+    if (!sr || sr.cardStatus === "NEW") {
+      newCount++;
+    } else if (sr.cardStatus === "MASTERED") {
+      masteredCount++;
+      if (sr.nextReviewAt <= now) dueCount++;
+    } else if (sr.cardStatus === "LEARNING") {
+      learningCount++;
+      dueCount++;
+    } else {
+      if (sr.nextReviewAt <= now) dueCount++;
+    }
+  }
+
+  return { dueCount, newCount, masteredCount, learningCount, totalCards: allCards.length };
+}

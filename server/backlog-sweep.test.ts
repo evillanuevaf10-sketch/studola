@@ -109,10 +109,12 @@ describe("dark mode audit", () => {
     expect(content).toContain("bg-card");
   });
 
-  it("AppLayout should have bg-card classes", async () => {
+  it("AppLayout should have dark theme header classes", async () => {
     const fs = await import("fs");
     const content = fs.readFileSync("./client/src/components/AppLayout.tsx", "utf-8");
-    expect(content).toContain("bg-card");
+    // Premium redesign uses bg-background/border-border instead of bg-card
+    const hasDarkClasses = content.includes("bg-background") || content.includes("border-border") || content.includes("bg-card");
+    expect(hasDarkClasses).toBe(true);
   });
 });
 

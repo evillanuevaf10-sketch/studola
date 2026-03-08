@@ -329,6 +329,9 @@ import {
   getUserByEmail,
   updatePasswordHash,
   updateTopicDescription,
+  getLearnSessionBatch,
+  updateLearnModeCard,
+  getLearnDeckStats,
 } from "./db";
 import { storagePut } from "./storage";
 import { sdk } from "./_core/sdk";
@@ -3936,6 +3939,62 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const user = await getUserByOpenId(ctx.user.openId);
         if (!user || user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
         return createChangelogEntry({ ...input, createdBy: user.id });
+      }),
+  }),
+
+  // ── Adaptive Learn Mode (Quizlet-style) ─────────────────────────────────────────────
+  learnMode: router({
+    // Start a new learn session for a custom deck — returns the batch of cards
+    startSession: protectedProcedure
+      .input(z.object({
+        deckId: z.number(),
+        batchSize: z.number().min(5).max(15).optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getLearnSessionBatch(me.id, input.deckId, input.batchSize ?? 10);
+      }),
+
+    // Answer a card: updates SM-2 fields and returns new status
+    answerCard: protectedProcedure
+      .input(z.object({
+        customDeckCardId: z.number(),
+        correct: z.boolean(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const result = await updateLearnModeCard(me.id, input.customDeckCardId, input.correct);
+        if (input.correct) {
+          await updateUserXP(me.id, 2);
+          await updateUserStreak(me.id);
+        }
+        return result;
+      }),
+
+    // Complete the session — award bonus XP
+    completeSession: protectedProcedure
+      .input(z.object({
+        deckId: z.number(),
+        masteredCardIds: z.array(z.number()),
+        totalCards: z.number(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const bonusXp = Math.round(input.masteredCardIds.length * 3);
+        if (bonusXp > 0) await updateUserXP(me.id, bonusXp);
+        return { success: true, bonusXp };
+      }),
+
+    // Get session stats for a deck
+    deckStats: protectedProcedure
+      .input(z.object({ deckId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) return { dueCount: 0, newCount: 0, masteredCount: 0, learningCount: 0, totalCards: 0 };
+        return getLearnDeckStats(me.id, input.deckId);
       }),
   }),
 });

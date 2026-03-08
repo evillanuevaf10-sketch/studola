@@ -548,6 +548,7 @@ function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?:
 // ─── Deck Detail View ─────────────────────────────────────────────────────────
 function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) {
   const { data: deck, isLoading } = trpc.customDecks.get.useQuery({ deckId });
+  const [, navigate] = useLocation();
   const [addingCard, setAddingCard] = useState(false);
   const [editingCardId, setEditingCardId] = useState<number | null>(null);
   const initialMode = useMemo(() => {
@@ -666,16 +667,16 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
               </div>
             ) : (
               <div className="grid gap-4 sm:grid-cols-3">
-                {/* Learn */}
+                {/* Learn — full-page adaptive session */}
                 <button
-                  onClick={() => setStudyMode("learn")}
+                  onClick={() => navigate(`/decks/${deckId}/learn`)}
                   className="rounded-2xl border bg-card p-5 text-left hover:border-teal-400 hover:shadow-md transition-all group"
                 >
                   <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center mb-3 group-hover:bg-teal-200 transition-colors">
                     <Brain className="w-5 h-5 text-teal-600" />
                   </div>
                   <p className="font-semibold">Learn</p>
-                  <p className="text-xs text-muted-foreground mt-1">Flashcards + questions in a loop until you master everything</p>
+                  <p className="text-xs text-muted-foreground mt-1">Adaptive SM-2 session — cards recycle until you master every one</p>
                   <Badge variant="secondary" className="mt-3 text-xs">Recommended</Badge>
                 </button>
                 {/* Flashcards */}
