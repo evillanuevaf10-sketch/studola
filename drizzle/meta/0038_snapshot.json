@@ -2,7 +2,7 @@
   "version": "5",
   "dialect": "mysql",
   "id": "0038_custom_deck_srs",
-  "prevId": "0038_custom_deck_srs",
+  "prevId": "2ab4e526-d423-473e-b308-8f3a4a247229",
   "tables": {
     "audio_recordings": {
       "name": "audio_recordings",
@@ -5537,5 +5537,6 @@
   "internal": {
     "tables": {},
     "indexes": {}
-  }
+  },
+  "prevSnapshot": "2ab4e526-d423-473e-b308-8f3a4a247229"
 }

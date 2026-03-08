@@ -298,6 +298,7 @@ export const spacedRepetitionCards = mysqlTable("spaced_repetition_cards", {
   flashcardId: int("flashcardId"),
   customDeckCardId: int("customDeckCardId"),
   // SM-2 algorithm fields
+  cardStatus: mysqlEnum("cardStatus", ["NEW", "LEARNING", "REVIEW", "MASTERED"]).default("NEW").notNull(),
   easeFactor: float("easeFactor").default(2.5).notNull(),
   interval: int("interval").default(1).notNull(), // days
   repetitions: int("repetitions").default(0).notNull(),

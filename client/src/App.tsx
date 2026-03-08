@@ -10,6 +10,7 @@ import Dashboard from "./pages/Dashboard";
 import ExamPage from "./pages/ExamPage";
 import SubjectPage from "./pages/SubjectPage";
 import TopicPage from "./pages/TopicPage";
+import StudyModePage from "./pages/StudyModePage";
 import FlashcardsPage from "./pages/FlashcardsPage";
 import QuizPage from "./pages/QuizPage";
 import LeaderboardPage from "./pages/LeaderboardPage";
@@ -134,6 +135,7 @@ function Router() {
       <Route path="/exam/:examSlug" component={ExamPage} />
       <Route path="/exam/:examSlug/subject/:subjectSlug" component={SubjectPage} />
       <Route path="/exam/:examSlug/subject/:subjectSlug/topic/:topicId" component={TopicPage} />
+      <Route path="/exam/:examSlug/subject/:subjectSlug/topic/:topicId/study" component={StudyModePage} />
       <Route path="/exam/:examSlug/subject/:subjectSlug/topic/:topicId/flashcards" component={FlashcardsPage} />
       <Route path="/exam/:examSlug/subject/:subjectSlug/topic/:topicId/quiz" component={QuizPage} />
       <Route path="/exam/:examSlug/subject/:subjectSlug/topic/:topicId/passages" component={PassagesListPage} />

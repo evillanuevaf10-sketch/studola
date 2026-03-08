@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, BookOpen, Brain, CheckCircle, Star, BarChart2, FileText, Lock, Trophy, Sparkles, ChevronRight, ChevronLeft } from "lucide-react";
+import { ArrowLeft, BookOpen, Brain, CheckCircle, Star, BarChart2, FileText, Lock, Trophy, Sparkles, ChevronRight, ChevronLeft, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -111,51 +111,71 @@ export default function TopicPage() {
 
             {/* Study Path */}
             <h2 className="text-xl font-display font-semibold text-foreground mb-4">Study Path</h2>
-            <div className="grid sm:grid-cols-3 gap-4 mb-8">
-              {/* Step 1: Flashcards */}
-              <div className="rounded-xl border border-border bg-card p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-violet-500/20 flex items-center justify-center">
-                    <BookOpen className="w-6 h-6 text-violet-400" />
+
+            {/* PRIMARY: Study Mode */}
+            <div className="rounded-2xl border-2 border-primary/30 bg-primary/5 p-6 mb-4">
+              <div className="flex items-start justify-between gap-4 mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-14 h-14 rounded-2xl bg-primary/20 flex items-center justify-center">
+                    <Zap className="w-7 h-7 text-primary" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="font-display font-semibold text-foreground">Flashcards</h3>
-                      <span className="text-xs text-muted-foreground bg-muted rounded-full px-2 py-0.5">Step 1</span>
+                      <h3 className="font-display font-bold text-foreground text-lg">Study Mode</h3>
+                      <span className="text-xs font-semibold bg-primary text-primary-foreground rounded-full px-2.5 py-0.5">Recommended</span>
                     </div>
-                    <p className="text-sm text-muted-foreground">{flashcards?.length || 0} cards to review</p>
+                    <p className="text-sm text-muted-foreground">{flashcards?.length || 0} cards · Adaptive algorithm</p>
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Learn the material first. Flip through cards and let spaced repetition handle the rest.
-                </p>
-                <Button className="w-full" onClick={() => navigate(`${basePath}/flashcards`)}>
+              </div>
+              <p className="text-sm text-muted-foreground mb-4">
+                The smartest way to study. Cards are introduced in batches, wrong answers go into a penalty box and repeat until mastered, and the SM-2 algorithm schedules future reviews automatically.
+              </p>
+              <Button
+                size="lg"
+                className="w-full text-base font-semibold"
+                onClick={() => navigate(`${basePath}/study`)}
+                disabled={!flashcards || flashcards.length === 0}
+              >
+                <Zap className="w-5 h-5 mr-2" />
+                Start Study Mode
+              </Button>
+            </div>
+
+            {/* SECONDARY: Flashcards + Quiz */}
+            <div className="grid sm:grid-cols-2 gap-4 mb-8">
+              {/* Flashcards */}
+              <div className="rounded-xl border border-border bg-card p-5">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 rounded-xl bg-violet-500/15 flex items-center justify-center">
+                    <BookOpen className="w-5 h-5 text-violet-400" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-foreground text-sm">Flashcards</h3>
+                    <p className="text-xs text-muted-foreground">{flashcards?.length || 0} cards</p>
+                  </div>
+                </div>
+                <Button size="sm" variant="outline" className="w-full" onClick={() => navigate(`${basePath}/flashcards`)}>
                   <BookOpen className="w-4 h-4 mr-2" />
-                  {progress?.lastCardIndex && progress.lastCardIndex > 0
-                    ? `Resume from card ${progress.lastCardIndex + 1}`
-                    : progress?.flashcardsCompleted ? "Review Cards" : "Start Flashcards"}
+                  Browse Cards
                 </Button>
               </div>
 
-              {/* Step 2: Quiz */}
-              <div className={cn("rounded-xl border bg-card p-6", isPassed ? "border-emerald-500/30" : "border-border")}>
-                <div className="flex items-center gap-3 mb-4">
-                  <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center", isPassed ? "bg-emerald-500/20" : "bg-blue-500/20")}>
-                    <Brain className={cn("w-6 h-6", isPassed ? "text-emerald-400" : "text-blue-400")} />
+              {/* Quiz */}
+              <div className={cn("rounded-xl border bg-card p-5", isPassed ? "border-emerald-500/30" : "border-border")}>
+                <div className="flex items-center gap-3 mb-3">
+                  <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", isPassed ? "bg-emerald-500/15" : "bg-blue-500/15")}>
+                    <Brain className={cn("w-5 h-5", isPassed ? "text-emerald-400" : "text-blue-400")} />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-display font-semibold text-foreground">Quiz</h3>
-                      <span className="text-xs text-muted-foreground bg-muted rounded-full px-2 py-0.5">Step 2</span>
-                    </div>
-                    <p className="text-sm text-muted-foreground">{questions?.length || 0} questions · 80% to pass</p>
+                    <h3 className="font-semibold text-foreground text-sm">Quiz</h3>
+                    <p className="text-xs text-muted-foreground">{questions?.length || 0} questions · 80% to pass</p>
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground mb-4">
-                  {isPassed ? "You've passed this quiz! Retake to improve your score." : "Score 80% or higher to unlock Passages."}
-                </p>
                 <Button
-                  className={cn("w-full", isPassed && "bg-emerald-600 hover:bg-emerald-700")}
+                  size="sm"
+                  variant="outline"
+                  className={cn("w-full", isPassed && "border-emerald-500/50 text-emerald-600 hover:bg-emerald-50")}
                   onClick={() => navigate(`${basePath}/quiz`)}
                   disabled={!questions || questions.length === 0}
                 >
@@ -163,9 +183,10 @@ export default function TopicPage() {
                   {isPassed ? "Retake Quiz" : hasAttempted ? "Try Again" : "Take Quiz"}
                 </Button>
               </div>
+            </div>
 
-              {/* Step 3: Passages */}
-              <div className={cn(
+            {/* Step 3: Passages */}
+            <div className={cn(
                 "rounded-xl border bg-card p-6 transition-all",
                 passagesUnlocked && passageCount > 0
                   ? "border-amber-500/30"
@@ -231,7 +252,6 @@ export default function TopicPage() {
                         : "Start Passages"}
                 </Button>
               </div>
-            </div>
 
             {/* Feynman Mode CTA */}
             <div className="rounded-xl border border-purple-500/20 bg-purple-950/10 p-5 mb-8 flex items-center justify-between gap-4">

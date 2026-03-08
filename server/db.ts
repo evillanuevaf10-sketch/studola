@@ -457,6 +457,98 @@ export async function getDueCards(userId: number, topicId: number) {
   return dueCards;
 }
 
+// ─── Study Mode: Adaptive Session ────────────────────────────────────────────
+/**
+ * Returns up to `batchSize` cards for a Study Mode session on a topic.
+ * Priority: LEARNING cards first (penalty box), then NEW cards, then REVIEW (due).
+ */
+export async function getStudySessionCards(userId: number, topicId: number, batchSize = 10) {
+  const db = await getDb();
+  if (!db) return [];
+  const topicFlashcards = await getFlashcardsByTopic(topicId);
+  if (topicFlashcards.length === 0) return [];
+  const flashcardIds = topicFlashcards.map((f) => f.id);
+  const now = new Date();
+
+  const srRecords = await db
+    .select()
+    .from(spacedRepetitionCards)
+    .where(and(eq(spacedRepetitionCards.userId, userId), inArray(spacedRepetitionCards.flashcardId, flashcardIds)));
+
+  const srByCardId = new Map(srRecords.map((r) => [r.flashcardId!, r]));
+
+  const learningCards: typeof topicFlashcards = [];
+  const reviewDueCards: typeof topicFlashcards = [];
+  const newCards: typeof topicFlashcards = [];
+
+  for (const card of topicFlashcards) {
+    const sr = srByCardId.get(card.id);
+    if (!sr) {
+      newCards.push(card);
+    } else if (sr.cardStatus === "LEARNING") {
+      learningCards.push(card);
+    } else if (sr.cardStatus === "MASTERED") {
+      if (sr.nextReviewAt <= now) reviewDueCards.push(card);
+    } else {
+      // NEW or REVIEW
+      if (sr.nextReviewAt <= now) reviewDueCards.push(card);
+      else if (sr.cardStatus === "NEW") newCards.push(card);
+    }
+  }
+
+  const batch: typeof topicFlashcards = [];
+  for (const c of [...learningCards, ...newCards, ...reviewDueCards]) {
+    if (batch.length >= batchSize) break;
+    batch.push(c);
+  }
+
+  // If all mastered and nothing due, return mastered cards for a refresher
+  if (batch.length === 0) {
+    const mastered = topicFlashcards.filter((c) => srByCardId.get(c.id)?.cardStatus === "MASTERED");
+    batch.push(...mastered.slice(0, batchSize));
+  }
+
+  return batch.map((card) => ({ ...card, srsRecord: srByCardId.get(card.id) ?? null }));
+}
+
+/**
+ * SM-2 update for a single card after a Study Mode answer.
+ * correct=true → quality 4; correct=false → quality 1
+ */
+export async function updateStudyModeCard(userId: number, flashcardId: number, correct: boolean) {
+  const db = await getDb();
+  if (!db) return;
+  const card = await getOrCreateSRCard(userId, flashcardId);
+  if (!card) return;
+
+  const quality = correct ? 4 : 1;
+  let { easeFactor, interval, repetitions } = card;
+  let newStatus: "NEW" | "LEARNING" | "REVIEW" | "MASTERED";
+
+  if (quality >= 3) {
+    if (repetitions === 0) interval = 1;
+    else if (repetitions === 1) interval = 6;
+    else interval = Math.round(interval * easeFactor);
+    repetitions += 1;
+    easeFactor = Math.max(1.3, easeFactor + 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
+    newStatus = repetitions >= 3 && interval >= 21 ? "MASTERED" : "REVIEW";
+  } else {
+    repetitions = 0;
+    interval = 1;
+    newStatus = "LEARNING";
+  }
+
+  const nextReviewAt = new Date();
+  nextReviewAt.setDate(nextReviewAt.getDate() + interval);
+
+  await db
+    .update(spacedRepetitionCards)
+    .set({ easeFactor, interval, repetitions, nextReviewAt, lastReviewedAt: new Date(), cardStatus: newStatus })
+    .where(and(eq(spacedRepetitionCards.userId, userId), eq(spacedRepetitionCards.flashcardId, flashcardId)));
+
+  return { newStatus, interval, nextReviewAt };
+}
+
 // ─── Quiz Attempts ────────────────────────────────────────────────────────────
 export async function saveQuizAttempt(userId: number, topicId: number, score: number, passed: boolean, answers: { questionId: number; selected: string; correct: boolean }[]) {
   const db = await getDb();

@@ -1,0 +1,1 @@
+ALTER TABLE `spaced_repetition_cards` ADD `cardStatus` enum('NEW','LEARNING','REVIEW','MASTERED') DEFAULT 'NEW' NOT NULL;

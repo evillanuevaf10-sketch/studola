@@ -1337,3 +1337,26 @@
 - [x] All output tabs (Notes, Flashcards, Quiz, Learn, AI Assistant) preserved exactly as-is
 - [x] "New Material" button in tab bar to go back to input view
 - [x] 207 tests passing, 0 TypeScript errors
+
+## Study Mode — Adaptive Algorithm (Mar 8 2026)
+- [ ] Add cardStatus enum (NEW, LEARNING, REVIEW, MASTERED) to spaced_repetition_cards schema + migrate
+- [ ] Backend: getStudySessionCards procedure — returns batch of 10 NEW+REVIEW cards for a topic
+- [ ] Backend: completeStudySession procedure — applies SM-2 update per card based on session performance
+- [ ] Backend: getCardStatus helper — returns per-card status for a user+topic
+- [ ] Frontend: StudyModePage — Introduction phase (show front+back for NEW cards)
+- [ ] Frontend: StudyModePage — Quiz phase (show front, user recalls answer, self-grade)
+- [ ] Frontend: StudyModePage — Penalty Box (wrong cards shown after 2-3 others, loop until all mastered)
+- [ ] Frontend: StudyModePage — Session Complete screen with SM-2 next review dates
+- [ ] TopicPage: "Study" as primary CTA (large button), Flashcards and Quiz as secondary options
+- [ ] Route: /exam/:examSlug/subject/:subjectSlug/topic/:topicId/study
+
+## Study Mode (Adaptive Algorithm)
+- [x] Add cardStatus enum (NEW/LEARNING/REVIEW/MASTERED) to spaced_repetition_cards schema
+- [x] Apply migration: ALTER TABLE spaced_repetition_cards ADD cardStatus
+- [x] Add getStudySessionCards helper in db.ts (priority: LEARNING > NEW > REVIEW due)
+- [x] Add updateStudyModeCard helper in db.ts (SM-2 update + cardStatus transition)
+- [x] Add studyMode router to routers.ts (getCards + answerCard procedures)
+- [x] Build StudyModePage with Introduction -> Quiz -> Penalty Box -> Mastery loop
+- [x] Add /study route in App.tsx
+- [x] Make Study Mode primary CTA on TopicPage (large featured card)
+- [x] Demote Flashcards and Quiz to secondary 2-column grid on TopicPage

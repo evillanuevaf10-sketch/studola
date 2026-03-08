@@ -292,6 +292,8 @@ import {
   getCalendarEvents,
   getRestDaysForMonth,
   getStudySessionsForMonth,
+  getStudySessionCards,
+  updateStudyModeCard,
   getUserBossBattleHistory,
   getHardestPassages,
   getUserSpinWheelHistory,
@@ -2150,6 +2152,29 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       if (!me) return 0;
       return getDueCount(me.id);
     }),
+  }),
+  // ── Study Mode (Adaptive Algorithm) ──────────────────────────────────────
+  studyMode: router({
+    getCards: protectedProcedure
+      .input(z.object({ topicId: z.number(), batchSize: z.number().min(1).max(30).optional() }))
+      .query(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return getStudySessionCards(me.id, input.topicId, input.batchSize ?? 10);
+      }),
+    answerCard: protectedProcedure
+      .input(z.object({ flashcardId: z.number(), correct: z.boolean() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const result = await updateStudyModeCard(me.id, input.flashcardId, input.correct);
+        // Award XP for correct answers
+        if (input.correct) {
+          await updateUserXP(me.id, 2);
+          await updateUserStreak(me.id);
+        }
+        return result ?? { newStatus: "LEARNING" as const, interval: 1, nextReviewAt: new Date() };
+      }),
   }),
   // ── Streak Recovery ──────────────────────────────────────────────────────
   streakRecovery: router({
