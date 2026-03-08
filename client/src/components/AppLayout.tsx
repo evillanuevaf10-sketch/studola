@@ -36,9 +36,14 @@ interface SubNavItem {
 const PRIMARY_NAV: NavItem[] = [
   { href: "/dashboard",   icon: Home,    label: "Home" },
   { href: "/exam/mcat",   icon: BookOpen, label: "Study",     badge: true, tourId: "tour-study" },
+  { href: "/ai-study-hub", icon: Sparkles, label: "AI Hub" },
   { href: "/practice-exams", icon: Target,  label: "Practice" },
-  { href: "/leaderboard", icon: Trophy,  label: "Community" },
   { href: "/profile",     icon: User,    label: "Profile" },
+];
+
+// Desktop-only nav items (shown in header but not mobile bottom bar)
+const DESKTOP_EXTRA_NAV: NavItem[] = [
+  { href: "/leaderboard", icon: Trophy,  label: "Community" },
 ];
 
 // Sub-navigation per tab — only shown when inside that tab
@@ -51,8 +56,10 @@ const SUB_NAV: Record<string, SubNavItem[]> = {
     { href: "/study-plan",      label: "Study Plan" },
     { href: "/calendar",        label: "Calendar" },
     { href: "/review",          label: "SRS Review" },
-    { href: "/chat",            label: "AI Assistant" },
+  ],
+  "/ai-study-hub": [
     { href: "/ai-study-hub",    label: "AI Study Hub" },
+    { href: "/chat",            label: "AI Assistant" },
   ],
   "/practice-exams": [
     { href: "/daily-challenge",  label: "Daily Challenge" },
@@ -91,8 +98,8 @@ function getActiveTab(location: string): string | null {
     ["/study-plan", "/exam/mcat"],
     ["/calendar", "/exam/mcat"],
     ["/review", "/exam/mcat"],
-    ["/chat", "/exam/mcat"],
-    ["/ai-study-hub", "/exam/mcat"],
+    ["/ai-study-hub", "/ai-study-hub"],
+    ["/chat", "/ai-study-hub"],
     ["/daily-challenge", "/practice-exams"],
     ["/practice-exams", "/practice-exams"],
     ["/practice-test", "/practice-exams"],
@@ -264,9 +271,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <span className="font-bold text-base text-foreground hidden sm:block tracking-tight">MedPass</span>
           </button>
 
-          {/* Desktop primary nav — 5 tabs */}
+          {/* Desktop primary nav — 5 tabs + Community (desktop only) */}
           <nav className="hidden md:flex items-center gap-0.5 flex-1 justify-center">
-            {PRIMARY_NAV.map((item) => {
+            {[...PRIMARY_NAV, ...DESKTOP_EXTRA_NAV].map((item) => {
               const active = activeTab === item.href;
               const showBadge = item.badge && dueCount > 0;
               return (

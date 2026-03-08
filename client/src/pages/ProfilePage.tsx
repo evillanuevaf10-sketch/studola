@@ -88,11 +88,31 @@ export default function ProfilePage() {
   });
   // Study goal switcher
   const updateStudyGoal = trpc.onboarding.updateStudyGoal.useMutation({
+    onMutate: async ({ studyGoal }) => {
+      // Cancel any in-flight auth.me queries
+      await utils.auth.me.cancel();
+      // Snapshot the previous value
+      const prev = utils.auth.me.getData();
+      // Optimistically update the cache so the UI reflects the change immediately
+      if (prev) {
+        utils.auth.me.setData(undefined, { ...prev, studyGoal } as typeof prev);
+      }
+      return { prev };
+    },
+    onError: (_err, _vars, context) => {
+      // Roll back on error
+      if (context?.prev !== undefined) {
+        utils.auth.me.setData(undefined, context.prev);
+      }
+      toast.error("Failed to update study track");
+    },
     onSuccess: () => {
       toast.success("Study track updated!");
+    },
+    onSettled: () => {
+      // Always sync with server truth
       utils.auth.me.invalidate();
     },
-    onError: () => toast.error("Failed to update study track"),
   });
   const studyGoalOptions = [
     { value: "premed_classes", label: "Pre-med Classes", Icon: FlaskConical, desc: "Undergrad science courses" },

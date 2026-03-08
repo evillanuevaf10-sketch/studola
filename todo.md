@@ -1369,3 +1369,13 @@
 - [x] Fix AppLayout: show neutral "Redirecting..." screen instead of null during redirect
 - [x] Fix main.tsx: skip auth.me errors in redirectToLoginIfUnauthorized (useAuth handles those)
 - [x] Fix main.tsx: add 3-second debounce to prevent redirect storms
+
+## Mobile & Study Track Fixes (Mar 08, 2026)
+- [ ] Fix AI Study Hub mobile discoverability: add it to mobile bottom tab bar or as a prominent Dashboard card
+- [ ] Fix study track change: invalidate auth.me cache after updateStudyGoal mutation so UI updates
+
+## Mobile & Study Track Fixes (Mar 08, 2026)
+- [x] Fix AI Study Hub mobile discoverability: moved to primary mobile bottom tab bar as "AI Hub" (replaces Community which is desktop-only)
+- [x] Fix study track change: added optimistic update + onSettled invalidate so UI updates instantly
+- [x] AI Study Hub sub-nav now shows "AI Study Hub" and "AI Assistant" links
+- [x] Community tab remains on desktop nav via DESKTOP_EXTRA_NAV
