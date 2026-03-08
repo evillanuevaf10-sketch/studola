@@ -27,6 +27,7 @@ export interface AnkiCard {
   front: string;
   back: string;
   tags: string[];
+  cardType: "basic" | "cloze";
 }
 
 export interface AnkiDeck {
@@ -38,6 +39,51 @@ export interface ParsedApkg {
   decks: AnkiDeck[];
   totalCards: number;
   warnings: string[];
+}
+
+/**
+ * Convert Anki cloze syntax to MedPass cloze syntax.
+ * Anki: {{c1::text}} or {{c1::text::hint}} → MedPass: {{text}}
+ * Multiple cloze numbers are merged into a single blank per unique text.
+ * Returns { text, isCloze } where isCloze=true if any cloze markers were found.
+ */
+export function convertAnkiCloze(raw: string): { text: string; isCloze: boolean } {
+  if (!raw) return { text: "", isCloze: false };
+  const hasCloze = /\{\{c\d+::/.test(raw);
+  if (!hasCloze) return { text: raw, isCloze: false };
+  // Convert {{c1::text}} → {{text}}, {{c1::text::hint}} → {{text}}
+  const converted = raw.replace(/\{\{c\d+::(.*?)(?:::[^}]*)?\}\}/g, "{{$1}}");
+  return { text: converted, isCloze: true };
+}
+
+/**
+ * Strip HTML tags from a string but preserve {{cloze}} markers.
+ * Used for cloze cards after Anki syntax has been converted.
+ */
+export function stripAnkiHtmlPreserveCloze(raw: string): string {
+  if (!raw) return "";
+  // Temporarily replace {{...}} with a placeholder to protect from HTML stripping
+  const placeholders: string[] = [];
+  let s = raw.replace(/\{\{([^}]+)\}\}/g, (_, inner) => {
+    placeholders.push(inner);
+    return `\x00CLOZE${placeholders.length - 1}\x00`;
+  });
+  // Strip HTML
+  s = s.replace(/<br\s*\/?>/gi, "\n");
+  s = s.replace(/<[^>]+>/g, "");
+  // Decode HTML entities
+  s = s
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(parseInt(code, 10)));
+  // Restore {{...}} markers
+  s = s.replace(/\x00CLOZE(\d+)\x00/g, (_, i) => `{{${placeholders[parseInt(i)]}}}`);
+  s = s.replace(/\n{3,}/g, "\n\n");
+  return s.trim();
 }
 
 /**
@@ -132,8 +178,27 @@ export async function parseAnkiApkg(buffer: Buffer): Promise<ParsedApkg> {
 
     for (const note of notes) {
       const fields = note.flds.split("\x1f");
-      const front = stripAnkiHtml(fields[0] || "");
-      const back = stripAnkiHtml(fields[1] || "");
+      const rawFront = fields[0] || "";
+      const rawBack = fields[1] || "";
+
+      // Detect cloze cards: Anki uses {{c1::text}} syntax in the front field
+      const { text: convertedFront, isCloze } = convertAnkiCloze(rawFront);
+
+      let front: string;
+      let back: string;
+      let cardType: "basic" | "cloze";
+
+      if (isCloze) {
+        // For cloze cards: front = cloze text with {{blanks}}, back = same (revealed)
+        // Strip HTML from the converted front (preserving {{...}} markers)
+        front = stripAnkiHtmlPreserveCloze(convertedFront);
+        back = front; // back is the same text revealed
+        cardType = "cloze";
+      } else {
+        front = stripAnkiHtml(rawFront);
+        back = stripAnkiHtml(rawBack);
+        cardType = "basic";
+      }
 
       if (!front && !back) continue; // skip empty notes
 
@@ -146,7 +211,7 @@ export async function parseAnkiApkg(buffer: Buffer): Promise<ParsedApkg> {
         .filter((t) => t.length > 0);
 
       if (!deckCards[deckName]) deckCards[deckName] = [];
-      deckCards[deckName].push({ front, back, tags });
+      deckCards[deckName].push({ front, back, tags, cardType });
     }
 
     // 8. Build result

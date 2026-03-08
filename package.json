@@ -92,6 +92,7 @@
     "superjson": "^1.13.3",
     "tailwind-merge": "^3.3.1",
     "tailwindcss-animate": "^1.0.7",
+    "ts-fsrs": "^5.2.3",
     "vaul": "^1.1.2",
     "wouter": "^3.3.5",
     "youtube-transcript": "^1.2.1",

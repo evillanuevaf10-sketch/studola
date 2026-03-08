@@ -869,7 +869,7 @@ export const appRouter = router({
           if (!card.front && !card.back) continue;
           const front = card.front || "(empty)";
           const back = card.back || "(empty)";
-          await addCustomDeckCard(deckId, front, back);
+          await addCustomDeckCard(deckId, front, back, undefined, undefined, card.cardType ?? "basic");
           imported++;
         }
         await updateUserXP(me.id, Math.min(imported, 50));
@@ -2506,16 +2506,16 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         return deleteCustomDeck(me.id, input.deckId);
       }),
     addCard: protectedProcedure
-      .input(z.object({ deckId: z.number(), front: z.string().min(1), back: z.string().min(1), frontImageUrl: z.string().optional(), backImageUrl: z.string().optional() }))
+      .input(z.object({ deckId: z.number(), front: z.string().min(1), back: z.string().min(1), frontImageUrl: z.string().optional(), backImageUrl: z.string().optional(), cardType: z.enum(["basic", "cloze"]).optional() }))
       .mutation(async ({ input }) => {
-        const id = await addCustomDeckCard(input.deckId, input.front, input.back, input.frontImageUrl, input.backImageUrl);
+        const id = await addCustomDeckCard(input.deckId, input.front, input.back, input.frontImageUrl, input.backImageUrl, input.cardType ?? "basic");
         if (!id) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
         return { id };
       }),
     updateCard: protectedProcedure
-      .input(z.object({ cardId: z.number(), front: z.string().min(1), back: z.string().min(1), frontImageUrl: z.string().optional(), backImageUrl: z.string().optional() }))
+      .input(z.object({ cardId: z.number(), front: z.string().min(1), back: z.string().min(1), frontImageUrl: z.string().optional(), backImageUrl: z.string().optional(), cardType: z.enum(["basic", "cloze"]).optional() }))
       .mutation(async ({ input }) => {
-        return updateCustomDeckCard(input.cardId, input.front, input.back, input.frontImageUrl, input.backImageUrl);
+        return updateCustomDeckCard(input.cardId, input.front, input.back, input.frontImageUrl, input.backImageUrl, input.cardType ?? "basic");
       }),
     deleteCard: protectedProcedure
       .input(z.object({ cardId: z.number() }))

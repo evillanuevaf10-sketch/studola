@@ -20,6 +20,45 @@ const QUALITY_BUTTONS = [
   { quality: 5, label: "Easy", sublabel: "Perfect", key: "4", color: "border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100" },
 ];
 
+// ─── Cloze rendering helpers ─────────────────────────────────────────────────
+function parseClozeSegments(text: string) {
+  const parts = text.split(/(\{\{[^}]+\}\})/g);
+  return parts.map((p) => {
+    if (/^\{\{[^}]+\}\}$/.test(p)) return { text: p.slice(2, -2), isCloze: true };
+    return { text: p, isCloze: false };
+  });
+}
+
+function ClozeCardFront({ text }: { text: string }) {
+  const segments = parseClozeSegments(text);
+  return (
+    <p className="text-sm sm:text-lg font-semibold text-foreground text-center leading-relaxed">
+      {segments.map((seg, i) =>
+        seg.isCloze ? (
+          <span key={i} className="inline-block bg-slate-300 text-transparent rounded px-4 mx-0.5 select-none" style={{ minWidth: "3rem" }}>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+        ) : (
+          <span key={i}>{seg.text}</span>
+        )
+      )}
+    </p>
+  );
+}
+
+function ClozeCardBack({ text }: { text: string }) {
+  const segments = parseClozeSegments(text);
+  return (
+    <p className="text-sm sm:text-base text-foreground text-center leading-relaxed">
+      {segments.map((seg, i) =>
+        seg.isCloze ? (
+          <span key={i} className="bg-teal-100 text-teal-800 px-1 rounded font-semibold mx-0.5">{seg.text}</span>
+        ) : (
+          <span key={i}>{seg.text}</span>
+        )
+      )}
+    </p>
+  );
+}
+
 // ─── Interval label helper ────────────────────────────────────────────────────
 function intervalLabel(days: number) {
   if (days <= 1) return "Tomorrow";
@@ -262,9 +301,13 @@ export default function CustomDeckReviewPage() {
               {currentCard?.frontImageUrl && (
                 <img src={currentCard.frontImageUrl} alt="" className="max-h-40 rounded-xl object-contain mb-4" />
               )}
-              <p className="text-sm sm:text-lg font-semibold text-foreground text-center leading-relaxed">
-                {currentCard?.front}
-              </p>
+              {(currentCard as any)?.cardType === "cloze" ? (
+                <ClozeCardFront text={currentCard?.front ?? ""} />
+              ) : (
+                <p className="text-sm sm:text-lg font-semibold text-foreground text-center leading-relaxed">
+                  {currentCard?.front}
+                </p>
+              )}
               <p className="mt-6 text-xs text-muted-foreground">Tap or press Space to reveal</p>
             </div>
             {/* Back */}
@@ -278,9 +321,13 @@ export default function CustomDeckReviewPage() {
               {currentCard?.backImageUrl && (
                 <img src={currentCard.backImageUrl} alt="" className="max-h-40 rounded-xl object-contain mb-4" />
               )}
-              <p className="text-sm sm:text-base text-foreground text-center leading-relaxed">
-                {currentCard?.back}
-              </p>
+              {(currentCard as any)?.cardType === "cloze" ? (
+                <ClozeCardBack text={currentCard?.front ?? ""} />
+              ) : (
+                <p className="text-sm sm:text-base text-foreground text-center leading-relaxed">
+                  {currentCard?.back}
+                </p>
+              )}
             </div>
           </div>
         </div>

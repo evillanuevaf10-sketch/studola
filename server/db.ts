@@ -65,6 +65,7 @@ import {
   studyRoomMembers,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
+import { fsrs, createEmptyCard, Rating, State, type Card as FSRSCard } from "ts-fsrs";
 
 import mysql from "mysql2";
 import type { Pool } from "mysql2";
@@ -371,26 +372,69 @@ export async function getOrCreateCustomDeckSRCard(userId: number, customDeckCard
   return created[0] ?? null;
 }
 
+// Map SM-2 quality (0-5) to FSRS Rating (1-4)
+function sm2QualityToFSRSRating(quality: number): Rating {
+  if (quality <= 1) return Rating.Again;  // 0-1 → Again
+  if (quality <= 2) return Rating.Hard;   // 2   → Hard
+  if (quality <= 4) return Rating.Good;   // 3-4 → Good
+  return Rating.Easy;                     // 5   → Easy
+}
+
+// Reconstruct an FSRSCard from stored DB fields
+function dbRowToFSRSCard(row: { fsrsStability?: number | null; fsrsDifficulty?: number | null; fsrsState?: number | null; fsrsElapsedDays?: number | null; fsrsScheduledDays?: number | null; fsrsReps?: number | null; fsrsLapses?: number | null; lastReviewedAt?: Date | null }): FSRSCard {
+  const isNew = !row.fsrsStability;
+  if (isNew) return createEmptyCard();
+  return {
+    due: new Date(),
+    stability: row.fsrsStability ?? 1,
+    difficulty: row.fsrsDifficulty ?? 5,
+    elapsed_days: row.fsrsElapsedDays ?? 0,
+    scheduled_days: row.fsrsScheduledDays ?? 0,
+    reps: row.fsrsReps ?? 0,
+    lapses: row.fsrsLapses ?? 0,
+    state: (row.fsrsState ?? 0) as State,
+    last_review: row.lastReviewedAt ?? undefined,
+    learning_steps: 0,
+  } as FSRSCard;
+}
+
 export async function updateCustomDeckSRCard(userId: number, customDeckCardId: number, quality: number) {
   const db = await getDb();
   if (!db) return;
   const card = await getOrCreateCustomDeckSRCard(userId, customDeckCardId);
   if (!card) return;
-  let { easeFactor, interval, repetitions } = card;
-  if (quality >= 3) {
-    if (repetitions === 0) interval = 1;
-    else if (repetitions === 1) interval = 6;
-    else interval = Math.round(interval * easeFactor);
-    repetitions += 1;
-    easeFactor = Math.max(1.3, easeFactor + 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
-  } else {
-    repetitions = 0;
-    interval = 1;
-  }
-  const nextReviewAt = new Date();
-  nextReviewAt.setDate(nextReviewAt.getDate() + interval);
+
+  const f = fsrs();
+  const now = new Date();
+  const fsrsCard = dbRowToFSRSCard(card);
+  const rating = sm2QualityToFSRSRating(quality);
+  const repeatResult = f.repeat(fsrsCard, now);
+  const result = (repeatResult as unknown as Record<number, { card: FSRSCard }>)[rating as number];
+  const next = result.card;
+
+  // nextReviewAt: FSRS schedules in minutes for Learning cards, days for Review
+  const nextReviewAt = next.due;
+  // Also keep SM-2 fields updated for backward compat
+  const interval = Math.max(1, next.scheduled_days || 1);
+
   await db.update(spacedRepetitionCards)
-    .set({ easeFactor, interval, repetitions, nextReviewAt, lastReviewedAt: new Date() })
+    .set({
+      // SM-2 compat
+      interval,
+      repetitions: next.reps,
+      easeFactor: card.easeFactor, // keep existing, not used by FSRS
+      cardStatus: next.state === State.Review ? "REVIEW" : next.state === State.Relearning ? "LEARNING" : next.reps > 0 ? "LEARNING" : "NEW",
+      nextReviewAt,
+      lastReviewedAt: now,
+      // FSRS fields
+      fsrsStability: next.stability,
+      fsrsDifficulty: next.difficulty,
+      fsrsState: next.state,
+      fsrsElapsedDays: next.elapsed_days,
+      fsrsScheduledDays: next.scheduled_days,
+      fsrsReps: next.reps,
+      fsrsLapses: next.lapses,
+    })
     .where(and(eq(spacedRepetitionCards.userId, userId), eq(spacedRepetitionCards.customDeckCardId, customDeckCardId)));
 }
 
@@ -411,6 +455,7 @@ export async function getDueCustomDeckCards(userId: number, deckId?: number, lim
       back: customDeckCards.back,
       frontImageUrl: customDeckCards.frontImageUrl,
       backImageUrl: customDeckCards.backImageUrl,
+      cardType: customDeckCards.cardType,
       deckId: customDeckCards.deckId,
     })
     .from(spacedRepetitionCards)
@@ -3827,23 +3872,24 @@ export async function deleteCustomDeck(userId: number, deckId: number) {
   return true;
 }
 
-export async function addCustomDeckCard(deckId: number, front: string, back: string, frontImageUrl?: string, backImageUrl?: string) {
+export async function addCustomDeckCard(deckId: number, front: string, back: string, frontImageUrl?: string, backImageUrl?: string, cardType: "basic" | "cloze" = "basic") {
   const db = await getDb();
   if (!db) return null;
   const [result] = await db.insert(customDeckCards).values({
     deckId, front, back,
     frontImageUrl: frontImageUrl ?? null,
     backImageUrl: backImageUrl ?? null,
+    cardType,
     sortOrder: 0,
   });
   return result.insertId;
 }
 
-export async function updateCustomDeckCard(cardId: number, front: string, back: string, frontImageUrl?: string, backImageUrl?: string) {
+export async function updateCustomDeckCard(cardId: number, front: string, back: string, frontImageUrl?: string, backImageUrl?: string, cardType: "basic" | "cloze" = "basic") {
   const db = await getDb();
   if (!db) return false;
   await db.update(customDeckCards)
-    .set({ front, back, frontImageUrl: frontImageUrl ?? null, backImageUrl: backImageUrl ?? null })
+    .set({ front, back, frontImageUrl: frontImageUrl ?? null, backImageUrl: backImageUrl ?? null, cardType })
     .where(eq(customDeckCards.id, cardId));
   return true;
 }

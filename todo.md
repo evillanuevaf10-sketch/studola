@@ -1518,3 +1518,31 @@
 - [x] Handle Anki field separators (\x1f), strip HTML/cloze syntax from card text
 - [x] Write vitest tests for the Anki parser logic (9 tests for stripAnkiHtml, all passing)
 - [x] Fixed dailyChallenge router (was accidentally renamed to dailyGoal during previous Anki router insertion)
+
+## Three Major Feature Upgrades (Mar 08, 2026)
+
+### 1. FSRS 4.5 Algorithm (replace SM-2)
+- [x] Install ts-fsrs npm package
+- [x] Add fsrs_stability, fsrs_difficulty, fsrs_state, fsrs_elapsed_days, fsrs_scheduled_days, fsrs_reps, fsrs_lapses columns to spaced_repetition_cards table + migrated
+- [x] Update updateCustomDeckSRCard in db.ts to use FSRS 4.5 scheduling (sm2QualityToFSRSRating maps 0→1, 2→2, 4→3, 5→4)
+- [x] FSRS state persisted: stability, difficulty, state, elapsed/scheduled days, reps, lapses
+- [x] getDueCards query unchanged (uses nextReviewAt which FSRS now sets correctly)
+
+### 2. Image Support on Custom Deck Cards
+- [x] Card editor: image upload button for front and back (S3 storagePut via trpc.customDecks.uploadImage)
+- [x] Image preview in card editor with remove button
+- [x] Images rendered in SRS review mode (CustomDeckReviewPage)
+- [x] Images rendered in card list (thumbnail)
+- [x] Anki import: skips media files gracefully (text-only import)
+
+### 3. Cloze Deletion Card Type
+- [x] Added cardType column to custom_deck_cards (enum: 'basic' | 'cloze') + migration applied
+- [x] Card editor: cloze mode toggle (Basic/Cloze buttons) + {{wrap}} toolbar button (wraps selected text)
+- [x] Live cloze preview in editor showing blanks
+- [x] ClozeCardFront: renders blanks as grey boxes in SRS review mode
+- [x] ClozeCardBack: renders revealed words with teal highlight in SRS review mode
+- [x] Cloze badge shown in card list view
+- [x] Anki import: detects {{c1::text}} syntax, converts to {{text}}, sets cardType='cloze'
+- [x] Textarea component updated to support forwardRef (needed for cloze wrap button)
+- [x] convertAnkiCloze and stripAnkiHtmlPreserveCloze functions added to anki.ts
+- [x] All 228 tests pass (0 TypeScript errors)

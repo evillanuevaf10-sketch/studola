@@ -20,6 +20,7 @@ type DeckCard = {
   back: string;
   frontImageUrl?: string | null;
   backImageUrl?: string | null;
+  cardType?: "basic" | "cloze" | null;
 };
 
 type SRSDueCard = {
@@ -450,7 +451,36 @@ function ShareModal({ deckId, deckTitle, onClose }: { deckId: number; deckTitle:
 }
 
 // ─── Card Editor ──────────────────────────────────────────────────────────────
+// ─── Cloze helpers ───────────────────────────────────────────────────────────
+function parseClozeText(text: string): { segments: Array<{ text: string; isCloze: boolean }>; clozeCount: number } {
+  const parts = text.split(/(\{\{[^}]+\}\})/g);
+  const segments = parts.map((p) => {
+    if (/^\{\{[^}]+\}\}$/.test(p)) return { text: p.slice(2, -2), isCloze: true };
+    return { text: p, isCloze: false };
+  });
+  return { segments, clozeCount: segments.filter((s) => s.isCloze).length };
+}
+
+function ClozePreview({ text, revealed }: { text: string; revealed: boolean }) {
+  const { segments } = parseClozeText(text);
+  return (
+    <span>
+      {segments.map((seg, i) =>
+        seg.isCloze ? (
+          <span key={i} className={revealed
+            ? "bg-teal-100 text-teal-800 px-1 rounded font-semibold"
+            : "bg-slate-200 text-transparent rounded px-3 select-none"
+          }>{seg.text}</span>
+        ) : (
+          <span key={i}>{seg.text}</span>
+        )
+      )}
+    </span>
+  );
+}
+
 function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?: DeckCard; onSave: () => void; onCancel: () => void }) {
+  const [cardType, setCardType] = useState<"basic" | "cloze">(card?.cardType === "cloze" ? "cloze" : "basic");
   const [front, setFront] = useState(card?.front ?? "");
   const [back, setBack] = useState(card?.back ?? "");
   const [frontImageUrl, setFrontImageUrl] = useState(card?.frontImageUrl ?? "");
@@ -458,6 +488,7 @@ function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?:
   const [uploading, setUploading] = useState<"front" | "back" | null>(null);
   const frontInputRef = useRef<HTMLInputElement>(null);
   const backInputRef = useRef<HTMLInputElement>(null);
+  const frontTextareaRef = useRef<HTMLTextAreaElement>(null);
   const utils = trpc.useUtils();
 
   const addCard = trpc.customDecks.addCard.useMutation({
@@ -488,21 +519,60 @@ function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?:
     }
   }, [deckId]);
 
+  const handleWrapCloze = () => {
+    const ta = frontTextareaRef.current;
+    if (!ta) return;
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    if (start === end) { toast.error("Select text to wrap as cloze"); return; }
+    const selected = front.slice(start, end);
+    const newFront = front.slice(0, start) + `{{${selected}}}` + front.slice(end);
+    setFront(newFront);
+    setCardType("cloze");
+  };
+
   const handleSave = () => {
+    if (cardType === "cloze") {
+      if (!front.trim()) { toast.error("Cloze text is required"); return; }
+      const { clozeCount } = parseClozeText(front);
+      if (clozeCount === 0) { toast.error("Add at least one {{cloze}} blank"); return; }
+      // For cloze cards, back = full text (revealed answer)
+      const saveBack = back.trim() || front;
+      if (card) {
+        updateCard.mutate({ cardId: card.id, front, back: saveBack, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined, cardType: "cloze" });
+      } else {
+        addCard.mutate({ deckId, front, back: saveBack, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined, cardType: "cloze" });
+      }
+      return;
+    }
     if (!front.trim() || !back.trim()) { toast.error("Both front and back are required"); return; }
     if (card) {
-      updateCard.mutate({ cardId: card.id, front, back, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined });
+      updateCard.mutate({ cardId: card.id, front, back, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined, cardType: "basic" });
     } else {
-      addCard.mutate({ deckId, front, back, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined });
+      addCard.mutate({ deckId, front, back, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined, cardType: "basic" });
     }
   };
 
   return (
     <div className="border rounded-xl p-4 bg-card space-y-3">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {/* Card type toggle */}
+      <div className="flex items-center gap-3">
+        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Card Type</span>
+        <div className="flex rounded-lg border overflow-hidden">
+          <button onClick={() => setCardType("basic")} className={`px-3 py-1 text-xs font-semibold transition-colors ${cardType === "basic" ? "bg-teal-600 text-white" : "bg-background text-muted-foreground hover:bg-muted"}`}>Basic</button>
+          <button onClick={() => setCardType("cloze")} className={`px-3 py-1 text-xs font-semibold transition-colors ${cardType === "cloze" ? "bg-violet-600 text-white" : "bg-background text-muted-foreground hover:bg-muted"}`}>Cloze</button>
+        </div>
+        {cardType === "cloze" && (
+          <button onClick={handleWrapCloze} className="text-xs px-2 py-1 rounded border border-violet-300 text-violet-700 hover:bg-violet-50 font-mono">
+            {"{{wrap}}"}  
+          </button>
+        )}
+        {cardType === "cloze" && <span className="text-xs text-muted-foreground">Select text then click wrap, or type {"{{blank}}"}  manually</span>}
+      </div>
+      <div className={cardType === "cloze" ? "space-y-2" : "grid grid-cols-1 sm:grid-cols-2 gap-3"}>
         <div className="space-y-2">
-          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Front</label>
-          <Textarea value={front} onChange={(e) => setFront(e.target.value)} placeholder="Question or term..." rows={3} />
+          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{cardType === "cloze" ? "Cloze Text (use {{blank}} for hidden words)" : "Front"}</label>
+          <Textarea ref={frontTextareaRef} value={front} onChange={(e) => setFront(e.target.value)} placeholder={cardType === "cloze" ? "The {{mitochondria}} is the powerhouse of the {{cell}}" : "Question or term..."} rows={3} />
           <div className="flex items-center gap-2">
             {frontImageUrl ? (
               <div className="relative">
@@ -517,23 +587,33 @@ function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?:
             <input ref={frontInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], "front")} />
           </div>
         </div>
-        <div className="space-y-2">
-          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Back</label>
-          <Textarea value={back} onChange={(e) => setBack(e.target.value)} placeholder="Answer or definition..." rows={3} />
-          <div className="flex items-center gap-2">
-            {backImageUrl ? (
-              <div className="relative">
-                <img src={backImageUrl} alt="" className="h-16 rounded-lg object-cover border" />
-                <button onClick={() => setBackImageUrl("")} className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"><X className="w-2.5 h-2.5" /></button>
-              </div>
-            ) : (
-              <Button variant="outline" size="sm" onClick={() => backInputRef.current?.click()} disabled={uploading === "back"}>
-                <Upload className="w-3.5 h-3.5 mr-1" />{uploading === "back" ? "Uploading..." : "Add Image"}
-              </Button>
-            )}
-            <input ref={backInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], "back")} />
+        {cardType !== "cloze" && (
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Back</label>
+            <Textarea value={back} onChange={(e) => setBack(e.target.value)} placeholder="Answer or definition..." rows={3} />
+            <div className="flex items-center gap-2">
+              {backImageUrl ? (
+                <div className="relative">
+                  <img src={backImageUrl} alt="" className="h-16 rounded-lg object-cover border" />
+                  <button onClick={() => setBackImageUrl("")} className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"><X className="w-2.5 h-2.5" /></button>
+                </div>
+              ) : (
+                <Button variant="outline" size="sm" onClick={() => backInputRef.current?.click()} disabled={uploading === "back"}>
+                  <Upload className="w-3.5 h-3.5 mr-1" />{uploading === "back" ? "Uploading..." : "Add Image"}
+                </Button>
+              )}
+              <input ref={backInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], "back")} />
+            </div>
           </div>
-        </div>
+        )}
+        {cardType === "cloze" && front && parseClozeText(front).clozeCount > 0 && (
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Preview</label>
+            <div className="p-3 rounded-lg bg-muted text-sm leading-relaxed">
+              <ClozePreview text={front} revealed={false} />
+            </div>
+          </div>
+        )}
       </div>
       <div className="flex gap-2 justify-end">
         <Button variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
@@ -724,11 +804,14 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
                     <div className="flex-1 grid grid-cols-2 gap-4 min-w-0">
                       <div>
                         {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="h-12 rounded-lg object-cover mb-1 border" />}
-                        <p className="text-sm font-medium truncate">{card.front}</p>
+                        <div className="flex items-center gap-1.5">
+                          {(card as any).cardType === "cloze" && <span className="text-xs px-1.5 py-0.5 rounded bg-violet-100 text-violet-700 font-semibold shrink-0">Cloze</span>}
+                          <p className="text-sm font-medium truncate">{card.front}</p>
+                        </div>
                       </div>
                       <div>
                         {card.backImageUrl && <img src={card.backImageUrl} alt="" className="h-12 rounded-lg object-cover mb-1 border" />}
-                        <p className="text-sm text-muted-foreground truncate">{card.back}</p>
+                        <p className="text-sm text-muted-foreground truncate">{(card as any).cardType === "cloze" ? "(cloze card)" : card.back}</p>
                       </div>
                     </div>
                     <div className="flex gap-1 shrink-0">
