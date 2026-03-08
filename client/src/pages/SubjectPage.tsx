@@ -52,7 +52,7 @@ export default function SubjectPage() {
         {/* Subject header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-1">
-            <h1 className="text-3xl font-display font-800 text-foreground">{subject?.name}</h1>
+            <h1 className="text-3xl font-bold text-foreground">{subject?.name}</h1>
             {subjectCrowned && (
               <span className="flex items-center gap-1 text-sm px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">
                 <Crown className="w-4 h-4" /> Mastered
@@ -64,10 +64,10 @@ export default function SubjectPage() {
             <div className="bg-card border border-border rounded-xl p-4 shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-semibold text-foreground">Subject Progress</span>
-                <span className="text-sm font-bold text-teal-600">{passedCount} / {totalCount} topics passed</span>
+                <span className="text-sm font-semibold text-primary">{passedCount} / {totalCount} topics passed</span>
               </div>
-              <div className="progress-bar">
-                <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
+              <div className="w-full h-1.5 bg-border rounded-full overflow-hidden">
+                <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${progressPct}%` }} />
               </div>
               <p className="text-xs text-muted-foreground mt-2">
                 {progressPct < 100
@@ -76,52 +76,7 @@ export default function SubjectPage() {
               </p>
             </div>
           )}
-          {/* Boss Battle CTA */}
-          {subject && (
-            <button
-              onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/boss-battle`)}
-              className={cn(
-                "mt-4 w-full rounded-xl p-4 text-left border transition-all shadow-sm flex items-center gap-4",
-                progressPct >= 50
-                  ? "bg-gradient-to-r from-red-900 to-slate-900 border-red-800 hover:from-red-800 hover:to-slate-800"
-                  : "bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed"
-              )}
-              disabled={progressPct < 50 || !allPassagesCompleted}
-            >
-              <div className="w-10 h-10 rounded-xl bg-red-600/30 flex items-center justify-center flex-shrink-0">
-                <Swords className="w-5 h-5 text-red-300" />
-              </div>
-              <div className="flex-1">
-                <p className="font-bold text-white text-sm">Boss Battle</p>
-                <p className="text-xs text-slate-400">
-                  {progressPct < 50 ? `Complete 50% of topics to unlock (${Math.round(progressPct)}% done)` : !allPassagesCompleted ? "Complete all passages for each passed topic to unlock" : "30-question mega-quiz · 400+ XP reward"}
-                </p>
-              </div>
-              {(progressPct >= 50 && allPassagesCompleted) && (
-                <div className="text-amber-400 font-bold text-sm flex items-center gap-1">
-                  <Trophy className="w-4 h-4" /> 400+ XP
-                </div>
-              )}
-            </button>
-          )}
         </div>
-
-          {/* Interleaved Study CTA */}
-          {subject && (
-            <button
-              onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/interleaved`)}
-              className="mt-3 w-full rounded-xl p-4 text-left border border-violet-200 bg-gradient-to-r from-violet-50 to-indigo-50 hover:from-violet-100 hover:to-indigo-100 transition-all shadow-sm flex items-center gap-4"
-            >
-              <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
-                <Shuffle className="w-5 h-5 text-violet-600" />
-              </div>
-              <div className="flex-1">
-                <p className="font-bold text-violet-900 text-sm">Interleaved Study</p>
-                <p className="text-xs text-violet-600">Mix cards from all unlocked topics in one shuffled session</p>
-              </div>
-              <ChevronRight className="w-4 h-4 text-violet-400" />
-            </button>
-          )}
 
           {/* Boss Battle Global Leaderboard */}
         {bossBattleLb && bossBattleLb.length > 0 && (
@@ -190,7 +145,7 @@ export default function SubjectPage() {
           </div>
         )}
 
-        <h2 className="text-lg font-display font-700 text-foreground mb-4">Topics</h2>
+        <h2 className="text-lg font-semibold text-foreground mb-4">Topics</h2>
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
@@ -287,6 +242,57 @@ export default function SubjectPage() {
                 </button>
               );
             })}
+          </div>
+        )}
+
+        {/* Boss Battle + Interleaved Study — below topic list */}
+        {subject && (
+          <div className="mt-6 space-y-3">
+            <h2 className="text-lg font-semibold text-foreground mb-2">Advanced Practice</h2>
+            {/* Boss Battle */}
+            <button
+              onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/boss-battle`)}
+              disabled={progressPct < 50 || !allPassagesCompleted}
+              className={cn(
+                "w-full bg-card border rounded-xl p-4 text-left transition-all shadow-sm flex items-center gap-4",
+                progressPct >= 50 && allPassagesCompleted
+                  ? "border-border hover:shadow-md hover:-translate-y-0.5"
+                  : "border-border opacity-50 cursor-not-allowed"
+              )}
+            >
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <Swords className="w-5 h-5 text-primary" />
+              </div>
+              <div className="flex-1">
+                <p className="font-semibold text-foreground text-sm">Boss Battle</p>
+                <p className="text-xs text-muted-foreground">
+                  {progressPct < 50
+                    ? `Complete 50% of topics to unlock (${Math.round(progressPct)}% done)`
+                    : !allPassagesCompleted
+                    ? "Complete all passages for each passed topic to unlock"
+                    : "30-question mega-quiz · 400+ XP reward"}
+                </p>
+              </div>
+              {progressPct >= 50 && allPassagesCompleted && (
+                <div className="text-amber-500 font-semibold text-sm flex items-center gap-1">
+                  <Trophy className="w-4 h-4" /> 400+ XP
+                </div>
+              )}
+            </button>
+            {/* Mixed Review (Interleaved Study) */}
+            <button
+              onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/interleaved`)}
+              className="w-full bg-card border border-border rounded-xl p-4 text-left hover:shadow-md hover:-translate-y-0.5 transition-all shadow-sm flex items-center gap-4"
+            >
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <Shuffle className="w-5 h-5 text-primary" />
+              </div>
+              <div className="flex-1">
+                <p className="font-semibold text-foreground text-sm">Mixed Review</p>
+                <p className="text-xs text-muted-foreground">Mix cards from all unlocked topics in one shuffled session</p>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground" />
+            </button>
           </div>
         )}
       </div>

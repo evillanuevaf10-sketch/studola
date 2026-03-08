@@ -685,17 +685,16 @@ export default function FlashcardsPage() {
 
             {/* Back */}
             <div
-              className="flashcard-back glass-card flex flex-col items-center justify-center p-4 sm:p-8 select-none border-teal-200 overflow-y-auto"
-              style={{ background: "oklch(0.97 0.012 195)" }}
+              className="flashcard-back glass-card flex flex-col items-center justify-center p-4 sm:p-8 select-none overflow-y-auto"
             >
-              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-teal-100 text-teal-700 border border-teal-300 font-semibold">
+              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 font-semibold">
                 Answer
               </span>
               {currentCard?.backImageUrl && (
                 <img
                   src={currentCard.backImageUrl}
                   alt="Card image"
-                  className="max-h-40 rounded-xl object-contain mb-3 border border-teal-200"
+                  className="max-h-40 rounded-xl object-contain mb-3 border border-border"
                 />
               )}
               <p className="text-sm sm:text-base text-foreground text-center leading-relaxed">
@@ -733,28 +732,28 @@ export default function FlashcardsPage() {
             <div className="flex items-center justify-center gap-2 mb-1">
               <button
                 onClick={() => handleAnswer(false, 1)}
-                className="flex flex-col items-center justify-center rounded-xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-3 sm:px-6 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[140px]"
+                className="flex flex-col items-center justify-center rounded-xl border-2 border-red-200 text-red-700 bg-red-50 hover:bg-red-100 active:bg-red-200 px-4 sm:px-8 py-4 transition-all active:scale-95 hover:shadow-md flex-1"
               >
+                <ThumbsDown className="w-4 h-4 mb-1" />
                 <span className="text-sm font-bold leading-none">Struggled</span>
-                <span className="text-[10px] mt-1 opacity-70 leading-none">Review soon</span>
-                <span className="text-[9px] mt-0.5 opacity-50 leading-none">[1]</span>
+                <span className="text-[10px] mt-1 opacity-60 leading-none">Review soon</span>
               </button>
               <button
                 onClick={() => handleAnswer(true, 4)}
-                className="flex flex-col items-center justify-center rounded-xl border-2 border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100 px-3 sm:px-6 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[140px]"
+                className="flex flex-col items-center justify-center rounded-xl border-2 border-primary/30 text-primary bg-primary/5 hover:bg-primary/10 active:bg-primary/20 px-4 sm:px-8 py-4 transition-all active:scale-95 hover:shadow-md flex-1"
               >
+                <ThumbsUp className="w-4 h-4 mb-1" />
                 <span className="text-sm font-bold leading-none">Got It</span>
-                <span className="text-[10px] mt-1 opacity-70 leading-none">Good interval</span>
-                <span className="text-[9px] mt-0.5 opacity-50 leading-none">[2]</span>
+                <span className="text-[10px] mt-1 opacity-60 leading-none">Good interval</span>
               </button>
               <button
                 onClick={() => handleAnswer(true, 5)}
-                className="flex flex-col items-center justify-center rounded-xl border-2 border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 sm:px-4 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[100px]"
+                className="flex flex-col items-center justify-center rounded-xl border-2 border-slate-200 text-slate-600 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 px-4 sm:px-6 py-4 transition-all active:scale-95 hover:shadow-md flex-1"
                 title="Too easy — extends review interval significantly"
               >
+                <Zap className="w-4 h-4 mb-1" />
                 <span className="text-sm font-bold leading-none">Easy</span>
-                <span className="text-[10px] mt-1 opacity-70 leading-none">Long interval</span>
-                <span className="text-[9px] mt-0.5 opacity-50 leading-none">[3]</span>
+                <span className="text-[10px] mt-1 opacity-60 leading-none">Long interval</span>
               </button>
             </div>
             {lastReviewInterval !== null && (

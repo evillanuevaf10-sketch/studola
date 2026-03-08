@@ -456,7 +456,7 @@ export default function BattlesPage() {
                     </div>
                     <h3 className="text-xl font-bold text-foreground">Challenge Created!</h3>
                     <p className="text-sm text-muted-foreground">Share this code with your opponent. They have 24 hours to complete it.</p>
-                    <div className="bg-slate-50 rounded-xl p-4 flex items-center justify-between">
+                    <div className="bg-muted/40 rounded-xl p-4 flex items-center justify-between">
                       <span className="text-2xl font-mono font-bold tracking-widest text-foreground">{asyncResult.code}</span>
                       <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(asyncResult.code); toast.success("Code copied!"); }}>
                         <Copy className="w-4 h-4" />
@@ -590,7 +590,7 @@ export default function BattlesPage() {
             <h1 className="text-2xl font-bold text-foreground">Waiting for opponent…</h1>
             <p className="text-muted-foreground mt-1 text-sm">Share this code with your opponent to start the battle</p>
           </div>
-          <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-xl p-6">
+          <div className="bg-muted/30 border-2 border-dashed border-border rounded-xl p-6">
             <p className="text-4xl font-mono font-bold tracking-widest text-foreground">{battleCode}</p>
             <Button variant="outline" size="sm" className="mt-3 gap-2" onClick={copyCode}>
               <Copy className="w-3.5 h-3.5" /> Copy Code

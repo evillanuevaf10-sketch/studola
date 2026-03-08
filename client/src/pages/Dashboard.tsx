@@ -306,7 +306,7 @@ function WeakAreaDrillModal({ onClose }: { onClose: () => void }) {
                     !revealed && "hover:border-orange-300 hover:bg-orange-50 border-border bg-card",
                     revealed && isCorrect && "border-teal-400 bg-teal-50 text-teal-700 font-semibold",
                     revealed && isSelected && !isCorrect && "border-red-400 bg-red-50 text-red-700",
-                    revealed && !isSelected && !isCorrect && "border-border bg-slate-50 text-muted-foreground opacity-60"
+                    revealed && !isSelected && !isCorrect && "border-border bg-muted/30 text-muted-foreground opacity-60"
                   )}
                 >
                   <span className="font-bold mr-2">{opt.key}.</span>{opt.text}
@@ -456,7 +456,7 @@ function SectionDrillModal({ section, accuracy, onClose }: { section: string; ac
                     !revealed && "hover:border-blue-300 hover:bg-blue-50 border-border bg-card",
                     revealed && isCorrect && "border-teal-400 bg-teal-50 text-teal-700 font-semibold",
                     revealed && isSelected && !isCorrect && "border-red-400 bg-red-50 text-red-700",
-                    revealed && !isSelected && !isCorrect && "border-border bg-slate-50 text-muted-foreground opacity-60"
+                    revealed && !isSelected && !isCorrect && "border-border bg-muted/30 text-muted-foreground opacity-60"
                   )}
                 >
                   <span className="font-bold mr-2">{opt.key}.</span>{opt.text}
@@ -539,7 +539,7 @@ function TodayTasksWidget() {
               {task.status === "completed" && <CheckCircle className="w-3 h-3 text-white" />}
             </button>
             <span className={`text-sm flex-1 ${
-              task.status === "completed" ? "line-through text-gray-400" : "text-gray-800 font-medium"
+              task.status === "completed" ? "line-through text-muted-foreground" : "text-foreground font-medium"
             }`}>
               {task.contentLabel}
             </span>

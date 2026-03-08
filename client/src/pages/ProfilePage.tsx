@@ -282,15 +282,15 @@ export default function ProfilePage() {
       <div className="container py-8 max-w-3xl mx-auto">
         {/* Profile Header */}
         <div className="bg-card border border-border rounded-xl p-8 mb-6 text-center shadow-sm">
-          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center mx-auto mb-4">
-            <span className="text-3xl font-display font-bold text-white">
+          <div className="w-20 h-20 rounded-full bg-slate-100 border-2 border-border flex items-center justify-center mx-auto mb-4">
+            <span className="text-3xl font-semibold text-foreground">
               {(user?.name || "?")[0].toUpperCase()}
             </span>
           </div>
           <h1 className="text-2xl font-display font-bold text-foreground mb-1">{user?.name || "Student"}</h1>
           <p className="text-muted-foreground text-sm mb-4">{user?.email}</p>
           <div className="flex items-center justify-center gap-3 flex-wrap">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-700 text-sm font-bold">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-bold">
               <Zap className="w-4 h-4" /> Level {stats?.level || 1}
             </div>
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-sm font-bold">
@@ -1279,8 +1279,8 @@ export default function ProfilePage() {
         {radarData && radarData.length > 0 && (
           <div className="mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center">
-                <BrainCircuit className="w-5 h-5 text-teal-600" />
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                <BrainCircuit className="w-5 h-5 text-primary" />
               </div>
               <div>
                 <h2 className="text-lg font-display font-bold text-foreground">Subject Mastery Radar</h2>
@@ -1291,7 +1291,7 @@ export default function ProfilePage() {
               <RadarChart data={radarData.map(s => ({ subject: s.subjectName.length > 14 ? s.subjectName.slice(0, 12) + "…" : s.subjectName, mastery: s.masteryPct }))}>
                 <PolarGrid stroke="hsl(var(--border))" />
                 <PolarAngleAxis dataKey="subject" tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
-                <Radar name="Mastery" dataKey="mastery" stroke="#14b8a6" fill="#14b8a6" fillOpacity={0.25} strokeWidth={2} />
+                <Radar name="Mastery" dataKey="mastery" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.15} strokeWidth={2} />
                 <Tooltip formatter={(v: number) => [`${v}%`, "Mastery"]} />
               </RadarChart>
             </ResponsiveContainer>

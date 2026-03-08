@@ -76,8 +76,8 @@ export default function ChatPage() {
         {/* Header */}
         <div className="border-b border-border px-4 py-3 flex items-center justify-between bg-card">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center">
-              <Brain className="w-5 h-5 text-teal-600" />
+            <div className="w-10 h-10 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center">
+              <Brain className="w-5 h-5 text-primary" />
             </div>
             <div>
               <h1 className="font-display font-bold text-foreground">MedPass AI Tutor</h1>
@@ -88,7 +88,7 @@ export default function ChatPage() {
           <div className="flex items-center gap-2">
             <div className={cn(
               "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all",
-              showXpBurst ? "bg-amber-100 border border-amber-300 text-amber-700 scale-110" : "bg-slate-100 border border-slate-200 text-muted-foreground"
+              showXpBurst ? "bg-amber-100 border border-amber-300 text-amber-700 scale-110" : "bg-muted border border-border text-muted-foreground"
             )}>
               <Zap className="w-3 h-3" />
               {(stats?.xp ?? 0).toLocaleString()} XP
@@ -121,15 +121,15 @@ export default function ChatPage() {
         )}
 
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4 bg-slate-50">
+        <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4 bg-muted/20">
           {isLoading ? (
             <div className="flex items-center justify-center h-full">
               <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
             </div>
           ) : allMessages.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center gap-6">
-              <div className="w-16 h-16 rounded-full bg-teal-50 border-2 border-teal-200 flex items-center justify-center">
-                <MessageSquare className="w-8 h-8 text-teal-500" />
+              <div className="w-16 h-16 rounded-full bg-primary/10 border-2 border-primary/20 flex items-center justify-center">
+                <MessageSquare className="w-8 h-8 text-primary" />
               </div>
               <div>
                 <h2 className="text-xl font-display font-bold text-foreground mb-2">Your AI Tutor is ready</h2>
@@ -143,9 +143,9 @@ export default function ChatPage() {
                   <button
                     key={q.label}
                     onClick={() => handleSend(q.label)}
-                    className="text-left rounded-xl border border-border bg-card p-3 text-sm text-muted-foreground hover:text-foreground hover:border-teal-300 hover:bg-teal-50 transition-all shadow-sm"
+                    className="text-left rounded-xl border border-border bg-card p-3 text-sm text-muted-foreground hover:text-foreground hover:border-primary/30 hover:bg-primary/5 transition-all shadow-sm"
                   >
-                    <q.Icon className="w-4 h-4 mr-1.5 text-teal-500 inline" />{q.label}
+                    <q.Icon className="w-4 h-4 mr-1.5 text-primary inline" />{q.label}
                   </button>
                 ))}
               </div>
@@ -155,14 +155,14 @@ export default function ChatPage() {
               {allMessages.map((msg, i) => (
                 <div key={i} className={cn("flex gap-3", msg.role === "user" ? "justify-end" : "justify-start")}>
                   {msg.role === "assistant" && (
-                    <div className="w-8 h-8 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center flex-shrink-0 mt-1">
-                      <Brain className="w-4 h-4 text-teal-600" />
+                    <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0 mt-1">
+                      <Brain className="w-4 h-4 text-primary" />
                     </div>
                   )}
                   <div className={cn(
                     "max-w-[85%] rounded-xl px-4 py-3 text-sm",
                     msg.role === "user"
-                      ? "bg-teal-500 text-white rounded-tr-sm"
+                      ? "bg-primary text-primary-foreground rounded-tr-sm"
                       : "bg-card border border-border text-foreground rounded-tl-sm shadow-sm"
                   )}>
                     {msg.role === "assistant" ? (
@@ -172,22 +172,22 @@ export default function ChatPage() {
                     )}
                   </div>
                   {msg.role === "user" && (
-                    <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center flex-shrink-0 mt-1">
-                      <User className="w-4 h-4 text-slate-600" />
+                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center flex-shrink-0 mt-1">
+                      <User className="w-4 h-4 text-muted-foreground" />
                     </div>
                   )}
                 </div>
               ))}
               {isThinking && (
                 <div className="flex gap-3 justify-start">
-                  <div className="w-8 h-8 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center flex-shrink-0">
-                    <Brain className="w-4 h-4 text-teal-600" />
+                  <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
+                    <Brain className="w-4 h-4 text-primary" />
                   </div>
                   <div className="bg-card border border-border rounded-xl rounded-tl-sm px-4 py-3 shadow-sm">
                     <div className="flex gap-1 items-center h-5">
-                      <div className="w-2 h-2 rounded-full bg-teal-400 animate-bounce" style={{ animationDelay: "0ms" }} />
-                      <div className="w-2 h-2 rounded-full bg-teal-400 animate-bounce" style={{ animationDelay: "150ms" }} />
-                      <div className="w-2 h-2 rounded-full bg-teal-400 animate-bounce" style={{ animationDelay: "300ms" }} />
+                      <div className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "0ms" }} />
+                      <div className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "150ms" }} />
+                      <div className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "300ms" }} />
                     </div>
                   </div>
                 </div>
@@ -204,7 +204,7 @@ export default function ChatPage() {
               <button
                 key={q.label}
                 onClick={() => handleSend(q.label)}
-                className="flex-shrink-0 text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 border border-slate-200 hover:border-teal-300 text-muted-foreground px-3 py-1.5 rounded-full transition-colors"
+                className="flex-shrink-0 text-xs bg-muted hover:bg-primary/10 hover:text-primary border border-border hover:border-primary/30 text-muted-foreground px-3 py-1.5 rounded-full transition-colors"
               >
                 <q.Icon className="w-3 h-3 mr-1 inline" />{q.label}
               </button>
@@ -222,7 +222,7 @@ export default function ChatPage() {
               onKeyDown={handleKeyDown}
               placeholder="Ask about any medical concept..."
               rows={1}
-              className="flex-1 resize-none rounded-xl border border-border bg-card text-foreground placeholder:text-muted-foreground px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400/40 focus:border-teal-400 transition-all min-h-[44px] max-h-32"
+              className="flex-1 resize-none rounded-xl border border-border bg-card text-foreground placeholder:text-muted-foreground px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all min-h-[44px] max-h-32"
               style={{ height: "auto" }}
               onInput={(e) => {
                 const target = e.target as HTMLTextAreaElement;
@@ -232,7 +232,7 @@ export default function ChatPage() {
             />
             <Button
               size="icon"
-              className="h-11 w-11 flex-shrink-0 bg-teal-500 hover:bg-teal-600 text-white"
+              className="h-11 w-11 flex-shrink-0"
               onClick={() => handleSend()}
               disabled={!input.trim() || isThinking}
             >

@@ -247,9 +247,9 @@ export default function LeaderboardPage() {
                     <button
                       key={s.id}
                       onClick={() => navigate(`/u/${s.username ?? s.id}`)}
-                      className="w-full flex items-center gap-3 bg-card border border-border rounded-xl p-3 hover:border-teal-300 hover:shadow-sm transition-all text-left"
+                      className="w-full flex items-center gap-3 bg-card border border-border rounded-xl p-3 hover:border-primary/30 hover:shadow-sm transition-all text-left"
                     >
-                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-slate-100 border border-border flex items-center justify-center text-sm font-semibold flex-shrink-0">
                         {(s.name ?? "?").charAt(0).toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -258,7 +258,7 @@ export default function LeaderboardPage() {
                       </div>
                       <div className="flex flex-col items-end gap-0.5">
                         <span className="text-xs font-semibold text-amber-600">{(s.xp ?? 0).toLocaleString()} XP</span>
-                        <span className="text-[10px] text-teal-600 bg-teal-50 border border-teal-200 rounded-full px-2 py-0.5">Follow</span>
+                        <span className="text-[10px] text-primary bg-primary/10 border border-primary/20 rounded-full px-2 py-0.5">Follow</span>
                       </div>
                     </button>
                   ))}
@@ -289,7 +289,7 @@ export default function LeaderboardPage() {
                   key={entry.id}
                   className={cn(
                     "flex items-center gap-4 rounded-xl border px-5 py-4 transition-all shadow-sm",
-                    isCurrentUser ? "border-teal-300 bg-teal-50" : "bg-card border-border hover:border-slate-300"
+                    isCurrentUser ? "border-primary/30 bg-primary/5" : "bg-card border-border hover:border-slate-300"
                   )}
                 >
                   {/* Rank */}
@@ -305,8 +305,8 @@ export default function LeaderboardPage() {
                   </div>
 
                   {/* Avatar */}
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center flex-shrink-0">
-                    <span className="text-sm font-bold text-white">{(entry.name || "?")[0].toUpperCase()}</span>
+                  <div className="w-9 h-9 rounded-full bg-slate-100 border border-border flex items-center justify-center flex-shrink-0">
+                    <span className="text-sm font-semibold text-foreground">{(entry.name || "?")[0].toUpperCase()}</span>
                   </div>
 
                   {/* Name + Tier */}
@@ -314,7 +314,7 @@ export default function LeaderboardPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-semibold text-foreground truncate">{entry.name || "Anonymous"}</span>
                       {isCurrentUser && (
-                        <span className="text-xs text-teal-700 font-semibold px-2 py-0.5 rounded-full bg-teal-100 border border-teal-200">You</span>
+                        <span className="text-xs text-primary font-semibold px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20">You</span>
                       )}
                       <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full border", tier.color, tier.bg, tier.border)}>
                         {tier.name}
@@ -380,7 +380,7 @@ export default function LeaderboardPage() {
                 <p className="text-sm mb-4">Complete quizzes and flashcards to earn XP and appear here.</p>
                 <button
                   onClick={() => navigate("/exam/mcat")}
-                  className="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors"
+                  className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
                 >
                   Start Studying
                 </button>
@@ -402,7 +402,7 @@ export default function LeaderboardPage() {
                 <p className="text-sm mb-4">Create or join a study group to compete together.</p>
                 <button
                   onClick={() => navigate("/groups")}
-                  className="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors"
+                  className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
                 >
                   Browse Study Groups
                 </button>

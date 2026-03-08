@@ -101,7 +101,7 @@ export default function FeynmanHomePage() {
           </div>
           {totalAttempted > 0 && (
             <div className="text-right flex-shrink-0">
-              <p className="text-2xl font-black text-teal-600">{totalAttempted}</p>
+              <p className="text-2xl font-black text-primary">{totalAttempted}</p>
               <p className="text-xs text-muted-foreground">of {totalTopics} tried</p>
             </div>
           )}
@@ -129,7 +129,7 @@ export default function FeynmanHomePage() {
               placeholder="Search topics or subjects…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-400 transition-colors"
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors"
             />
           </div>
         )}
@@ -137,25 +137,25 @@ export default function FeynmanHomePage() {
         {/* Topic list */}
         {isLoading ? (
           <div className="flex justify-center py-16">
-            <Loader2 className="w-8 h-8 animate-spin text-teal-500" />
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
           </div>
         ) : allTopics.length === 0 ? (
-          <div className="rounded-xl border border-teal-200 bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 p-8 text-center">
-            <div className="w-16 h-16 rounded-xl bg-teal-100 dark:bg-teal-900/40 flex items-center justify-center mx-auto mb-4">
-              <Brain className="w-8 h-8 text-teal-600" />
+          <div className="rounded-xl border border-border bg-card p-8 text-center">
+            <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
+              <Brain className="w-8 h-8 text-primary" />
             </div>
-            <h3 className="text-lg font-bold text-teal-900 dark:text-teal-100 mb-2">Feynman Mode unlocks after your first study session</h3>
-            <p className="text-sm text-teal-700 dark:text-teal-300 mb-5 max-w-sm mx-auto">Study at least one topic to start teaching it back — the best way to find gaps in your knowledge.</p>
-            <div className="flex flex-wrap gap-2 justify-center">
-              <Button className="bg-teal-600 hover:bg-teal-700 text-white" onClick={() => navigate("/exam/mcat")}>Study a Topic First</Button>
-              <Button variant="outline" className="border-teal-300 text-teal-700 hover:bg-teal-50" onClick={() => navigate("/dashboard")}>Back to Dashboard</Button>
+            <h3 className="text-lg font-bold text-foreground mb-2">Feynman Mode unlocks after your first study session</h3>
+            <p className="text-sm text-muted-foreground mb-5 max-w-sm mx-auto">Study at least one topic to start teaching it back — the best way to find gaps in your knowledge.</p>
+            <div className="flex gap-3 justify-center">
+              <Button onClick={() => navigate("/exam/mcat")}>Study a Topic First</Button>
+              <Button variant="outline" onClick={() => navigate("/dashboard")}>Back to Dashboard</Button>
             </div>
           </div>
         ) : filteredTopics.length === 0 ? (
           <div className="text-center py-12 text-muted-foreground">
             <Search className="w-8 h-8 mx-auto mb-3 opacity-30" />
             <p className="font-medium">No topics match "{searchQuery}"</p>
-            <button onClick={() => setSearchQuery("")} className="text-sm text-teal-600 hover:underline mt-1">Clear search</button>
+            <button onClick={() => setSearchQuery("")} className="text-sm text-primary hover:underline mt-1">Clear search</button>
           </div>
         ) : searchQuery ? (
           // Flat list when searching
@@ -164,15 +164,15 @@ export default function FeynmanHomePage() {
               <button
                 key={topic.id}
                 onClick={() => navigate(`/feynman/${topic.id}`)}
-                className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl border border-border hover:border-teal-300 hover:bg-teal-50/40 dark:hover:bg-teal-900/20 transition-colors text-left group"
+                className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl border border-border hover:border-primary/30 hover:bg-primary/5 transition-colors text-left group"
               >
                 <div>
-                  <p className="font-medium text-sm text-foreground group-hover:text-teal-700 dark:group-hover:text-teal-400">{topic.name}</p>
+                  <p className="font-medium text-sm text-foreground group-hover:text-primary">{topic.name}</p>
                   {topic.subjectName && <p className="text-xs text-muted-foreground mt-0.5">{topic.subjectName}</p>}
                 </div>
                 <div className="flex items-center gap-2">
                   {getScoreBadge(topic.bestScore)}
-                  <ChevronRight className="w-4 h-4 text-muted-foreground/40 group-hover:text-teal-500" />
+                  <ChevronRight className="w-4 h-4 text-muted-foreground/40 group-hover:text-primary" />
                 </div>
               </button>
             ))}
@@ -192,7 +192,7 @@ export default function FeynmanHomePage() {
                     onClick={() => toggleSubject(subject)}
                     className={cn(
                       "w-full flex items-center justify-between px-4 py-3.5 text-left transition-colors",
-                      isExpanded ? "bg-teal-50 dark:bg-teal-900/20 border-b border-border" : "bg-card hover:bg-muted/30"
+                      isExpanded ? "bg-primary/5 border-b border-border" : "bg-card hover:bg-muted/30"
                     )}
                   >
                     <div className="flex items-center gap-3">
@@ -210,7 +210,7 @@ export default function FeynmanHomePage() {
                       )}
                       {attempted > 0 && (
                         <div className="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                          <div className="h-full bg-teal-500 rounded-full" style={{ width: `${(attempted / topics.length) * 100}%` }} />
+                          <div className="h-full bg-primary rounded-full" style={{ width: `${(attempted / topics.length) * 100}%` }} />
                         </div>
                       )}
                       {isExpanded ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
@@ -224,10 +224,10 @@ export default function FeynmanHomePage() {
                           onClick={() => navigate(`/feynman/${topic.id}`)}
                           className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-muted/30 transition-colors group"
                         >
-                          <p className="font-medium text-sm text-foreground group-hover:text-teal-700 dark:group-hover:text-teal-400">{topic.name}</p>
+                          <p className="font-medium text-sm text-foreground group-hover:text-primary">{topic.name}</p>
                           <div className="flex items-center gap-2">
                             {getScoreBadge(topic.bestScore)}
-                            <ChevronRight className="w-4 h-4 text-muted-foreground/40 group-hover:text-teal-500" />
+                            <ChevronRight className="w-4 h-4 text-muted-foreground/40 group-hover:text-primary" />
                           </div>
                         </button>
                       ))}
