@@ -107,9 +107,9 @@ function DeckRecallQuiz() {
               {decks.length === 0 ? (
                 <div className="text-center py-8">
                   <Layers className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
-                  <p className="text-sm text-muted-foreground">No decks yet. Create one in the AI Study Hub.</p>
+                  <p className="text-sm text-muted-foreground">No decks yet. Create one in the Review Builder.</p>
                   <Button variant="outline" className="mt-3" onClick={() => window.location.href = "/ai-study-hub"}>
-                    Open AI Study Hub
+                    Open Review Builder
                   </Button>
                 </div>
               ) : (

@@ -34,10 +34,10 @@ function DeckRecallChallenge({ onComplete }: { onComplete: (score: number, xp: n
         <Layers className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
         <h3 className="font-semibold text-foreground mb-2">No cards yet</h3>
         <p className="text-sm text-muted-foreground mb-4">
-          Add flashcards to your decks in the AI Study Hub to unlock Daily Challenge.
+          Add flashcards to your decks in the Review Builder to unlock Daily Challenge.
         </p>
         <Button variant="outline" onClick={() => window.location.href = "/ai-study-hub"}>
-          Open AI Study Hub
+          Open Review Builder
         </Button>
       </div>
     );

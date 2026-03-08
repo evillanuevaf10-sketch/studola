@@ -820,7 +820,7 @@ export default function AIStudyHubPage() {
   function handleSaveToDeck() {
     if (flashcards.length === 0) return;
     setSaveDeckMode("new");
-    setNewDeckTitle("AI Study Hub Deck");
+    setNewDeckTitle("Review Builder Deck");
     setSelectedDeckId("");
     setSaveDeckOpen(true);
   }
@@ -828,7 +828,7 @@ export default function AIStudyHubPage() {
   function confirmSaveToDeck() {
     const cards = flashcards.map((c) => ({ front: c.front, back: c.back }));
     if (saveDeckMode === "new") {
-      saveFlashcardsMut.mutate({ deckId: null, deckTitle: newDeckTitle || "AI Study Hub Deck", cards });
+      saveFlashcardsMut.mutate({ deckId: null, deckTitle: newDeckTitle || "Review Builder Deck", cards });
     } else {
       const id = parseInt(selectedDeckId);
       if (!id) return toast.error("Please select a deck.");
@@ -881,9 +881,9 @@ export default function AIStudyHubPage() {
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-teal-500 flex items-center justify-center shadow-sm mx-auto mb-3">
             <Brain className="w-6 h-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground tracking-tight">AI Study Hub</h1>
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">Review Builder</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Add your material, generate a complete study set, then master it with Learn mode.
+            Upload your notes, slides, or videos — get a complete review set instantly.
           </p>
         </div>
 

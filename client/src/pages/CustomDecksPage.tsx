@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, RotateCcw, Check, Brain, Clock, Zap, Star, Share2, Download, Globe, Lock, Users, Copy } from "lucide-react";
+import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, RotateCcw, Check, Brain, Clock, Zap, Star, Share2, Download, Globe, Lock, Users, Copy, CalendarDays, CheckCircle2, ChevronRight, ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLocation } from "wouter";
@@ -733,19 +733,18 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
 
 // // ─── Create Deck Form ───────────────────────────────────────────────────────
 function CreateDeckForm({ onCancel, onCreate }: { onCancel: () => void; onCreate: (id: number) => void }) {
-  const [title, setTitle] = useState("");
-  const [desc, setDesc] = useState("");
+  const [step, setStep] = useState<1 | 2>(1);
   const [examName, setExamName] = useState("");
   const [examDate, setExamDate] = useState("");
+  const [title, setTitle] = useState("");
 
   const createDeck = trpc.customDecks.create.useMutation({
     onSuccess: async (data) => {
-      // If exam date provided, save it
       if (examName || examDate) {
         await updateExamMeta.mutateAsync({
           deckId: data.id,
           examName: examName || undefined,
-          examDate: examDate ? examDate : undefined,
+          examDate: examDate || undefined,
         });
       }
       onCreate(data.id);
@@ -755,49 +754,102 @@ function CreateDeckForm({ onCancel, onCreate }: { onCancel: () => void; onCreate
 
   const updateExamMeta = trpc.customDecks.updateExamMeta.useMutation();
 
-  const handleCreate = () => {
-    if (!title.trim()) { toast.error("Title is required"); return; }
-    createDeck.mutate({ title, description: desc || undefined });
-  };
+  function handleStep1Next() {
+    if (!examName.trim()) { toast.error("Please enter your exam name"); return; }
+    // Pre-fill deck title from exam name
+    if (!title) setTitle(examName);
+    setStep(2);
+  }
 
+  function handleCreate() {
+    if (!title.trim()) { toast.error("Deck title is required"); return; }
+    createDeck.mutate({ title });
+  }
+
+  // Step 1: Exam details
+  if (step === 1) {
+    return (
+      <div className="border rounded-2xl p-6 bg-card mb-4">
+        <div className="text-center mb-6">
+          <div className="w-12 h-12 rounded-2xl bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center mx-auto mb-3">
+            <CalendarDays className="w-6 h-6 text-teal-600" />
+          </div>
+          <h3 className="text-lg font-bold text-foreground">What's your next exam?</h3>
+          <p className="text-sm text-muted-foreground mt-1">We'll build a study plan around your deadline.</p>
+        </div>
+
+        <div className="space-y-4">
+          <div>
+            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Exam or Class Name *</label>
+            <Input
+              value={examName}
+              onChange={(e) => setExamName(e.target.value)}
+              placeholder="e.g. Biochemistry Final, MCAT, Step 1..."
+              maxLength={128}
+              className="mt-1"
+              onKeyDown={(e) => e.key === "Enter" && handleStep1Next()}
+              autoFocus
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Exam Date</label>
+            <Input
+              type="date"
+              value={examDate}
+              onChange={(e) => setExamDate(e.target.value)}
+              className="mt-1"
+              min={new Date().toISOString().split("T")[0]}
+            />
+            {examDate && (
+              <p className="text-xs text-teal-600 mt-1.5 flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                We'll create a study plan for this date
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex gap-2 justify-end mt-6">
+          <Button variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
+          <Button size="sm" onClick={handleStep1Next} className="bg-teal-600 hover:bg-teal-700 text-white">
+            Next <ChevronRight className="w-4 h-4 ml-1" />
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Step 2: Deck name
   return (
-    <div className="border rounded-2xl p-5 bg-card mb-4 space-y-4">
-      <h3 className="font-semibold text-base">New Deck</h3>
-
-      <div className="space-y-3">
-        <div>
-          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Deck Title *</label>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Biochemistry Midterm" maxLength={128} className="mt-1" />
+    <div className="border rounded-2xl p-6 bg-card mb-4">
+      <button onClick={() => setStep(1)} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground mb-4 transition-colors">
+        <ChevronLeft className="w-3.5 h-3.5" /> Back
+      </button>
+      <div className="text-center mb-6">
+        <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mx-auto mb-3">
+          <BookOpen className="w-6 h-6 text-blue-600" />
         </div>
-        <div>
-          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Description</label>
-          <Textarea value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="What is this deck for?" rows={2} className="mt-1" />
-        </div>
+        <h3 className="text-lg font-bold text-foreground">Name your deck</h3>
+        <p className="text-sm text-muted-foreground mt-1">This is how it'll appear in your library.</p>
       </div>
 
-      <div className="border-t pt-4">
-        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">Exam Details (optional)</p>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="text-xs text-muted-foreground">Exam / Class Name</label>
-            <Input value={examName} onChange={(e) => setExamName(e.target.value)} placeholder="e.g. Biochemistry Final" className="mt-1" />
-          </div>
-          <div>
-            <label className="text-xs text-muted-foreground">Exam Date</label>
-            <Input type="date" value={examDate} onChange={(e) => setExamDate(e.target.value)} className="mt-1" />
-          </div>
-        </div>
-        {examDate && (
-          <p className="text-xs text-teal-600 mt-2">
-            ✓ A study plan will be created based on your exam date
-          </p>
-        )}
+      <div>
+        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Deck Title *</label>
+        <Input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="e.g. Biochemistry Final"
+          maxLength={128}
+          className="mt-1"
+          onKeyDown={(e) => e.key === "Enter" && handleCreate()}
+          autoFocus
+        />
       </div>
 
-      <div className="flex gap-2 justify-end">
+      <div className="flex gap-2 justify-end mt-6">
         <Button variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
-        <Button size="sm" onClick={handleCreate} disabled={createDeck.isPending || updateExamMeta.isPending}>
-          {createDeck.isPending ? "Creating..." : "Create Deck"}
+        <Button size="sm" onClick={handleCreate} disabled={createDeck.isPending || updateExamMeta.isPending} className="bg-teal-600 hover:bg-teal-700 text-white">
+          {createDeck.isPending ? "Creating..." : "Let's prepare"}
         </Button>
       </div>
     </div>

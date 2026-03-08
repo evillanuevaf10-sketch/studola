@@ -1433,3 +1433,8 @@
 - [x] Save quiz/learn/flashcard results to deck_quiz_results table for stats
 - [x] Wire exam date to updateExamMeta mutation on deck creation (study plan note shown in form)
 - [x] Fix "You're all caught up" dead-end in SRS Study mode — now shows "Study All" button to switch to Browse mode
+
+## Nav + Deck Flow Fixes (Mar 08, 2026)
+- [x] Fix desktop profile dropdown logout bug — avatar now opens DropdownMenu with Profile + Sign out options
+- [x] Rename "AI Hub" → "Review Builder" across nav, pages, routes, and all button labels
+- [x] Redesign new deck creation as 2-step wizard: Step 1 = "What's your next exam?" (name + date), Step 2 = deck name (pre-filled from exam name)

@@ -1,14 +1,20 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import {
-  Brain, BookOpen, Trophy, User,
-  Flame, Star, LogOut,
+import { Brain, BookOpen, Trophy, User,
+  Flame, Star, LogOut, Settings,
   Swords, Users, Sparkles,
   CalendarDays, ClipboardList, Calendar, Heart, TrendingUp, Lightbulb,
   Moon, Sun, Zap, Home, Layers, Target, MessageSquare, ShieldCheck,
   FlaskConical
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -36,7 +42,7 @@ interface SubNavItem {
 const PRIMARY_NAV: NavItem[] = [
   { href: "/dashboard",   icon: Home,    label: "Home" },
   { href: "/exam/mcat",   icon: BookOpen, label: "Study",     badge: true, tourId: "tour-study" },
-  { href: "/ai-study-hub", icon: Sparkles, label: "AI Hub" },
+  { href: "/ai-study-hub", icon: Sparkles, label: "Review Builder" },
   { href: "/practice-exams", icon: Target,  label: "Practice" },
   { href: "/profile",     icon: User,    label: "Profile" },
 ];
@@ -58,7 +64,7 @@ const SUB_NAV: Record<string, SubNavItem[]> = {
     { href: "/review",          label: "SRS Review" },
   ],
   "/ai-study-hub": [
-    { href: "/ai-study-hub",    label: "AI Study Hub" },
+    { href: "/ai-study-hub",    label: "Review Builder" },
     { href: "/chat",            label: "AI Assistant" },
   ],
   "/practice-exams": [
@@ -394,16 +400,35 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             >
               {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
-            {/* User avatar + sign out */}
-            <button
-              onClick={() => logout()}
-              className="hidden md:flex items-center gap-1.5 px-2 py-1.5 rounded-xl hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-              title="Sign out"
-            >
-              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-white font-bold text-[11px]">
-                {user?.name?.[0]?.toUpperCase() ?? "U"}
-              </div>
-            </button>
+            {/* User avatar dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className="hidden md:flex items-center gap-1.5 px-2 py-1.5 rounded-xl hover:bg-muted transition-colors"
+                  title="Account"
+                >
+                  <div className="w-7 h-7 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-white font-bold text-[11px]">
+                    {user?.name?.[0]?.toUpperCase() ?? "U"}
+                  </div>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <div className="px-3 py-2">
+                  <p className="text-sm font-medium truncate">{user?.name ?? "User"}</p>
+                  <p className="text-xs text-muted-foreground truncate">{user?.email ?? ""}</p>
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => navigate("/profile")}>
+                  <User className="w-4 h-4 mr-2" />
+                  Profile
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => logout()} className="text-red-600 focus:text-red-600">
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
 

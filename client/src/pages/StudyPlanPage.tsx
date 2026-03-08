@@ -483,11 +483,11 @@ export default function StudyPlanPage() {
                 You're on the class-studying track. Your AI study plan is built around your specific class and exam date — not a standardized board exam schedule.
               </p>
               <p className="text-sm text-muted-foreground mb-8">
-                Head to the AI Study Hub to upload your notes, then come back here to generate a week-by-week plan tailored to your material.
+                Head to the Review Builder to upload your notes, then come back here to generate a week-by-week plan tailored to your material.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Button onClick={() => navigate("/ai-study-hub")} className="bg-teal-600 hover:bg-teal-700 text-white">
-                  <Sparkles className="w-4 h-4 mr-2" /> Open AI Study Hub
+                  <Sparkles className="w-4 h-4 mr-2" /> Open Review Builder
                 </Button>
                 <Button variant="outline" onClick={() => navigate("/profile")}>
                   <CalendarDays className="w-4 h-4 mr-2" /> Set Exam Date
