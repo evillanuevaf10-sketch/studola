@@ -52,6 +52,7 @@ import CustomPracticeTestPage from "./pages/CustomPracticeTestPage";
 import LiveArenaPage from "./pages/LiveArenaPage";
 import LoginPage from "./pages/LoginPage";
 import DueCardNotifier from "./components/DueCardNotifier";
+import PageTransition from "./components/PageTransition";
 import OnboardingWizard from "./components/OnboardingWizard";
 import { useAuth } from "./_core/hooks/useAuth";
 import { trpc } from "./lib/trpc";
@@ -186,7 +187,9 @@ function App() {
           <DueCardNotifier />
           <ReferralHandler />
           <OnboardingGate>
-            <Router />
+            <PageTransition>
+              <Router />
+            </PageTransition>
           </OnboardingGate>
         </TooltipProvider>
       </ThemeProvider>

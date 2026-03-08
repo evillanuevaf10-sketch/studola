@@ -1,4 +1,6 @@
 import React from "react";
+import { useCountUp } from "@/hooks/useCountUp";
+import { Skeleton } from "@/components/ui/skeleton";
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
@@ -830,7 +832,7 @@ function ExamPrepDashboard() {
   const [, navigate] = useLocation();
   const utils = trpc.useUtils();
   const { data: exams } = trpc.exams.list.useQuery(undefined, { staleTime: 10 * 60 * 1000 });
-  const { data: stats } = trpc.gamification.stats.useQuery();
+  const { data: stats, isLoading: statsLoading } = trpc.gamification.stats.useQuery();
   const { data: myBadges } = trpc.gamification.myBadges.useQuery(undefined, { staleTime: 10 * 60 * 1000 });
   const { data: allProgress } = trpc.progress.all.useQuery();
   const { data: lastStudied } = trpc.progress.lastStudied.useQuery();
@@ -922,6 +924,12 @@ function ExamPrepDashboard() {
   const xpToNextLevel = stats?.xpToNextLevel ?? 200;
   const streakDays = stats?.streakDays ?? 0;
   const weeklyXp = stats?.weeklyXp ?? 0;
+
+  // Count-up animations — numbers animate from 0 to value on first load
+  const animatedXp = useCountUp(xp, 800, !!stats);
+  const animatedStreak = useCountUp(streakDays, 600, !!stats);
+  const animatedPassed = useCountUp(totalPassed, 600, !!stats);
+  const animatedWeeklyXp = useCountUp(weeklyXp, 700, !!stats);
   const comboCount = stats?.comboCount ?? 0;
   const dueCount = stats?.dueCount ?? 0;
   const streakRecovery = stats?.streakRecovery ?? null;
@@ -939,6 +947,36 @@ function ExamPrepDashboard() {
     for (const s of examSummary) {
       examProgressMap[s.examSlug] = { total: s.totalTopics, passed: s.passedTopics };
     }
+  }
+
+  if (statsLoading) {
+    return (
+      <AppLayout>
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-8 lg:py-10 space-y-8">
+          <div className="space-y-2"><Skeleton className="h-8 w-48" /><Skeleton className="h-4 w-72" /></div>
+          <div className="bg-card rounded-xl border border-border shadow-sm p-6 space-y-3">
+            <Skeleton className="h-5 w-32" /><Skeleton className="h-16 w-full" /><Skeleton className="h-9 w-28" />
+          </div>
+          <div className="space-y-3">
+            <Skeleton className="h-5 w-40" />
+            <div className="bg-card rounded-xl border border-border shadow-sm">
+              <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-border">
+                {[0,1,2,3].map(i => (<div key={i} className="p-4 flex flex-col items-center gap-2"><Skeleton className="w-5 h-5 rounded-full" /><Skeleton className="h-6 w-12" /><Skeleton className="h-3 w-20" /></div>))}
+              </div>
+            </div>
+            <div className="bg-card rounded-xl border border-border shadow-sm p-4 space-y-2">
+              <Skeleton className="h-4 w-32" /><Skeleton className="h-2 w-full rounded-full" />
+            </div>
+          </div>
+          <div className="space-y-3">
+            <Skeleton className="h-5 w-32" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {[0,1,2].map(i => (<div key={i} className="bg-card rounded-xl border border-border shadow-sm p-4 space-y-2"><Skeleton className="w-8 h-8 rounded-lg" /><Skeleton className="h-4 w-24" /><Skeleton className="h-3 w-32" /></div>))}
+            </div>
+          </div>
+        </div>
+      </AppLayout>
+    );
   }
 
   return (
@@ -1100,8 +1138,8 @@ function ExamPrepDashboard() {
               <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-border">
                 <div className="p-4 text-center">
                   <Star className="w-5 h-5 mx-auto mb-2 text-amber-500" />
-                  <div className="text-xl font-bold text-foreground">{xp.toLocaleString()}</div>
-                  <div className="text-xs text-muted-foreground mt-1">{xp === 0 ? "Earn your first XP" : "Total XP"}</div>
+                  <div className="text-xl font-bold text-foreground">{animatedXp.toLocaleString()}</div>
+                  <div className="text-xs text-muted-foreground mt-1">{animatedXp === 0 ? "Earn your first XP" : "Total XP"}</div>
                 </div>
                 <div className="p-4 text-center">
                   <Zap className="w-5 h-5 mx-auto mb-2 text-primary" />
@@ -1110,13 +1148,13 @@ function ExamPrepDashboard() {
                 </div>
                 <div className="p-4 text-center">
                   <Flame className="w-5 h-5 mx-auto mb-2 text-orange-500" />
-                  <div className="text-xl font-bold text-foreground">{streakDays}</div>
-                  <div className="text-xs text-muted-foreground mt-1">{streakDays === 0 ? "Start your streak today" : "Day Streak"}</div>
+                  <div className="text-xl font-bold text-foreground">{animatedStreak}</div>
+                  <div className="text-xs text-muted-foreground mt-1">{animatedStreak === 0 ? "Start your streak today" : "Day Streak"}</div>
                 </div>
                 <div className="p-4 text-center">
                   <CheckCircle className="w-5 h-5 mx-auto mb-2 text-emerald-500" />
-                  <div className="text-xl font-bold text-foreground">{totalPassed}</div>
-                  <div className="text-xs text-muted-foreground mt-1">{totalPassed === 0 ? "Topics waiting for you" : "Topics Passed"}</div>
+                  <div className="text-xl font-bold text-foreground">{animatedPassed}</div>
+                  <div className="text-xs text-muted-foreground mt-1">{animatedPassed === 0 ? "Topics waiting for you" : "Topics Passed"}</div>
                 </div>
               </div>
             </div>
@@ -1139,7 +1177,7 @@ function ExamPrepDashboard() {
                 <div className="progress-bar-fill" style={{ width: `${xpProgress * 100}%` }} />
               </div>
               <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Weekly XP: <strong className="text-foreground">{weeklyXp.toLocaleString()}</strong></span>
+                <span>Weekly XP: <strong className="text-foreground">{animatedWeeklyXp.toLocaleString()}</strong></span>
                 <button onClick={() => navigate("/leaderboard")} className="text-teal-600 hover:text-teal-700 font-semibold flex items-center gap-1">
                   <Trophy className="w-3 h-3" /> Leaderboard
                 </button>

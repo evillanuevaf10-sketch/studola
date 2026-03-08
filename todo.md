@@ -1297,3 +1297,15 @@
 - [x] Document navigation & language incongruences (duplicate names, confusing labels)
 - [x] Document UX debt & clutter (cognitive load, competing CTAs, Hick's Law violations)
 - [x] Compile full diagnostic report — no code fixes, pure diagnosis only
+
+## Phase 4: Micro-Interactions & Polish (Mar 7, 2026 — Session 23)
+- [x] Create PageTransition component (150ms fade + translateY on route changes)
+- [x] Wrap all routes in App.tsx with PageTransition
+- [x] Create useCountUp hook (cubic ease-out, configurable duration)
+- [x] Apply count-up to Dashboard XP, Streak, Topics, Weekly XP stats
+- [x] Verify button active:scale-[0.97] press feedback (Phase 0 baseline)
+- [x] Verify card-hover lift (translateY -2px + shadow-md) on interactive cards
+- [x] Verify progress bar width transition (600ms cubic-bezier ease-out)
+- [x] Redesign toast: minimal single-line, left accent bar (3px, color-coded), bottom-right
+- [x] Add skeleton loading state to Dashboard (full layout skeleton while stats load)
+- [x] All 207 tests passing, 0 TypeScript errors
