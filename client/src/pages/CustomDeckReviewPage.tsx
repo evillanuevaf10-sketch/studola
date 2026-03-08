@@ -55,6 +55,7 @@ export default function CustomDeckReviewPage() {
   const [lastInterval, setLastInterval] = useState<number | null>(null);
   const [showBreakDialog, setShowBreakDialog] = useState(false);
   const { data: breakStatus } = trpc.srs.breakStatus.useQuery(undefined, { staleTime: 30000 });
+  const [confidenceRating, setConfidenceRating] = useState<number>(3);
 
   const cards = dueCards ?? [];
   const currentCard = cards[currentIndex];
@@ -68,8 +69,10 @@ export default function CustomDeckReviewPage() {
     if (correct) { setCorrectCount((c) => c + 1); playGotIt(); }
     else { playStillLearning(); }
     setTotalReviewed((t) => t + 1);
+    const ratingToSend = confidenceRating;
+    setConfidenceRating(3); // reset for next card
     try {
-      const result = await reviewCard.mutateAsync({ customDeckCardId: currentCard.customDeckCardId!, quality });
+      const result = await reviewCard.mutateAsync({ customDeckCardId: currentCard.customDeckCardId!, quality, confidenceRating: ratingToSend });
       if (result.xpGain) {
         setLastXp(result.xpGain);
         setShowXpFloat(true);
@@ -315,6 +318,32 @@ export default function CustomDeckReviewPage() {
         {/* Rating buttons */}
         {isFlipped ? (
           <div className="space-y-2">
+            {/* Confidence slider */}
+            <div className="mb-3 px-1">
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-xs text-muted-foreground flex items-center gap-1">
+                  <Star className="w-3 h-3 text-yellow-400" />
+                  Confidence before revealing
+                </span>
+                <span className="text-xs font-semibold text-teal-600">
+                  {["—", "Very Low", "Low", "Medium", "High", "Very High"][confidenceRating]}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-muted-foreground">1</span>
+                <input
+                  type="range"
+                  min={1}
+                  max={5}
+                  step={1}
+                  value={confidenceRating}
+                  onChange={(e) => setConfidenceRating(Number(e.target.value))}
+                  className="flex-1 h-2 accent-teal-500 cursor-pointer"
+                  aria-label="Confidence rating"
+                />
+                <span className="text-[10px] text-muted-foreground">5</span>
+              </div>
+            </div>
             <p className="text-xs text-center text-muted-foreground mb-3">
               How well did you know this? <span className="opacity-60">(keys 1–4)</span>
             </p>

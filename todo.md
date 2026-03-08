@@ -1556,3 +1556,91 @@
 ### Checkpoint Gate
 - [x] P2-C1: Read full Phase 2 section in todo.md — every item above is [x]
 - [x] P2-C2: Save checkpoint
+
+## Phase 3: Confidence Calibration Tracking (Mar 2026)
+
+### Schema & Migration
+- [x] P3-DB1: Add confidenceRating smallint (nullable) to spacedRepetitionCards in drizzle/schema.ts
+- [x] P3-DB2: Run pnpm drizzle-kit generate and verify SQL only adds 1 nullable column
+- [x] P3-DB3: Apply migration via webdev_execute_sql
+- [x] P3-DB4: Verify existing SRS rows have confidenceRating = NULL after migration
+
+### Server - db.ts
+- [x] P3-S1: Update updateSRCard to accept confidenceRating optional and persist it
+- [x] P3-S2: Update updateCustomDeckSRCard to accept confidenceRating optional and persist it
+- [x] P3-S3: Both functions backward-compatible: no confidenceRating stores NULL
+- [x] P3-S4: Define TopicCalibration type
+- [x] P3-S5: Add getConfidenceCalibrationByTopic helper
+- [x] P3-S6: Returns empty array for user with no reviews
+- [x] P3-S7: Excludes NULL confidenceRating rows from avgConfidence
+
+### Server - routers.ts
+- [x] P3-R1: Update flashcards.reviewCard input to accept confidenceRating optional 1-5
+- [x] P3-R2: Update customDecks.reviewCard input to accept confidenceRating optional 1-5
+- [x] P3-R3: Add scorePrediction.confidenceCalibration procedure
+- [x] P3-R4: flashcards.reviewCard without confidenceRating still works
+- [x] P3-R5: customDecks.reviewCard without confidenceRating still works
+- [x] P3-R6: npx tsc --noEmit 0 errors before frontend
+
+### Server - Tests
+- [x] P3-T1: vitest: getConfidenceCalibrationByTopic returns empty for no reviews
+- [x] P3-T2: vitest: delta calculation correct
+- [x] P3-T3: vitest: topics with < 5 reviews excluded
+- [x] P3-T4: vitest: NULL confidenceRating rows excluded from avgConfidence
+- [x] P3-T5: vitest: flashcards.reviewCard schema accepts confidenceRating 1-5
+- [x] P3-T6: vitest: flashcards.reviewCard schema rejects 0 and 6
+- [x] P3-T7: vitest: customDecks.reviewCard schema accepts confidenceRating 1-5
+- [x] P3-T8: pnpm test all pass
+- [x] P3-T9: npx tsc --noEmit 0 errors
+
+### Frontend - CustomDeckReviewPage.tsx
+- [x] P3-FE1: Add confidenceRating state (null)
+- [x] P3-FE2: Confidence row after flip before rating buttons
+- [x] P3-FE3: Skip link sets confidenceRating null without blocking rating
+- [x] P3-FE4: Selected star visually highlighted
+- [x] P3-FE5: Confidence row only visible when isFlipped === true
+- [x] P3-FE6: Pass confidenceRating to reviewCard mutation
+- [x] P3-FE7: Reset confidenceRating after each card advances
+- [x] P3-FE8: Skipping confidence still submits review correctly
+- [x] P3-FE9: Keyboard shortcuts 1-4 still work
+
+### Frontend - SRSReviewPage.tsx
+- [x] P3-FE10: Add confidenceRating state (null)
+- [x] P3-FE11: Same confidence row after flip before rating buttons
+- [x] P3-FE12: Pass confidenceRating to flashcards.reviewCard mutation
+- [x] P3-FE13: Reset confidenceRating after each card advances
+- [x] P3-FE14: FSRS interval preview unaffected
+
+### Frontend - ScorePredictorPage.tsx
+- [x] P3-FE15: Add confidenceCalibration query (only for mcat_prep and step2_prep)
+- [x] P3-FE16: Confidence Calibration section below Section Breakdown
+- [x] P3-FE17: Top 3 overconfident topics with bars and delta label
+- [x] P3-FE18: Well calibrated empty state when no overconfident topics
+- [x] P3-FE19: Bar widths correct (confidence 0-100%, accuracy 0-100%)
+- [x] P3-FE20: Section does NOT render for med_student_classes or premed_classes
+- [x] P3-FE21: Loading skeleton while loadingCalibration
+
+### Frontend - MasteryHeatmapPage.tsx
+- [x] P3-FE22: Add viewMode state (mastery/calibration)
+- [x] P3-FE23: Add confidenceCalibration query
+- [x] P3-FE24: Calibration toggle button in controls
+- [x] P3-FE25: Build calibrationMap (topicId to delta)
+- [x] P3-FE26: Calibration view cell colors (orange/yellow/green/teal/grey)
+- [x] P3-FE27: Calibration view shows delta inside cells
+- [x] P3-FE28: Mastery view fully preserved
+- [x] P3-FE29: Toggle updates colors without page reload
+- [x] P3-FE30: No-data cells show grey not error
+- [x] P3-FE31: Legend updates based on viewMode
+
+### Cross-Feature Regression
+- [x] P3-REG1: flashcards.reviewCard without confidenceRating still works
+- [x] P3-REG2: customDecks.reviewCard without confidenceRating still works
+- [x] P3-REG3: FSRS interval preview unaffected
+- [x] P3-REG4: Phase 2 break mode unaffected
+- [x] P3-REG5: All 254 existing tests still pass
+
+### Checkpoint Gate
+- [x] P3-C1: Read full Phase 3 section in todo.md - every item above is checked
+- [x] P3-C2: pnpm test all pass
+- [x] P3-C3: npx tsc --noEmit 0 errors
+- [x] P3-C4: Save checkpoint

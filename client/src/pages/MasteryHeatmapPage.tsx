@@ -1,7 +1,7 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, Info, Plus, BookOpen, X, CheckCircle2, CalendarDays } from "lucide-react";
+import { ArrowLeft, Info, Plus, BookOpen, X, CheckCircle2, CalendarDays, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -186,7 +186,17 @@ export default function MasteryHeatmapPage() {
   const [, navigate] = useLocation();
   const [hoveredTopic, setHoveredTopic] = useState<TopicCell | null>(null);
   const [selectedTopic, setSelectedTopic] = useState<TopicCell | null>(null);
+  const [showCalibration, setShowCalibration] = useState(false);
   usePageTitle("Mastery Heatmap");
+
+  const { data: calibrationData } = trpc.scorePrediction.confidenceCalibration.useQuery(
+    undefined,
+    { enabled: showCalibration, staleTime: 60000 }
+  );
+  // Build a map of topicId → delta for quick lookup
+  const calibrationMap = new Map<number, number>(
+    (calibrationData ?? []).map((c) => [c.topicId, c.delta])
+  );
 
   const { data: subjects, isLoading: subjectsLoading } = trpc.subjects.byExam.useQuery(
     { examSlug: params.examSlug },
@@ -254,6 +264,19 @@ export default function MasteryHeatmapPage() {
             <h1 className="text-2xl font-display font-bold text-foreground">Mastery Heatmap</h1>
             <p className="text-sm text-muted-foreground">Every topic colored by your best quiz score</p>
           </div>
+          <button
+            onClick={() => setShowCalibration((v) => !v)}
+            className={cn(
+              "ml-auto flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-all",
+              showCalibration
+                ? "bg-yellow-100 border-yellow-300 text-yellow-700"
+                : "bg-muted border-border text-muted-foreground hover:text-foreground"
+            )}
+            title="Toggle confidence calibration overlay"
+          >
+            <Star className="w-3.5 h-3.5" />
+            Calibration
+          </button>
         </div>
 
         {/* Summary stats */}

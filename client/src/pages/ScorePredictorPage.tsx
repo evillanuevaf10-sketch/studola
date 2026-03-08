@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine,
 } from "recharts";
-import { TrendingUp, Target, BookOpen, AlertCircle, ChevronRight, Loader2, CalendarCheck, CheckCircle2, Clock, PartyPopper } from "lucide-react";
+import { TrendingUp, Target, BookOpen, AlertCircle, ChevronRight, Loader2, CalendarCheck, CheckCircle2, Clock, PartyPopper, Star, AlertTriangle, ThumbsUp } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuth } from "@/_core/hooks/useAuth";
 
@@ -63,6 +63,7 @@ export default function ScorePredictorPage() {
 
   const { data: prediction, isLoading: loadingPred } = trpc.scorePrediction.get.useQuery();
   const { data: history, isLoading: loadingHistory } = trpc.scorePrediction.history.useQuery();
+  const { data: calibrationData } = trpc.scorePrediction.confidenceCalibration.useQuery();
   const { data: drillQuestions, isLoading: loadingDrill } = trpc.scorePrediction.sectionDrill.useQuery(
     { section: drillSection as "bb" | "cp" | "ps" | "cars" },
     { enabled: !!drillSection }
@@ -316,6 +317,53 @@ export default function ScorePredictorPage() {
                 </Card>
               );
             })()}
+
+            {/* Confidence Calibration */}
+            <div>
+              <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
+                <Star className="w-5 h-5 text-yellow-400" /> Confidence Calibration
+              </h2>
+              {!calibrationData || calibrationData.length === 0 ? (
+                <Card>
+                  <CardContent className="py-8 text-center text-gray-400 text-sm">
+                    Review flashcards with confidence ratings to see your calibration data here.
+                    <p className="text-xs mt-2 opacity-70">Requires at least 5 reviews per topic with confidence ratings in the last 30 days.</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="space-y-2">
+                  {calibrationData.map((topic) => {
+                    const isOverconfident = topic.delta > 0.5;
+                    const isUnderconfident = topic.delta < -0.5;
+                    const isCalibrated = !isOverconfident && !isUnderconfident;
+                    return (
+                      <Card key={topic.topicId} className={isOverconfident ? "border-orange-200" : isUnderconfident ? "border-blue-200" : "border-emerald-200"}>
+                        <CardContent className="py-3 px-4 flex items-center gap-3">
+                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                            isOverconfident ? "bg-orange-100" : isUnderconfident ? "bg-blue-100" : "bg-emerald-100"
+                          }`}>
+                            {isOverconfident ? <AlertTriangle className="w-4 h-4 text-orange-500" /> : isUnderconfident ? <AlertCircle className="w-4 h-4 text-blue-500" /> : <ThumbsUp className="w-4 h-4 text-emerald-500" />}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold truncate">{topic.topicName}</p>
+                            <div className="flex items-center gap-3 mt-0.5">
+                              <span className="text-xs text-muted-foreground">Confidence: <strong>{topic.avgConfidence}/5</strong></span>
+                              <span className="text-xs text-muted-foreground">Accuracy: <strong>{topic.avgAccuracy}%</strong></span>
+                              <span className="text-xs text-muted-foreground">{topic.reviewCount} reviews</span>
+                            </div>
+                          </div>
+                          <Badge variant="outline" className={`text-xs flex-shrink-0 ${
+                            isOverconfident ? "border-orange-300 text-orange-700 bg-orange-50" : isUnderconfident ? "border-blue-300 text-blue-700 bg-blue-50" : "border-emerald-300 text-emerald-700 bg-emerald-50"
+                          }`}>
+                            {isOverconfident ? `Overconfident +${topic.delta}` : isUnderconfident ? `Underconfident ${topic.delta}` : "Calibrated"}
+                          </Badge>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             {/* Score history chart */}
             <div>

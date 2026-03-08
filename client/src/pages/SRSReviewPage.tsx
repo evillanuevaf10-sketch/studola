@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 import { useState, useCallback } from "react";
 import {
   ArrowLeft, Brain, CheckCircle, Zap, RotateCcw, BookOpen,
-  Clock, TrendingUp, AlertCircle, Palmtree
+  Clock, TrendingUp, AlertCircle, Palmtree, Star
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -64,6 +64,7 @@ export default function SRSReviewPage() {
   const [lastReviewInterval, setLastReviewInterval] = useState<number | null>(null);
   const [showBreakDialog, setShowBreakDialog] = useState(false);
   const { data: breakStatus } = trpc.srs.breakStatus.useQuery(undefined, { staleTime: 30000 });
+  const [confidenceRating, setConfidenceRating] = useState<number>(3);
 
   const cards = dueCards ?? [];
   const currentCard = cards[currentIndex];
@@ -81,11 +82,14 @@ export default function SRSReviewPage() {
     setTotalReviewed((t) => t + 1);
 
     if (currentCard.flashcardId == null) return;
+    const ratingToSend = confidenceRating;
+    setConfidenceRating(3); // reset for next card
     try {
       const result = await reviewCard.mutateAsync({
         flashcardId: currentCard.flashcardId ?? 0,
         quality,
         topicId: currentCard.topicId,
+        confidenceRating: ratingToSend,
       });
       if (result.xpGain) {
         setLastXp(result.xpGain);
@@ -294,6 +298,32 @@ export default function SRSReviewPage() {
           </div>
         ) : (
           <div>
+            {/* Confidence slider */}
+            <div className="mb-4 px-2">
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-xs text-muted-foreground flex items-center gap-1">
+                  <Star className="w-3 h-3 text-yellow-400" />
+                  Confidence before revealing
+                </span>
+                <span className="text-xs font-semibold text-teal-600">
+                  {["—", "Very Low", "Low", "Medium", "High", "Very High"][confidenceRating]}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-muted-foreground">1</span>
+                <input
+                  type="range"
+                  min={1}
+                  max={5}
+                  step={1}
+                  value={confidenceRating}
+                  onChange={(e) => setConfidenceRating(Number(e.target.value))}
+                  className="flex-1 h-2 accent-teal-500 cursor-pointer"
+                  aria-label="Confidence rating"
+                />
+                <span className="text-[10px] text-muted-foreground">5</span>
+              </div>
+            </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
                 onClick={() => handleQuality(1)}

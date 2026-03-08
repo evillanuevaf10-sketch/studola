@@ -11,6 +11,7 @@ import {
   date,
   index,
   bigint,
+  smallint,
 } from "drizzle-orm/mysql-core";
 
 // ─── Users ────────────────────────────────────────────────────────────────────
@@ -311,6 +312,7 @@ export const spacedRepetitionCards = mysqlTable("spaced_repetition_cards", {
   repetitions: int("repetitions").default(0).notNull(),
   nextReviewAt: timestamp("nextReviewAt").defaultNow().notNull(),
   lastReviewedAt: timestamp("lastReviewedAt"),
+  confidenceRating: smallint("confidenceRating"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

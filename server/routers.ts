@@ -342,6 +342,7 @@ import {
   getBreakStatus,
   startBreakMode,
   endBreakMode,
+  getConfidenceCalibrationByTopic,
 } from "./db";
 import { storagePut } from "./storage";
 import { sdk } from "./_core/sdk";
@@ -613,9 +614,9 @@ export const appRouter = router({
       return cards;
     }),
     reviewCard: protectedProcedure
-      .input(z.object({ flashcardId: z.number(), quality: z.number().min(0).max(5), topicId: z.number() }))
+      .input(z.object({ flashcardId: z.number(), quality: z.number().min(0).max(5), topicId: z.number(), confidenceRating: z.number().int().min(1).max(5).optional() }))
       .mutation(async ({ input, ctx }) => {
-        await updateSRCard(ctx.user.id, input.flashcardId, input.quality);
+        await updateSRCard(ctx.user.id, input.flashcardId, input.quality, input.confidenceRating ?? null);
         const correct = input.quality >= 3;
         const baseXp = correct ? 10 : 2;
         const result = await addXPWithCombo(ctx.user.id, baseXp, correct);
@@ -2362,6 +2363,12 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         await saveScoreSnapshot(me.id, input.section, sectionScore);
         return { saved: true, sectionScore };
       }),
+    confidenceCalibration: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const examSlug = getExamSlugForStudyGoal(me.studyGoal);
+      return getConfidenceCalibrationByTopic(me.id, examSlug);
+    }),
   }),
   // ── Shared Decks ──────────────────────────────────────────────────────────
   sharedDecks: router({
@@ -2479,11 +2486,11 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         return { url };
       }),
     reviewCard: protectedProcedure
-      .input(z.object({ customDeckCardId: z.number(), quality: z.number().min(0).max(5) }))
+      .input(z.object({ customDeckCardId: z.number(), quality: z.number().min(0).max(5), confidenceRating: z.number().int().min(1).max(5).optional() }))
       .mutation(async ({ input, ctx }) => {
         const me = await getUserByOpenId(ctx.user.openId);
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
-        await updateCustomDeckSRCard(me.id, input.customDeckCardId, input.quality);
+        await updateCustomDeckSRCard(me.id, input.customDeckCardId, input.quality, input.confidenceRating ?? null);
         const correct = input.quality >= 3;
         const baseXp = correct ? 10 : 2;
         const result = await addXPWithCombo(me.id, baseXp, correct);

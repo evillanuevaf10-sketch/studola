@@ -331,7 +331,7 @@ export async function getOrCreateSRCard(userId: number, flashcardId: number) {
   return created[0];
 }
 
-export async function updateSRCard(userId: number, flashcardId: number, quality: number) {
+export async function updateSRCard(userId: number, flashcardId: number, quality: number, confidenceRating?: number | null) {
   // SM-2 algorithm: quality 0-5 (0-2 = fail, 3-5 = pass)
   const db = await getDb();
   if (!db) return;
@@ -353,7 +353,9 @@ export async function updateSRCard(userId: number, flashcardId: number, quality:
   const nextReviewAt = new Date();
   nextReviewAt.setDate(nextReviewAt.getDate() + interval);
 
-  await db.update(spacedRepetitionCards).set({ easeFactor, interval, repetitions, nextReviewAt, lastReviewedAt: new Date() }).where(and(eq(spacedRepetitionCards.userId, userId), eq(spacedRepetitionCards.flashcardId, flashcardId)));
+  const setFields: Record<string, unknown> = { easeFactor, interval, repetitions, nextReviewAt, lastReviewedAt: new Date() };
+  if (confidenceRating !== undefined) setFields.confidenceRating = confidenceRating;
+  await db.update(spacedRepetitionCards).set(setFields as any).where(and(eq(spacedRepetitionCards.userId, userId), eq(spacedRepetitionCards.flashcardId, flashcardId)));
 }
 
 // ─── Custom Deck SRS ──────────────────────────────────────────────────────────
@@ -371,7 +373,7 @@ export async function getOrCreateCustomDeckSRCard(userId: number, customDeckCard
   return created[0] ?? null;
 }
 
-export async function updateCustomDeckSRCard(userId: number, customDeckCardId: number, quality: number) {
+export async function updateCustomDeckSRCard(userId: number, customDeckCardId: number, quality: number, confidenceRating?: number | null) {
   const db = await getDb();
   if (!db) return;
   const card = await getOrCreateCustomDeckSRCard(userId, customDeckCardId);
@@ -389,8 +391,10 @@ export async function updateCustomDeckSRCard(userId: number, customDeckCardId: n
   }
   const nextReviewAt = new Date();
   nextReviewAt.setDate(nextReviewAt.getDate() + interval);
+  const setFields: Record<string, unknown> = { easeFactor, interval, repetitions, nextReviewAt, lastReviewedAt: new Date() };
+  if (confidenceRating !== undefined) setFields.confidenceRating = confidenceRating;
   await db.update(spacedRepetitionCards)
-    .set({ easeFactor, interval, repetitions, nextReviewAt, lastReviewedAt: new Date() })
+    .set(setFields as any)
     .where(and(eq(spacedRepetitionCards.userId, userId), eq(spacedRepetitionCards.customDeckCardId, customDeckCardId)));
 }
 
@@ -6786,4 +6790,110 @@ Respond with JSON matching this exact schema:
   } catch {
     return { days: [] };
   }
+}
+
+// ─── Confidence Calibration ───────────────────────────────────────────────────
+export type TopicCalibration = {
+  topicId: number;
+  topicName: string;
+  avgConfidence: number;  // 1–5 scale
+  avgAccuracy: number;    // 0–100 percentage
+  delta: number;          // avgConfidence - (avgAccuracy / 20), positive = overconfident
+  reviewCount: number;
+};
+
+/**
+ * Returns per-topic confidence calibration for a user, filtered to the last 30 days.
+ * Only includes topics with >= 5 reviews that have at least one confidence rating.
+ * delta > 0 means the user is overconfident (confidence > accuracy).
+ * Sorted by delta descending (most overconfident first).
+ */
+export async function getConfidenceCalibrationByTopic(userId: number, examSlug: string): Promise<TopicCalibration[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+
+  // Get the exam row for the given slug
+  const examRow = await db.select({ id: exams.id }).from(exams).where(eq(exams.slug, examSlug)).limit(1);
+  if (!examRow.length) return [];
+  const examId = examRow[0].id;
+
+  // Get all subject IDs for this exam
+  const subjectRows = await db.select({ id: subjects.id }).from(subjects).where(eq(subjects.examId, examId));
+  if (!subjectRows.length) return [];
+  const subjectIds = subjectRows.map((s) => s.id);
+
+  // Get all topic IDs for those subjects
+  const topicRows = await db.select({ id: topics.id, name: topics.name }).from(topics).where(inArray(topics.subjectId, subjectIds));
+  if (!topicRows.length) return [];
+  const topicIdToName = new Map(topicRows.map((t) => [t.id, t.name]));
+  const topicIds = topicRows.map((t) => t.id);
+
+  // Get SRS cards for this user, filtered to the last 30 days, for flashcards in those topics
+  // Join: spaced_repetition_cards → flashcards (on flashcardId) to get topicId
+  const cardRows = await db
+    .select({
+      topicId: flashcards.topicId,
+      quality: spacedRepetitionCards.repetitions, // we use quality via a workaround — see below
+      confidenceRating: spacedRepetitionCards.confidenceRating,
+      // quality >= 3 means pass; we use easeFactor > 1.3 as a proxy for "passed" since quality isn't stored
+      // Instead we use: repetitions > 0 means at least one pass (quality >= 3 was required to increment)
+      repetitions: spacedRepetitionCards.repetitions,
+      easeFactor: spacedRepetitionCards.easeFactor,
+    })
+    .from(spacedRepetitionCards)
+    .innerJoin(flashcards, eq(spacedRepetitionCards.flashcardId, flashcards.id))
+    .where(
+      and(
+        eq(spacedRepetitionCards.userId, userId),
+        isNotNull(spacedRepetitionCards.lastReviewedAt),
+        gte(spacedRepetitionCards.lastReviewedAt, thirtyDaysAgo),
+        inArray(flashcards.topicId, topicIds),
+        isNotNull(spacedRepetitionCards.flashcardId),
+      )
+    );
+
+  if (!cardRows.length) return [];
+
+  // Group by topicId
+  const topicMap = new Map<number, { confidenceSum: number; confidenceCount: number; passCount: number; totalCount: number }>();
+  for (const row of cardRows) {
+    const tid = row.topicId;
+    if (!topicMap.has(tid)) topicMap.set(tid, { confidenceSum: 0, confidenceCount: 0, passCount: 0, totalCount: 0 });
+    const entry = topicMap.get(tid)!;
+    entry.totalCount += 1;
+    // A card that has repetitions > 0 was passed at least once (SM-2 only increments on quality >= 3)
+    // We use easeFactor > 1.3 as a proxy for "has been passed at least once"
+    if (row.repetitions > 0) entry.passCount += 1;
+    if (row.confidenceRating !== null && row.confidenceRating !== undefined) {
+      entry.confidenceSum += row.confidenceRating;
+      entry.confidenceCount += 1;
+    }
+  }
+
+  const results: TopicCalibration[] = [];
+  for (const [topicId, entry] of Array.from(topicMap.entries())) {
+    // Exclude topics with < 5 total reviews
+    if (entry.totalCount < 5) continue;
+    // Exclude topics with no confidence ratings
+    if (entry.confidenceCount === 0) continue;
+    const avgConfidence = entry.confidenceSum / entry.confidenceCount;
+    const avgAccuracy = entry.totalCount > 0 ? (entry.passCount / entry.totalCount) * 100 : 0;
+    // Normalize accuracy to 1–5 scale (same as confidence) for delta calculation
+    const accuracyNormalized = avgAccuracy / 20;
+    const delta = avgConfidence - accuracyNormalized;
+    results.push({
+      topicId,
+      topicName: topicIdToName.get(topicId) ?? "Unknown",
+      avgConfidence: Math.round(avgConfidence * 10) / 10,
+      avgAccuracy: Math.round(avgAccuracy),
+      delta: Math.round(delta * 10) / 10,
+      reviewCount: entry.totalCount,
+    });
+  }
+
+  // Sort by delta descending (most overconfident first)
+  results.sort((a, b) => b.delta - a.delta);
+  return results;
 }

@@ -1,0 +1,1 @@
+ALTER TABLE `spaced_repetition_cards` ADD `confidenceRating` smallint;

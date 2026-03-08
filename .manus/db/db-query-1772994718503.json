@@ -1,0 +1,15 @@
+{
+  "query": "SELECT COUNT(*) as total, SUM(CASE WHEN confidenceRating IS NULL THEN 1 ELSE 0 END) as null_count, SUM(CASE WHEN confidenceRating IS NOT NULL THEN 1 ELSE 0 END) as non_null_count FROM spaced_repetition_cards LIMIT 1;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute SELECT COUNT(*) as total, SUM(CASE WHEN confidenceRating IS NULL THEN 1 ELSE 0 END) as null_count, SUM(CASE WHEN confidenceRating IS NOT NULL THEN 1 ELSE 0 END) as non_null_count FROM spaced_repetition_cards LIMIT 1;",
+  "rows": [
+    {
+      "total": "69",
+      "null_count": "69",
+      "non_null_count": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "total\tnull_count\tnon_null_count\n69\t69\t0\n",
+  "stderr": "",
+  "execution_time_ms": 68
+}
