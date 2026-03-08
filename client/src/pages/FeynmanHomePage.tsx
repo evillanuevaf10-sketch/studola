@@ -4,24 +4,130 @@ import AppLayout from "@/components/AppLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Lightbulb, ChevronRight, Loader2, Search, ChevronDown, ChevronUp, Brain } from "lucide-react";
+import { Lightbulb, ChevronRight, Loader2, Search, ChevronDown, ChevronUp, Brain, BookOpen } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/_core/hooks/useAuth";
 
-export default function FeynmanHomePage() {
-  usePageTitle("Feynman Mode");
+// ─── Class-track Feynman: user's custom decks as topics ───────────────────────
+function ClassFeynmanHome() {
+  const [, navigate] = useLocation();
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const { data: decks, isLoading } = trpc.customDecks.list.useQuery();
+
+  const filtered = useMemo(() => {
+    if (!decks) return [];
+    if (!searchQuery.trim()) return decks;
+    const q = searchQuery.toLowerCase();
+    return decks.filter((d) => d.title.toLowerCase().includes(q));
+  }, [decks, searchQuery]);
+
+  return (
+    <AppLayout>
+      <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold flex items-center gap-2">
+              <Lightbulb className="w-6 h-6 text-amber-400" />
+              Feynman Mode
+            </h1>
+            <p className="text-muted-foreground text-sm mt-1">
+              Pick one of your study decks and explain it in plain English. The AI scores your understanding and reveals gaps.
+            </p>
+          </div>
+        </div>
+
+        <Card className="bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800/40">
+          <CardContent className="py-4 px-5">
+            <p className="text-sm font-semibold text-amber-800 dark:text-amber-300 mb-1">How Feynman Mode works</p>
+            <ol className="text-sm text-amber-700 dark:text-amber-400 space-y-0.5 list-decimal list-inside">
+              <li>Choose one of your decks below</li>
+              <li>Write a plain-English explanation of the topic as if teaching a 10-year-old</li>
+              <li>The AI scores your explanation 0–100 and highlights knowledge gaps</li>
+              <li>Earn up to +40 XP per attempt</li>
+            </ol>
+          </CardContent>
+        </Card>
+
+        {!isLoading && decks && decks.length > 0 && (
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search your decks…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors"
+            />
+          </div>
+        )}
+
+        {isLoading ? (
+          <div className="flex justify-center py-16">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          </div>
+        ) : !decks || decks.length === 0 ? (
+          <div className="rounded-xl border border-border bg-card p-8 text-center">
+            <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
+              <Brain className="w-8 h-8 text-primary" />
+            </div>
+            <h3 className="text-lg font-bold text-foreground mb-2">No decks yet</h3>
+            <p className="text-sm text-muted-foreground mb-5 max-w-sm mx-auto">
+              Upload your class notes or materials to generate flashcard decks, then come back here to test your understanding with Feynman Mode.
+            </p>
+            <div className="flex gap-3 justify-center">
+              <Button onClick={() => navigate("/ai-study-hub")}>
+                <BookOpen className="w-4 h-4 mr-2" />Generate a Deck
+              </Button>
+              <Button variant="outline" onClick={() => navigate("/custom-decks")}>My Decks</Button>
+            </div>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="text-center py-12 text-muted-foreground">
+            <Search className="w-8 h-8 mx-auto mb-3 opacity-30" />
+            <p className="font-medium">No decks match "{searchQuery}"</p>
+            <button onClick={() => setSearchQuery("")} className="text-sm text-primary hover:underline mt-1">Clear search</button>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {filtered.map((deck) => (
+              <button
+                key={deck.id}
+                onClick={() => navigate(`/feynman/deck/${deck.id}`)}
+                className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl border border-border hover:border-primary/30 hover:bg-primary/5 transition-colors text-left group"
+              >
+                <div>
+                  <p className="font-medium text-sm text-foreground group-hover:text-primary">{deck.title}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{deck.cardCount} cards</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  {deck.masteryPct > 0 && (
+                    <Badge variant="outline" className="text-xs">{deck.masteryPct}% mastered</Badge>
+                  )}
+                  <ChevronRight className="w-4 h-4 text-muted-foreground/40 group-hover:text-primary" />
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </AppLayout>
+  );
+}
+
+// ─── Exam-track Feynman: system topics ────────────────────────────────────────
+function ExamFeynmanHome() {
   const [, navigate] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedSubjects, setExpandedSubjects] = useState<Set<string>>(new Set());
+  const { user } = useAuth();
 
-  // Get all topics
   const { data: allTopicsRaw, isLoading } = trpc.topics.listAll.useQuery();
-  // Fetch user's full Feynman history to show scores on each topic
   const { data: feynmanHistoryData } = trpc.feynmanHistory.mine.useQuery();
   const feynmanHistory: Array<{ topicId: number; aiScore: number | null }> = feynmanHistoryData ?? [];
 
-  // Build a map of topicId → best Feynman score
   const bestScoreByTopic = useMemo(() => {
     const map = new Map<number, number>();
     for (const attempt of feynmanHistory) {
@@ -38,14 +144,12 @@ export default function FeynmanHomePage() {
     bestScore: bestScoreByTopic.get(t.id) ?? null,
   })), [allTopicsRaw, bestScoreByTopic]);
 
-  // Filter by search query
   const filteredTopics = useMemo(() => {
     if (!searchQuery.trim()) return allTopics;
     const q = searchQuery.toLowerCase();
     return allTopics.filter((t) => t.name.toLowerCase().includes(q) || (t.subjectName ?? "").toLowerCase().includes(q));
   }, [allTopics, searchQuery]);
 
-  // Group by subject
   type TopicWithScore = { id: number; name: string; subjectId: number; subjectName: string | null; bestScore: number | null };
   const groupedBySubject = useMemo((): [string, TopicWithScore[]][] => {
     const groups: Record<string, TopicWithScore[]> = {};
@@ -54,7 +158,6 @@ export default function FeynmanHomePage() {
       if (!groups[subject]) groups[subject] = [];
       groups[subject].push(topic);
     }
-    // Sort within each group: low scores first, then never-attempted, then high scores
     for (const subject of Object.keys(groups)) {
       groups[subject].sort((a: TopicWithScore, b: TopicWithScore) => {
         if (a.bestScore == null && b.bestScore == null) return 0;
@@ -85,10 +188,13 @@ export default function FeynmanHomePage() {
   const totalAttempted = feynmanHistory.length;
   const totalTopics = allTopics.length;
 
+  // Determine exam slug for "Study a Topic First" CTA
+  const studyGoal = (user as any)?.studyGoal as string | undefined;
+  const examSlug = (studyGoal === "step2_prep" || studyGoal === "med_student_classes") ? "usmle-step-2-ck" : "mcat";
+
   return (
     <AppLayout>
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
-        {/* Header */}
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
@@ -107,7 +213,6 @@ export default function FeynmanHomePage() {
           )}
         </div>
 
-        {/* How it works */}
         <Card className="bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800/40">
           <CardContent className="py-4 px-5">
             <p className="text-sm font-semibold text-amber-800 dark:text-amber-300 mb-1">How Feynman Mode works</p>
@@ -120,7 +225,6 @@ export default function FeynmanHomePage() {
           </CardContent>
         </Card>
 
-        {/* Search */}
         {!isLoading && allTopics.length > 0 && (
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -134,7 +238,6 @@ export default function FeynmanHomePage() {
           </div>
         )}
 
-        {/* Topic list */}
         {isLoading ? (
           <div className="flex justify-center py-16">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -147,7 +250,7 @@ export default function FeynmanHomePage() {
             <h3 className="text-lg font-bold text-foreground mb-2">Feynman Mode unlocks after your first study session</h3>
             <p className="text-sm text-muted-foreground mb-5 max-w-sm mx-auto">Study at least one topic to start teaching it back — the best way to find gaps in your knowledge.</p>
             <div className="flex gap-3 justify-center">
-              <Button onClick={() => navigate("/exam/mcat")}>Study a Topic First</Button>
+              <Button onClick={() => navigate(`/exam/${examSlug}`)}>Study a Topic First</Button>
               <Button variant="outline" onClick={() => navigate("/dashboard")}>Back to Dashboard</Button>
             </div>
           </div>
@@ -158,7 +261,6 @@ export default function FeynmanHomePage() {
             <button onClick={() => setSearchQuery("")} className="text-sm text-primary hover:underline mt-1">Clear search</button>
           </div>
         ) : searchQuery ? (
-          // Flat list when searching
           <div className="space-y-2">
             {filteredTopics.map((topic) => (
               <button
@@ -178,7 +280,6 @@ export default function FeynmanHomePage() {
             ))}
           </div>
         ) : (
-          // Grouped by subject
           <div className="space-y-3">
             {groupedBySubject.map(([subject, topics]) => {
               const isExpanded = expandedSubjects.has(subject);
@@ -241,4 +342,26 @@ export default function FeynmanHomePage() {
       </div>
     </AppLayout>
   );
+}
+
+// ─── Main export: route to correct version based on studyGoal ─────────────────
+export default function FeynmanHomePage() {
+  usePageTitle("Feynman Mode");
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <AppLayout>
+        <div className="flex justify-center py-24">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </AppLayout>
+    );
+  }
+
+  const studyGoal = (user as any)?.studyGoal as string | undefined;
+  const isClassTrack = studyGoal === "premed_classes" || studyGoal === "med_student_classes";
+
+  if (isClassTrack) return <ClassFeynmanHome />;
+  return <ExamFeynmanHome />;
 }

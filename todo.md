@@ -1401,3 +1401,12 @@
 - [x] Clear needsReOnboarding flag via clearReOnboarding mutation after user completes/dismisses modal
 - [x] Wire flag to updateStudyGoal mutation in routers.ts (only triggers when track actually changes)
 - [x] All 207 tests passing, 0 TypeScript errors
+
+## Critical UX Fixes (Mar 07, 2026 — Session 26)
+- [x] Fix Study Mode for custom/AI-generated decks: when no SRS cards are due, offer "Study All" mode (Browse All) instead of dead end
+- [x] Fix Browse All on custom decks: show flashcard flip UI with Study option
+- [x] Fix Feynman Mode for class-track users: show user's custom decks as topics; add feynman.submitFreeform procedure; filter topics.listAll by user's exam
+- [x] Fix AI-generated deck discovery: after saving deck, navigate to /my-decks?deckId=X to open it directly
+- [x] Fix Study Plan: replace hardcoded "MCAT" with dynamic examLabel for class-track users; fix empty-state copy
+- [x] Fix Study Plan Score Progression: use dynamic examLabel instead of hardcoded "MCAT"
+- [x] Redesign AI Study Hub input: all three inputs (notes/text, files, video link) always visible simultaneously — no toggling required

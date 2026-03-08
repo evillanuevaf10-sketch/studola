@@ -344,7 +344,9 @@ function RegenerateModal({ onConfirm, onCancel, isLoading }: {
 export default function StudyPlanPage() {
   usePageTitle("Study Plan");
   const { user } = useAuth();
-  const isClassTrack = ["premed_classes", "med_student_classes"].includes((user as any)?.studyGoal ?? "");
+  const studyGoal = (user as any)?.studyGoal as string | undefined;
+  const isClassTrack = ["premed_classes", "med_student_classes"].includes(studyGoal ?? "");
+  const examLabel = (studyGoal === "step2_prep" || studyGoal === "med_student_classes") ? "Step 2 CK" : "MCAT";
   const [weekOffset, setWeekOffset] = useState(0);
   const [activeTaskId, setActiveTaskId] = useState<number | null>(null);
   const [showRegenerateModal, setShowRegenerateModal] = useState(false);
@@ -474,7 +476,7 @@ export default function StudyPlanPage() {
             <>
               <h1 className="text-2xl font-bold text-foreground mb-2">Build Your Class Study Plan</h1>
               <p className="text-muted-foreground mb-2">
-                You're on the class-studying track. Your AI study plan is built around your specific class and exam date — not the full MCAT prep schedule.
+                You're on the class-studying track. Your AI study plan is built around your specific class and exam date — not a standardized board exam schedule.
               </p>
               <p className="text-sm text-muted-foreground mb-8">
                 Head to the AI Study Hub to upload your notes, then come back here to generate a week-by-week plan tailored to your material.
@@ -506,7 +508,7 @@ export default function StudyPlanPage() {
             <>
               <h1 className="text-2xl font-bold text-foreground mb-2">No Study Plan Yet</h1>
               <p className="text-muted-foreground mb-2">
-                Your personalized MCAT study plan is generated during onboarding. It adapts to your exam date, availability, and diagnostic results.
+                Your personalized {examLabel} study plan is generated during onboarding. It adapts to your exam date, availability, and diagnostic results.
               </p>
               <p className="text-sm text-muted-foreground mb-8">
                 If you already completed onboarding, your plan may still be generating — try refreshing in a moment.
@@ -700,7 +702,7 @@ export default function StudyPlanPage() {
             Score Progression
           </h2>
           <p className="text-xs text-gray-500 mb-4">
-            Tracks your composite MCAT score from the diagnostic through each completed practice exam.
+            Tracks your composite {examLabel} score from the diagnostic through each completed practice exam.
           </p>
           <ScoreTrendChart targetScore={plan.targetScore} />
         </div>

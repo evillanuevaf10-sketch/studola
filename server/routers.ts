@@ -537,15 +537,18 @@ export const appRouter = router({
 
   // ─── Topics ─────────────────────────────────────────────────────────────────
   topics: router({
-    listAll: publicProcedure.query(async () => {
+    listAll: protectedProcedure.query(async ({ ctx }) => {
       const db = await (await import("./db")).getDb();
       if (!db) return [];
+      const me = await getUserByOpenId(ctx.user.openId);
+      const examId = getExamIdForStudyGoal(me?.studyGoal);
       const { topics: topicsTable, subjects: subjectsTable } = await import("../drizzle/schema");
       const { asc, eq } = await import("drizzle-orm");
       const rows = await db
         .select({ id: topicsTable.id, name: topicsTable.name, subjectId: topicsTable.subjectId, subjectName: subjectsTable.name })
         .from(topicsTable)
         .leftJoin(subjectsTable, eq(topicsTable.subjectId, subjectsTable.id))
+        .where(eq(subjectsTable.examId, examId))
         .orderBy(asc(subjectsTable.name), asc(topicsTable.name));
       return rows;
     }),
@@ -3199,6 +3202,41 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const me = await getUserByOpenId(ctx.user.openId);
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
         return getFeynmanHistory(me.id, input.topicId);
+      }),
+    // For class-track users: submit a Feynman explanation for a custom deck/topic by name
+    submitFreeform: protectedProcedure
+      .input(z.object({
+        topicName: z.string().min(1).max(200),
+        response: z.string().min(20),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const aiResult = await invokeLLM({
+          messages: [
+            {
+              role: "system",
+              content: `You're a knowledgeable teacher evaluating a student's understanding. Evaluate this Feynman explanation and score it 0-100 based on: accuracy (40%), clarity/simplicity (30%), completeness (30%). Give honest, helpful feedback. Return JSON only: {"score": number, "feedback": string, "gaps": string[]}`
+            },
+            {
+              role: "user",
+              content: `Topic: ${input.topicName}\n\nStudent explanation:\n${input.response}`
+            }
+          ],
+          response_format: { type: "json_schema", json_schema: { name: "feynman_score", strict: true, schema: { type: "object", properties: { score: { type: "integer" }, feedback: { type: "string" }, gaps: { type: "array", items: { type: "string" } } }, required: ["score", "feedback", "gaps"], additionalProperties: false } } }
+        });
+        let aiScore = 50;
+        let aiFeedback = "Good effort! Keep practicing.";
+        let gaps: string[] = [];
+        try {
+          const parsed = JSON.parse(aiResult.choices[0].message.content as string);
+          aiScore = Math.min(100, Math.max(0, parsed.score));
+          aiFeedback = parsed.feedback;
+          gaps = parsed.gaps ?? [];
+        } catch { /* use defaults */ }
+        const xpAwarded = Math.round((aiScore / 100) * 40);
+        if (xpAwarded > 0) await addXPWithCombo(me.id, xpAwarded, aiScore >= 70);
+        return { aiScore, aiFeedback, gaps, xpAwarded };
       }),
   }),
   ai: router({

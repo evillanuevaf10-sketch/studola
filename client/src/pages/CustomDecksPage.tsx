@@ -1,6 +1,6 @@
 import AppLayout from "@/components/AppLayout";
 import { trpc } from "@/lib/trpc";
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -52,7 +52,7 @@ const QUALITY_BUTTONS = [
 ] as const;
 
 // ─── SRS Study Mode ───────────────────────────────────────────────────────────
-function SRSStudyMode({ deckId, deckTitle, onClose }: { deckId: number; deckTitle: string; onClose: () => void }) {
+function SRSStudyMode({ deckId, deckTitle, onClose, onSwitchToBrowse }: { deckId: number; deckTitle: string; onClose: () => void; onSwitchToBrowse?: () => void }) {
   const [flipped, setFlipped] = useState(false);
   const [sessionStats, setSessionStats] = useState({ reviewed: 0, correct: 0, xpGained: 0 });
   const [done, setDone] = useState(false);
@@ -119,10 +119,15 @@ function SRSStudyMode({ deckId, deckTitle, onClose }: { deckId: number; deckTitl
         </div>
         <h2 className="text-2xl font-bold">All Caught Up!</h2>
         <p className="text-muted-foreground text-center max-w-sm">
-          No cards are due for review right now. Come back later or study all cards.
+          No cards are due for spaced repetition right now. You can review all cards anyway to keep things fresh.
         </p>
         <div className="flex gap-3">
           <Button variant="outline" onClick={onClose}>Back to Deck</Button>
+          {onSwitchToBrowse && (
+            <Button onClick={onSwitchToBrowse} className="btn-gradient">
+              <BookOpen className="w-4 h-4 mr-2" />Study All Cards
+            </Button>
+          )}
         </div>
       </div>
     );
@@ -560,7 +565,7 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
   );
   if (!deck) return null;
   if (studyMode === "srs") {
-    return <SRSStudyMode deckId={deckId} deckTitle={deck.title} onClose={() => setStudyMode(null)} />;
+    return <SRSStudyMode deckId={deckId} deckTitle={deck.title} onClose={() => setStudyMode(null)} onSwitchToBrowse={() => setStudyMode("browse")} />;
   }
   if (studyMode === "browse") {
     return <BrowseStudyMode cards={deck.cards} onClose={() => setStudyMode(null)} />;
@@ -745,9 +750,16 @@ function CommunityDecksTab() {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function CustomDecksPage() {
+  const [location] = useLocation();
+  const urlDeckId = useMemo(() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("deckId");
+    return id ? parseInt(id) : null;
+  }, [location]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const { data: decks, isLoading } = trpc.customDecks.list.useQuery();
   const { data: totalDueCount } = trpc.customDecks.getDueCount.useQuery();
-  const [selectedDeckId, setSelectedDeckId] = useState<number | null>(null);
+  const [selectedDeckId, setSelectedDeckId] = useState<number | null>(urlDeckId);
   const [creating, setCreating] = useState(false);
   const [editingDeck, setEditingDeck] = useState<Deck | null>(null);
   const [newTitle, setNewTitle] = useState("");
