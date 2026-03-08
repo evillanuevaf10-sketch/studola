@@ -628,6 +628,15 @@ function ClassStudyingDashboard() {
   const examDate = examDateData?.examDate ? new Date(examDateData.examDate) : null;
   const daysToExam = examDate ? Math.ceil((examDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : null;
 
+  // Find the next upcoming deck exam (most urgent)
+  const nextDeckExam = customDecks
+    ? (customDecks as any[]).filter(d => d.examDate).map(d => ({
+        title: d.examName || d.title,
+        daysLeft: Math.ceil((new Date(d.examDate + "T00:00:00").getTime() - Date.now()) / (1000 * 60 * 60 * 24)),
+        deckId: d.id,
+      })).filter(d => d.daysLeft >= 0).sort((a, b) => a.daysLeft - b.daysLeft)[0] ?? null
+    : null;
+
   return (
     <AppLayout>
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-6 lg:py-8">
@@ -666,8 +675,19 @@ function ClassStudyingDashboard() {
             <div className="text-2xl font-bold text-foreground">{xp.toLocaleString()}</div>
             <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">Total XP <Zap className="w-3 h-3 text-amber-500" /></div>
           </div>
-          <div className="bg-card border border-border rounded-xl p-4 text-center">
-            {daysToExam !== null && daysToExam > 0 ? (
+          <div
+            className={`bg-card border border-border rounded-xl p-4 text-center cursor-pointer hover:bg-muted/50 transition-colors ${nextDeckExam && nextDeckExam.daysLeft <= 7 ? "border-orange-500/30" : ""}`}
+            onClick={() => nextDeckExam ? navigate(`/my-decks?deckId=${nextDeckExam.deckId}&tab=stats`) : navigate("/my-decks")}
+          >
+            {nextDeckExam ? (
+              <>
+                <div className={`text-2xl font-bold ${nextDeckExam.daysLeft <= 7 ? "text-orange-400" : "text-foreground"}`}>{nextDeckExam.daysLeft}</div>
+                <div className="text-xs text-muted-foreground mt-0.5 flex items-center justify-center gap-1 truncate">
+                  <CalendarDays className="w-3 h-3 text-blue-500 shrink-0" />
+                  <span className="truncate">d to {nextDeckExam.title}</span>
+                </div>
+              </>
+            ) : daysToExam !== null && daysToExam > 0 ? (
               <>
                 <div className="text-2xl font-bold text-foreground">{daysToExam}</div>
                 <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">Days to Exam <CalendarDays className="w-3 h-3 text-blue-500" /></div>
@@ -779,22 +799,39 @@ function ClassStudyingDashboard() {
               </button>
             </div>
             <div className="space-y-2">
-              {customDecks.slice(0, 4).map((deck: any) => (
-                <button
-                  key={deck.id}
-                  onClick={() => navigate(`/my-decks/${deck.id}`)}
-                  className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-muted transition-colors text-left"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center flex-shrink-0">
-                    <BookOpen className="w-4 h-4 text-teal-600" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium text-foreground truncate">{deck.title}</div>
-                    <div className="text-xs text-muted-foreground">{deck.cardCount ?? 0} cards</div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                </button>
-              ))}
+              {customDecks.slice(0, 4).map((deck: any) => {
+                const daysLeft = deck.examDate
+                  ? Math.ceil((new Date(deck.examDate + "T00:00:00").getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+                  : null;
+                const masteryPct = deck.masteryPct ?? 0;
+                return (
+                  <button
+                    key={deck.id}
+                    onClick={() => navigate(`/my-decks?deckId=${deck.id}`)}
+                    className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-muted transition-colors text-left"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center flex-shrink-0">
+                      <BookOpen className="w-4 h-4 text-teal-600" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium text-foreground truncate">{deck.examName || deck.title}</div>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <span className="text-xs text-muted-foreground">{deck.cardCount ?? 0} cards</span>
+                        {daysLeft !== null && daysLeft > 0 && (
+                          <span className={`text-xs font-semibold ${daysLeft <= 7 ? "text-orange-400" : "text-teal-400"}`}>{daysLeft}d to exam</span>
+                        )}
+                        {daysLeft !== null && daysLeft <= 0 && (
+                          <span className="text-xs font-semibold text-red-400">Exam Day!</span>
+                        )}
+                        {masteryPct > 0 && (
+                          <span className="text-xs text-purple-400">{masteryPct}% mastered</span>
+                        )}
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}

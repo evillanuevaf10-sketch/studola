@@ -5489,6 +5489,20 @@ export async function getCalendarEvents(userId: number, year: number, month: num
   const userRow = await db.select({ examDate: users.examDate }).from(users).where(eq(users.id, userId)).limit(1);
   const examDate = userRow[0]?.examDate ?? null;
 
+  // 1b. Deck exam dates from custom_decks (for class-track users)
+  const monthStr = `${year}-${String(month).padStart(2, "0")}`;
+  const deckExamRows = await db
+    .select({ id: customDecks.id, title: customDecks.title, examName: customDecks.examName, examDate: customDecks.examDate })
+    .from(customDecks)
+    .where(and(
+      eq(customDecks.userId, userId),
+      isNotNull(customDecks.examDate),
+      sql`${customDecks.examDate} LIKE ${monthStr + '%'}`
+    ));
+  const deckExamDates = deckExamRows
+    .filter(r => r.examDate)
+    .map(r => ({ deckId: r.id, title: r.examName || r.title, date: r.examDate! }));
+
   // 2. Quiz attempts this month
   const quizRows = await db
     .select({ completedAt: quizAttempts.completedAt, score: quizAttempts.score, passed: quizAttempts.passed, topicId: quizAttempts.topicId })
@@ -5640,7 +5654,12 @@ export async function getCalendarEvents(userId: number, year: number, month: num
     });
   }
 
-  return { events, examDate, srsCountByDate };
+  // Add deck exam dates as exam events
+  for (const de of deckExamDates) {
+    events.push({ date: de.date, type: "exam", label: `Exam: ${de.title}`, meta: { deckId: de.deckId, isDeckExam: true } });
+  }
+
+  return { events, examDate, srsCountByDate, deckExamDates };
 }
 
 // ─── Boss Battle Personal History ─────────────────────────────────────────────

@@ -48,9 +48,138 @@ const SECTION_FULL: Record<string, string> = {
   PS: "Psych/Soc",
 };
 
+const CLASS_TRACK_GOALS = ["premed_classes", "med_student_classes"];
+
+function DeckPracticeView() {
+  const [, navigate] = useLocation();
+  const { data: decks, isLoading } = trpc.customDecks.list.useQuery();
+  usePageTitle("Practice Exams");
+
+  if (isLoading) {
+    return (
+      <AppLayout>
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <div className="text-muted-foreground">Loading your exams...</div>
+        </div>
+      </AppLayout>
+    );
+  }
+
+  const deckList = (decks ?? []) as any[];
+
+  return (
+    <AppLayout>
+      <div className="min-h-screen bg-background">
+        <div className="border-b border-border/50 bg-card/30 backdrop-blur-sm sticky top-0 z-10">
+          <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-teal-500/10 border border-teal-500/20 flex items-center justify-center">
+                <ClipboardList className="w-5 h-5 text-teal-400" />
+              </div>
+              <div>
+                <h1 className="text-lg font-semibold text-foreground">Practice Exams</h1>
+                <p className="text-xs text-muted-foreground">Quiz yourself on your own study material</p>
+              </div>
+            </div>
+            <button
+              onClick={() => navigate("/ai-study-hub")}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-500 text-white text-sm font-semibold hover:bg-teal-400 transition-colors"
+            >
+              <BookOpen className="w-4 h-4" />
+              Add Exam Material
+            </button>
+          </div>
+        </div>
+
+        <div className="max-w-5xl mx-auto px-4 py-8">
+          {deckList.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-24 text-center">
+              <div className="w-16 h-16 rounded-2xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center mb-4">
+                <FileText className="w-8 h-8 text-teal-400" />
+              </div>
+              <h2 className="text-xl font-bold text-foreground mb-2">No exam material yet</h2>
+              <p className="text-sm text-muted-foreground mb-6 max-w-sm">
+                Upload your notes, slides, or textbook pages in Review Builder and we'll generate a full practice exam for you.
+              </p>
+              <button
+                onClick={() => navigate("/ai-study-hub")}
+                className="px-6 py-3 rounded-xl bg-teal-500 text-white font-semibold hover:bg-teal-400 transition-colors"
+              >
+                Go to Review Builder
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {deckList.map((deck: any) => {
+                const cardCount = deck.cardCount ?? deck._count?.cards ?? 0;
+                const examDate = deck.examDate ? new Date(deck.examDate) : null;
+                const daysLeft = examDate ? Math.ceil((examDate.getTime() - Date.now()) / 86400000) : null;
+
+                return (
+                  <Card key={deck.id} className="border-border/50 bg-card/50 hover:bg-card/80 transition-all duration-200 cursor-pointer" onClick={() => navigate(`/my-decks?deckId=${deck.id}&mode=quiz`)}>
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1 min-w-0">
+                          <CardTitle className="text-base font-semibold text-foreground truncate">{deck.examName || deck.title}</CardTitle>
+                          {deck.examName && deck.title !== deck.examName && (
+                            <p className="text-xs text-muted-foreground mt-0.5 truncate">{deck.title}</p>
+                          )}
+                        </div>
+                        {daysLeft !== null && daysLeft > 0 && (
+                          <Badge className="ml-2 shrink-0 bg-amber-500/20 text-amber-400 border-amber-500/30 text-xs">
+                            {daysLeft}d left
+                          </Badge>
+                        )}
+                        {daysLeft !== null && daysLeft <= 0 && (
+                          <Badge className="ml-2 shrink-0 bg-red-500/20 text-red-400 border-red-500/30 text-xs">Exam day!</Badge>
+                        )}
+                      </div>
+                    </CardHeader>
+                    <CardContent className="pt-0">
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground mb-4">
+                        <span className="flex items-center gap-1">
+                          <BookOpen className="w-3.5 h-3.5" />
+                          {cardCount} cards
+                        </span>
+                        {examDate && (
+                          <span className="flex items-center gap-1">
+                            <Clock className="w-3.5 h-3.5" />
+                            {examDate.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={(e) => { e.stopPropagation(); navigate(`/my-decks?deckId=${deck.id}&mode=quiz`); }}
+                          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-semibold hover:bg-teal-500/20 transition-colors"
+                        >
+                          <PlayCircle className="w-3.5 h-3.5" /> Take Quiz
+                        </button>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); navigate(`/my-decks?deckId=${deck.id}&mode=learn`); }}
+                          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-card border border-border/50 text-muted-foreground text-xs font-semibold hover:bg-card/80 transition-colors"
+                        >
+                          <BookOpen className="w-3.5 h-3.5" /> Learn
+                        </button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </AppLayout>
+  );
+}
+
 export default function PracticeExamsPage() {
   const [, navigate] = useLocation();
   const { user } = useAuth();
+
+  const isClassTrack = user?.studyGoal ? CLASS_TRACK_GOALS.includes(user.studyGoal) : false;
+  if (isClassTrack) return <DeckPracticeView />;
 
   const { data: exams, isLoading: examsLoading } = trpc.practiceExams.listExams.useQuery();
   const { data: attempts, isLoading: attemptsLoading } = trpc.practiceExams.getAllAttempts.useQuery(undefined, {

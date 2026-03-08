@@ -94,7 +94,7 @@ export default function CalendarPage() {
   }, [data, year, month]);
 
   // SRS due counts by date
-  const srsCountByDate = data?.srsCountByDate ?? {};
+  const srsCountByDate: Record<string, number> = data?.srsCountByDate ?? {};
 
   // Build calendar grid
   const firstDay = new Date(year, month - 1, 1).getDay(); // 0=Sun

@@ -550,9 +550,21 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
   const { data: deck, isLoading } = trpc.customDecks.get.useQuery({ deckId });
   const [addingCard, setAddingCard] = useState(false);
   const [editingCardId, setEditingCardId] = useState<number | null>(null);
-  const [studyMode, setStudyMode] = useState<"learn" | "flashcards" | "quiz" | null>(null);
+  const initialMode = useMemo(() => {
+    const params = new URLSearchParams(window.location.search);
+    const m = params.get("mode");
+    if (m === "learn" || m === "flashcards" || m === "quiz") return m;
+    return null;
+  }, []);
+  const initialTab = useMemo(() => {
+    const params = new URLSearchParams(window.location.search);
+    const t = params.get("tab");
+    if (t === "study" || t === "cards" || t === "stats") return t;
+    return "study" as const;
+  }, []);
+  const [studyMode, setStudyMode] = useState<"learn" | "flashcards" | "quiz" | null>(initialMode);
   const [showShareModal, setShowShareModal] = useState(false);
-  const [activeTab, setActiveTab] = useState<"study" | "cards" | "stats">("study");
+  const [activeTab, setActiveTab] = useState<"study" | "cards" | "stats">(initialTab);
   const utils = trpc.useUtils();
   const deleteCard = trpc.customDecks.deleteCard.useMutation({
     onSuccess: () => utils.customDecks.get.invalidate({ deckId }),
@@ -605,10 +617,19 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
         </div>
         <div className="flex items-start justify-between mb-4">
           <div>
-            <h1 className="text-2xl font-bold">{deck.title}</h1>
+            <h1 className="text-2xl font-bold">{(deck as any).examName || deck.title}</h1>
+            {(deck as any).examName && (deck as any).examName !== deck.title && (
+              <p className="text-sm text-muted-foreground mt-0.5">{deck.title}</p>
+            )}
             {deck.description && <p className="text-muted-foreground mt-1">{deck.description}</p>}
-            <div className="flex items-center gap-2 mt-2">
+            <div className="flex items-center gap-2 mt-2 flex-wrap">
               <Badge variant="secondary">{deck.cards.length} cards</Badge>
+              {(deck as any).examDate && (() => {
+                const daysLeft = Math.ceil((new Date((deck as any).examDate + "T00:00:00").getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+                return daysLeft <= 0
+                  ? <Badge className="bg-red-500/20 text-red-400 border-red-500/30">Exam Day!</Badge>
+                  : <Badge className={daysLeft <= 7 ? "bg-orange-500/20 text-orange-400 border-orange-500/30" : "bg-teal-500/20 text-teal-400 border-teal-500/30"}><CalendarDays className="w-3 h-3 mr-1" />{daysLeft}d to exam</Badge>;
+              })()}
             </div>
           </div>
           <Button variant="outline" size="sm" onClick={() => setShowShareModal(true)}>
@@ -686,7 +707,7 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
 
         {/* Stats tab */}
         {activeTab === "stats" && (
-          <DeckStats deckId={deckId} totalCards={deck.cards.length} />
+          <DeckStats deckId={deckId} totalCards={deck.cards.length} examDate={(deck as any).examDate} examName={(deck as any).examName} />
         )}
 
         {/* Cards tab */}
@@ -934,7 +955,7 @@ function CommunityDecksTab() {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function CustomDecksPage() {
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   const urlDeckId = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
     const id = params.get("deckId");
@@ -1000,8 +1021,8 @@ export default function CustomDecksPage() {
             </p>
           </div>
           {activeTab === "my-decks" && (
-            <Button onClick={() => setCreating(true)} className="btn-gradient">
-              <Plus className="w-4 h-4 mr-2" />New Deck
+            <Button onClick={() => navigate("/ai-study-hub")} className="btn-gradient">
+              <Plus className="w-4 h-4 mr-2" />New Exam
             </Button>
           )}
         </div>
@@ -1072,29 +1093,65 @@ export default function CustomDecksPage() {
               </div>
             ) : decks && decks.length > 0 ? (
               <div className="space-y-3">
-                {decks.map((deck) => (
-                  <div key={deck.id} className="border rounded-xl p-4 bg-card hover:shadow-md transition-shadow flex items-center gap-4 cursor-pointer" onClick={() => setSelectedDeckId(deck.id)}>
-                    <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center shrink-0">
-                      <BookOpen className="w-5 h-5 text-teal-600" />
+                {decks.map((deck) => {
+                  const deckAny = deck as any;
+                  const daysLeft = deckAny.examDate
+                    ? Math.ceil((new Date(deckAny.examDate + "T00:00:00").getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+                    : null;
+                  const masteryPct = (deck as any).masteryPct ?? 0;
+                  return (
+                    <div key={deck.id} className="border rounded-xl p-4 bg-card hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSelectedDeckId(deck.id)}>
+                      <div className="flex items-center gap-4">
+                        <div className="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center shrink-0">
+                          <BookOpen className="w-5 h-5 text-teal-600" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold truncate">{deckAny.examName || deck.title}</p>
+                          {deckAny.examName && deckAny.examName !== deck.title && (
+                            <p className="text-xs text-muted-foreground truncate">{deck.title}</p>
+                          )}
+                          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                            <span className="text-xs text-muted-foreground">{deck.cardCount} cards</span>
+                            {daysLeft !== null && (
+                              daysLeft <= 0
+                                ? <Badge className="text-[10px] px-1.5 py-0 bg-red-500/20 text-red-400 border-red-500/30">Exam Day!</Badge>
+                                : <Badge className={`text-[10px] px-1.5 py-0 ${daysLeft <= 7 ? "bg-orange-500/20 text-orange-400 border-orange-500/30" : "bg-teal-500/20 text-teal-400 border-teal-500/30"}`}>{daysLeft}d left</Badge>
+                            )}
+                            {masteryPct > 0 && (
+                              <Badge className="text-[10px] px-1.5 py-0 bg-purple-500/20 text-purple-400 border-purple-500/30">{masteryPct}% mastered</Badge>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" title="Share deck" onClick={() => setSharingDeckId(deck.id)}>
+                            <Share2 className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditingDeck(deck as Deck); setNewTitle(deck.title); setNewDesc(deck.description ?? ""); }}>
+                            <Pencil className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:text-red-600" onClick={() => { if (confirm("Delete this deck and all its cards?")) deleteDeck.mutate({ deckId: deck.id }); }}>
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                      {/* Mastery progress bar */}
+                      {masteryPct > 0 && (
+                        <div className="mt-3">
+                          <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                            <span>Mastery</span>
+                            <span>{masteryPct}%</span>
+                          </div>
+                          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all ${masteryPct >= 80 ? "bg-teal-500" : masteryPct >= 50 ? "bg-yellow-500" : "bg-red-500"}`}
+                              style={{ width: `${masteryPct}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold truncate">{deck.title}</p>
-                      {deck.description && <p className="text-sm text-muted-foreground truncate">{deck.description}</p>}
-                      <p className="text-xs text-muted-foreground mt-0.5">{deck.cardCount} cards</p>
-                    </div>
-                    <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                      <Button variant="ghost" size="icon" className="h-8 w-8" title="Share deck" onClick={() => setSharingDeckId(deck.id)}>
-                        <Share2 className="w-3.5 h-3.5" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditingDeck(deck as Deck); setNewTitle(deck.title); setNewDesc(deck.description ?? ""); }}>
-                        <Pencil className="w-3.5 h-3.5" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:text-red-600" onClick={() => { if (confirm("Delete this deck and all its cards?")) deleteDeck.mutate({ deckId: deck.id }); }}>
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-20 text-center">

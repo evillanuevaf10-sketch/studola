@@ -1438,3 +1438,14 @@
 - [x] Fix desktop profile dropdown logout bug — avatar now opens DropdownMenu with Profile + Sign out options
 - [x] Rename "AI Hub" → "Review Builder" across nav, pages, routes, and all button labels
 - [x] Redesign new deck creation as 2-step wizard: Step 1 = "What's your next exam?" (name + date), Step 2 = deck name (pre-filled from exam name)
+
+## Per-Deck Exam Dashboard + Practice Fixes (Mar 08, 2026)
+- [x] Fix Practice section: hide MCAT practice exams for class-track users; replace with deck-generated quiz exams
+- [x] Fix Add Deck button: redirect to Review Builder instead of showing inline form
+- [x] Fix Study Calendar: hide MCAT-specific events for class-track users; show deck exam dates instead
+- [x] Build per-deck exam dashboard: Projected Grade, Exam Countdown, Mastery %, Session Streak, Score Trend
+- [x] Add gamification elements to deck dashboard: progress ring, "X days to exam" banner, "You're ready" threshold indicator
+- [x] Dashboard class-track: show next deck exam countdown in stats row; deck list shows exam name + days left + mastery bar
+- [x] Deck list cards: show exam name, countdown badge, mastery %, mastery progress bar
+- [x] Deck detail header: show exam name, countdown badge; Stats tab shows full per-deck dashboard
+- [x] DeckStats: mastery ring, readiness score, projected grade, exam countdown banner, exam date editor
