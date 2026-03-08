@@ -6466,3 +6466,66 @@ export async function getLearnDeckStats(userId: number, deckId: number) {
 
   return { dueCount, newCount, masteredCount, learningCount, totalCards: allCards.length };
 }
+
+// Get due counts for ALL custom decks owned by a user (for deck list badges)
+export async function getLearnAllDeckDueCounts(userId: number): Promise<Record<number, number>> {
+  const db = await getDb();
+  if (!db) return {};
+  const now = new Date();
+
+  // Get all custom decks for this user
+  const userDecks = await db
+    .select({ id: customDecks.id })
+    .from(customDecks)
+    .where(eq(customDecks.userId, userId));
+
+  if (userDecks.length === 0) return {};
+
+  const deckIds = userDecks.map((d) => d.id);
+
+  // Get all cards for these decks
+  const allCards = await db
+    .select({ id: customDeckCards.id, deckId: customDeckCards.deckId })
+    .from(customDeckCards)
+    .where(inArray(customDeckCards.deckId, deckIds));
+
+  if (allCards.length === 0) return {};
+
+  const cardIds = allCards.map((c) => c.id);
+
+  // Get all SRS records for these cards
+  const srRecords = await db
+    .select({
+      customDeckCardId: spacedRepetitionCards.customDeckCardId,
+      cardStatus: spacedRepetitionCards.cardStatus,
+      nextReviewAt: spacedRepetitionCards.nextReviewAt,
+    })
+    .from(spacedRepetitionCards)
+    .where(
+      and(
+        eq(spacedRepetitionCards.userId, userId),
+        inArray(spacedRepetitionCards.customDeckCardId, cardIds)
+      )
+    );
+
+  // Build a map: cardId → SR record
+  const srMap = new Map(srRecords.map((r) => [r.customDeckCardId!, r]));
+
+  // Count due cards per deck
+  const result: Record<number, number> = {};
+  for (const card of allCards) {
+    const sr = srMap.get(card.id);
+    let isDue = false;
+    if (!sr || sr.cardStatus === "NEW") {
+      isDue = true; // New cards are always "due"
+    } else if (sr.cardStatus === "LEARNING") {
+      isDue = true;
+    } else if (sr.nextReviewAt && sr.nextReviewAt <= now) {
+      isDue = true;
+    }
+    if (isDue) {
+      result[card.deckId!] = (result[card.deckId!] ?? 0) + 1;
+    }
+  }
+  return result;
+}

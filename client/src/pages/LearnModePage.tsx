@@ -192,8 +192,30 @@ function QuizCard({
 
   const handleTypedSubmit = () => {
     if (!typedAnswer.trim()) return;
-    const normalize = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9\s]/g, "");
-    const correct = normalize(typedAnswer) === normalize(card.back);
+    // Fuzzy matching: normalize both strings, then check exact OR Levenshtein distance ≤ 2
+    const normalize = (s: string) =>
+      s.toLowerCase().trim()
+        .replace(/[^a-z0-9\s]/g, "")  // strip punctuation
+        .replace(/\s+/g, " ");          // collapse whitespace
+    const a = normalize(typedAnswer);
+    const b = normalize(card.back);
+    // Levenshtein distance for short answers (≤ 60 chars)
+    function levenshtein(s1: string, s2: string): number {
+      const m = s1.length, n = s2.length;
+      const dp: number[][] = Array.from({ length: m + 1 }, (_, i) =>
+        Array.from({ length: n + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0))
+      );
+      for (let i = 1; i <= m; i++)
+        for (let j = 1; j <= n; j++)
+          dp[i][j] = s1[i-1] === s2[j-1]
+            ? dp[i-1][j-1]
+            : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+      return dp[m][n];
+    }
+    const maxLen = Math.max(a.length, b.length);
+    // Allow 1 typo for answers ≤ 10 chars, 2 typos for longer answers
+    const tolerance = maxLen <= 10 ? 1 : 2;
+    const correct = a === b || (maxLen <= 60 && levenshtein(a, b) <= tolerance);
     setShowResult(correct ? "correct" : "incorrect");
     setTimeout(() => onAnswer(correct), 800);
   };
@@ -391,6 +413,45 @@ function QuizCard({
   );
 }
 
+function ConfettiBurst() {
+  // 24 confetti particles with random positions, colors, and animation delays
+  const particles = Array.from({ length: 24 }, (_, i) => ({
+    id: i,
+    left: `${Math.random() * 100}%`,
+    color: ["#14b8a6", "#f59e0b", "#a78bfa", "#34d399", "#fb923c", "#60a5fa"][i % 6],
+    delay: `${Math.random() * 0.6}s`,
+    size: Math.random() > 0.5 ? 8 : 6,
+    duration: `${0.8 + Math.random() * 0.6}s`,
+  }));
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      {particles.map((p) => (
+        <div
+          key={p.id}
+          className="absolute top-0 rounded-sm"
+          style={{
+            left: p.left,
+            width: p.size,
+            height: p.size * 1.5,
+            backgroundColor: p.color,
+            animationName: "confettiFall",
+            animationDuration: p.duration,
+            animationDelay: p.delay,
+            animationFillMode: "forwards",
+            animationTimingFunction: "ease-in",
+          }}
+        />
+      ))}
+      <style>{`
+        @keyframes confettiFall {
+          0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+          100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
 function CompleteScreen({
   masteredCount,
   totalCards,
@@ -410,70 +471,141 @@ function CompleteScreen({
 }) {
   const pct = Math.round((masteredCount / totalCards) * 100);
   const isAllMastered = masteredCount === totalCards;
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [xpVisible, setXpVisible] = useState(false);
+
+  // Trigger confetti + XP animation on mount
+  useEffect(() => {
+    if (isAllMastered) {
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 3500);
+    }
+    setTimeout(() => setXpVisible(true), 400);
+  }, [isAllMastered]);
+
+  // XP breakdown
+  const perCardXp = masteredCount * 2;
+  const totalXp = bonusXp + perCardXp;
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6 py-12">
+    <div className="relative min-h-screen bg-background flex flex-col items-center justify-center px-6 py-12 overflow-hidden">
+      {showConfetti && <ConfettiBurst />}
+
       <div className="max-w-md w-full text-center">
-        {/* Trophy */}
+        {/* Hero icon */}
         <div
-          className={`w-24 h-24 rounded-2xl flex items-center justify-center mx-auto mb-8 ${
+          className={`relative w-28 h-28 rounded-3xl flex items-center justify-center mx-auto mb-6 ${
             isAllMastered
-              ? "bg-amber-400/15 border border-amber-400/30"
-              : "bg-primary/10 border border-primary/20"
+              ? "bg-amber-400/15 border-2 border-amber-400/40"
+              : "bg-primary/10 border-2 border-primary/30"
           }`}
+          style={isAllMastered ? { boxShadow: "0 0 40px oklch(0.78 0.18 75 / 0.35)" } : {}}
         >
           {isAllMastered ? (
-            <Trophy className="w-12 h-12 text-amber-400" />
+            <Trophy className="w-14 h-14 text-amber-400" />
           ) : (
-            <Star className="w-12 h-12 text-primary" />
+            <Star className="w-14 h-14 text-primary" />
+          )}
+          {/* Streak flame badge */}
+          {isAllMastered && (
+            <div className="absolute -top-3 -right-3 w-9 h-9 rounded-xl bg-orange-500/20 border border-orange-500/40 flex items-center justify-center">
+              <Flame className="w-5 h-5 text-orange-400" />
+            </div>
           )}
         </div>
 
-        <h1 className="text-3xl font-black text-foreground mb-2">
+        <h1
+          className="text-4xl font-black mb-2"
+          style={{
+            background: isAllMastered
+              ? "linear-gradient(135deg, #f59e0b 0%, #fb923c 100%)"
+              : "linear-gradient(135deg, oklch(0.7 0.2 195) 0%, oklch(0.65 0.22 220) 100%)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+          }}
+        >
           {isAllMastered ? "Session Complete!" : "Round Complete!"}
         </h1>
-        <p className="text-muted-foreground mb-10">
+        <p className="text-muted-foreground text-sm mb-8">
           {isAllMastered
-            ? "You mastered every card in this session. Great work!"
-            : `You mastered ${masteredCount} of ${totalCards} cards. Keep going!`}
+            ? `You mastered all ${totalCards} cards in ${deckName}. Keep the streak alive!`
+            : `You mastered ${masteredCount} of ${totalCards} cards. Finish the rest!`}
         </p>
 
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-3 mb-8">
-          <div className="glass-card rounded-xl p-4 text-center">
-            <div className="text-2xl font-black text-emerald-400 mb-1">{masteredCount}</div>
+        {/* Stats row */}
+        <div className="grid grid-cols-3 gap-3 mb-6">
+          <div className="glass-card rounded-2xl p-4 text-center">
+            <div className="text-3xl font-black text-emerald-400 mb-1">{masteredCount}</div>
             <div className="text-xs text-muted-foreground uppercase tracking-wider">Mastered</div>
           </div>
-          <div className="glass-card rounded-xl p-4 text-center">
-            <div className="text-2xl font-black text-red-400 mb-1">{missedCount}</div>
+          <div className="glass-card rounded-2xl p-4 text-center">
+            <div className="text-3xl font-black text-red-400 mb-1">{missedCount}</div>
             <div className="text-xs text-muted-foreground uppercase tracking-wider">Missed</div>
           </div>
-          <div className="glass-card rounded-xl p-4 text-center">
-            <div className="text-2xl font-black text-amber-400 mb-1">{pct}%</div>
+          <div className="glass-card rounded-2xl p-4 text-center">
+            <div
+              className="text-3xl font-black mb-1"
+              style={{ color: pct === 100 ? "#f59e0b" : pct >= 70 ? "#34d399" : "#fb923c" }}
+            >
+              {pct}%
+            </div>
             <div className="text-xs text-muted-foreground uppercase tracking-wider">Score</div>
           </div>
         </div>
 
-        {/* XP reward */}
-        {bonusXp > 0 && (
-          <div className="flex items-center justify-center gap-2 glass-card rounded-xl px-5 py-3 mb-8">
-            <Zap className="w-4 h-4 text-amber-400" />
-            <span className="text-sm font-semibold text-foreground">+{bonusXp} XP earned</span>
+        {/* XP breakdown card */}
+        <div
+          className="glass-card rounded-2xl p-5 mb-6 text-left transition-all duration-700"
+          style={{
+            opacity: xpVisible ? 1 : 0,
+            transform: xpVisible ? "translateY(0)" : "translateY(12px)",
+            borderColor: "oklch(0.7 0.2 195 / 0.3)",
+          }}
+        >
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-7 h-7 rounded-lg bg-amber-400/15 border border-amber-400/30 flex items-center justify-center">
+              <Zap className="w-4 h-4 text-amber-400" />
+            </div>
+            <span className="text-sm font-bold text-foreground">XP Earned This Session</span>
           </div>
-        )}
+          <div className="space-y-2.5">
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-muted-foreground">{masteredCount} cards mastered</span>
+              <span className="text-sm font-semibold text-foreground">+{perCardXp} XP</span>
+            </div>
+            {bonusXp > 0 && (
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-muted-foreground">Session bonus</span>
+                <span className="text-sm font-semibold text-amber-400">+{bonusXp} XP</span>
+              </div>
+            )}
+            <div className="border-t border-border/40 pt-2.5 flex justify-between items-center">
+              <span className="text-sm font-bold text-foreground">Total</span>
+              <span
+                className="text-lg font-black"
+                style={{ color: "oklch(0.7 0.2 195)" }}
+              >
+                +{totalXp} XP
+              </span>
+            </div>
+          </div>
+        </div>
 
         {/* Mastery progress bar */}
-        <div className="glass-card rounded-xl p-4 mb-8">
+        <div className="glass-card rounded-2xl p-4 mb-8">
           <div className="flex justify-between text-xs text-muted-foreground mb-2">
             <span>Session Mastery</span>
-            <span>{pct}%</span>
+            <span className="font-semibold" style={{ color: pct === 100 ? "#f59e0b" : undefined }}>{pct}%</span>
           </div>
-          <div className="h-2 bg-border/40 rounded-full overflow-hidden">
+          <div className="h-2.5 bg-border/40 rounded-full overflow-hidden">
             <div
               className="h-full rounded-full transition-all duration-1000 ease-out"
               style={{
                 width: `${pct}%`,
-                background: pct === 100 ? "#f59e0b" : "oklch(0.7 0.2 195)",
+                background: pct === 100
+                  ? "linear-gradient(90deg, #f59e0b, #fb923c)"
+                  : "oklch(0.7 0.2 195)",
+                boxShadow: pct === 100 ? "0 0 8px oklch(0.78 0.18 75 / 0.6)" : undefined,
               }}
             />
           </div>
@@ -483,10 +615,21 @@ function CompleteScreen({
           {!isAllMastered && (
             <Button
               onClick={onRestart}
-              className="w-full h-12 font-bold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground"
+              className="w-full h-12 font-bold rounded-xl"
+              style={{ background: "oklch(0.7 0.2 195)", color: "white" }}
             >
               <RotateCcw className="w-4 h-4 mr-2" />
-              Study Missed Cards
+              Study {missedCount} Missed Card{missedCount !== 1 ? "s" : ""}
+            </Button>
+          )}
+          {isAllMastered && (
+            <Button
+              onClick={onRestart}
+              variant="outline"
+              className="w-full h-12 font-medium rounded-xl border-border/60"
+            >
+              <RotateCcw className="w-4 h-4 mr-2" />
+              Study Again
             </Button>
           )}
           <Button

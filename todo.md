@@ -1494,3 +1494,8 @@
 - [x] Frontend: Learn button in deck detail → navigates to /decks/:deckId/learn
 - [x] Route: /decks/:deckId/learn added to App.tsx
 - [x] Tests: 12 SM-2 + session queue unit tests (all passing); all 219 tests pass, 0 TS errors
+
+## Learn Mode Improvements (Mar 08, 2026)
+- [x] Celebratory session-complete screen: streak flame badge on trophy, confetti burst (24 particles, 3.5s), XP breakdown card (per-card + session bonus + total), gradient heading, animated XP fade-in
+- [x] "Due today" badge on deck list cards: teal pill showing count of cards due for review, fetched via learnMode.allDeckDueCounts (single batch query for all decks)
+- [x] Fuzzy matching for typed answers: Levenshtein distance ≤ 1 for answers ≤ 10 chars, ≤ 2 for longer; normalizes case, punctuation, and whitespace before comparison

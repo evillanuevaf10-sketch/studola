@@ -965,6 +965,7 @@ export default function CustomDecksPage() {
 
   const { data: decks, isLoading } = trpc.customDecks.list.useQuery();
   const { data: totalDueCount } = trpc.customDecks.getDueCount.useQuery();
+  const { data: allDeckDueCounts } = trpc.learnMode.allDeckDueCounts.useQuery();
   const [selectedDeckId, setSelectedDeckId] = useState<number | null>(urlDeckId);
   const [creating, setCreating] = useState(false);
   const [editingDeck, setEditingDeck] = useState<Deck | null>(null);
@@ -1100,6 +1101,7 @@ export default function CustomDecksPage() {
                     ? Math.ceil((new Date(deckAny.examDate + "T00:00:00").getTime() - Date.now()) / (1000 * 60 * 60 * 24))
                     : null;
                   const masteryPct = (deck as any).masteryPct ?? 0;
+                  const dueCount = allDeckDueCounts?.[deck.id] ?? 0;
                   const urgency = daysLeft !== null ? (daysLeft <= 7 ? "red" : daysLeft <= 21 ? "amber" : "teal") : "teal";
                   const urgencyBorder = urgency === "red" ? "border-red-500/25" : urgency === "amber" ? "border-amber-500/20" : "border-white/8";
                   const urgencyText = urgency === "red" ? "text-red-400" : urgency === "amber" ? "text-amber-400" : "text-teal-400";
@@ -1137,6 +1139,11 @@ export default function CustomDecksPage() {
                             )}
                             <div className="flex items-center gap-2 mt-1 flex-wrap">
                               <span className="text-[10px] text-muted-foreground">{deck.cardCount} cards</span>
+                              {dueCount > 0 && (
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-primary/15 text-primary border border-primary/20">
+                                  {dueCount} due
+                                </span>
+                              )}
                               {daysLeft !== null && (
                                 daysLeft <= 0
                                   ? <span className="text-[10px] font-bold text-red-400 bg-red-500/15 px-1.5 py-0.5 rounded-md">Exam Day!</span>

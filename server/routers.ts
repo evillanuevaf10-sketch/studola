@@ -332,6 +332,7 @@ import {
   getLearnSessionBatch,
   updateLearnModeCard,
   getLearnDeckStats,
+  getLearnAllDeckDueCounts,
 } from "./db";
 import { storagePut } from "./storage";
 import { sdk } from "./_core/sdk";
@@ -3995,6 +3996,13 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const me = await getUserByOpenId(ctx.user.openId);
         if (!me) return { dueCount: 0, newCount: 0, masteredCount: 0, learningCount: 0, totalCards: 0 };
         return getLearnDeckStats(me.id, input.deckId);
+      }),
+    // Get due counts for all decks at once (for deck list badges)
+    allDeckDueCounts: protectedProcedure
+      .query(async ({ ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) return {} as Record<number, number>;
+        return getLearnAllDeckDueCounts(me.id);
       }),
   }),
 });
