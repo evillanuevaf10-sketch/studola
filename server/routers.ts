@@ -2512,8 +2512,9 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         back: z.string().min(1),
         frontImageUrl: z.string().optional(),
         backImageUrl: z.string().optional(),
-        cardType: z.enum(["basic", "cloze", "matching"]).default("basic"),
+        cardType: z.enum(["basic", "cloze", "matching", "image_occlusion"]).default("basic"),
         matchingPairs: z.array(z.object({ term: z.string().min(1), definition: z.string().min(1) })).optional(),
+        occlusionData: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
         if (input.cardType === "matching") {
@@ -2524,11 +2525,26 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
             throw new TRPCError({ code: "BAD_REQUEST", message: "Matching cards allow at most 8 pairs" });
           }
         }
+        if (input.cardType === "image_occlusion") {
+          if (!input.occlusionData) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "Image occlusion cards require occlusionData" });
+          }
+          // Validate occlusionData is valid JSON with at least one box
+          try {
+            const parsed = JSON.parse(input.occlusionData);
+            if (!parsed.imageUrl || !Array.isArray(parsed.boxes) || parsed.boxes.length === 0) {
+              throw new TRPCError({ code: "BAD_REQUEST", message: "occlusionData must have imageUrl and at least one box" });
+            }
+          } catch (e) {
+            if (e instanceof TRPCError) throw e;
+            throw new TRPCError({ code: "BAD_REQUEST", message: "occlusionData must be valid JSON" });
+          }
+        }
         // For matching cards, serialize pairs to JSON and store in back field
         const back = input.cardType === "matching" && input.matchingPairs
           ? JSON.stringify(input.matchingPairs)
           : input.back;
-        const id = await addCustomDeckCard(input.deckId, input.front, back, input.frontImageUrl, input.backImageUrl, input.cardType);
+        const id = await addCustomDeckCard(input.deckId, input.front, back, input.frontImageUrl, input.backImageUrl, input.cardType, input.occlusionData);
         if (!id) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
         return { id };
       }),
@@ -2539,8 +2555,9 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         back: z.string().min(1),
         frontImageUrl: z.string().optional(),
         backImageUrl: z.string().optional(),
-        cardType: z.enum(["basic", "cloze", "matching"]).optional(),
+        cardType: z.enum(["basic", "cloze", "matching", "image_occlusion"]).optional(),
         matchingPairs: z.array(z.object({ term: z.string().min(1), definition: z.string().min(1) })).optional(),
+        occlusionData: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
         if (input.cardType === "matching") {
@@ -2551,10 +2568,24 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
             throw new TRPCError({ code: "BAD_REQUEST", message: "Matching cards allow at most 8 pairs" });
           }
         }
+        if (input.cardType === "image_occlusion") {
+          if (!input.occlusionData) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "Image occlusion cards require occlusionData" });
+          }
+          try {
+            const parsed = JSON.parse(input.occlusionData);
+            if (!parsed.imageUrl || !Array.isArray(parsed.boxes) || parsed.boxes.length === 0) {
+              throw new TRPCError({ code: "BAD_REQUEST", message: "occlusionData must have imageUrl and at least one box" });
+            }
+          } catch (e) {
+            if (e instanceof TRPCError) throw e;
+            throw new TRPCError({ code: "BAD_REQUEST", message: "occlusionData must be valid JSON" });
+          }
+        }
         const back = input.cardType === "matching" && input.matchingPairs
           ? JSON.stringify(input.matchingPairs)
           : input.back;
-        return updateCustomDeckCard(input.cardId, input.front, back, input.frontImageUrl, input.backImageUrl, input.cardType);
+        return updateCustomDeckCard(input.cardId, input.front, back, input.frontImageUrl, input.backImageUrl, input.cardType, input.occlusionData);
       }),
     deleteCard: protectedProcedure
       .input(z.object({ cardId: z.number() }))
@@ -2650,9 +2681,11 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const deck = await getCustomDeckWithCards(me.id, input.deckId);
         if (!deck) throw new TRPCError({ code: "NOT_FOUND" });
         if (deck.cards.length < 2) throw new TRPCError({ code: "BAD_REQUEST", message: "Need at least 2 cards to generate quiz questions" });
-        // Matching cards cannot be used for MC generation — skip them
-        const eligibleCards = deck.cards.filter((c: { front: string; back: string; cardType?: string }) => c.cardType !== "matching");
-        if (eligibleCards.length < 2) throw new TRPCError({ code: "BAD_REQUEST", message: "Need at least 2 non-matching cards to generate quiz questions" });
+        // Matching and image_occlusion cards cannot be used for MC generation — skip them
+        const eligibleCards = deck.cards.filter((c: { front: string; back: string; cardType?: string; occlusionData?: string | null }) =>
+          c.cardType !== "matching" && c.cardType !== "image_occlusion"
+        );
+        if (eligibleCards.length < 2) throw new TRPCError({ code: "BAD_REQUEST", message: "Need at least 2 basic or cloze cards to generate quiz questions" });
         const cardsText = eligibleCards.map((c: { front: string; back: string }) => `Q: ${c.front}\nA: ${c.back}`).join("\n\n");
         const { generateQuiz } = await import("./claudeService");
         const result = await generateQuiz(cardsText);

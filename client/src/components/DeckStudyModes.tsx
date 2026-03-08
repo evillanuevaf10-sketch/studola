@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { trpc } from "@/lib/trpc";
+import ImageOcclusionStudy from "@/components/ImageOcclusionStudy";
+import { parseOcclusionData } from "@shared/types";
 import {
   Brain,
   BookOpen,
@@ -36,7 +38,8 @@ export interface DeckCard {
   back: string;
   frontImageUrl?: string | null;
   backImageUrl?: string | null;
-  cardType?: "basic" | "cloze" | "matching" | null;
+  cardType?: "basic" | "cloze" | "matching" | "image_occlusion" | null;
+  occlusionData?: string | null;
 }
 
 interface MCQuestion {
@@ -157,7 +160,7 @@ export function FlashcardMode({ cards, deckId, onClose }: FlashcardModeProps) {
 
       <Progress value={progress} className="w-full max-w-2xl h-1.5" />
 
-      {/* Card — matching cards get the matching game, others get the flip card */}
+      {/* Card — matching and image_occlusion cards get their own UI, others get the flip card */}
       {card.cardType === "matching" ? (
         <div className="w-full max-w-2xl">
           <MatchingCardStudy
@@ -168,6 +171,28 @@ export function FlashcardMode({ cards, deckId, onClose }: FlashcardModeProps) {
             }}
             onSkip={next}
           />
+        </div>
+      ) : card.cardType === "image_occlusion" ? (
+        <div className="w-full max-w-2xl">
+          {(() => {
+            const od = parseOcclusionData(card.occlusionData ?? null);
+            if (!od) return <div className="text-center text-muted-foreground py-8">No occlusion data found for this card.</div>;
+            return (
+              <div className="flex flex-col gap-3">
+                <p className="text-sm font-medium text-center text-foreground">{card.front}</p>
+                <ImageOcclusionStudy
+                  data={od}
+                  onComplete={(score) => {
+                    if (index < shuffled.length - 1) next();
+                    else {
+                      saveResult.mutate({ deckId, mode: "flashcards", totalCards: shuffled.length, masteredCards: Math.round(score * shuffled.length), durationSeconds: Math.round((Date.now() - startTime.current) / 1000) });
+                      onClose();
+                    }
+                  }}
+                />
+              </div>
+            );
+          })()}
         </div>
       ) : (
         <div
@@ -394,7 +419,7 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
 
       <Progress value={progress} className="w-full max-w-2xl h-1.5" />
 
-      {/* Flashcard item — matching cards get the matching game */}
+      {/* Flashcard item — matching/image_occlusion cards get their own UI */}
       {current.type === "flashcard" && (
         current.card.cardType === "matching" ? (
           <div className="w-full max-w-2xl">
@@ -404,6 +429,22 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
               onComplete={(_correct, _total) => handleFlashcardRate(true)}
               onSkip={() => handleFlashcardRate(true)}
             />
+          </div>
+        ) : current.card.cardType === "image_occlusion" ? (
+          <div className="w-full max-w-2xl">
+            {(() => {
+              const od = parseOcclusionData(current.card.occlusionData ?? null);
+              if (!od) return <div className="text-center text-muted-foreground py-8">No occlusion data found for this card.</div>;
+              return (
+                <div className="flex flex-col gap-3">
+                  <p className="text-sm font-medium text-center text-foreground">{current.card.front}</p>
+                  <ImageOcclusionStudy
+                    data={od}
+                    onComplete={(score) => handleFlashcardRate(score >= 0.5)}
+                  />
+                </div>
+              );
+            })()}
           </div>
         ) : (
           <div className="w-full max-w-2xl flex flex-col items-center gap-4">

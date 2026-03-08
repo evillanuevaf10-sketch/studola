@@ -1804,3 +1804,72 @@
 - [x] P5-GATE2: Run npx tsc --noEmit — 0 errors
 - [x] P5-GATE3: Read full Phase 5 section of todo.md — every item above is [x]
 - [x] P5-GATE4: Save checkpoint
+
+## Phase 6 — Image Occlusion Cards (Mar 8, 2026)
+
+### Schema & Migration
+- [x] P6-SM1: Add image_occlusion to cardType enum in drizzle/schema.ts
+- [x] P6-SM2: Add occlusionData text column to custom_deck_cards in schema.ts
+- [x] P6-SM3: Run pnpm drizzle-kit generate and verify SQL
+- [x] P6-SM4: Apply migration via webdev_execute_sql
+- [x] P6-SM5: Verify existing cards unaffected (occlusionData = NULL)
+
+### Shared Types
+- [x] P6-ST1: Add OcclusionBox type to shared/types.ts
+- [x] P6-ST2: Add OcclusionData type to shared/types.ts
+- [x] P6-ST3: Add parseOcclusionData function to shared/types.ts
+- [x] P6-ST4: Write vitest for parseOcclusionData (valid JSON, invalid JSON)
+
+### Server db.ts
+- [x] P6-DB1: Update addCustomDeckCard to accept occlusionData + image_occlusion cardType
+- [x] P6-DB2: Update updateCustomDeckCard with same occlusionData handling
+- [x] P6-DB3: Add occlusionData to getDueCustomDeckCards select
+- [x] P6-DB4: Write vitest for addCustomDeckCard with image_occlusion
+
+### Server routers.ts
+- [x] P6-RT1: Update addCard input: add image_occlusion to enum + occlusionData zod schema
+- [x] P6-RT2: Add BAD_REQUEST validation for image_occlusion without occlusionData in addCard
+- [x] P6-RT3: Update updateCard with same validation
+- [x] P6-RT4: Update generateMCForDeck: use box labels as card content for image_occlusion cards
+- [x] P6-RT5: Update importByToken: detect Image Occlusion note type
+- [x] P6-RT6: TypeScript gate: npx tsc --noEmit 0 errors before frontend
+
+### Frontend - ImageOcclusionEditor
+- [x] P6-FE1: Create ImageOcclusionEditor.tsx component
+- [x] P6-FE2: Image upload step with drag-and-drop
+- [x] P6-FE3: Draw boxes with click-and-drag (percentage coords)
+- [x] P6-FE4: Label input per box, delete button on hover
+- [x] P6-FE5: Add Box / Select mode toolbar, box count display
+
+### Frontend - ImageOcclusionStudy
+- [x] P6-FS1: Create ImageOcclusionStudy.tsx component
+- [x] P6-FS2: Render base image with grey boxes (labels hidden)
+- [x] P6-FS3: Click to reveal box label (turns teal)
+- [x] P6-FS4: Reveal All button
+- [x] P6-FS5: I knew it / I did not know it per box, score calculation
+- [x] P6-FS6: Done button calls onComplete(score)
+- [x] P6-FS7: Empty boxes error state, dark mode support
+
+### Frontend - Card Editor Integration
+- [x] P6-CE1: Add Image Occlusion button to card type selector
+- [x] P6-CE2: Hide Front/Back fields when cardType === image_occlusion, show ImageOcclusionEditor
+- [x] P6-CE3: Save button disabled until at least 1 box with non-empty label
+- [x] P6-CE4: Pre-populate ImageOcclusionEditor when editing existing image occlusion card
+- [x] P6-CE5: Add Image Occlusion badge (amber) in card list
+- [x] P6-CE6: Card list preview: show base image thumbnail + X boxes count
+
+### Frontend - Study Mode Integration
+- [x] P6-SMF: DeckStudyModes FlashcardMode: render ImageOcclusionStudy for image_occlusion cards
+- [x] P6-SML: DeckStudyModes LearnMode: same; score >= 75% = Got It
+- [x] P6-SMR: CustomDeckReviewPage: render ImageOcclusionStudy; auto-suggest rating from score
+
+### Cross-Feature Regression
+- [x] P6-CR1: Verify basic, cloze, matching cards unaffected
+- [x] P6-CR2: Verify generateMCForDeck handles image_occlusion without throwing
+- [x] P6-CR3: Verify deck list shows correct badge for all 4 card types
+- [x] P6-CR4: Run pnpm test all tests pass
+- [x] P6-CR5: Run npx tsc --noEmit 0 errors
+
+### Checkpoint
+- [x] P6-CP1: Mark all items complete in todo.md
+- [x] P6-CP2: Save checkpoint

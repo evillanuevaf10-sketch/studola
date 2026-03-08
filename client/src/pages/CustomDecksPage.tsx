@@ -13,7 +13,9 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLocation } from "wouter";
 import { LearnMode, FlashcardMode, QuizMode } from "@/components/DeckStudyModes";
 import { DeckStats } from "@/components/DeckStats";
-import { parseMatchingPairs, matchingPairsToString } from "@shared/types";
+import { parseMatchingPairs, matchingPairsToString, parseOcclusionData } from "@shared/types";
+import type { OcclusionData } from "@shared/types";
+import ImageOcclusionEditor from "@/components/ImageOcclusionEditor";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type DeckCard = {
@@ -22,7 +24,8 @@ type DeckCard = {
   back: string;
   frontImageUrl?: string | null;
   backImageUrl?: string | null;
-  cardType?: "basic" | "cloze" | "matching" | null;
+  cardType?: "basic" | "cloze" | "matching" | "image_occlusion" | null;
+  occlusionData?: string | null;
 };
 type MatchingPair = { term: string; definition: string };
 
@@ -577,8 +580,11 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
 // ─── Card Editor ──────────────────────────────────────────────────────────────
 function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?: DeckCard; onSave: () => void; onCancel: () => void }) {
   // Determine initial cardType from the existing card
-  const initialCardType = (card?.cardType as "basic" | "cloze" | "matching" | undefined) ?? "basic";
-  const [cardType, setCardType] = useState<"basic" | "cloze" | "matching">(initialCardType);
+  const initialCardType = (card?.cardType as "basic" | "cloze" | "matching" | "image_occlusion" | undefined) ?? "basic";
+  const [cardType, setCardType] = useState<"basic" | "cloze" | "matching" | "image_occlusion">(initialCardType);
+  const [occlusionData, setOcclusionData] = useState<OcclusionData | null>(
+    card?.cardType === "image_occlusion" ? parseOcclusionData(card.occlusionData ?? null) : null
+  );
   const [front, setFront] = useState(card?.front ?? "");
   // For basic/cloze: back is plain text. For matching: back is serialized JSON (parsed into pairs).
   const [back, setBack] = useState(
@@ -648,6 +654,17 @@ function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?:
       } else {
         addCard.mutate({ deckId, ...payload, frontImageUrl: frontImageUrl || undefined, backImageUrl: backImageUrl || undefined });
       }
+    } else if (cardType === "image_occlusion") {
+      if (!occlusionData?.imageUrl) { toast.error("Please upload an image for the occlusion card"); return; }
+      if (!occlusionData.boxes || occlusionData.boxes.length === 0) { toast.error("Please draw at least one occlusion box"); return; }
+      const serialized = JSON.stringify(occlusionData);
+      // back is set to front for image_occlusion (not used for study, but required by schema)
+      const payload = { front, back: front, cardType: "image_occlusion" as const, occlusionData: serialized };
+      if (card) {
+        updateCard.mutate({ cardId: card.id, ...payload, frontImageUrl: occlusionData.imageUrl || undefined });
+      } else {
+        addCard.mutate({ deckId, ...payload, frontImageUrl: occlusionData.imageUrl || undefined });
+      }
     } else {
       if (!back.trim()) { toast.error("Both front and back are required"); return; }
       if (card) {
@@ -660,14 +677,17 @@ function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?:
   return (
     <div className="border rounded-xl p-4 bg-card space-y-4">
       {/* Card type selector */}
-      <div className="flex gap-1 p-1 bg-muted rounded-lg w-fit">
-        {(["basic", "cloze", "matching"] as const).map((t) => (
+      <div className="flex gap-1 p-1 bg-muted rounded-lg w-fit flex-wrap">
+        {(["basic", "cloze", "matching", "image_occlusion"] as const).map((t) => (
           <button
             key={t}
             onClick={() => {
               if (cardType === "matching" && t !== "matching") {
                 if (!confirm("Switching away from Matching will clear all your pairs. Continue?")) return;
                 setMatchingPairs([{ term: "", definition: "" }, { term: "", definition: "" }, { term: "", definition: "" }, { term: "", definition: "" }]);
+              }
+              if (t === "image_occlusion" && cardType !== "image_occlusion") {
+                setOcclusionData(null);
               }
               setCardType(t);
             }}
@@ -676,32 +696,42 @@ function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?:
               cardType === t ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
             )}
           >
-            {t === "matching" ? "Matching" : t === "cloze" ? "Cloze" : "Basic"}
+            {t === "matching" ? "Matching" : t === "cloze" ? "Cloze" : t === "image_occlusion" ? "Image Occlusion" : "Basic"}
           </button>
         ))}
       </div>
       {/* Front field (always shown) */}
       <div className="space-y-2">
         <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-          {cardType === "matching" ? "Prompt / Title" : "Front"}
+          {cardType === "matching" ? "Prompt / Title" : cardType === "image_occlusion" ? "Card Title / Hint" : "Front"}
         </label>
-        <Textarea value={front} onChange={(e) => setFront(e.target.value)} placeholder={cardType === "matching" ? "e.g. Cell Organelles" : "Question or term..."} rows={2} />
-        <div className="flex items-center gap-2">
-          {frontImageUrl ? (
-            <div className="relative">
-              <img src={frontImageUrl} alt="" className="h-16 rounded-lg object-cover border" />
-              <button onClick={() => setFrontImageUrl("")} className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"><X className="w-2.5 h-2.5" /></button>
-            </div>
-          ) : (
-            <Button variant="outline" size="sm" onClick={() => frontInputRef.current?.click()} disabled={uploading === "front"}>
-              <Upload className="w-3.5 h-3.5 mr-1" />{uploading === "front" ? "Uploading..." : "Add Image"}
-            </Button>
-          )}
-          <input ref={frontInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], "front")} />
-        </div>
+        <Textarea value={front} onChange={(e) => setFront(e.target.value)} placeholder={cardType === "matching" ? "e.g. Cell Organelles" : cardType === "image_occlusion" ? "e.g. Heart Anatomy" : "Question or term..."} rows={2} />
+        {cardType !== "image_occlusion" && (
+          <div className="flex items-center gap-2">
+            {frontImageUrl ? (
+              <div className="relative">
+                <img src={frontImageUrl} alt="" className="h-16 rounded-lg object-cover border" />
+                <button onClick={() => setFrontImageUrl("")} className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"><X className="w-2.5 h-2.5" /></button>
+              </div>
+            ) : (
+              <Button variant="outline" size="sm" onClick={() => frontInputRef.current?.click()} disabled={uploading === "front"}>
+                <Upload className="w-3.5 h-3.5 mr-1" />{uploading === "front" ? "Uploading..." : "Add Image"}
+              </Button>
+            )}
+            <input ref={frontInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], "front")} />
+          </div>
+        )}
       </div>
+      {/* Image Occlusion Editor */}
+      {cardType === "image_occlusion" && (
+        <div className="space-y-2">
+          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Image &amp; Occlusion Boxes</label>
+          <p className="text-xs text-muted-foreground">Upload an image, then draw boxes over the areas you want to hide during study.</p>
+          <ImageOcclusionEditor value={occlusionData} onChange={setOcclusionData} />
+        </div>
+      )}
       {/* Back field: shown for basic/cloze only */}
-      {cardType !== "matching" && (
+      {cardType !== "matching" && cardType !== "image_occlusion" && (
         <div className="space-y-2">
           <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Back</label>
           <Textarea value={back} onChange={(e) => setBack(e.target.value)} placeholder={cardType === "cloze" ? "Answer with {{cloze}} blanks..." : "Answer or definition..."} rows={3} />

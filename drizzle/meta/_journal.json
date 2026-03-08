@@ -344,6 +344,13 @@
       "when": 1772998111778,
       "tag": "0048_conscious_cloak",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "5",
+      "when": 1773000644569,
+      "tag": "0049_medical_may_parker",
+      "breakpoints": true
     }
   ]
 }

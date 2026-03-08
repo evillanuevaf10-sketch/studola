@@ -14,6 +14,8 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { BreakModeDialog } from "@/components/BreakModeDialog";
 import { BreakModeBanner } from "@/components/BreakModeBanner";
 import { MatchingCardStudy } from "@/components/MatchingCardStudy";
+import ImageOcclusionStudy from "@/components/ImageOcclusionStudy";
+import { parseOcclusionData } from "@shared/types";
 
 // ─── Quality button config ────────────────────────────────────────────────────
 const QUALITY_BUTTONS = [
@@ -282,7 +284,7 @@ export default function CustomDeckReviewPage() {
           </div>
         )}
 
-        {/* Flashcard — matching cards get the matching game */}
+        {/* Flashcard — matching/image_occlusion cards get their own UI */}
         {currentCard?.cardType === "matching" ? (
           <div className="mb-6">
             {matchingCompleted === null ? (
@@ -300,6 +302,32 @@ export default function CustomDeckReviewPage() {
               <div className="rounded-2xl border bg-card p-4 text-center">
                 <p className="text-sm font-semibold text-foreground mb-1">Matching complete!</p>
                 <p className="text-xs text-muted-foreground">Rate how well you knew these pairs:</p>
+              </div>
+            )}
+          </div>
+        ) : currentCard?.cardType === "image_occlusion" ? (
+          <div className="mb-6">
+            {matchingCompleted === null ? (
+              <div className="flex flex-col gap-3">
+                <p className="text-sm font-medium text-center text-foreground">{currentCard.front}</p>
+                {(() => {
+                  const od = parseOcclusionData(currentCard.occlusionData ?? null);
+                  if (!od) return <div className="text-center text-muted-foreground py-8">No occlusion data found for this card.</div>;
+                  return (
+                    <ImageOcclusionStudy
+                      data={od}
+                      onComplete={(score) => {
+                        const suggested = score >= 0.8 ? 5 : score >= 0.5 ? 4 : 2;
+                        setMatchingCompleted(suggested);
+                      }}
+                    />
+                  );
+                })()}
+              </div>
+            ) : (
+              <div className="rounded-2xl border bg-card p-4 text-center">
+                <p className="text-sm font-semibold text-foreground mb-1">Occlusion complete!</p>
+                <p className="text-xs text-muted-foreground">Rate how well you knew these labels:</p>
               </div>
             )}
           </div>

@@ -417,6 +417,7 @@ export async function getDueCustomDeckCards(userId: number, deckId?: number, lim
       frontImageUrl: customDeckCards.frontImageUrl,
       backImageUrl: customDeckCards.backImageUrl,
       cardType: customDeckCards.cardType,
+      occlusionData: customDeckCards.occlusionData,
       deckId: customDeckCards.deckId,
     })
     .from(spacedRepetitionCards)
@@ -3929,7 +3930,8 @@ export async function addCustomDeckCard(
   back: string,
   frontImageUrl?: string,
   backImageUrl?: string,
-  cardType: "basic" | "cloze" | "matching" = "basic"
+  cardType: "basic" | "cloze" | "matching" | "image_occlusion" = "basic",
+  occlusionData?: string
 ) {
   const db = await getDb();
   if (!db) return null;
@@ -3938,6 +3940,7 @@ export async function addCustomDeckCard(
     frontImageUrl: frontImageUrl ?? null,
     backImageUrl: backImageUrl ?? null,
     cardType,
+    occlusionData: occlusionData ?? null,
     sortOrder: 0,
   });
   return result.insertId;
@@ -3949,7 +3952,8 @@ export async function updateCustomDeckCard(
   back: string,
   frontImageUrl?: string,
   backImageUrl?: string,
-  cardType?: "basic" | "cloze" | "matching"
+  cardType?: "basic" | "cloze" | "matching" | "image_occlusion",
+  occlusionData?: string
 ) {
   const db = await getDb();
   if (!db) return false;
@@ -3960,6 +3964,7 @@ export async function updateCustomDeckCard(
       frontImageUrl: frontImageUrl ?? null,
       backImageUrl: backImageUrl ?? null,
       ...(cardType !== undefined ? { cardType } : {}),
+      ...(occlusionData !== undefined ? { occlusionData } : {}),
     })
     .where(eq(customDeckCards.id, cardId));
   return true;

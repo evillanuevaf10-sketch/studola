@@ -1,0 +1,2 @@
+ALTER TABLE `custom_deck_cards` MODIFY COLUMN `cardType` enum('basic','cloze','matching','image_occlusion') NOT NULL DEFAULT 'basic';--> statement-breakpoint
+ALTER TABLE `custom_deck_cards` ADD `occlusionData` text;
