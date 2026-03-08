@@ -343,6 +343,11 @@ import {
   startBreakMode,
   endBreakMode,
   getConfidenceCalibrationByTopic,
+  browseMarketplace,
+  cloneSharedDeck,
+  rateSharedDeck,
+  getMarketplaceDeckSampleCards,
+  getMarketplaceDeckRatings,
 } from "./db";
 import { storagePut } from "./storage";
 import { sdk } from "./_core/sdk";
@@ -2406,6 +2411,49 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         if (!result) throw new TRPCError({ code: "FORBIDDEN", message: "Not a group member or deck creation failed" });
         return result;
       }),
+    // ── Marketplace ──────────────────────────────────────────────────────────
+    browse: publicProcedure
+      .input(z.object({
+        examTag: z.string().optional(),
+        subjectTag: z.string().optional(),
+        sort: z.enum(["top", "newest", "most_cloned"]).default("newest"),
+        limit: z.number().min(1).max(50).default(20),
+        offset: z.number().min(0).default(0),
+      }))
+      .query(async ({ input }) => {
+        return browseMarketplace(input);
+      }),
+    clone: protectedProcedure
+      .input(z.object({ sharedDeckId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const newDeckId = await cloneSharedDeck(me.id, input.sharedDeckId);
+        if (!newDeckId) throw new TRPCError({ code: "NOT_FOUND", message: "Deck not found or not public" });
+        return { newDeckId };
+      }),
+    rate: protectedProcedure
+      .input(z.object({
+        sharedDeckId: z.number(),
+        rating: z.number().int().min(1).max(5),
+        reviewText: z.string().max(500).optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await rateSharedDeck(me.id, input.sharedDeckId, input.rating, input.reviewText);
+        return { success: true };
+      }),
+    sampleCards: publicProcedure
+      .input(z.object({ sharedDeckId: z.number() }))
+      .query(async ({ input }) => {
+        return getMarketplaceDeckSampleCards(input.sharedDeckId);
+      }),
+    deckRatings: publicProcedure
+      .input(z.object({ sharedDeckId: z.number() }))
+      .query(async ({ input }) => {
+        return getMarketplaceDeckRatings(input.sharedDeckId);
+      }),
   }),
   // ── Custom Decks ─────────────────────────────────────────────────────────
   customDecks: router({
@@ -2558,11 +2606,16 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
     }),
     // ── Sharing ──────────────────────────────────────────────────────────────
     share: protectedProcedure
-      .input(z.object({ deckId: z.number(), isPublic: z.boolean().default(false) }))
+      .input(z.object({
+        deckId: z.number(),
+        isPublic: z.boolean().default(false),
+        subjectTag: z.string().max(64).optional(),
+        examTag: z.enum(["mcat", "step1", "step2", "premed", "other"]).optional(),
+      }))
       .mutation(async ({ input, ctx }) => {
         const me = await getUserByOpenId(ctx.user.openId);
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
-        const result = await shareCustomDeck(me.id, input.deckId, input.isPublic);
+        const result = await shareCustomDeck(me.id, input.deckId, input.isPublic, input.subjectTag, input.examTag);
         if (!result) throw new TRPCError({ code: "NOT_FOUND", message: "Deck not found or not owned by you" });
         return result;
       }),

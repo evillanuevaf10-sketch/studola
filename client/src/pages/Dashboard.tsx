@@ -10,7 +10,7 @@ import {
   BookOpen, Flame, Star, Trophy, ChevronRight, CheckCircle, Zap, Brain,
   Sparkles, PlayCircle, ArrowRight, Lock, CalendarDays, Swords, X, ChevronLeft, Bookmark,
   AlertTriangle, Target, TrendingUp, BarChart3, ClipboardList, Layers,
-  Upload, FileText, FlaskConical, GraduationCap, Settings, Palmtree
+  Upload, FileText, FlaskConical, GraduationCap, Settings, Palmtree, ShoppingBag
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -790,8 +790,17 @@ function ClassStudyingDashboard() {
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
           </button>
+          <button onClick={() => navigate("/marketplace")} className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group">
+            <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center shrink-0">
+              <ShoppingBag className="w-5 h-5 text-purple-600" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="font-semibold text-sm text-foreground">Deck Marketplace</div>
+              <div className="text-xs text-muted-foreground">Browse community-shared decks</div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
+          </button>
         </div>
-
         {/* Break Mode Banner */}
         {breakStatus?.active && (
           <BreakModeBanner
@@ -1501,7 +1510,17 @@ function ExamPrepDashboard() {
                 </div>
                 <div>
                   <div className="font-semibold text-sm text-foreground mb-0.5">Practice Exam</div>
-                  <div className="text-xs text-muted-foreground">Full-length · Timed & scored</div>
+                  <div className="text-xs text-muted-foreground">Full-length · Timed &amp; scored</div>
+                </div>
+              </button>
+              {/* Deck Marketplace */}
+              <button onClick={() => navigate("/marketplace")} className="glass-card flex flex-col gap-3 p-5 text-left group hover:border-purple-500/30">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center">
+                  <ShoppingBag className="w-5 h-5 text-purple-500" />
+                </div>
+                <div>
+                  <div className="font-semibold text-sm text-foreground mb-0.5">Deck Marketplace</div>
+                  <div className="text-xs text-muted-foreground">Browse community decks</div>
                 </div>
               </button>
             </div>

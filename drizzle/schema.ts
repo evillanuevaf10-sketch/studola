@@ -666,9 +666,25 @@ export const sharedDecks = mysqlTable("shared_decks", {
   cardCount: int("cardCount").default(0).notNull(),
   importCount: int("importCount").default(0).notNull(),
   isPublic: boolean("isPublic").default(false).notNull(),
+  cloneCount: int("cloneCount").default(0).notNull(),
+  avgRating: float("avgRating"),
+  ratingCount: int("ratingCount").default(0).notNull(),
+  subjectTag: varchar("subjectTag", { length: 64 }),
+  examTag: mysqlEnum("examTag", ["mcat", "step1", "step2", "premed", "other"]),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 export type SharedDeck = typeof sharedDecks.$inferSelect;
+
+// ─── Deck Ratings ─────────────────────────────────────────────────────────────
+export const deckRatings = mysqlTable("deck_ratings", {
+  id: int("id").autoincrement().primaryKey(),
+  sharedDeckId: int("sharedDeckId").notNull(),
+  userId: int("userId").notNull(),
+  rating: int("rating").notNull(), // 1–5
+  reviewText: text("reviewText"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type DeckRating = typeof deckRatings.$inferSelect;
 
 // ─── Score Prediction Snapshots ───────────────────────────────────────────────
 export const scorePredictionSnapshots = mysqlTable("score_prediction_snapshots", {
@@ -692,6 +708,7 @@ export const customDecks = mysqlTable("custom_decks", {
   description: text("description"),
   examName: varchar("examName", { length: 128 }),  // e.g. "Biochemistry Midterm"
   examDate: varchar("examDate", { length: 10 }),   // YYYY-MM-DD
+  clonedFromId: int("clonedFromId"),               // sharedDecks.id if cloned from marketplace
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE `deck_ratings` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`sharedDeckId` int NOT NULL,\n\t`userId` int NOT NULL,\n\t`rating` int NOT NULL,\n\t`reviewText` text,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `deck_ratings_id` PRIMARY KEY(`id`)\n);\nALTER TABLE `custom_decks` ADD `clonedFromId` int;\nALTER TABLE `shared_decks` ADD `cloneCount` int DEFAULT 0 NOT NULL;\nALTER TABLE `shared_decks` ADD `avgRating` float;\nALTER TABLE `shared_decks` ADD `ratingCount` int DEFAULT 0 NOT NULL;\nALTER TABLE `shared_decks` ADD `subjectTag` varchar(64);\nALTER TABLE `shared_decks` ADD `examTag` enum('mcat','step1','step2','premed','other');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2dUAdF5p4dgfBug.0e1556d3cc7c --database TrVcrgyjnbatgeADKfCTGR --execute CREATE TABLE `deck_ratings` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`sharedDeckId` int NOT NULL,\n\t`userId` int NOT NULL,\n\t`rating` int NOT NULL,\n\t`reviewText` text,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\tCONSTRAINT `deck_ratings_id` PRIMARY KEY(`id`)\n);\nALTER TABLE `custom_decks` ADD `clonedFromId` int;\nALTER TABLE `shared_decks` ADD `cloneCount` int DEFAULT 0 NOT NULL;\nALTER TABLE `shared_decks` ADD `avgRating` float;\nALTER TABLE `shared_decks` ADD `ratingCount` int DEFAULT 0 NOT NULL;\nALTER TABLE `shared_decks` ADD `subjectTag` varchar(64);\nALTER TABLE `shared_decks` ADD `examTag` enum('mcat','step1','step2','premed','other');",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1696
+}

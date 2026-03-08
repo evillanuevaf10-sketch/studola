@@ -64,6 +64,7 @@ import { trpc } from "./lib/trpc";
 import { useLocation } from "wouter";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
+import MarketplacePage from "./pages/MarketplacePage";
 
 function ReferralHandler() {
   const { user, loading } = useAuth();
@@ -176,6 +177,7 @@ function Router() {
       <Route path="/review" component={SRSReviewPage} />
       <Route path="/deck/:token" component={SharedDeckPage} />
       <Route path="/my-decks" component={CustomDecksPage} />
+      <Route path="/marketplace" component={MarketplacePage} />
       <Route path="/decks" component={CustomDecksPage} />
       <Route path="/decks/:deckId/review" component={CustomDeckReviewPage} />
       <Route path="/decks/:deckId/learn" component={LearnModePage} />

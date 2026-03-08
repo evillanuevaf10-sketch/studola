@@ -332,7 +332,7 @@ export default function ScorePredictorPage() {
                 </Card>
               ) : (
                 <div className="space-y-2">
-                  {calibrationData.map((topic) => {
+                  {calibrationData.map((topic: { topicId: number; topicName: string; avgConfidence: number; avgAccuracy: number; delta: number; reviewCount: number }) => {
                     const isOverconfident = topic.delta > 0.5;
                     const isUnderconfident = topic.delta < -0.5;
                     const isCalibrated = !isOverconfident && !isUnderconfident;

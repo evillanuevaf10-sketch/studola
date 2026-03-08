@@ -195,7 +195,7 @@ export default function MasteryHeatmapPage() {
   );
   // Build a map of topicId → delta for quick lookup
   const calibrationMap = new Map<number, number>(
-    (calibrationData ?? []).map((c) => [c.topicId, c.delta])
+    (calibrationData ?? []).map((c: { topicId: number; delta: number }) => [c.topicId, c.delta])
   );
 
   const { data: subjects, isLoading: subjectsLoading } = trpc.subjects.byExam.useQuery(

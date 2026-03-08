@@ -59,6 +59,7 @@ const SUB_NAV: Record<string, SubNavItem[]> = {
     { href: "/flashcard-search", label: "Flashcards" },
     { href: "/feynman-home",    label: "Feynman Mode" },
     { href: "/my-decks",        label: "My Decks" },
+    { href: "/marketplace",     label: "Marketplace" },
     { href: "/study-plan",      label: "Study Plan" },
     { href: "/calendar",        label: "Calendar" },
     { href: "/review",          label: "SRS Review" },
@@ -104,6 +105,7 @@ function getActiveTab(location: string, examTabHref = "/exam/mcat"): string | nu
     ["/feynman/", examTabHref],
     ["/flashcard-search", examTabHref],
     ["/my-decks", examTabHref],
+    ["/marketplace", examTabHref],
     ["/decks", examTabHref],
     ["/study-plan", examTabHref],
     ["/calendar", examTabHref],
@@ -248,6 +250,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     [`/exam/${examSlugNav}`]: isClassTrackNav ? [
       // Class-track: no board exam subjects or MCAT flashcard bank
       { href: "/my-decks",             label: "My Materials" },
+      { href: "/marketplace",           label: "Marketplace" },
       { href: "/feynman-home",         label: "Feynman Mode" },
       { href: "/study-plan",           label: "Study Plan" },
       { href: "/calendar",             label: "Calendar" },
@@ -257,6 +260,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       { href: "/flashcard-search",     label: "Flashcards" },
       { href: "/feynman-home",         label: "Feynman Mode" },
       { href: "/my-decks",             label: "My Decks" },
+      { href: "/marketplace",           label: "Marketplace" },
       { href: "/study-plan",           label: "Study Plan" },
       { href: "/calendar",             label: "Calendar" },
       { href: "/review",               label: "SRS Review" },

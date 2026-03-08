@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, RotateCcw, Check, Brain, Clock, Zap, Star, Share2, Download, Globe, Lock, Users, Copy, CalendarDays, CheckCircle2, ChevronRight, ChevronLeft } from "lucide-react";
+import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, RotateCcw, Check, Brain, Clock, Zap, Star, Share2, Download, Globe, Lock, Users, Copy, CalendarDays, CheckCircle2, ChevronRight, ChevronLeft, ShoppingBag, AlertTriangle } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLocation } from "wouter";
@@ -351,20 +352,45 @@ function BrowseStudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () =>
 }
 
 // ─── Share Modal ──────────────────────────────────────────────────────────────
-function ShareModal({ deckId, deckTitle, onClose }: { deckId: number; deckTitle: string; onClose: () => void }) {
+function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number; deckTitle: string; cardCount: number; onClose: () => void }) {
+  const [tab, setTab] = useState<"link" | "marketplace">("link");
+  // Link share state
   const [isPublic, setIsPublic] = useState(false);
   const [shareToken, setShareToken] = useState<string | null>(null);
+  // Marketplace state
+  const [examTag, setExamTag] = useState<string>("");
+  const [subjectTag, setSubjectTag] = useState("");
+  const [publishDone, setPublishDone] = useState(false);
+
   const shareDeck = trpc.customDecks.share.useMutation({
     onSuccess: (result) => {
-      setShareToken(result.shareToken);
+      if (tab === "marketplace") {
+        setPublishDone(true);
+        toast.success("Deck published to Marketplace!");
+      } else {
+        setShareToken(result.shareToken);
+      }
     },
-    onError: () => toast.error("Failed to generate share link"),
+    onError: (err) => toast.error(err.message || "Failed to share deck"),
   });
 
   const shareUrl = shareToken ? `${window.location.origin}/deck/${shareToken}` : null;
 
   const handleShare = () => {
     shareDeck.mutate({ deckId, isPublic });
+  };
+
+  const handlePublishToMarketplace = () => {
+    if (cardCount < 3) {
+      toast.error("Add at least 3 cards before publishing to the Marketplace.");
+      return;
+    }
+    shareDeck.mutate({
+      deckId,
+      isPublic: true,
+      examTag: examTag ? (examTag as "mcat" | "step1" | "step2" | "premed" | "other") : undefined,
+      subjectTag: subjectTag.trim() || undefined,
+    });
   };
 
   const handleCopy = () => {
@@ -382,70 +408,166 @@ function ShareModal({ deckId, deckTitle, onClose }: { deckId: number; deckTitle:
           <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
         </div>
 
-        {!shareToken ? (
-          <>
-            <p className="text-sm text-muted-foreground mb-4">
-              Generate a shareable link so others can import your deck into their own library.
-            </p>
+        {/* Tab switcher */}
+        <div className="flex gap-1 p-1 bg-muted rounded-lg mb-5">
+          <button
+            onClick={() => setTab("link")}
+            className={cn(
+              "flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-md text-sm font-medium transition-colors",
+              tab === "link" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <Share2 className="w-3.5 h-3.5" />Share Link
+          </button>
+          <button
+            onClick={() => setTab("marketplace")}
+            className={cn(
+              "flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-md text-sm font-medium transition-colors",
+              tab === "marketplace" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <ShoppingBag className="w-3.5 h-3.5" />Marketplace
+          </button>
+        </div>
 
-            {/* Visibility toggle */}
-            <div className="border rounded-xl p-4 mb-4 space-y-3">
-              <p className="text-sm font-semibold">Visibility</p>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => setIsPublic(false)}
-                  className={cn(
-                    "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-sm",
-                    !isPublic ? "border-teal-500 bg-teal-50 text-teal-700" : "border-border text-muted-foreground hover:border-muted-foreground"
-                  )}
-                >
-                  <Lock className="w-4 h-4" />
-                  <span className="font-medium">Private</span>
-                  <span className="text-xs opacity-70">Link only</span>
-                </button>
-                <button
-                  onClick={() => setIsPublic(true)}
-                  className={cn(
-                    "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-sm",
-                    isPublic ? "border-blue-500 bg-blue-50 text-blue-700" : "border-border text-muted-foreground hover:border-muted-foreground"
-                  )}
-                >
-                  <Globe className="w-4 h-4" />
-                  <span className="font-medium">Public</span>
-                  <span className="text-xs opacity-70">Community decks</span>
-                </button>
-              </div>
-              {isPublic && (
-                <p className="text-xs text-blue-600 bg-blue-50 rounded-lg p-2">
-                  Public decks appear in the Community Decks tab for others to discover and import.
-                </p>
-              )}
-            </div>
-
-            <Button onClick={handleShare} disabled={shareDeck.isPending} className="w-full btn-gradient">
-              <Share2 className="w-4 h-4 mr-2" />
-              {shareDeck.isPending ? "Generating..." : "Generate Share Link"}
-            </Button>
-          </>
-        ) : (
-          <>
-            <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-4">
-              <div className="flex items-center gap-2 mb-2">
-                <Check className="w-4 h-4 text-teal-600" />
-                <p className="text-sm font-semibold text-teal-800">Share link ready!</p>
-              </div>
-              <p className="text-xs text-teal-600 mb-3">
-                {isPublic ? "This deck is now public and visible in Community Decks." : "Only people with this link can import your deck."}
+        {/* ── Link Share Tab ── */}
+        {tab === "link" && (
+          !shareToken ? (
+            <>
+              <p className="text-sm text-muted-foreground mb-4">
+                Generate a shareable link so others can import your deck into their own library.
               </p>
-              <div className="flex gap-2">
-                <Input value={shareUrl!} readOnly className="text-xs font-mono bg-card" />
-                <Button size="sm" onClick={handleCopy} variant="outline">
-                  <Copy className="w-3.5 h-3.5" />
-                </Button>
+              <div className="border rounded-xl p-4 mb-4 space-y-3">
+                <p className="text-sm font-semibold">Visibility</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => setIsPublic(false)}
+                    className={cn(
+                      "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-sm",
+                      !isPublic ? "border-teal-500 bg-teal-50 text-teal-700" : "border-border text-muted-foreground hover:border-muted-foreground"
+                    )}
+                  >
+                    <Lock className="w-4 h-4" />
+                    <span className="font-medium">Private</span>
+                    <span className="text-xs opacity-70">Link only</span>
+                  </button>
+                  <button
+                    onClick={() => setIsPublic(true)}
+                    className={cn(
+                      "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-sm",
+                      isPublic ? "border-blue-500 bg-blue-50 text-blue-700" : "border-border text-muted-foreground hover:border-muted-foreground"
+                    )}
+                  >
+                    <Globe className="w-4 h-4" />
+                    <span className="font-medium">Public</span>
+                    <span className="text-xs opacity-70">Community decks</span>
+                  </button>
+                </div>
+                {isPublic && (
+                  <p className="text-xs text-blue-600 bg-blue-50 rounded-lg p-2">
+                    Public decks appear in the Community Decks tab for others to discover and import.
+                  </p>
+                )}
               </div>
-            </div>
-            <Button variant="outline" onClick={onClose} className="w-full">Done</Button>
-          </>
+              <Button onClick={handleShare} disabled={shareDeck.isPending} className="w-full btn-gradient">
+                <Share2 className="w-4 h-4 mr-2" />
+                {shareDeck.isPending ? "Generating..." : "Generate Share Link"}
+              </Button>
+            </>
+          ) : (
+            <>
+              <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <Check className="w-4 h-4 text-teal-600" />
+                  <p className="text-sm font-semibold text-teal-800">Share link ready!</p>
+                </div>
+                <p className="text-xs text-teal-600 mb-3">
+                  {isPublic ? "This deck is now public and visible in Community Decks." : "Only people with this link can import your deck."}
+                </p>
+                <div className="flex gap-2">
+                  <Input value={shareUrl!} readOnly className="text-xs font-mono bg-card" />
+                  <Button size="sm" onClick={handleCopy} variant="outline">
+                    <Copy className="w-3.5 h-3.5" />
+                  </Button>
+                </div>
+              </div>
+              <Button variant="outline" onClick={onClose} className="w-full">Done</Button>
+            </>
+          )
+        )}
+
+        {/* ── Marketplace Tab ── */}
+        {tab === "marketplace" && (
+          publishDone ? (
+            <>
+              <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <Check className="w-4 h-4 text-teal-600" />
+                  <p className="text-sm font-semibold text-teal-800">Published to Marketplace!</p>
+                </div>
+                <p className="text-xs text-teal-600 mb-3">
+                  Your deck is now live. Others can browse, clone, and rate it.
+                </p>
+                <a
+                  href="/marketplace"
+                  className="text-xs font-semibold text-teal-700 hover:text-teal-800 underline underline-offset-2 flex items-center gap-1"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5" />View on Marketplace
+                </a>
+              </div>
+              <Button variant="outline" onClick={onClose} className="w-full">Done</Button>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground mb-4">
+                Publish this deck to the Marketplace so the community can discover, clone, and rate it.
+              </p>
+
+              {cardCount < 10 && (
+                <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-xs text-amber-700">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{cardCount < 3 ? "Add at least 3 cards before publishing to the Marketplace." : `This deck has only ${cardCount} cards. Consider adding more for a better experience.`}</span>
+                </div>
+              )}
+
+              <div className="space-y-3 mb-5">
+                <div>
+                  <label className="text-xs font-semibold text-foreground mb-1.5 block">Exam Tag</label>
+                  <Select value={examTag} onValueChange={setExamTag}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select exam (optional)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="mcat">MCAT</SelectItem>
+                      <SelectItem value="step1">USMLE Step 1</SelectItem>
+                      <SelectItem value="step2">USMLE Step 2</SelectItem>
+                      <SelectItem value="premed">Pre-Med</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-foreground mb-1.5 block">Subject / Topic Tag</label>
+                  <Input
+                    placeholder="e.g. Biochemistry, Cardiology…"
+                    value={subjectTag}
+                    onChange={(e) => setSubjectTag(e.target.value)}
+                    maxLength={64}
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">Helps students find your deck when searching.</p>
+                </div>
+              </div>
+
+              <Button
+                onClick={handlePublishToMarketplace}
+                disabled={shareDeck.isPending || cardCount < 3}
+                className="w-full btn-gradient"
+              >
+                <ShoppingBag className="w-4 h-4 mr-2" />
+                {shareDeck.isPending ? "Publishing..." : "Publish to Marketplace"}
+              </Button>
+            </>
+          )
         )}
       </div>
     </div>
@@ -717,7 +839,7 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
     <AppLayout>
       <div className="container py-6 max-w-3xl">
         {showShareModal && (
-          <ShareModal deckId={deckId} deckTitle={deck.title} onClose={() => setShowShareModal(false)} />
+          <ShareModal deckId={deckId} deckTitle={deck.title} cardCount={deck.cards.length} onClose={() => setShowShareModal(false)} />
         )}
         <div className="flex items-center gap-3 mb-6">
           <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft className="w-4 h-4 mr-1" />My Decks</Button>
@@ -1135,6 +1257,7 @@ export default function CustomDecksPage() {
           <ShareModal
             deckId={sharingDeck.id}
             deckTitle={sharingDeck.title}
+            cardCount={sharingDeck.cardCount}
             onClose={() => setSharingDeckId(null)}
           />
         )}

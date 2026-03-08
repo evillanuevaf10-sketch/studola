@@ -63,6 +63,7 @@ import {
   feynmanAttempts,
   studyRooms,
   studyRoomMembers,
+  deckRatings,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -3395,6 +3396,8 @@ export async function shareCustomDeck(
   userId: number,
   deckId: number,
   isPublic = false,
+  subjectTag?: string,
+  examTag?: "mcat" | "step1" | "step2" | "premed" | "other",
 ): Promise<{ shareToken: string; cardCount: number } | null> {
   const db = await getDb();
   if (!db) return null;
@@ -3415,7 +3418,7 @@ export async function shareCustomDeck(
     .where(and(eq(sharedDecks.customDeckId, deckId), eq(sharedDecks.creatorId, userId)))
     .limit(1);
   if (existing) {
-    await db.update(sharedDecks).set({ isPublic, cardCount }).where(eq(sharedDecks.id, existing.id));
+    await db.update(sharedDecks).set({ isPublic, cardCount, subjectTag: subjectTag ?? null, examTag: examTag ?? null }).where(eq(sharedDecks.id, existing.id));
     return { shareToken: existing.shareToken, cardCount };
   }
   let shareToken = generateShareToken();
@@ -3432,6 +3435,8 @@ export async function shareCustomDeck(
     description: deck.description ?? undefined,
     cardCount,
     isPublic,
+    subjectTag: subjectTag ?? undefined,
+    examTag: examTag ?? undefined,
   });
   return { shareToken, cardCount };
 }
@@ -6918,4 +6923,204 @@ export async function getConfidenceCalibrationByTopic(userId: number, examSlug: 
   // Sort by delta descending (most overconfident first)
   results.sort((a, b) => b.delta - a.delta);
   return results;
+}
+
+// ── Phase 5: Marketplace Helpers ─────────────────────────────────────────────
+
+export interface MarketplaceFilters {
+  examTag?: string;
+  subjectTag?: string;
+  sort: "top" | "newest" | "most_cloned";
+  limit: number;
+  offset: number;
+}
+
+export async function browseMarketplace(filters: MarketplaceFilters) {
+  const db = await getDb();
+  if (!db) return [];
+
+  let query = db
+    .select({
+      id: sharedDecks.id,
+      shareToken: sharedDecks.shareToken,
+      title: sharedDecks.title,
+      description: sharedDecks.description,
+      cardCount: sharedDecks.cardCount,
+      importCount: sharedDecks.importCount,
+      cloneCount: sharedDecks.cloneCount,
+      avgRating: sharedDecks.avgRating,
+      ratingCount: sharedDecks.ratingCount,
+      subjectTag: sharedDecks.subjectTag,
+      examTag: sharedDecks.examTag,
+      createdAt: sharedDecks.createdAt,
+      creatorId: sharedDecks.creatorId,
+      creatorName: users.name,
+    })
+    .from(sharedDecks)
+    .leftJoin(users, eq(sharedDecks.creatorId, users.id))
+    .$dynamic();
+
+  // Base filter: only public custom-deck shares
+  const conditions = [
+    eq(sharedDecks.isPublic, true),
+    isNotNull(sharedDecks.customDeckId),
+  ];
+  if (filters.examTag && filters.examTag !== "all") {
+    conditions.push(eq(sharedDecks.examTag, filters.examTag as "mcat" | "step1" | "step2" | "premed" | "other"));
+  }
+  if (filters.subjectTag) {
+    conditions.push(sql`${sharedDecks.subjectTag} LIKE ${`%${filters.subjectTag}%`}`);
+  }
+  query = query.where(and(...conditions));
+
+  // Sorting
+  if (filters.sort === "top") {
+    query = query.orderBy(desc(sharedDecks.avgRating), desc(sharedDecks.ratingCount));
+  } else if (filters.sort === "most_cloned") {
+    query = query.orderBy(desc(sharedDecks.cloneCount));
+  } else {
+    query = query.orderBy(desc(sharedDecks.createdAt));
+  }
+
+  return query.limit(filters.limit).offset(filters.offset);
+}
+
+export async function cloneSharedDeck(userId: number, sharedDeckId: number): Promise<number | null> {
+  const db = await getDb();
+  if (!db) return null;
+
+  // Fetch the shared deck
+  const [shared] = await db
+    .select()
+    .from(sharedDecks)
+    .where(and(eq(sharedDecks.id, sharedDeckId), eq(sharedDecks.isPublic, true), isNotNull(sharedDecks.customDeckId)))
+    .limit(1);
+  if (!shared || !shared.customDeckId) return null;
+
+  // Fetch source cards
+  const sourceCards = await db
+    .select({
+      front: customDeckCards.front,
+      back: customDeckCards.back,
+      frontImageUrl: customDeckCards.frontImageUrl,
+      backImageUrl: customDeckCards.backImageUrl,
+      cardType: customDeckCards.cardType,
+      sortOrder: customDeckCards.sortOrder,
+    })
+    .from(customDeckCards)
+    .where(eq(customDeckCards.deckId, shared.customDeckId))
+    .orderBy(asc(customDeckCards.sortOrder));
+
+  // Create a new deck for the user
+  const [newDeck] = await db
+    .insert(customDecks)
+    .values({
+      userId,
+      title: shared.title,
+      description: shared.description ?? undefined,
+      clonedFromId: sharedDeckId,
+    })
+    .$returningId();
+  const newDeckId = newDeck.id;
+
+  // Copy cards preserving cardType
+  if (sourceCards.length > 0) {
+    await db.insert(customDeckCards).values(
+      sourceCards.map((c, i) => ({
+        deckId: newDeckId,
+        front: c.front,
+        back: c.back,
+        frontImageUrl: c.frontImageUrl ?? undefined,
+        backImageUrl: c.backImageUrl ?? undefined,
+        cardType: c.cardType,
+        sortOrder: c.sortOrder ?? i,
+      }))
+    );
+  }
+
+  // Increment cloneCount
+  await db
+    .update(sharedDecks)
+    .set({ cloneCount: shared.cloneCount + 1 })
+    .where(eq(sharedDecks.id, sharedDeckId));
+
+  return newDeckId;
+}
+
+export async function rateSharedDeck(
+  userId: number,
+  sharedDeckId: number,
+  rating: number,
+  reviewText?: string,
+): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+
+  // Upsert: check if user already rated this deck
+  const [existing] = await db
+    .select({ id: deckRatings.id })
+    .from(deckRatings)
+    .where(and(eq(deckRatings.sharedDeckId, sharedDeckId), eq(deckRatings.userId, userId)))
+    .limit(1);
+
+  if (existing) {
+    await db
+      .update(deckRatings)
+      .set({ rating, reviewText: reviewText ?? null, createdAt: new Date() })
+      .where(eq(deckRatings.id, existing.id));
+  } else {
+    await db.insert(deckRatings).values({ sharedDeckId, userId, rating, reviewText: reviewText ?? null });
+  }
+
+  // Recalculate avgRating and ratingCount
+  const [stats] = await db
+    .select({
+      avg: sql<number>`AVG(${deckRatings.rating})`,
+      count: sql<number>`COUNT(*)`,
+    })
+    .from(deckRatings)
+    .where(eq(deckRatings.sharedDeckId, sharedDeckId));
+
+  await db
+    .update(sharedDecks)
+    .set({
+      avgRating: stats?.avg ?? null,
+      ratingCount: stats?.count ?? 0,
+    })
+    .where(eq(sharedDecks.id, sharedDeckId));
+}
+
+export async function getMarketplaceDeckSampleCards(sharedDeckId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const [shared] = await db
+    .select({ customDeckId: sharedDecks.customDeckId })
+    .from(sharedDecks)
+    .where(eq(sharedDecks.id, sharedDeckId))
+    .limit(1);
+  if (!shared?.customDeckId) return [];
+  return db
+    .select({ front: customDeckCards.front, back: customDeckCards.back, cardType: customDeckCards.cardType })
+    .from(customDeckCards)
+    .where(eq(customDeckCards.deckId, shared.customDeckId))
+    .orderBy(asc(customDeckCards.sortOrder))
+    .limit(3);
+}
+
+export async function getMarketplaceDeckRatings(sharedDeckId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select({
+      id: deckRatings.id,
+      rating: deckRatings.rating,
+      reviewText: deckRatings.reviewText,
+      createdAt: deckRatings.createdAt,
+      reviewerName: users.name,
+    })
+    .from(deckRatings)
+    .leftJoin(users, eq(deckRatings.userId, users.id))
+    .where(eq(deckRatings.sharedDeckId, sharedDeckId))
+    .orderBy(desc(deckRatings.createdAt))
+    .limit(20);
 }

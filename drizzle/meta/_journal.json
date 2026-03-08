@@ -337,6 +337,13 @@
       "when": 1772996304491,
       "tag": "0047_handy_doctor_faustus",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "5",
+      "when": 1772998111778,
+      "tag": "0048_conscious_cloak",
+      "breakpoints": true
     }
   ]
 }

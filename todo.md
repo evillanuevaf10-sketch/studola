@@ -1727,3 +1727,80 @@
 - [x] P4-C2: pnpm test all pass
 - [x] P4-C3: npx tsc --noEmit 0 errors
 - [x] P4-C4: Save checkpoint
+
+## Phase 5: Deck Sharing Marketplace
+
+### Schema
+- [x] P5-DB1: Add cloneCount int column (default 0) to sharedDecks in schema.ts
+- [x] P5-DB2: Add avgRating float column (nullable) to sharedDecks in schema.ts
+- [x] P5-DB3: Add ratingCount int column (default 0) to sharedDecks in schema.ts
+- [x] P5-DB4: Add subjectTag varchar(64) (nullable) to sharedDecks in schema.ts
+- [x] P5-DB5: Add examTag mysqlEnum (nullable) to sharedDecks in schema.ts
+- [x] P5-DB6: Create deckRatings table in schema.ts (id, sharedDeckId, userId, rating, reviewText, createdAt, unique on sharedDeckId+userId)
+- [x] P5-DB7: Add clonedFromId int (nullable) to customDecks in schema.ts
+- [x] P5-DB8: Run pnpm drizzle-kit generate — verify SQL has 5 new columns + 1 new table + 1 customDecks column
+- [x] P5-DB9: Apply migration via webdev_execute_sql
+- [x] P5-DB10: Verify existing shared_decks rows have cloneCount=0, ratingCount=0, avgRating=NULL
+
+### Server — db.ts
+- [x] P5-S1: Add browseMarketplace(filters) helper — queries public decks, joins creator, orders by sort param
+- [x] P5-S2: Add cloneSharedDeck(userId, sharedDeckId) — deep-copies cards, increments cloneCount, sets clonedFromId, returns new deck ID
+- [x] P5-S3: Add rateSharedDeck(userId, sharedDeckId, rating, reviewText?) — upserts deck_ratings, recalculates avgRating + ratingCount
+- [x] P5-S4: Update shareCustomDeck to accept subjectTag and examTag params and persist them
+
+### Server — routers.ts
+- [x] P5-R1: Add sharedDecks.browse publicProcedure — input: examTag, subjectTag, sort, limit, offset
+- [x] P5-R2: Add sharedDecks.clone protectedProcedure — input: sharedDeckId — checks for existing clone via clonedFromId
+- [x] P5-R3: Add sharedDecks.rate protectedProcedure — input: sharedDeckId, rating (1-5), reviewText?
+- [x] P5-R4: Update customDecks.share mutation to accept subjectTag and examTag inputs
+- [x] P5-R5: Import browseMarketplace, cloneSharedDeck, rateSharedDeck, deckRatings into routers.ts
+
+### Server — Tests
+- [x] P5-T1: vitest: browseMarketplace returns only isPublic=true decks
+- [x] P5-T2: vitest: cloneSharedDeck copies all cards and increments cloneCount
+- [x] P5-T3: vitest: rateSharedDeck upsert — rating twice updates existing row, not duplicate
+- [x] P5-T4: vitest: sharedDecks.clone with non-existent sharedDeckId returns NOT_FOUND
+- [x] P5-T5: vitest: sharedDecks.rate with rating=0 returns BAD_REQUEST
+- [x] P5-T6: Run pnpm test — all tests pass
+
+### TypeScript Gate
+- [x] P5-TS1: Run npx tsc --noEmit — 0 errors before touching frontend
+
+### Frontend — MarketplacePage.tsx
+- [x] P5-F1: Create client/src/pages/MarketplacePage.tsx
+- [x] P5-F2: Header: "Deck Marketplace" title + subtitle
+- [x] P5-F3: Filter bar: exam tag pills (All/MCAT/Step 1/Step 2/Pre-Med/Other) + subject tag input + sort selector
+- [x] P5-F4: Deck grid: title, creator name, card count, clone count, star rating, exam/subject tags, Clone button
+- [x] P5-F5: Clone button calls sharedDecks.clone, navigates to /my-decks on success with toast
+- [x] P5-F6: Already-cloned state: button shows "Already Cloned" (disabled)
+- [x] P5-F7: Detail drawer: full description, 3 sample cards, Clone button, Rate form (1-5 stars + review text)
+- [x] P5-F8: Empty state: "No decks found — be the first to share one!"
+- [x] P5-F9: Unauthenticated users see "Sign in to clone" instead of Clone button
+- [x] P5-F10: Mobile viewport — deck grid stacks to single column (responsive grid)
+
+### Frontend — Route + Navigation
+- [x] P5-N1: Add <Route path="/marketplace" component={MarketplacePage} /> in App.tsx
+- [x] P5-N2: Add "Marketplace" link to MCAT track sub-nav in AppLayout.tsx
+- [x] P5-N3: Add "Marketplace" link to Class track sub-nav in AppLayout.tsx
+- [x] P5-N4: Add "Marketplace" link to mobile nav in AppLayout.tsx
+- [x] P5-N5: Add "Browse Marketplace" CTA card to ClassStudyingDashboard in Dashboard.tsx
+- [x] P5-N6: Add "Browse Marketplace" CTA card to ExamPrepDashboard in Dashboard.tsx
+
+### Frontend — CustomDecksPage.tsx Share to Marketplace
+- [x] P5-CE1: Add "Share to Marketplace" button in the deck settings panel (3-dot menu)
+- [x] P5-CE2: "Share to Marketplace" opens a modal with deck title (pre-filled), description, examTag selector, subjectTag input
+- [x] P5-CE3: Modal "Publish" button calls updated customDecks.share with subjectTag + examTag
+- [x] P5-CE4: After publish: show share link + "View on Marketplace" button
+- [x] P5-CE5: Warning shown if deck has < 10 cards (but still allows publishing)
+
+### Cross-Feature Regression
+- [x] P5-REG1: Existing sharedDecks.getByToken still works (no breaking changes)
+- [x] P5-REG2: Existing sharedDecks.import still works
+- [x] P5-REG3: Cloned deck appears in customDecks.list for the user
+- [x] P5-REG4: Cloned deck cards include cardType correctly (basic/cloze/matching all preserved)
+
+### Final Gates
+- [x] P5-GATE1: Run pnpm test — all tests pass
+- [x] P5-GATE2: Run npx tsc --noEmit — 0 errors
+- [x] P5-GATE3: Read full Phase 5 section of todo.md — every item above is [x]
+- [x] P5-GATE4: Save checkpoint
