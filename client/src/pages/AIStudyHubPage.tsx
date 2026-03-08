@@ -25,6 +25,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 
 import {
@@ -517,6 +523,7 @@ export default function AIStudyHubPage() {
   const [hiddenTranscript, setHiddenTranscript] = useState("");
   const [videoTitle, setVideoTitle] = useState("");
   const [isDragOver, setIsDragOver] = useState(false);
+  const [showVideoInput, setShowVideoInput] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // ── Chat-UI state ────────────────────────────────────────────────────────────
@@ -880,215 +887,143 @@ export default function AIStudyHubPage() {
           </p>
         </div>
 
-        {/* ── Input Section (always visible until generation) ──────────────── */}
+        {/* ── Chat-style Input Box ──────────────────────────────────────────── */}
         {!hasGenerated && !anyLoading && (
           <div className="mb-6">
-            <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
-
-              {/* ── 1. Text input ──────────────────────────────────────────────── */}
-              <div className="p-4 border-b border-border">
-                <div className="flex items-start gap-2 mb-1">
-                  <FileText className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
-                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Notes / Text</span>
-                  {rawText.trim() && (
-                    <button onClick={() => setRawText("")} className="ml-auto text-muted-foreground hover:text-foreground">
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-                <Textarea
-                  placeholder="Paste your lecture notes, textbook excerpt, or any study material here…"
-                  className="min-h-[120px] font-mono text-sm resize-y border-0 focus-visible:ring-0 p-0 shadow-none bg-transparent"
-                  value={rawText}
-                  onChange={(e) => setRawText(e.target.value)}
-                />
-                <div className="flex items-center justify-between mt-1">
-                  <span className={`text-xs text-muted-foreground ${isContentTooLarge ? "text-rose-600 dark:text-rose-400 font-medium" : ""}`}>
-                    {rawText.length > 0 ? `${rawText.length.toLocaleString()} chars` : ""}
-                  </span>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    className="text-xs gap-1.5 h-7 text-muted-foreground"
-                    onClick={async () => {
-                      try {
-                        const text = await navigator.clipboard.readText();
-                        if (!text.trim()) return toast.info("Clipboard is empty.");
-                        setRawText((prev) => prev ? prev + "\n\n" + text : text);
-                        toast.success(`Pasted ${text.length.toLocaleString()} characters.`);
-                      } catch {
-                        toast.error("Clipboard access denied. Try Ctrl+V directly in the text box.");
-                      }
-                    }}
+            {/* Attached items row (chips above the box) */}
+            {(uploadedFiles.length > 0 || hiddenTranscript) && (
+              <div className="flex flex-wrap gap-2 mb-2 px-1">
+                {uploadedFiles.map((f) => (
+                  <div
+                    key={f.name}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
+                      f.status === "extracting"
+                        ? "border-blue-200 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400"
+                        : f.status === "done"
+                        ? "border-emerald-200 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300"
+                        : "border-rose-200 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400"
+                    }`}
                   >
-                    <Clipboard className="w-3 h-3" />
-                    Paste from clipboard
-                  </Button>
-                </div>
-              </div>
-
-              {/* ── 2. File upload ─────────────────────────────────────────────── */}
-              <div className="p-4 border-b border-border">
-                <div className="flex items-center gap-2 mb-2">
-                  <Paperclip className="w-4 h-4 text-muted-foreground shrink-0" />
-                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Files</span>
-                  <span className="text-xs text-muted-foreground/60 ml-1">PDF · DOCX · TXT · Images · Audio · Video · Max 16 MB</span>
-                </div>
-                {/* Uploaded file pills */}
-                {uploadedFiles.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mb-2">
-                    {uploadedFiles.map((f) => (
-                      <div
-                        key={f.name}
-                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
-                          f.status === "extracting"
-                            ? "border-blue-200 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400"
-                            : f.status === "done"
-                            ? "border-emerald-200 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300"
-                            : "border-rose-200 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400"
-                        }`}
-                      >
-                        {f.status === "extracting" ? (
-                          <Loader2 className="w-3 h-3 animate-spin" />
-                        ) : (
-                          getFileIcon(f.mimeType)
-                        )}
-                        <span className="max-w-[120px] truncate">{f.name}</span>
-                        <button onClick={() => removeFile(f.name)} className="ml-0.5 hover:opacity-70">
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
-                    ))}
+                    {f.status === "extracting" ? <Loader2 className="w-3 h-3 animate-spin" /> : getFileIcon(f.mimeType)}
+                    <span className="max-w-[120px] truncate">{f.name}</span>
+                    <button onClick={() => removeFile(f.name)} className="ml-0.5 hover:opacity-70"><X className="w-3 h-3" /></button>
+                  </div>
+                ))}
+                {hiddenTranscript && (
+                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border border-rose-200 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300">
+                    <Youtube className="w-3 h-3" />
+                    <span>{videoTitle || "Video transcript"}</span>
+                    <button onClick={() => { setHiddenTranscript(""); setVideoTitle(""); setVideoUrlStatus("idle"); }} className="ml-0.5 hover:opacity-70"><X className="w-3 h-3" /></button>
                   </div>
                 )}
-                {/* Drop zone */}
-                <div
-                  className={`border-2 border-dashed rounded-xl transition-all cursor-pointer ${
-                    isDragOver
-                      ? "border-blue-400 bg-blue-50 dark:bg-blue-900/20 p-6"
-                      : "border-border hover:border-blue-300 dark:hover:border-blue-700 hover:bg-muted/30 p-3"
-                  }`}
-                  onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
-                  onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setIsDragOver(false); }}
-                  onDrop={handleDrop}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    multiple
-                    accept={ACCEPTED_TYPES}
-                    className="hidden"
-                    onChange={handleFileInputChange}
-                  />
-                  {isDragOver ? (
-                    <div className="text-center">
-                      <Upload className="w-6 h-6 text-blue-500 mx-auto mb-1" />
-                      <p className="text-sm font-semibold text-blue-600 dark:text-blue-400">Drop to add files</p>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-3">
-                      <Upload className="w-4 h-4 text-muted-foreground shrink-0" />
-                      <p className="text-sm text-muted-foreground">Drag &amp; drop files here, or <span className="text-blue-600 dark:text-blue-400 font-medium">click to browse</span></p>
-                    </div>
-                  )}
-                </div>
               </div>
+            )}
 
-              {/* ── 3. YouTube / video link ────────────────────────────────────── */}
-              <div className="p-4 border-b border-border">
-                <div className="flex items-center gap-2 mb-2">
-                  <Youtube className="w-4 h-4 text-muted-foreground shrink-0" />
-                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Video Link</span>
-                  {hiddenTranscript && (
-                    <div className="ml-auto flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border border-emerald-200 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300">
-                      <CheckCircle className="w-3 h-3" />
-                      <span>{videoTitle || "Transcript ready"}</span>
-                      <button
-                        onClick={() => { setHiddenTranscript(""); setVideoTitle(""); setVideoUrlStatus("idle"); }}
-                        className="ml-0.5 hover:opacity-70"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-                {!hiddenTranscript && (
-                  <div className="flex gap-2">
+            {/* Single chat box */}
+            <div
+              className={`rounded-2xl border-2 transition-colors bg-card shadow-sm ${
+                isDragOver ? "border-blue-400 bg-blue-50/30 dark:bg-blue-900/10" : "border-border focus-within:border-blue-400"
+              }`}
+              onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+              onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setIsDragOver(false); }}
+              onDrop={handleDrop}
+            >
+              {/* Textarea */}
+              <Textarea
+                placeholder="Add your material to generate a complete study set — paste notes, drop a file, or add a YouTube link…"
+                className="min-h-[140px] resize-none border-0 focus-visible:ring-0 p-4 pb-2 shadow-none bg-transparent text-sm rounded-t-2xl"
+                value={rawText}
+                onChange={(e) => setRawText(e.target.value)}
+              />
+
+              {/* Video URL inline input (shown when user pastes a URL-like string or clicks the link button) */}
+              {showVideoInput && (
+                <div className="px-4 pb-2">
+                  <div className="flex gap-2 items-center">
                     <div className="flex-1 relative">
-                      <Link className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Link className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                       <Input
-                        placeholder="https://youtube.com/watch?v=..."
-                        className="pl-9"
+                        autoFocus
+                        placeholder="Paste YouTube or video URL…"
+                        className="pl-8 h-8 text-sm"
                         value={videoUrl}
                         onChange={(e) => { setVideoUrl(e.target.value); setVideoUrlStatus("idle"); setVideoUrlError(""); }}
-                        onKeyDown={(e) => { if (e.key === "Enter") handleExtractVideoUrl(); }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") { handleExtractVideoUrl(); }
+                          if (e.key === "Escape") { setShowVideoInput(false); setVideoUrl(""); }
+                        }}
                       />
                     </div>
                     <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-8 text-xs shrink-0"
                       onClick={handleExtractVideoUrl}
                       disabled={!videoUrl.trim() || videoUrlStatus === "extracting"}
-                      variant="outline"
-                      className="shrink-0"
                     >
-                      {videoUrlStatus === "extracting" ? (
-                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Extracting…</>
-                      ) : (
-                        <><FileText className="w-4 h-4 mr-2" />Get Transcript</>
-                      )}
+                      {videoUrlStatus === "extracting" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Get transcript"}
                     </Button>
+                    <button onClick={() => { setShowVideoInput(false); setVideoUrl(""); }} className="text-muted-foreground hover:text-foreground">
+                      <X className="w-4 h-4" />
+                    </button>
                   </div>
-                )}
-                {videoUrlStatus === "error" && (
-                  <p className="text-xs text-rose-500 mt-2">{videoUrlError}</p>
-                )}
-              </div>
+                  {videoUrlStatus === "error" && <p className="text-xs text-rose-500 mt-1">{videoUrlError}</p>}
+                </div>
+              )}
 
-              {/* ── Bottom bar: source summary + generate ─────────────────────── */}
-              <div className="flex items-center justify-between gap-3 px-4 py-3 bg-muted/30">
-                <div className="text-xs text-muted-foreground">
-                  {sourceCount === 0 ? (
-                    <span>Add notes, files, or a video to get started</span>
-                  ) : (
-                    <span>
-                      <span className="font-semibold text-foreground">{sourceCount}</span> source{sourceCount !== 1 ? "s" : ""} added
-                      {extractingCount > 0 && (
-                        <span className="ml-2 text-blue-500 inline-flex items-center gap-1">
-                          <Loader2 className="w-3 h-3 animate-spin" /> Extracting…
-                        </span>
-                      )}
+              {/* Bottom toolbar */}
+              <div className="flex items-center gap-2 px-3 py-2.5 border-t border-border/50">
+                {/* Hidden file input */}
+                <input ref={fileInputRef} type="file" multiple accept={ACCEPTED_TYPES} className="hidden" onChange={handleFileInputChange} />
+
+                {/* Attach button */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted">
+                      <Plus className="w-4 h-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-48">
+                    <DropdownMenuItem onClick={() => fileInputRef.current?.click()}>
+                      <Paperclip className="w-4 h-4 mr-2" />
+                      Upload file
+                      <span className="ml-auto text-xs text-muted-foreground">PDF, DOCX…</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setShowVideoInput(true)}>
+                      <Youtube className="w-4 h-4 mr-2" />
+                      Video link
+                      <span className="ml-auto text-xs text-muted-foreground">YouTube</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                {/* Status text */}
+                <span className="text-xs text-muted-foreground flex-1">
+                  {extractingCount > 0 && (
+                    <span className="inline-flex items-center gap-1 text-blue-500">
+                      <Loader2 className="w-3 h-3 animate-spin" /> Extracting…
                     </span>
                   )}
-                </div>
+                  {isContentTooLarge && (
+                    <span className="text-rose-500 font-medium">Content too large — remove some material</span>
+                  )}
+                  {isContentLarge && !isContentTooLarge && (
+                    <span className="text-amber-500">Large content — may take 60–90s</span>
+                  )}
+                </span>
+
+                {/* Generate button */}
                 <Button
                   onClick={handleGenerateAll}
                   disabled={!canGenerate || isLoading || extractingCount > 0}
-                  className="shrink-0 bg-blue-600 hover:bg-blue-700 text-white gap-2 px-5"
+                  size="sm"
+                  className="h-8 bg-blue-600 hover:bg-blue-700 text-white gap-1.5 px-4 rounded-full"
                 >
-                  <Sparkles className="w-4 h-4" />
-                  Generate Study Set
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Generate
                 </Button>
               </div>
             </div>
-
-            {/* Warnings */}
-            {isContentTooLarge && (
-              <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 mt-3">
-                <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                <p className="text-sm text-rose-700 dark:text-rose-300">
-                  Content is very large ({combinedText.length.toLocaleString()} chars). Consider removing some content.
-                </p>
-              </div>
-            )}
-            {isContentLarge && !isContentTooLarge && (
-              <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 mt-3">
-                <Loader2 className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                <p className="text-sm text-amber-700 dark:text-amber-300">
-                  Large content ({combinedText.length.toLocaleString()} chars) — generation may take 60–90 seconds.
-                </p>
-              </div>
-            )}
           </div>
         )}
 

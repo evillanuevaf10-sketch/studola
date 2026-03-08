@@ -250,8 +250,12 @@ function ScoreTrendChart({ targetScore }: { targetScore: number }) {
     );
   }
 
-  const minScore = Math.max(472, Math.min(...trend.map((d: any) => d.score)) - 5);
-  const maxScore = Math.min(528, Math.max(...trend.map((d: any) => d.score), targetScore) + 5);
+  // Use appropriate score range based on exam type (MCAT: 472-528, Step 2: 1-300)
+  const isStep2Range = targetScore > 528;
+  const scoreFloor = isStep2Range ? 1 : 472;
+  const scoreCeil = isStep2Range ? 300 : 528;
+  const minScore = Math.max(scoreFloor, Math.min(...trend.map((d: any) => d.score)) - 5);
+  const maxScore = Math.min(scoreCeil, Math.max(...trend.map((d: any) => d.score), targetScore) + 5);
 
   return (
     <ResponsiveContainer width="100%" height={200}>
@@ -568,7 +572,9 @@ export default function StudyPlanPage() {
               My Study Plan
             </h1>
             <p className="text-sm text-gray-500 mt-1">
-              Target: <span className="font-semibold text-gray-700">{plan.targetScore}</span> ·
+              {!isClassTrack && (
+                <>Target: <span className="font-semibold text-gray-700">{plan.targetScore}</span> · </>
+              )}
               Exam: <span className="font-semibold text-gray-700">{formatDate(examDate)}</span> ·
               <span className="text-teal-600 font-semibold"> {daysLeft} days left</span>
             </p>
@@ -707,36 +713,38 @@ export default function StudyPlanPage() {
           <ScoreTrendChart targetScore={plan.targetScore} />
         </div>
 
-        {/* Upcoming practice exams */}
-        <div className="mt-6">
-          <h2 className="text-base font-semibold text-gray-900 dark:text-foreground mb-3 flex items-center gap-2">
-            <ClipboardList className="w-4 h-4 text-purple-600" />
-            Upcoming Practice Exams
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {allTasks
-              .filter((t: any) => t.taskType === "practice_exam" && t.status !== "completed")
-              .slice(0, 6)
-              .map((task: any) => (
-                <div
-                  key={task.id}
-                  className="bg-white border border-gray-200 rounded-xl p-4 flex items-center justify-between hover:border-purple-300 transition-colors cursor-pointer"
-                  onClick={() => navigate(`/practice-exams/${task.contentId}/take`)}
-                >
-                  <div>
-                    <p className="text-sm font-medium text-gray-900 dark:text-foreground">{task.contentLabel}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">{formatDate(task.scheduledDate)}</p>
-                  </div>
-                  <Badge
-                    variant="secondary"
-                    className={`text-xs ${isPast(task.scheduledDate) ? "bg-amber-100 text-amber-700" : "bg-purple-100 text-purple-700"}`}
+        {/* Upcoming practice exams — only shown for board exam tracks */}
+        {!isClassTrack && (
+          <div className="mt-6">
+            <h2 className="text-base font-semibold text-gray-900 dark:text-foreground mb-3 flex items-center gap-2">
+              <ClipboardList className="w-4 h-4 text-purple-600" />
+              Upcoming Practice Exams
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {allTasks
+                .filter((t: any) => t.taskType === "practice_exam" && t.status !== "completed")
+                .slice(0, 6)
+                .map((task: any) => (
+                  <div
+                    key={task.id}
+                    className="bg-white border border-gray-200 rounded-xl p-4 flex items-center justify-between hover:border-purple-300 transition-colors cursor-pointer"
+                    onClick={() => navigate(`/practice-exams/${task.contentId}/take`)}
                   >
-                    {isPast(task.scheduledDate) ? "Overdue" : "Upcoming"}
-                  </Badge>
-                </div>
-              ))}
+                    <div>
+                      <p className="text-sm font-medium text-gray-900 dark:text-foreground">{task.contentLabel}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">{formatDate(task.scheduledDate)}</p>
+                    </div>
+                    <Badge
+                      variant="secondary"
+                      className={`text-xs ${isPast(task.scheduledDate) ? "bg-amber-100 text-amber-700" : "bg-purple-100 text-purple-700"}`}
+                    >
+                      {isPast(task.scheduledDate) ? "Overdue" : "Upcoming"}
+                    </Badge>
+                  </div>
+                ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </AppLayout>
   );

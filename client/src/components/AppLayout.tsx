@@ -239,7 +239,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const isClassTrackNav = studyGoalNav === "premed_classes" || studyGoalNav === "med_student_classes";
   const dynamicSubNav: Record<string, SubNavItem[]> = {
     ...SUB_NAV,
-    [`/exam/${examSlugNav}`]: [
+    [`/exam/${examSlugNav}`]: isClassTrackNav ? [
+      // Class-track: no board exam subjects or MCAT flashcard bank
+      { href: "/my-decks",             label: "My Materials" },
+      { href: "/feynman-home",         label: "Feynman Mode" },
+      { href: "/study-plan",           label: "Study Plan" },
+      { href: "/calendar",             label: "Calendar" },
+      { href: "/review",               label: "SRS Review" },
+    ] : [
       { href: `/exam/${examSlugNav}`,  label: "Subjects" },
       { href: "/flashcard-search",     label: "Flashcards" },
       { href: "/feynman-home",         label: "Feynman Mode" },

@@ -4,18 +4,159 @@ import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
 import { useState } from "react";
 import {
-  CalendarDays, X, CheckCircle, Flame, BookOpen, ChevronRight, Zap, Trophy, ThumbsUp, Dumbbell, Award
+  CalendarDays, X, CheckCircle, Flame, BookOpen, ChevronRight, Zap, Trophy, ThumbsUp, Dumbbell, Award, Eye, RotateCcw, Layers
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useAuth } from "@/_core/hooks/useAuth";
 
+// ─── Class-track Flashcard Recall Mode ────────────────────────────────────────
+function DeckRecallChallenge({ onComplete }: { onComplete: (score: number, xp: number) => void }) {
+  const { data: cards, isLoading } = trpc.dailyChallenge.deckCards.useQuery();
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [results, setResults] = useState<boolean[]>([]);
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 gap-3">
+        <div className="w-8 h-8 rounded-full border-2 border-teal-500 border-t-transparent animate-spin" />
+        <p className="text-sm text-muted-foreground">Loading your cards…</p>
+      </div>
+    );
+  }
+
+  if (!cards || cards.length === 0) {
+    return (
+      <div className="text-center py-12">
+        <Layers className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+        <h3 className="font-semibold text-foreground mb-2">No cards yet</h3>
+        <p className="text-sm text-muted-foreground mb-4">
+          Add flashcards to your decks in the AI Study Hub to unlock Daily Challenge.
+        </p>
+        <Button variant="outline" onClick={() => window.location.href = "/ai-study-hub"}>
+          Open AI Study Hub
+        </Button>
+      </div>
+    );
+  }
+
+  const card = cards[currentIdx];
+  const total = cards.length;
+
+  const handleKnew = () => {
+    playQuizCorrect();
+    advance(true);
+  };
+
+  const handleDidntKnow = () => {
+    playQuizWrong();
+    advance(false);
+  };
+
+  const advance = (knew: boolean) => {
+    const newResults = [...results, knew];
+    if (currentIdx + 1 >= total) {
+      const correct = newResults.filter(Boolean).length;
+      const score = Math.round((correct / total) * 100);
+      const xp = Math.round(50 + score * 1.5);
+      onComplete(score, xp);
+    } else {
+      setResults(newResults);
+      setCurrentIdx((i) => i + 1);
+      setFlipped(false);
+    }
+  };
+
+  return (
+    <div>
+      {/* Progress */}
+      <div className="flex items-center justify-between mb-5">
+        <span className="text-sm font-semibold text-muted-foreground">
+          Card {currentIdx + 1} / {total}
+        </span>
+        <div className="flex gap-1">
+          {Array.from({ length: total }).map((_, i) => (
+            <div
+              key={i}
+              className={cn(
+                "w-2 h-2 rounded-full transition-colors",
+                i < currentIdx ? "bg-teal-500" : i === currentIdx ? "bg-teal-300" : "bg-slate-200"
+              )}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Flashcard */}
+      <div
+        className={cn(
+          "rounded-2xl border-2 p-6 min-h-[160px] flex flex-col items-center justify-center text-center cursor-pointer transition-all select-none mb-5",
+          flipped
+            ? "border-teal-300 bg-teal-50 dark:bg-teal-900/20"
+            : "border-border bg-card hover:border-teal-200"
+        )}
+        onClick={() => !flipped && setFlipped(true)}
+      >
+        {!flipped ? (
+          <>
+            <p className="text-base font-semibold text-foreground leading-relaxed mb-3">{card.front}</p>
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Eye className="w-3.5 h-3.5" />
+              Tap to reveal answer
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="text-xs font-medium text-teal-600 uppercase tracking-wide mb-2">Answer</p>
+            <p className="text-base text-foreground leading-relaxed">{card.back}</p>
+          </>
+        )}
+      </div>
+
+      {/* Action buttons */}
+      {flipped ? (
+        <div className="grid grid-cols-2 gap-3">
+          <Button
+            variant="outline"
+            onClick={handleDidntKnow}
+            className="border-red-200 text-red-600 hover:bg-red-50"
+          >
+            <X className="w-4 h-4 mr-1.5" /> Didn't know
+          </Button>
+          <Button
+            onClick={handleKnew}
+            className="bg-teal-500 hover:bg-teal-600 text-white"
+          >
+            <CheckCircle className="w-4 h-4 mr-1.5" /> Got it!
+          </Button>
+        </div>
+      ) : (
+        <Button
+          onClick={() => setFlipped(true)}
+          className="w-full bg-teal-500 hover:bg-teal-600 text-white"
+        >
+          <Eye className="w-4 h-4 mr-1.5" /> Reveal Answer
+        </Button>
+      )}
+    </div>
+  );
+}
+
+// ─── Main Page ────────────────────────────────────────────────────────────────
 export default function DailyChallengePage() {
   const [, navigate] = useLocation();
   const utils = trpc.useUtils();
+  const { user } = useAuth();
+  const isClassTrack = ["premed_classes", "med_student_classes"].includes(user?.studyGoal ?? "");
+  const examSlug = (user?.studyGoal === "step2_prep" || user?.studyGoal === "med_student_classes")
+    ? "usmle-step-2-ck"
+    : "mcat";
+
   const { data: challenge } = trpc.dailyChallenge.today.useQuery();
-  const { data: questions } = trpc.dailyChallenge.questions.useQuery();
+  const { data: questions } = trpc.dailyChallenge.questions.useQuery({ enabled: !isClassTrack } as any);
   const submitChallenge = trpc.dailyChallenge.submit.useMutation();
 
   const [step, setStep] = useState<"intro" | "quiz" | "result">("intro");
@@ -33,7 +174,6 @@ export default function DailyChallengePage() {
   const handleSelect = (opt: string) => {
     if (selected) return;
     setSelected(opt);
-    // Sound feedback
     if (question) {
       if (opt === question.correctOption) playQuizCorrect();
       else playQuizWrong();
@@ -66,6 +206,12 @@ export default function DailyChallengePage() {
     }
   };
 
+  const handleDeckComplete = (score: number, xp: number) => {
+    setResult({ score, xpEarned: xp, combo: 0 });
+    setStep("result");
+    utils.gamification.stats.invalidate();
+  };
+
   const optionLabels = ["A", "B", "C", "D"] as const;
   const optionKeys = ["optionA", "optionB", "optionC", "optionD"] as const;
 
@@ -88,7 +234,9 @@ export default function DailyChallengePage() {
             <div>
               <h1 className="font-display font-bold text-lg text-foreground leading-tight">Daily Challenge</h1>
               <p className="text-xs text-muted-foreground">
-                {challenge?.topic?.name || "Today's Quiz"} · 1.5× XP Bonus
+                {isClassTrack
+                  ? "Flashcard recall · 1.5× XP Bonus"
+                  : `${challenge?.topic?.name || "Today's Quiz"} · 1.5× XP Bonus`}
               </p>
             </div>
           </div>
@@ -129,9 +277,15 @@ export default function DailyChallengePage() {
                   <>
                     <Zap className="w-16 h-16 text-teal-500 mx-auto mb-4" />
                     <h2 className="text-2xl font-bold text-foreground mb-2">Ready for today's challenge?</h2>
-                    <p className="text-muted-foreground mb-1">
-                      10 questions · Topic: <strong>{challenge?.topic?.name}</strong>
-                    </p>
+                    {isClassTrack ? (
+                      <p className="text-muted-foreground mb-1">
+                        10 random cards from your decks · Recall mode
+                      </p>
+                    ) : (
+                      <p className="text-muted-foreground mb-1">
+                        10 questions · Topic: <strong>{challenge?.topic?.name}</strong>
+                      </p>
+                    )}
                     <p className="text-sm text-teal-600 font-semibold mb-6">1.5× XP Bonus on all correct answers!</p>
                     <div className="flex flex-col gap-3 max-w-xs mx-auto">
                       <Button
@@ -150,95 +304,102 @@ export default function DailyChallengePage() {
             )}
 
             {/* Quiz step */}
-            {step === "quiz" && question && (
-              <div>
-                <div className="flex items-center justify-between mb-5">
-                  <span className="text-sm font-semibold text-muted-foreground">
-                    Question {currentQ + 1} / {totalQ}
-                  </span>
-                  <div className="flex gap-1">
-                    {Array.from({ length: totalQ }).map((_, i) => (
-                      <div
-                        key={i}
-                        className={cn(
-                          "w-2 h-2 rounded-full transition-colors",
-                          i < currentQ ? "bg-teal-500" : i === currentQ ? "bg-teal-300" : "bg-slate-200"
-                        )}
-                      />
-                    ))}
-                  </div>
-                </div>
-                <p className="text-base font-semibold text-foreground mb-5 leading-relaxed">
-                  {question.question}
-                </p>
-                <div className="space-y-2.5 mb-6">
-                  {optionLabels.map((label, i) => {
-                    const text = question[optionKeys[i]];
-                    const isSelected = selected === label;
-                    const isCorrect = selected && label === question.correctOption;
-                    const isWrong = selected && isSelected && label !== question.correctOption;
-                    return (
-                      <button
-                        key={label}
-                        onClick={() => handleSelect(label)}
-                        disabled={!!selected}
-                        className={cn(
-                          "w-full text-left rounded-xl border-2 p-3.5 text-sm transition-all",
-                          !selected ? "border-border hover:border-teal-300 hover:bg-teal-50" : "",
-                          isCorrect ? "border-teal-400 bg-teal-50 text-teal-800" : "",
-                          isWrong ? "border-red-400 bg-red-50 text-red-800" : "",
-                          isSelected && !isWrong ? "border-teal-400 bg-teal-50" : ""
-                        )}
-                      >
-                        <span className="font-bold mr-2">{label}.</span>{text}
-                      </button>
-                    );
-                  })}
-                </div>
-                {selected && (
-                  <div className="space-y-3">
-                    {/* Instant feedback panel */}
-                    <div className={cn(
-                      "rounded-xl border-2 p-4 flex items-start gap-3 animate-fade-in-up",
-                      selected === question.correctOption
-                        ? "bg-teal-50 border-teal-300"
-                        : "bg-red-50 border-red-300"
-                    )}>
-                      <div className={cn(
-                        "w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5",
-                        selected === question.correctOption ? "bg-teal-500" : "bg-red-500"
-                      )}>
-                        {selected === question.correctOption
-                          ? <CheckCircle className="w-4 h-4 text-white" />
-                          : <X className="w-4 h-4 text-white" />}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className={cn(
-                          "text-sm font-bold mb-1",
-                          selected === question.correctOption ? "text-teal-800" : "text-red-800"
-                        )}>
-                          {selected === question.correctOption ? "Correct!" : `Incorrect — Correct answer: ${question.correctOption}`}
-                        </p>
-                        {question.explanation && (
-                          <p className={cn(
-                            "text-xs leading-relaxed",
-                            selected === question.correctOption ? "text-teal-700" : "text-red-700"
-                          )}>
-                            {question.explanation}
-                          </p>
-                        )}
-                      </div>
+            {step === "quiz" && (
+              isClassTrack ? (
+                <DeckRecallChallenge onComplete={handleDeckComplete} />
+              ) : question ? (
+                <div>
+                  <div className="flex items-center justify-between mb-5">
+                    <span className="text-sm font-semibold text-muted-foreground">
+                      Question {currentQ + 1} / {totalQ}
+                    </span>
+                    <div className="flex gap-1">
+                      {Array.from({ length: totalQ }).map((_, i) => (
+                        <div
+                          key={i}
+                          className={cn(
+                            "w-2 h-2 rounded-full transition-colors",
+                            i < currentQ ? "bg-teal-500" : i === currentQ ? "bg-teal-300" : "bg-slate-200"
+                          )}
+                        />
+                      ))}
                     </div>
-                    <Button
-                      onClick={handleNext}
-                      className="w-full bg-teal-500 hover:bg-teal-600"
-                      disabled={submitChallenge.isPending}
-                    >
-                      {currentQ + 1 >= totalQ ? "Submit Challenge" : "Next Question"}
-                    </Button>
                   </div>
-                )}
-              </div>
+                  <p className="text-base font-semibold text-foreground mb-5 leading-relaxed">
+                    {question.question}
+                  </p>
+                  <div className="space-y-2.5 mb-6">
+                    {optionLabels.map((label, i) => {
+                      const text = question[optionKeys[i]];
+                      const isSelected = selected === label;
+                      const isCorrect = selected && label === question.correctOption;
+                      const isWrong = selected && isSelected && label !== question.correctOption;
+                      return (
+                        <button
+                          key={label}
+                          onClick={() => handleSelect(label)}
+                          disabled={!!selected}
+                          className={cn(
+                            "w-full text-left rounded-xl border-2 p-3.5 text-sm transition-all",
+                            !selected ? "border-border hover:border-teal-300 hover:bg-teal-50" : "",
+                            isCorrect ? "border-teal-400 bg-teal-50 text-teal-800" : "",
+                            isWrong ? "border-red-400 bg-red-50 text-red-800" : "",
+                            isSelected && !isWrong ? "border-teal-400 bg-teal-50" : ""
+                          )}
+                        >
+                          <span className="font-bold mr-2">{label}.</span>{text}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {selected && (
+                    <div className="space-y-3">
+                      <div className={cn(
+                        "rounded-xl border-2 p-4 flex items-start gap-3 animate-fade-in-up",
+                        selected === question.correctOption
+                          ? "bg-teal-50 border-teal-300"
+                          : "bg-red-50 border-red-300"
+                      )}>
+                        <div className={cn(
+                          "w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5",
+                          selected === question.correctOption ? "bg-teal-500" : "bg-red-500"
+                        )}>
+                          {selected === question.correctOption
+                            ? <CheckCircle className="w-4 h-4 text-white" />
+                            : <X className="w-4 h-4 text-white" />}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className={cn(
+                            "text-sm font-bold mb-1",
+                            selected === question.correctOption ? "text-teal-800" : "text-red-800"
+                          )}>
+                            {selected === question.correctOption ? "Correct!" : `Incorrect — Correct answer: ${question.correctOption}`}
+                          </p>
+                          {question.explanation && (
+                            <p className={cn(
+                              "text-xs leading-relaxed",
+                              selected === question.correctOption ? "text-teal-700" : "text-red-700"
+                            )}>
+                              {question.explanation}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <Button
+                        onClick={handleNext}
+                        className="w-full bg-teal-500 hover:bg-teal-600"
+                        disabled={submitChallenge.isPending}
+                      >
+                        {currentQ + 1 >= totalQ ? "Submit Challenge" : "Next Question"}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex items-center justify-center py-12">
+                  <div className="w-8 h-8 rounded-full border-2 border-teal-500 border-t-transparent animate-spin" />
+                </div>
+              )
             )}
 
             {/* Result step */}
@@ -254,7 +415,7 @@ export default function DailyChallengePage() {
 
                 <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-4">
                   <p className="text-teal-700 font-bold text-xl">+{result.xpEarned} XP earned!</p>
-                  {result.combo >= 3 && (
+                  {(result.combo ?? 0) >= 3 && (
                     <p className="text-orange-500 text-sm font-semibold mt-1 flex items-center gap-1 justify-center"><Flame className="w-3.5 h-3.5" /> {result.combo}x Combo!</p>
                   )}
                 </div>
@@ -280,8 +441,13 @@ export default function DailyChallengePage() {
                   <Button onClick={() => navigate("/dashboard")} className="w-full">
                     Back to Dashboard
                   </Button>
-                  <Button variant="outline" onClick={() => navigate("/exam/mcat")} className="w-full">
-                    <BookOpen className="w-4 h-4 mr-2" /> Keep Studying
+                  <Button
+                    variant="outline"
+                    onClick={() => navigate(isClassTrack ? "/my-decks" : `/exam/${examSlug}`)}
+                    className="w-full"
+                  >
+                    <BookOpen className="w-4 h-4 mr-2" />
+                    {isClassTrack ? "Review My Decks" : "Keep Studying"}
                   </Button>
                 </div>
               </div>

@@ -1410,3 +1410,13 @@
 - [x] Fix Study Plan: replace hardcoded "MCAT" with dynamic examLabel for class-track users; fix empty-state copy
 - [x] Fix Study Plan Score Progression: use dynamic examLabel instead of hardcoded "MCAT"
 - [x] Redesign AI Study Hub input: all three inputs (notes/text, files, video link) always visible simultaneously — no toggling required
+
+## MCAT Bleed Fixes + AI Hub Redesign (Mar 08, 2026 — Session 27)
+- [x] Redesign AI Study Hub input as a single ChatGPT-style box (one input, + button to attach files/video, CTA: "Add your material to generate a complete study set")
+- [x] Fix Subjects page: class-track subnav now shows "My Materials" → /my-decks instead of /exam/mcat
+- [x] Fix Flashcards page: class-track subnav now shows "My Materials" → /my-decks; AI-generated decks navigate there after save
+- [x] Fix Study Plan: remove "Target: 510" MCAT target score for class-track users; use dynamic examLabel
+- [x] Fix Study Plan: hide Practice Exams section for class-track users
+- [x] Fix Daily Challenge: class-track users get flashcard recall mode using their own custom deck cards
+- [x] Fix Custom Tests: class-track users get DeckRecallQuiz (select decks → recall mode) instead of MCAT question bank
+- [x] Fix Dashboard ClassStudyingDashboard: "My Decks" card replaces "Study Subjects" → /exam/mcat; AI Assistant label fixed; deadline nudge text updated

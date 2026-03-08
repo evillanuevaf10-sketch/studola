@@ -689,8 +689,8 @@ function ClassStudyingDashboard() {
           >
             <CalendarDays className="w-5 h-5 text-amber-600 flex-shrink-0" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">Set your exam date</p>
-              <p className="text-xs text-amber-600 dark:text-amber-400">Add your upcoming exam so we can show a countdown and help you pace your studying.</p>
+              <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">Set an upcoming deadline</p>
+              <p className="text-xs text-amber-600 dark:text-amber-400">Add a midterm, final, or board exam date to get a countdown and stay on track.</p>
             </div>
             <ChevronRight className="w-4 h-4 text-amber-500 flex-shrink-0" />
           </div>
@@ -753,17 +753,17 @@ function ClassStudyingDashboard() {
             </div>
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-sm text-foreground">AI Assistant</div>
-              <div className="text-xs text-muted-foreground">Ask any {classExamLabel} question</div>
+              <div className="text-xs text-muted-foreground">Ask anything about your notes</div>
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
           </button>
-          <button onClick={() => navigate(`/exam/${classExamSlug}`)} className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group">
+          <button onClick={() => navigate("/my-decks")} className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group">
             <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-900/20 flex items-center justify-center shrink-0">
               <BookOpen className="w-5 h-5 text-teal-600" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="font-semibold text-sm text-foreground">Study Subjects</div>
-              <div className="text-xs text-muted-foreground">Browse topics · Flashcards · Quizzes</div>
+              <div className="font-semibold text-sm text-foreground">My Decks</div>
+              <div className="text-xs text-muted-foreground">Study your uploaded materials</div>
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
           </button>

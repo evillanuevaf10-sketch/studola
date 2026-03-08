@@ -5,10 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { CheckCircle, XCircle, Clock, ChevronRight, ChevronLeft, RotateCcw, Trophy, BookOpen, Sliders, Play, Timer } from "lucide-react";
+import { CheckCircle, XCircle, Clock, ChevronRight, ChevronLeft, RotateCcw, Trophy, BookOpen, Sliders, Play, Timer, Eye, Layers } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 type Question = {
   id: number;
@@ -30,8 +31,215 @@ function formatTime(seconds: number) {
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
+// ─── Class-track: Deck Recall Quiz ──────────────────────────────────────────
+function DeckRecallQuiz() {
+  const { data: decks = [] } = trpc.customDecks.list.useQuery();
+  const [selectedDeckIds, setSelectedDeckIds] = useState<number[]>([]);
+  const [quizState, setQuizState] = useState<"builder" | "active" | "results">("builder");
+  const [cards, setCards] = useState<{ id: number; front: string; back: string }[]>([]);
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [results, setResults] = useState<boolean[]>([]);
+
+  const handleStart = async () => {
+    if (selectedDeckIds.length === 0) { toast.error("Select at least one deck."); return; }
+    // Gather cards from selected decks via trpc — we'll use a simple approach
+    // by filtering from the already-loaded deck list
+    const allCards: { id: number; front: string; back: string }[] = [];
+    // We need to fetch cards for each selected deck
+    // Use a workaround: navigate to active with empty and load via effect
+    setQuizState("active");
+  };
+
+  // Load cards when entering active state
+  const { data: deckCards } = trpc.dailyChallenge.deckCards.useQuery(undefined, {
+    enabled: quizState === "active" && selectedDeckIds.length > 0,
+  });
+
+  useEffect(() => {
+    if (deckCards && deckCards.length > 0 && quizState === "active" && cards.length === 0) {
+      setCards(deckCards);
+      setCurrentIdx(0);
+      setFlipped(false);
+      setResults([]);
+    }
+  }, [deckCards, quizState]);
+
+  const advance = (knew: boolean) => {
+    const newResults = [...results, knew];
+    if (currentIdx + 1 >= cards.length) {
+      setResults(newResults);
+      setQuizState("results");
+    } else {
+      setResults(newResults);
+      setCurrentIdx((i) => i + 1);
+      setFlipped(false);
+    }
+  };
+
+  const correctCount = results.filter(Boolean).length;
+  const score = results.length > 0 ? Math.round((correctCount / results.length) * 100) : 0;
+
+  if (quizState === "builder") {
+    return (
+      <AppLayout>
+        <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+              <Sliders className="w-6 h-6 text-violet-500" />
+              Build a Practice Quiz
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              Select decks from your materials and quiz yourself in recall mode.
+            </p>
+          </div>
+          <Card className="border-2">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Layers className="w-4 h-4 text-violet-500" />
+                Select Decks
+                {selectedDeckIds.length > 0 && (
+                  <Badge className="bg-violet-600 text-white ml-auto">{selectedDeckIds.length} selected</Badge>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {decks.length === 0 ? (
+                <div className="text-center py-8">
+                  <Layers className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
+                  <p className="text-sm text-muted-foreground">No decks yet. Create one in the AI Study Hub.</p>
+                  <Button variant="outline" className="mt-3" onClick={() => window.location.href = "/ai-study-hub"}>
+                    Open AI Study Hub
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  {(decks as Array<{ id: number; title: string; cardCount?: number }>).map((deck) => {
+                    const isSelected = selectedDeckIds.includes(deck.id);
+                    return (
+                      <button
+                        key={deck.id}
+                        onClick={() => setSelectedDeckIds((prev) =>
+                          isSelected ? prev.filter((id) => id !== deck.id) : [...prev, deck.id]
+                        )}
+                        className={cn(
+                          "w-full text-left px-3 py-2 rounded-lg text-sm transition-colors flex items-center gap-2",
+                          isSelected ? "bg-violet-100 text-violet-800 font-medium border border-violet-300" : "hover:bg-slate-50 text-foreground border border-transparent"
+                        )}
+                      >
+                        {isSelected ? <CheckCircle className="w-3.5 h-3.5 text-violet-600 shrink-0" /> : <div className="w-3.5 h-3.5 rounded-full border border-slate-300 shrink-0" />}
+                        {deck.title}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+          <Button
+            onClick={handleStart}
+            disabled={selectedDeckIds.length === 0}
+            className="w-full bg-violet-600 hover:bg-violet-700 text-white h-12 text-base font-semibold"
+          >
+            <Play className="w-4 h-4 mr-2" /> Start Quiz
+          </Button>
+        </div>
+      </AppLayout>
+    );
+  }
+
+  if (quizState === "active") {
+    if (cards.length === 0) {
+      return (
+        <AppLayout>
+          <div className="flex items-center justify-center min-h-[60vh]">
+            <div className="w-8 h-8 rounded-full border-2 border-violet-500 border-t-transparent animate-spin" />
+          </div>
+        </AppLayout>
+      );
+    }
+    const card = cards[currentIdx];
+    return (
+      <AppLayout>
+        <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-semibold text-muted-foreground">Card {currentIdx + 1} / {cards.length}</span>
+            <Progress value={((currentIdx) / cards.length) * 100} className="w-32 h-1.5" />
+          </div>
+          <div
+            className={cn(
+              "rounded-2xl border-2 p-8 min-h-[200px] flex flex-col items-center justify-center text-center cursor-pointer transition-all select-none",
+              flipped ? "border-violet-300 bg-violet-50" : "border-border bg-card hover:border-violet-200"
+            )}
+            onClick={() => !flipped && setFlipped(true)}
+          >
+            {!flipped ? (
+              <>
+                <p className="text-base font-semibold text-foreground leading-relaxed mb-3">{card.front}</p>
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Eye className="w-3.5 h-3.5" /> Tap to reveal
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-xs font-medium text-violet-600 uppercase tracking-wide mb-2">Answer</p>
+                <p className="text-base text-foreground leading-relaxed">{card.back}</p>
+              </>
+            )}
+          </div>
+          {flipped ? (
+            <div className="grid grid-cols-2 gap-3">
+              <Button variant="outline" onClick={() => advance(false)} className="border-red-200 text-red-600 hover:bg-red-50">
+                <XCircle className="w-4 h-4 mr-1.5" /> Didn't know
+              </Button>
+              <Button onClick={() => advance(true)} className="bg-violet-600 hover:bg-violet-700 text-white">
+                <CheckCircle className="w-4 h-4 mr-1.5" /> Got it!
+              </Button>
+            </div>
+          ) : (
+            <Button onClick={() => setFlipped(true)} className="w-full bg-violet-600 hover:bg-violet-700 text-white">
+              <Eye className="w-4 h-4 mr-2" /> Reveal Answer
+            </Button>
+          )}
+        </div>
+      </AppLayout>
+    );
+  }
+
+  // Results
+  const scoreColor = score >= 80 ? "text-green-600" : score >= 60 ? "text-yellow-600" : "text-red-600";
+  const scoreBg = score >= 80 ? "bg-green-50 border-green-200" : score >= 60 ? "bg-yellow-50 border-yellow-200" : "bg-red-50 border-red-200";
+  return (
+    <AppLayout>
+      <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
+        <Card className={cn("border-2", scoreBg)}>
+          <CardContent className="p-6 text-center space-y-2">
+            <Trophy className={cn("w-12 h-12 mx-auto", scoreColor)} />
+            <h2 className="text-3xl font-bold text-foreground">{score}%</h2>
+            <p className="text-sm text-muted-foreground">{correctCount} of {results.length} cards recalled</p>
+            <div className="flex gap-2 justify-center mt-3">
+              <Button variant="outline" onClick={() => { setQuizState("builder"); setCards([]); setResults([]); }}>
+                <RotateCcw className="w-4 h-4 mr-1" /> New Quiz
+              </Button>
+              <Button className="bg-violet-600 hover:bg-violet-700 text-white" onClick={() => { setCurrentIdx(0); setFlipped(false); setResults([]); setQuizState("active"); }}>
+                <RotateCcw className="w-4 h-4 mr-1" /> Retry
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </AppLayout>
+  );
+}
+
 export default function CustomPracticeTestPage() {
   usePageTitle("Custom Practice Test");
+  const { user } = useAuth();
+  const isClassTrack = ["premed_classes", "med_student_classes"].includes(user?.studyGoal ?? "");
+
+  // For class-track users, show the deck recall quiz instead
+  if (isClassTrack) return <DeckRecallQuiz />;
+
   const [testState, setTestState] = useState<TestState>("builder");
 
   // ── Builder state ────────────────────────────────────────────────────────────

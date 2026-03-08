@@ -855,9 +855,21 @@ export const appRouter = router({
           badgeEarned,
         };
       }),
+    // Returns random custom deck cards for class-track Daily Challenge
+    deckCards: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return [];
+      const decks = await getCustomDecks(user.id);
+      if (decks.length === 0) return [];
+      const allCards = (await Promise.all(
+        decks.map((deck) => getCustomDeckWithCards(user.id, deck.id).then((d) => d?.cards ?? []))
+      )).flat();
+      if (allCards.length === 0) return [];
+      const shuffled = allCards.sort(() => Math.random() - 0.5).slice(0, 10);
+      return shuffled.map((c) => ({ id: c.id, front: c.front, back: c.back, deckId: c.deckId }));
+    }),
   }),
-
-  // ─── Boss Battle ─────────────────────────────────────────────────────────────
+  // ─── Boss Battlee ─────────────────────────────────────────────────────────────
   bossBattle: router({
     status: protectedProcedure.input(z.object({ subjectId: z.number() })).query(async ({ input, ctx }) => {
       const user = await getUserByOpenId(ctx.user.openId);
