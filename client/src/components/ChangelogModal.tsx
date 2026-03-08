@@ -4,10 +4,10 @@ import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 
 const TYPE_CONFIG = {
-  feature: { label: "New Feature", icon: Zap, color: "bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300" },
-  improvement: { label: "Improvement", icon: TrendingUp, color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300" },
-  fix: { label: "Bug Fix", icon: Wrench, color: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300" },
-  announcement: { label: "Announcement", icon: Megaphone, color: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300" },
+  feature: { label: "New Feature", icon: Zap, color: "bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 dark:bg-violet-900/40 dark:text-violet-300" },
+  improvement: { label: "Improvement", icon: TrendingUp, color: "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 dark:bg-blue-900/40 dark:text-blue-300" },
+  fix: { label: "Bug Fix", icon: Wrench, color: "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300" },
+  announcement: { label: "Announcement", icon: Megaphone, color: "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 dark:bg-purple-900/40 dark:text-purple-300" },
 };
 
 function formatDate(d: Date | string) {

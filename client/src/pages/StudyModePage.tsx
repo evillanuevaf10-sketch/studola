@@ -286,7 +286,7 @@ function QuizPhase({
       {showResult && (
         <div className={cn(
           "flex items-center gap-2 px-4 py-2 rounded-full font-semibold text-sm animate-in fade-in zoom-in-95",
-          showResult === "correct" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+          showResult === "correct" ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400" : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
         )}>
           {showResult === "correct" ? (
             <><CheckCircle2 className="w-4 h-4" /> Correct! +2 XP</>
@@ -306,7 +306,7 @@ function QuizPhase({
       {flipped && !showResult && (
         <div className="flex gap-3 w-full">
           <Button
-            className="flex-1 border-red-200 text-red-600 hover:bg-red-50"
+            className="flex-1 border-red-200 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20"
             variant="outline"
             onClick={() => handleAnswer(false)}
           >
@@ -359,7 +359,7 @@ function CompletePhase({
       <div className="flex flex-col items-center gap-3">
         <div className={cn(
           "w-20 h-20 rounded-full flex items-center justify-center text-4xl",
-          pct >= 80 ? "bg-green-100" : "bg-amber-100"
+          pct >= 80 ? "bg-green-100 dark:bg-green-900/30" : "bg-amber-100 dark:bg-amber-900/30"
         )}>
           {pct >= 80 ? "🎉" : "💪"}
         </div>
@@ -376,7 +376,7 @@ function CompletePhase({
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4 w-full">
         <div className="bg-card border border-border rounded-xl p-4">
-          <div className="text-2xl font-bold text-green-600">{correct}</div>
+          <div className="text-2xl font-bold text-green-600 dark:text-green-400">{correct}</div>
           <div className="text-xs text-muted-foreground mt-1">Mastered</div>
         </div>
         <div className="bg-card border border-border rounded-xl p-4">

@@ -19,10 +19,10 @@ import { parseOcclusionData } from "@shared/types";
 
 // ─── Quality button config ────────────────────────────────────────────────────
 const QUALITY_BUTTONS = [
-  { quality: 0, label: "Blackout", sublabel: "No idea", key: "1", color: "border-red-300 bg-red-50 text-red-700 hover:bg-red-100" },
-  { quality: 2, label: "Hard", sublabel: "Struggled", key: "2", color: "border-orange-300 bg-orange-50 text-orange-700 hover:bg-orange-100" },
-  { quality: 4, label: "Good", sublabel: "Got it", key: "3", color: "border-violet-300 bg-violet-50 text-violet-700 hover:bg-violet-100" },
-  { quality: 5, label: "Easy", sublabel: "Perfect", key: "4", color: "border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100" },
+  { quality: 0, label: "Blackout", sublabel: "No idea", key: "1", color: "border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 hover:bg-red-100 dark:bg-red-900/30" },
+  { quality: 2, label: "Hard", sublabel: "Struggled", key: "2", color: "border-orange-300 dark:border-orange-700 bg-orange-50 dark:bg-orange-900/20 text-orange-700 hover:bg-orange-100 dark:bg-orange-900/30" },
+  { quality: 4, label: "Good", sublabel: "Got it", key: "3", color: "border-violet-300 dark:border-violet-700 bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 hover:bg-violet-100 dark:bg-violet-900/30" },
+  { quality: 5, label: "Easy", sublabel: "Perfect", key: "4", color: "border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 hover:bg-blue-100 dark:bg-blue-900/30" },
 ];
 
 // ─── Interval label helper ────────────────────────────────────────────────────
@@ -134,16 +134,16 @@ export default function CustomDeckReviewPage() {
     return (
       <AppLayout>
         <div className="container py-8 max-w-lg mx-auto text-center">
-          <div className="w-20 h-20 rounded-full bg-violet-50 border-2 border-violet-200 flex items-center justify-center mx-auto mb-6">
+          <div className="w-20 h-20 rounded-full bg-violet-50 dark:bg-violet-900/20 border-2 border-violet-200 dark:border-violet-700 flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-10 h-10 text-violet-500" />
           </div>
           <h1 className="text-3xl font-display font-display font-bold text-foreground mb-2">All caught up!</h1>
           <p className="text-muted-foreground mb-6">
             No cards are due for review in <strong>{deckInfo?.title ?? "this deck"}</strong> right now. Come back later or study all cards from the deck page.
           </p>
-          <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 mb-6 text-sm text-violet-700">
+          <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl p-4 mb-6 text-sm text-violet-700 dark:text-violet-300">
             <p className="font-semibold mb-1">How spaced repetition works</p>
-            <p className="text-violet-600">Cards you rate "Easy" or "Good" won't reappear for days or weeks. Cards you find hard come back sooner — optimizing your memory automatically.</p>
+            <p className="text-violet-600 dark:text-violet-400">Cards you rate "Easy" or "Good" won't reappear for days or weeks. Cards you find hard come back sooner — optimizing your memory automatically.</p>
           </div>
           <Button className="btn-gradient" onClick={() => navigate("/decks")}>
             <BookOpen className="w-4 h-4 mr-2" /> Back to My Decks
@@ -159,7 +159,7 @@ export default function CustomDeckReviewPage() {
     return (
       <AppLayout>
         <div className="container py-8 max-w-lg mx-auto text-center">
-          <div className="w-20 h-20 rounded-full bg-violet-50 border-2 border-violet-200 flex items-center justify-center mx-auto mb-6">
+          <div className="w-20 h-20 rounded-full bg-violet-50 dark:bg-violet-900/20 border-2 border-violet-200 dark:border-violet-700 flex items-center justify-center mx-auto mb-6">
             <Star className="w-10 h-10 text-violet-500" />
           </div>
           <h1 className="text-3xl font-display font-display font-bold text-foreground mb-2">Session Complete!</h1>
@@ -167,16 +167,16 @@ export default function CustomDeckReviewPage() {
             You reviewed {totalReviewed} card{totalReviewed !== 1 ? "s" : ""} from <strong>{deckInfo?.title ?? "your deck"}</strong> with {pct}% accuracy.
           </p>
           <div className="grid grid-cols-3 gap-3 mb-6">
-            <div className="rounded-xl border bg-violet-50 border-violet-200 p-3">
-              <div className="text-xl font-bold text-violet-700">{totalReviewed}</div>
+            <div className="rounded-xl border bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700 p-3">
+              <div className="text-xl font-bold text-violet-700 dark:text-violet-300">{totalReviewed}</div>
               <div className="text-xs text-muted-foreground">Reviewed</div>
             </div>
-            <div className="rounded-xl border bg-green-50 border-green-200 p-3">
-              <div className="text-xl font-bold text-green-700">{correctCount}</div>
+            <div className="rounded-xl border bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700 p-3">
+              <div className="text-xl font-bold text-green-700 dark:text-green-400">{correctCount}</div>
               <div className="text-xs text-muted-foreground">Correct</div>
             </div>
-            <div className="rounded-xl border bg-amber-50 border-amber-200 p-3">
-              <div className="text-xl font-bold text-amber-700">{pct}%</div>
+            <div className="rounded-xl border bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 p-3">
+              <div className="text-xl font-bold text-amber-700 dark:text-amber-400">{pct}%</div>
               <div className="text-xs text-muted-foreground">Accuracy</div>
             </div>
           </div>
@@ -226,7 +226,7 @@ export default function CustomDeckReviewPage() {
           {!breakStatus?.active && (
             <button
               onClick={() => setShowBreakDialog(true)}
-              className="shrink-0 flex items-center gap-1 text-xs text-muted-foreground hover:text-amber-600 transition-colors px-2 py-1 rounded-lg hover:bg-amber-50"
+              className="shrink-0 flex items-center gap-1 text-xs text-muted-foreground hover:text-amber-600 dark:text-amber-400 transition-colors px-2 py-1 rounded-lg hover:bg-amber-50 dark:bg-amber-900/20"
               title="Take a vacation break"
             >
               <Palmtree className="w-3.5 h-3.5" />
@@ -249,7 +249,7 @@ export default function CustomDeckReviewPage() {
         )}
 
         {/* SRS info banner */}
-        <div className="flex items-center gap-2 mb-4 text-xs text-muted-foreground bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+        <div className="flex items-center gap-2 mb-4 text-xs text-muted-foreground bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2">
           <Clock className="w-3.5 h-3.5 shrink-0" />
           <span>Rate each card honestly — the algorithm adjusts review intervals based on your confidence.</span>
         </div>
@@ -257,7 +257,7 @@ export default function CustomDeckReviewPage() {
         {/* Card metadata */}
         {currentCard && (
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-[10px] text-muted-foreground bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] text-muted-foreground bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-full">
               Rep {currentCard.repetitions} · Next: {intervalLabel(currentCard.interval)}
             </span>
             <span className="text-[10px] text-muted-foreground">
@@ -339,7 +339,7 @@ export default function CustomDeckReviewPage() {
                 className="flashcard-front glass-card flex flex-col items-center justify-center p-4 sm:p-8 cursor-pointer select-none"
                 onClick={() => { playCardFlip(); setIsFlipped(true); }}
               >
-                <span className="mb-4 text-xs px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-200 font-semibold">
+                <span className="mb-4 text-xs px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-700 font-semibold">
                   Question
                 </span>
                 {currentCard?.frontImageUrl && (
@@ -352,10 +352,10 @@ export default function CustomDeckReviewPage() {
               </div>
               {/* Back */}
               <div
-                className="flashcard-back glass-card flex flex-col items-center justify-center p-4 sm:p-8 select-none border-violet-200 bg-primary/10"
+                className="flashcard-back glass-card flex flex-col items-center justify-center p-4 sm:p-8 select-none border-violet-200 dark:border-violet-700 bg-primary/10"
 
               >
-                <span className="mb-4 text-xs px-3 py-1 rounded-full bg-violet-100 text-violet-700 border border-violet-300 font-semibold">
+                <span className="mb-4 text-xs px-3 py-1 rounded-full bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 border border-violet-300 dark:border-violet-700 font-semibold">
                   Answer
                 </span>
                 {currentCard?.backImageUrl && (
@@ -379,7 +379,7 @@ export default function CustomDeckReviewPage() {
                   <Star className="w-3 h-3 text-yellow-400" />
                   Confidence before revealing
                 </span>
-                <span className="text-xs font-semibold text-violet-600">
+                <span className="text-xs font-semibold text-violet-600 dark:text-violet-400">
                   {["—", "Very Low", "Low", "Medium", "High", "Very High"][confidenceRating]}
                 </span>
               </div>
@@ -443,7 +443,7 @@ export default function CustomDeckReviewPage() {
             <Brain className="w-3.5 h-3.5 text-violet-500" />
             {totalReviewed} reviewed
           </span>
-          <Badge variant="outline" className="text-yellow-600 border-yellow-300 bg-yellow-50 text-xs">
+          <Badge variant="outline" className="text-yellow-600 border-yellow-300 bg-yellow-50 dark:bg-yellow-900/20 text-xs">
             <Zap className="w-3 h-3 mr-1" />
             {totalReviewed > 0 ? Math.round((correctCount / totalReviewed) * 100) : 0}% accuracy
           </Badge>

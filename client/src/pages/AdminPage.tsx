@@ -198,7 +198,7 @@ export default function AdminPage() {
     return (
       <AppLayout>
         <div className="container py-24 max-w-md mx-auto text-center space-y-4">
-          <div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center mx-auto">
+          <div className="w-16 h-16 rounded-full bg-red-50 dark:bg-red-900/20 flex items-center justify-center mx-auto">
             <ShieldOff className="w-8 h-8 text-red-400" />
           </div>
           <h1 className="text-3xl font-display font-display font-bold text-foreground">Access Denied</h1>
@@ -220,7 +220,7 @@ export default function AdminPage() {
 
         {/* Tab navigation */}
         <div className="overflow-x-auto -mx-4 px-4">
-          <div className="flex gap-1 bg-slate-100 rounded-xl p-1 min-w-[420px]">
+          <div className="flex gap-1 bg-slate-100 dark:bg-slate-800/50 rounded-xl p-1 min-w-[420px]">
             {(["system", "questions", "flashcards", "csv", "flags", "feedback", "changelog", "community"] as const).map(tab => (
               <button key={tab} onClick={() => setActiveTab(tab as typeof activeTab)}
                 className={cn("flex-1 text-xs sm:text-sm font-semibold py-2 rounded-xl transition-all capitalize whitespace-nowrap",
@@ -257,30 +257,30 @@ export default function AdminPage() {
                   </div>
                 ) : todaySeed ? (
                   <div className="space-y-4">
-                    <div className="flex items-center gap-3 bg-violet-50 border border-violet-200 rounded-xl px-4 py-3">
+                    <div className="flex items-center gap-3 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl px-4 py-3">
                       <CheckCircle className="w-5 h-5 text-violet-500 flex-shrink-0" />
                       <div>
-                        <p className="font-semibold text-violet-800">Seeded successfully</p>
-                        <p className="text-sm text-violet-700">Topic: <span className="font-bold">{todaySeed.topicName}</span> · {todaySeed.questionIds.length} questions</p>
+                        <p className="font-semibold text-violet-800 dark:text-violet-300">Seeded successfully</p>
+                        <p className="text-sm text-violet-700 dark:text-violet-300">Topic: <span className="font-bold">{todaySeed.topicName}</span> · {todaySeed.questionIds.length} questions</p>
                       </div>
                     </div>
                     <div className="space-y-1.5">
                       <p className="text-sm font-semibold text-muted-foreground">Today's 10 Questions</p>
                       {(todaySeed.questions as Array<{ id: number; question: string; correctOption: string }>).map((q, i) => (
                         <div key={q.id} className="flex items-start gap-2 bg-card border border-border rounded-lg px-3 py-2">
-                          <span className="text-xs font-bold text-muted-foreground bg-slate-100 px-1.5 py-0.5 rounded flex-shrink-0 mt-0.5">Q{i + 1}</span>
+                          <span className="text-xs font-bold text-muted-foreground bg-slate-100 dark:bg-slate-800/50 px-1.5 py-0.5 rounded flex-shrink-0 mt-0.5">Q{i + 1}</span>
                           <p className="text-sm text-foreground leading-relaxed flex-1">{q.question}</p>
-                          <span className="text-xs font-bold text-violet-600 bg-violet-50 px-1.5 py-0.5 rounded flex-shrink-0 mt-0.5">✓ {q.correctOption}</span>
+                          <span className="text-xs font-bold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-900/20 px-1.5 py-0.5 rounded flex-shrink-0 mt-0.5">✓ {q.correctOption}</span>
                         </div>
                       ))}
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+                  <div className="flex items-center gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl px-4 py-3">
                     <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0" />
                     <div>
-                      <p className="font-semibold text-amber-800">Not seeded yet</p>
-                      <p className="text-sm text-amber-700">Click "Reseed Today" to manually trigger.</p>
+                      <p className="font-semibold text-amber-800 dark:text-amber-300">Not seeded yet</p>
+                      <p className="text-sm text-amber-700 dark:text-amber-400">Click "Reseed Today" to manually trigger.</p>
                     </div>
                   </div>
                 )}
@@ -301,7 +301,7 @@ export default function AdminPage() {
                     {seedHistory.map((s) => (
                       <div key={s.id} className="flex items-center justify-between bg-card border border-border rounded-xl px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", s.challengeDate === today ? "bg-violet-100 text-violet-700" : "bg-slate-100 text-slate-600")}>
+                          <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", s.challengeDate === today ? "bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300" : "bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400")}>
                             {s.challengeDate === today ? "TODAY" : s.challengeDate}
                           </span>
                           <span className="text-sm font-medium text-foreground">{(s as { topicName?: string }).topicName ?? "Unknown"}</span>
@@ -329,15 +329,15 @@ export default function AdminPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="bg-orange-50 border border-orange-200 rounded-xl px-4 py-3 mb-4">
-                  <p className="text-sm text-orange-800"><span className="font-semibold">How it works:</span> Topics not reviewed in 7+ days have their best score reduced by 5 points (floor 0) every midnight UTC.</p>
+                <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-700 rounded-xl px-4 py-3 mb-4">
+                  <p className="text-sm text-orange-800 dark:text-orange-300"><span className="font-semibold">How it works:</span> Topics not reviewed in 7+ days have their best score reduced by 5 points (floor 0) every midnight UTC.</p>
                 </div>
                 {decayLogs && decayLogs.length > 0 ? (
                   <div className="space-y-2">
                     {decayLogs.map((log) => (
                       <div key={log.id} className="flex items-center justify-between bg-card border border-border rounded-xl px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", log.runDate === today ? "bg-orange-100 text-orange-700" : "bg-slate-100 text-slate-600")}>
+                          <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", log.runDate === today ? "bg-orange-100 dark:bg-orange-900/30 text-orange-700" : "bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400")}>
                             {log.runDate === today ? "TODAY" : log.runDate}
                           </span>
                           <span className="text-sm text-foreground">{log.topicsDecayed > 0 ? `${log.topicsDecayed} topics decayed` : "Nothing to decay"}</span>
@@ -378,21 +378,21 @@ export default function AdminPage() {
                   <Plus className="w-3.5 h-3.5" />{showAddQuestion ? "Cancel" : "Add Question"}
                 </Button>
                 {showAddQuestion && (
-                  <Card className="border-2 border-violet-200 bg-violet-50">
+                  <Card className="border-2 border-violet-200 dark:border-violet-700 bg-violet-50 dark:bg-violet-900/20">
                     <CardContent className="pt-4 space-y-3">
-                      <p className="text-sm font-semibold text-violet-800">New Question</p>
+                      <p className="text-sm font-semibold text-violet-800 dark:text-violet-300">New Question</p>
                       <textarea value={addQForm.question} onChange={(e) => setAddQForm({ ...addQForm, question: e.target.value })}
                         rows={3} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Question text" />
                       {(["A", "B", "C", "D"] as const).map((opt) => (
                         <div key={opt} className="flex items-center gap-2">
                           <span className={cn("w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0",
-                            addQForm.correctOption === opt ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600")}>{opt}</span>
+                            addQForm.correctOption === opt ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600 dark:text-slate-400")}>{opt}</span>
                           <input type="text" value={addQForm[`option${opt}` as keyof typeof addQForm] as string}
                             onChange={(e) => setAddQForm({ ...addQForm, [`option${opt}`]: e.target.value })}
                             className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card" placeholder={`Option ${opt}`} />
                           <button onClick={() => setAddQForm({ ...addQForm, correctOption: opt })}
                             className={cn("text-xs px-2 py-1 rounded-lg border transition-colors",
-                              addQForm.correctOption === opt ? "bg-emerald-500 text-white border-emerald-500" : "border-border text-muted-foreground hover:bg-slate-100")}>Correct</button>
+                              addQForm.correctOption === opt ? "bg-emerald-500 text-white border-emerald-500" : "border-border text-muted-foreground hover:bg-slate-100 dark:bg-slate-800/50")}>Correct</button>
                         </div>
                       ))}
                       <textarea value={addQForm.explanation} onChange={(e) => setAddQForm({ ...addQForm, explanation: e.target.value })}
@@ -441,13 +441,13 @@ export default function AdminPage() {
                         {(["A", "B", "C", "D"] as const).map((opt) => (
                           <div key={opt} className="flex items-center gap-2">
                             <span className={cn("w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0",
-                              editForm.correctOption === opt ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600")}>{opt}</span>
+                              editForm.correctOption === opt ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600 dark:text-slate-400")}>{opt}</span>
                             <input type="text" value={editForm[`option${opt}` as keyof typeof editForm]}
                               onChange={(e) => setEditForm({ ...editForm, [`option${opt}`]: e.target.value })}
                               className="flex-1 px-3 py-1.5 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card" />
                             <button onClick={() => setEditForm({ ...editForm, correctOption: opt })}
                               className={cn("text-xs px-2 py-1 rounded-lg border transition-colors",
-                                editForm.correctOption === opt ? "bg-emerald-500 text-white border-emerald-500" : "border-border text-muted-foreground hover:bg-slate-100")}>Correct</button>
+                                editForm.correctOption === opt ? "bg-emerald-500 text-white border-emerald-500" : "border-border text-muted-foreground hover:bg-slate-100 dark:bg-slate-800/50")}>Correct</button>
                           </div>
                         ))}
                         <textarea value={editForm.explanation} onChange={(e) => setEditForm({ ...editForm, explanation: e.target.value })}
@@ -464,7 +464,7 @@ export default function AdminPage() {
                         <p className="text-sm font-medium text-foreground mb-2">{q.question}</p>
                         <div className="grid grid-cols-2 gap-1 mb-2">
                           {(["A", "B", "C", "D"] as const).map((opt) => (
-                            <div key={opt} className={cn("text-xs px-2 py-1 rounded-lg", q.correctOption === opt ? "bg-emerald-100 text-emerald-700 font-semibold" : "bg-slate-100 text-slate-600")}>
+                            <div key={opt} className={cn("text-xs px-2 py-1 rounded-lg", q.correctOption === opt ? "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-semibold" : "bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400")}>
                               {opt}: {q[`option${opt}` as keyof typeof q] as string}
                             </div>
                           ))}
@@ -479,7 +479,7 @@ export default function AdminPage() {
                               <Button size="sm" variant="outline" onClick={() => setConfirmDeleteQId(null)}>Cancel</Button>
                             </>
                           ) : (
-                            <Button size="sm" variant="outline" className="text-red-500 border-red-200 hover:bg-red-50" onClick={() => setConfirmDeleteQId(q.id)}>
+                            <Button size="sm" variant="outline" className="text-red-500 border-red-200 dark:border-red-700 hover:bg-red-50 dark:bg-red-900/20" onClick={() => setConfirmDeleteQId(q.id)}>
                               <Trash2 className="w-3.5 h-3.5 mr-1" />Delete
                             </Button>
                           )}
@@ -515,9 +515,9 @@ export default function AdminPage() {
                   <Plus className="w-3.5 h-3.5" />{showAddFc ? "Cancel" : "Add Flashcard"}
                 </Button>
                 {showAddFc && (
-                  <Card className="border-2 border-violet-200 bg-violet-50">
+                  <Card className="border-2 border-violet-200 dark:border-violet-700 bg-violet-50 dark:bg-violet-900/20">
                     <CardContent className="pt-4 space-y-3">
-                      <p className="text-sm font-semibold text-violet-800">New Flashcard</p>
+                      <p className="text-sm font-semibold text-violet-800 dark:text-violet-300">New Flashcard</p>
                       <textarea value={addFcForm.front} onChange={(e) => setAddFcForm({ ...addFcForm, front: e.target.value })}
                         rows={2} className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Front (question/term)" />
                       <textarea value={addFcForm.back} onChange={(e) => setAddFcForm({ ...addFcForm, back: e.target.value })}
@@ -594,7 +594,7 @@ export default function AdminPage() {
                               <Button size="sm" variant="outline" onClick={() => setConfirmDeleteFcId(null)}>Cancel</Button>
                             </>
                           ) : (
-                            <Button size="sm" variant="outline" className="text-red-500 border-red-200 hover:bg-red-50" onClick={() => setConfirmDeleteFcId(fc.id)}>
+                            <Button size="sm" variant="outline" className="text-red-500 border-red-200 dark:border-red-700 hover:bg-red-50 dark:bg-red-900/20" onClick={() => setConfirmDeleteFcId(fc.id)}>
                               <Trash2 className="w-3.5 h-3.5 mr-1" />Delete
                             </Button>
                           )}
@@ -619,11 +619,11 @@ export default function AdminPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-sm text-blue-800 space-y-1">
+                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl px-4 py-3 text-sm text-blue-800 dark:text-blue-300 space-y-1">
                   <p className="font-semibold">CSV Format</p>
-                  <p>For questions: <code className="bg-blue-100 px-1 rounded">type,topic,question,optionA,optionB,optionC,optionD,correctOption,explanation,difficulty</code></p>
-                  <p>For flashcards: <code className="bg-blue-100 px-1 rounded">type,topic,front,back,hint</code></p>
-                  <p className="text-xs text-blue-600 mt-1">Set <code className="bg-blue-100 px-1 rounded">type</code> to <code>question</code> or <code>flashcard</code>. Topic name must match exactly.</p>
+                  <p>For questions: <code className="bg-blue-100 dark:bg-blue-900/30 px-1 rounded">type,topic,question,optionA,optionB,optionC,optionD,correctOption,explanation,difficulty</code></p>
+                  <p>For flashcards: <code className="bg-blue-100 dark:bg-blue-900/30 px-1 rounded">type,topic,front,back,hint</code></p>
+                  <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">Set <code className="bg-blue-100 dark:bg-blue-900/30 px-1 rounded">type</code> to <code>question</code> or <code>flashcard</code>. Topic name must match exactly.</p>
                 </div>
 
                 {/* File upload */}
@@ -649,10 +649,10 @@ export default function AdminPage() {
                     <div className="space-y-1.5">
                       {csvPreview.map((row, i) => (
                         <div key={i} className="flex items-center gap-3 bg-card border border-border rounded-lg px-3 py-2">
-                          <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", row.type === "flashcard" ? "bg-violet-100 text-violet-700" : "bg-violet-100 text-violet-700")}>
+                          <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", row.type === "flashcard" ? "bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300" : "bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300")}>
                             {row.type}
                           </span>
-                          <span className="text-xs text-muted-foreground bg-slate-100 px-2 py-0.5 rounded-full">{row.topicName || "no topic"}</span>
+                          <span className="text-xs text-muted-foreground bg-slate-100 dark:bg-slate-800/50 px-2 py-0.5 rounded-full">{row.topicName || "no topic"}</span>
                           <p className="text-sm text-foreground flex-1 truncate">{row.preview}</p>
                         </div>
                       ))}
@@ -678,7 +678,7 @@ export default function AdminPage() {
                   <Flag className="w-5 h-5 text-red-500" />
                   Flagged Content
                   {openFlags && openFlags.length > 0 && (
-                    <span className="ml-2 px-2 py-0.5 text-xs font-bold bg-red-100 text-red-700 border border-red-200 rounded-full">
+                    <span className="ml-2 px-2 py-0.5 text-xs font-bold bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-700 rounded-full">
                       {openFlags.length} open
                     </span>
                   )}
@@ -696,14 +696,14 @@ export default function AdminPage() {
                 ) : (
                   <div className="space-y-3">
                     {(openFlags as Array<{ id: number; contentType: string; contentId: number; reason: string; createdAt: Date | number; reporterName?: string | null }>).map((flag) => (
-                      <div key={flag.id} className="flex items-start gap-4 p-4 bg-red-50 border border-red-200 rounded-xl">
-                        <div className="w-9 h-9 rounded-full bg-red-100 border border-red-300 flex items-center justify-center flex-shrink-0">
+                      <div key={flag.id} className="flex items-start gap-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl">
+                        <div className="w-9 h-9 rounded-full bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-700 flex items-center justify-center flex-shrink-0">
                           <Flag className="w-4 h-4 text-red-500" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
                             <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full border",
-                              flag.contentType === "flashcard" ? "bg-violet-100 text-violet-700 border-violet-200" : "bg-violet-100 text-violet-700 border-violet-200"
+                              flag.contentType === "flashcard" ? "bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-700" : "bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-700"
                             )}>{flag.contentType}</span>
                             <span className="text-xs text-muted-foreground">ID #{flag.contentId}</span>
                             <span className="text-xs text-muted-foreground ml-auto">{new Date(flag.createdAt as number).toLocaleDateString()}</span>
@@ -716,7 +716,7 @@ export default function AdminPage() {
                           variant="outline"
                           onClick={() => resolveFlag.mutate({ flagId: flag.id, action: "resolved" })}
                           disabled={resolveFlag.isPending}
-                          className="flex-shrink-0 border-green-300 text-green-700 hover:bg-green-50"
+                          className="flex-shrink-0 border-green-300 dark:border-green-700 text-green-700 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20"
                         >
                           <CheckCircle className="w-3.5 h-3.5 mr-1" /> Resolve
                         </Button>
@@ -761,9 +761,9 @@ function FeedbackAdminTab({ isAdmin }: { isAdmin: boolean }) {
 
   const ratingEmoji = (r: number) => ["1/5", "2/5", "3/5", "4/5", "5/5"][r - 1] ?? "";
   const statusColor = (s: string) =>
-    s === "new" ? "bg-blue-100 text-blue-700 border-blue-200" :
-    s === "reviewed" ? "bg-yellow-100 text-yellow-700 border-yellow-200" :
-    "bg-green-100 text-green-700 border-green-200";
+    s === "new" ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-700" :
+    s === "reviewed" ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 border-yellow-200" :
+    "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-700";
 
   return (
     <div className="space-y-4">
@@ -773,7 +773,7 @@ function FeedbackAdminTab({ isAdmin }: { isAdmin: boolean }) {
             <MessageSquare className="w-5 h-5 text-violet-500" />
             Beta Feedback
             {feedbackList && feedbackList.length > 0 && (
-              <span className="ml-2 px-2 py-0.5 text-xs font-bold bg-violet-100 text-violet-700 border border-violet-200 rounded-full">
+              <span className="ml-2 px-2 py-0.5 text-xs font-bold bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-700 rounded-full">
                 {feedbackList.filter((f: { status: string }) => f.status === "new").length} new
               </span>
             )}
@@ -866,10 +866,10 @@ function ChangelogAdminTab({ isAdmin }: { isAdmin: boolean }) {
   });
 
   const typeColor = (t: string) =>
-    t === "feature" ? "bg-blue-100 text-blue-700 border-blue-200" :
-    t === "improvement" ? "bg-violet-100 text-violet-700 border-violet-200" :
-    t === "fix" ? "bg-orange-100 text-orange-700 border-orange-200" :
-    "bg-violet-100 text-violet-700 border-violet-200";
+    t === "feature" ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-700" :
+    t === "improvement" ? "bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-700" :
+    t === "fix" ? "bg-orange-100 dark:bg-orange-900/30 text-orange-700 border-orange-200 dark:border-orange-700" :
+    "bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-700";
 
   return (
     <div className="space-y-4">
@@ -1014,7 +1014,7 @@ function CommunityQuestionsAdminTab({ isAdmin }: { isAdmin: boolean }) {
                     "px-3 py-1 rounded-full text-xs font-semibold capitalize transition-colors",
                     statusFilter === s
                       ? s === "pending" ? "bg-yellow-500 text-white" : s === "approved" ? "bg-green-500 text-white" : "bg-red-500 text-white"
-                      : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                      : "bg-slate-100 dark:bg-slate-800/50 text-slate-500 hover:bg-slate-200"
                   )}
                 >
                   {s}
@@ -1062,7 +1062,7 @@ function CommunityQuestionsAdminTab({ isAdmin }: { isAdmin: boolean }) {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1 flex-wrap">
                           {q.topicName && (
-                            <span className="text-xs bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full font-medium">{q.topicName}</span>
+                            <span className="text-xs bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 px-2 py-0.5 rounded-full font-medium">{q.topicName}</span>
                           )}
                           <span className="text-xs text-muted-foreground">
                             by {q.submitterName ?? q.submitterUsername ?? "Unknown"}
@@ -1070,7 +1070,7 @@ function CommunityQuestionsAdminTab({ isAdmin }: { isAdmin: boolean }) {
                           <span className="text-xs text-muted-foreground">
                             {new Date(q.createdAt as number).toLocaleDateString()}
                           </span>
-                          <span className="flex items-center gap-1 text-xs text-green-600">
+                          <span className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400">
                             <ThumbsUp className="w-3 h-3" />{q.upvotes}
                           </span>
                           <span className="flex items-center gap-1 text-xs text-red-500">
@@ -1085,7 +1085,7 @@ function CommunityQuestionsAdminTab({ isAdmin }: { isAdmin: boolean }) {
                             <Button
                               size="sm"
                               variant="outline"
-                              className="h-7 px-2 text-xs border-green-300 text-green-700 hover:bg-green-50"
+                              className="h-7 px-2 text-xs border-green-300 dark:border-green-700 text-green-700 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20"
                               onClick={(e) => { e.stopPropagation(); reviewMut.mutate({ questionId: q.id, action: "approve" }); }}
                               disabled={reviewMut.isPending}
                             >
@@ -1094,7 +1094,7 @@ function CommunityQuestionsAdminTab({ isAdmin }: { isAdmin: boolean }) {
                             <Button
                               size="sm"
                               variant="outline"
-                              className="h-7 px-2 text-xs border-red-300 text-red-700 hover:bg-red-50"
+                              className="h-7 px-2 text-xs border-red-300 dark:border-red-700 text-red-700 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20"
                               onClick={(e) => { e.stopPropagation(); reviewMut.mutate({ questionId: q.id, action: "reject" }); }}
                               disabled={reviewMut.isPending}
                             >
@@ -1116,19 +1116,19 @@ function CommunityQuestionsAdminTab({ isAdmin }: { isAdmin: boolean }) {
                             return (
                               <div key={letter} className={cn(
                                 "flex items-start gap-2 p-2 rounded-lg text-sm",
-                                isCorrect ? "bg-green-100 border border-green-300 text-green-800 font-medium" : "bg-card border border-slate-200 text-slate-700"
+                                isCorrect ? "bg-green-100 dark:bg-green-900/30 border border-green-300 dark:border-green-700 text-green-800 dark:text-green-300 font-medium" : "bg-card border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
                               )}>
                                 <span className="font-bold shrink-0">{letter}.</span>
                                 <span>{q[optKey]}</span>
-                                {isCorrect && <CheckCircle className="w-3.5 h-3.5 ml-auto shrink-0 text-green-600" />}
+                                {isCorrect && <CheckCircle className="w-3.5 h-3.5 ml-auto shrink-0 text-green-600 dark:text-green-400" />}
                               </div>
                             );
                           })}
                         </div>
                         {q.explanation && (
-                          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                            <p className="text-xs font-semibold text-blue-700 mb-1">Explanation</p>
-                            <p className="text-sm text-blue-800">{q.explanation}</p>
+                          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-3">
+                            <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1">Explanation</p>
+                            <p className="text-sm text-blue-800 dark:text-blue-300">{q.explanation}</p>
                           </div>
                         )}
                         {statusFilter === "approved" && (
@@ -1136,7 +1136,7 @@ function CommunityQuestionsAdminTab({ isAdmin }: { isAdmin: boolean }) {
                             <Button
                               size="sm"
                               variant="outline"
-                              className="h-7 px-2 text-xs border-red-300 text-red-700 hover:bg-red-50"
+                              className="h-7 px-2 text-xs border-red-300 dark:border-red-700 text-red-700 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20"
                               onClick={() => reviewMut.mutate({ questionId: q.id, action: "reject" })}
                               disabled={reviewMut.isPending}
                             >

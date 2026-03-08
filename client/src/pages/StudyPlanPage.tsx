@@ -81,10 +81,10 @@ const TASK_ICONS: Record<TaskType, React.ReactNode> = {
 };
 
 const TASK_COLORS: Record<TaskType, string> = {
-  topic: "bg-blue-100 text-blue-700 border-blue-200",
-  practice_exam: "bg-purple-100 text-purple-700 border-purple-200",
-  review: "bg-orange-100 text-orange-700 border-orange-200",
-  feynman: "bg-violet-100 text-violet-700 border-violet-200",
+  topic: "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-700",
+  practice_exam: "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 border-purple-200",
+  review: "bg-orange-100 dark:bg-orange-900/30 text-orange-700 border-orange-200 dark:border-orange-700",
+  feynman: "bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-700",
 };
 
 // ─── Draggable Task Card ──────────────────────────────────────────────────────
@@ -119,7 +119,7 @@ function DraggableTask({
         isDragging ? "opacity-40" : ""
       } ${
         task.status === "completed"
-          ? "bg-gray-100 border-gray-200 opacity-60 cursor-default"
+          ? "bg-gray-100 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 opacity-60 cursor-default"
           : `${TASK_COLORS[task.taskType as TaskType]} cursor-grab active:cursor-grabbing`
       }`}
       onClick={() => task.status !== "completed" && onTaskClick(task)}
@@ -145,7 +145,7 @@ function DraggableTask({
           title="Mark complete"
           onPointerDown={(e) => e.stopPropagation()}
         >
-          <CheckCircle2 className="w-3.5 h-3.5 text-violet-600" />
+          <CheckCircle2 className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
         </button>
       )}
     </div>
@@ -177,17 +177,17 @@ function DroppableDay({
       ref={setNodeRef}
       className={`rounded-xl border p-2 min-h-[140px] transition-colors ${
         isOver
-          ? "border-violet-400 bg-violet-50 ring-2 ring-violet-300"
+          ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20 ring-2 ring-violet-300"
           : isCurrentDay
-          ? "border-violet-400 bg-violet-50"
+          ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20"
           : isPastDay
-          ? "border-gray-200 bg-gray-50"
-          : "border-gray-200 bg-card"
+          ? "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/40"
+          : "border-gray-200 dark:border-gray-700 bg-card"
       }`}
     >
       {/* Day header */}
       <div className="text-center mb-2">
-        <div className={`text-xs font-medium ${isCurrentDay ? "text-violet-700" : "text-gray-500"}`}>
+        <div className={`text-xs font-medium ${isCurrentDay ? "text-violet-700 dark:text-violet-300" : "text-gray-500"}`}>
           {DAYS[dayIndex]}
         </div>
         <div
@@ -196,7 +196,7 @@ function DroppableDay({
               ? "bg-violet-600 text-white"
               : isPastDay
               ? "text-gray-400"
-              : "text-gray-700"
+              : "text-gray-700 dark:text-gray-300"
           }`}
         >
           {new Date(date + "T00:00:00").getDate()}
@@ -217,7 +217,7 @@ function DroppableDay({
 
         {tasks.length === 0 && (
           <div className={`text-xs text-center py-3 rounded-lg border-2 border-dashed transition-colors ${
-            isOver ? "border-violet-300 text-violet-400" : "border-gray-200 text-gray-300"
+            isOver ? "border-violet-300 dark:border-violet-700 text-violet-400" : "border-gray-200 dark:border-gray-700 text-gray-300"
           }`}>
             {isPastDay ? "—" : isOver ? "Drop here" : "Free"}
           </div>
@@ -316,15 +316,15 @@ function RegenerateModal({ onConfirm, onCancel, isLoading }: {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
       <div className="bg-card rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6">
         <div className="flex items-start justify-between mb-4">
-          <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center">
-            <AlertTriangle className="w-5 h-5 text-amber-600" />
+          <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
           </div>
-          <button onClick={onCancel} className="text-gray-400 hover:text-gray-600">
+          <button onClick={onCancel} className="text-gray-400 hover:text-gray-600 dark:text-gray-400">
             <X className="w-5 h-5" />
           </button>
         </div>
-        <h2 className="text-lg font-display font-700 text-gray-900 dark:text-foreground mb-2">Regenerate Study Plan?</h2>
-        <p className="text-sm text-gray-600 mb-6">
+        <h2 className="text-lg font-display font-700 text-gray-900 dark:text-gray-100 dark:text-foreground mb-2">Regenerate Study Plan?</h2>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
           This will deactivate your current plan and restart the onboarding wizard so you can create a fresh plan. Your completed sessions and exam scores are preserved.
         </p>
         <div className="flex gap-3">
@@ -473,8 +473,8 @@ export default function StudyPlanPage() {
     return (
       <AppLayout>
         <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-          <div className="w-20 h-20 rounded-2xl bg-violet-100 flex items-center justify-center mx-auto mb-5">
-            <CalendarDays className="w-10 h-10 text-violet-600" />
+          <div className="w-20 h-20 rounded-2xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center mx-auto mb-5">
+            <CalendarDays className="w-10 h-10 text-violet-600 dark:text-violet-400" />
           </div>
           {isClassTrack ? (
             <>
@@ -495,15 +495,15 @@ export default function StudyPlanPage() {
               </div>
               <div className="mt-10 grid grid-cols-3 gap-4 text-center">
                 <div className="rounded-xl bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-4">
-                  <div className="text-2xl font-bold text-violet-700 dark:text-violet-400">AI</div>
+                  <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">AI</div>
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Generated plan</div>
                 </div>
                 <div className="rounded-xl bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-4">
-                  <BookOpen className="w-6 h-6 text-violet-700 dark:text-violet-400 mx-auto" />
+                  <BookOpen className="w-6 h-6 text-violet-700 dark:text-violet-300 dark:text-violet-400 mx-auto" />
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Your material</div>
                 </div>
                 <div className="rounded-xl bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-4">
-                  <div className="text-2xl font-bold text-violet-700 dark:text-violet-400">100%</div>
+                  <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">100%</div>
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Personalized</div>
                 </div>
               </div>
@@ -527,15 +527,15 @@ export default function StudyPlanPage() {
               </div>
               <div className="mt-10 grid grid-cols-3 gap-4 text-center">
                 <div className="rounded-xl bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-4">
-                  <div className="text-2xl font-bold text-violet-700 dark:text-violet-400">26</div>
+                  <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">26</div>
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Weeks of content</div>
                 </div>
                 <div className="rounded-xl bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-4">
-                  <div className="text-2xl font-bold text-violet-700 dark:text-violet-400">15</div>
+                  <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">15</div>
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Practice exams</div>
                 </div>
                 <div className="rounded-xl bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-4">
-                  <div className="text-2xl font-bold text-violet-700 dark:text-violet-400">100%</div>
+                  <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">100%</div>
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Personalized</div>
                 </div>
               </div>
@@ -567,25 +567,25 @@ export default function StudyPlanPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-3xl font-display font-bold text-gray-900 dark:text-foreground flex items-center gap-2">
-              <Sparkles className="w-6 h-6 text-violet-600" />
+            <h1 className="text-3xl font-display font-bold text-gray-900 dark:text-gray-100 dark:text-foreground flex items-center gap-2">
+              <Sparkles className="w-6 h-6 text-violet-600 dark:text-violet-400" />
               My Study Plan
             </h1>
             <p className="text-sm text-gray-500 mt-1">
               {!isClassTrack && (
-                <>Target: <span className="font-semibold text-gray-700">{plan.targetScore}</span> · </>
+                <>Target: <span className="font-semibold text-gray-700 dark:text-gray-300">{plan.targetScore}</span> · </>
               )}
-              Exam: <span className="font-semibold text-gray-700">{formatDate(examDate)}</span> ·
-              <span className="text-violet-600 font-semibold"> {daysLeft} days left</span>
+              Exam: <span className="font-semibold text-gray-700 dark:text-gray-300">{formatDate(examDate)}</span> ·
+              <span className="text-violet-600 dark:text-violet-400 font-semibold"> {daysLeft} days left</span>
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             {/* Progress */}
-            <div className="bg-card border border-gray-200 rounded-xl px-4 py-3 min-w-[180px]">
+            <div className="bg-card border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 min-w-[180px]">
               <div className="flex justify-between items-center mb-1">
                 <span className="text-xs text-gray-500">Overall Progress</span>
-                <span className="text-xs font-bold text-violet-600">{progressPct}%</span>
+                <span className="text-xs font-bold text-violet-600 dark:text-violet-400">{progressPct}%</span>
               </div>
               <Progress value={progressPct} className="h-2" />
               <p className="text-xs text-gray-400 mt-1">{completedCount} of {totalCount} sessions</p>
@@ -596,7 +596,7 @@ export default function StudyPlanPage() {
               variant="outline"
               size="sm"
               onClick={() => navigate("/calendar")}
-              className="flex items-center gap-1.5 text-violet-600 border-violet-300 hover:bg-violet-50 shrink-0"
+              className="flex items-center gap-1.5 text-violet-600 dark:text-violet-400 border-violet-300 dark:border-violet-700 hover:bg-violet-50 dark:bg-violet-900/20 shrink-0"
             >
               <CalendarDays className="w-3.5 h-3.5" />
               Calendar
@@ -606,7 +606,7 @@ export default function StudyPlanPage() {
               variant="outline"
               size="sm"
               onClick={() => setShowRegenerateModal(true)}
-              className="flex items-center gap-1.5 text-amber-600 border-amber-300 hover:bg-amber-50 shrink-0"
+              className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:bg-amber-900/20 shrink-0"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Regenerate
@@ -616,13 +616,13 @@ export default function StudyPlanPage() {
 
         {/* Overdue banner */}
         {overdueTasks.length > 0 && (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-4 flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl px-4 py-3 mb-4 flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-semibold text-amber-800">
+              <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
                 {overdueTasks.length} overdue {overdueTasks.length === 1 ? "session" : "sessions"}
               </p>
-              <p className="text-xs text-amber-700 mt-0.5">
+              <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
                 {overdueTasks.slice(0, 2).map((t: any) => t.contentLabel).join(", ")}
                 {overdueTasks.length > 2 && ` +${overdueTasks.length - 2} more`}
               </p>
@@ -635,7 +635,7 @@ export default function StudyPlanPage() {
           <Button variant="outline" size="sm" onClick={() => setWeekOffset(w => w - 1)}>
             <ChevronLeft className="w-4 h-4" />
           </Button>
-          <div className="text-sm font-medium text-gray-700 text-center">
+          <div className="text-sm font-medium text-gray-700 dark:text-gray-300 text-center">
             {weekOffset === 0 ? "This Week" : weekOffset === 1 ? "Next Week" : weekOffset === -1 ? "Last Week" : `Week ${weekOffset > 0 ? "+" : ""}${weekOffset}`}
             <span className="text-gray-400 ml-2 text-xs">
               {formatDate(weekDates[0])} – {formatDate(weekDates[6])}
@@ -702,8 +702,8 @@ export default function StudyPlanPage() {
         </div>
 
         {/* Score Trend Chart */}
-        <div className="mt-8 bg-card border border-gray-200 rounded-2xl p-5 shadow-sm">
-          <h2 className="text-base font-semibold text-gray-900 dark:text-foreground mb-1 flex items-center gap-2">
+        <div className="mt-8 bg-card border border-gray-200 dark:border-gray-700 rounded-2xl p-5 shadow-sm">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 dark:text-foreground mb-1 flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-indigo-600" />
             Score Progression
           </h2>
@@ -716,7 +716,7 @@ export default function StudyPlanPage() {
         {/* Upcoming practice exams — only shown for board exam tracks */}
         {!isClassTrack && (
           <div className="mt-6">
-            <h2 className="text-base font-semibold text-gray-900 dark:text-foreground mb-3 flex items-center gap-2">
+            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 dark:text-foreground mb-3 flex items-center gap-2">
               <ClipboardList className="w-4 h-4 text-purple-600" />
               Upcoming Practice Exams
             </h2>
@@ -727,16 +727,16 @@ export default function StudyPlanPage() {
                 .map((task: any) => (
                   <div
                     key={task.id}
-                    className="bg-card border border-gray-200 rounded-xl p-4 flex items-center justify-between hover:border-purple-300 transition-colors cursor-pointer"
+                    className="bg-card border border-gray-200 dark:border-gray-700 rounded-xl p-4 flex items-center justify-between hover:border-purple-300 transition-colors cursor-pointer"
                     onClick={() => navigate(`/practice-exams/${task.contentId}/take`)}
                   >
                     <div>
-                      <p className="text-sm font-medium text-gray-900 dark:text-foreground">{task.contentLabel}</p>
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100 dark:text-foreground">{task.contentLabel}</p>
                       <p className="text-xs text-gray-500 mt-0.5">{formatDate(task.scheduledDate)}</p>
                     </div>
                     <Badge
                       variant="secondary"
-                      className={`text-xs ${isPast(task.scheduledDate) ? "bg-amber-100 text-amber-700" : "bg-purple-100 text-purple-700"}`}
+                      className={`text-xs ${isPast(task.scheduledDate) ? "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400" : "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300"}`}
                     >
                       {isPast(task.scheduledDate) ? "Overdue" : "Upcoming"}
                     </Badge>

@@ -57,7 +57,7 @@ export default function TopicPage() {
             <button
               onClick={() => prevTopic && navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${prevTopic.id}`)}
               disabled={!prevTopic}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-slate-100 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:bg-slate-800/50 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="w-4 h-4" /> {prevTopic?.name ?? "Previous"}
             </button>
@@ -65,7 +65,7 @@ export default function TopicPage() {
             <button
               onClick={() => nextTopic && navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${nextTopic.id}`)}
               disabled={!nextTopic}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-slate-100 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:bg-slate-800/50 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               {nextTopic?.name ?? "Next"} <ChevronRight className="w-4 h-4" />
             </button>
@@ -175,7 +175,7 @@ export default function TopicPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className={cn("w-full", isPassed && "border-emerald-500/50 text-emerald-600 hover:bg-emerald-50")}
+                  className={cn("w-full", isPassed && "border-emerald-500/50 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:bg-emerald-900/20")}
                   onClick={() => navigate(`${basePath}/quiz`)}
                   disabled={!questions || questions.length === 0}
                 >
@@ -284,13 +284,13 @@ export default function TopicPage() {
                   {segmentLb.slice(0, 5).map((entry, idx) => (
                     <div key={entry.userId} className={cn(
                       "flex items-center gap-3 p-4 rounded-xl border",
-                      idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-card border-border"
+                      idx === 0 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700" : idx === 1 ? "bg-slate-100 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700" : idx === 2 ? "bg-orange-50 dark:bg-orange-900/20 border-orange-300 dark:border-orange-700" : "bg-card border-border"
                     )}>
                       <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
-                        idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"
+                        idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 dark:bg-slate-800/50 text-muted-foreground"
                       )}>{idx + 1}</div>
                       <p className="flex-1 text-sm font-semibold text-foreground truncate">{entry.userName ?? "Unknown"}</p>
-                      <p className="text-sm font-bold text-violet-600">{Math.round(entry.accuracy)}%</p>
+                      <p className="text-sm font-bold text-violet-600 dark:text-violet-400">{Math.round(entry.accuracy)}%</p>
                       <p className="text-xs text-muted-foreground">{entry.totalQuestions} Qs</p>
                     </div>
                   ))}

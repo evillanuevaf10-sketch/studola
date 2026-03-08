@@ -274,20 +274,25 @@ export default function ProfilePage() {
           <div
             key={badge.id}
             className={cn(
-              "glass-card p-4 text-center transition-all shadow-sm",
-              earned ? "border-amber-200 shadow-amber-50" : "border-border opacity-50 grayscale"
+              "relative glass-card p-5 text-center transition-all duration-300 group",
+              earned
+                ? "border-amber-300/50 dark:border-amber-600/40 hover:border-amber-400 dark:hover:border-amber-500 shadow-[0_0_20px_rgba(245,158,11,0.08)] hover:shadow-[0_0_30px_rgba(245,158,11,0.15)] hover:-translate-y-0.5"
+                : "border-border opacity-40 grayscale hover:opacity-60 hover:grayscale-[50%]"
             )}
           >
+            {earned && <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-amber-400/60 to-transparent" />}
             <div className={cn(
-              "w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl",
-              earned ? "bg-amber-50 border-2 border-amber-200" : "bg-slate-100"
+              "w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3 transition-transform duration-300 group-hover:scale-110",
+              earned
+                ? "bg-gradient-to-br from-amber-100 to-amber-50 dark:from-amber-900/30 dark:to-amber-800/20 border-2 border-amber-300/60 dark:border-amber-600/50 shadow-sm"
+                : "bg-slate-100 dark:bg-slate-800/50 border border-border"
             )}>
-              {earned ? (() => { const BadgeIcon = getBadgeIcon(badge.slug); return <BadgeIcon className="w-6 h-6 text-amber-500" />; })() : <Lock className="w-5 h-5 text-slate-400" />}
+              {earned ? (() => { const BadgeIcon = getBadgeIcon(badge.slug); return <BadgeIcon className="w-6 h-6 text-amber-500 drop-shadow-sm" />; })() : <Lock className="w-5 h-5 text-slate-400" />}
             </div>
-            <h3 className="font-semibold text-sm text-foreground mb-1">{badge.name}</h3>
-            <p className="text-xs text-muted-foreground">{badge.description}</p>
+            <h3 className="font-bold text-sm text-foreground mb-1 tracking-tight">{badge.name}</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed">{badge.description}</p>
             {earned && earnedData && (
-              <p className="text-xs text-violet-600 mt-2 font-medium">
+              <p className="text-[11px] text-violet-600 dark:text-violet-400 mt-2.5 font-semibold tracking-wide uppercase">
                 Earned {new Date(earnedData.earnedAt).toLocaleDateString()}
               </p>
             )}
@@ -302,7 +307,7 @@ export default function ProfilePage() {
       <div className="container py-8 max-w-3xl mx-auto">
         {/* Profile Header */}
         <div className="bg-card border border-border rounded-xl p-8 mb-6 text-center shadow-sm">
-          <div className="w-20 h-20 rounded-full bg-slate-100 border-2 border-border flex items-center justify-center mx-auto mb-4">
+          <div className="w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-800/50 border-2 border-border flex items-center justify-center mx-auto mb-4">
             <span className="text-3xl font-semibold text-foreground">
               {(user?.name || "?")[0].toUpperCase()}
             </span>
@@ -313,14 +318,14 @@ export default function ProfilePage() {
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-bold">
               <Zap className="w-4 h-4" /> Level {stats?.level || 1}
             </div>
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-sm font-bold">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-700 text-orange-700 text-sm font-bold">
               <Flame className="w-4 h-4" /> {stats?.streakDays || 0} day streak
             </div>
           </div>
         </div>
 
         {/* ── Profile Tab Navigation ── */}
-        <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 rounded-xl p-1 mb-6">
+        <div className="flex gap-1 bg-slate-100 dark:bg-slate-800/50 dark:bg-slate-800 rounded-xl p-1 mb-6">
           {(["overview", "badges", "settings"] as const).map((tab) => (
             <button
               key={tab}
@@ -375,7 +380,7 @@ export default function ProfilePage() {
               {!igEditing && (
                 <button
                   onClick={handleIgEdit}
-                  className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-pink-200 text-pink-600 hover:bg-pink-50 transition-colors"
+                  className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-pink-200 dark:border-pink-700 text-pink-600 hover:bg-pink-50 dark:bg-pink-900/20 transition-colors"
                 >
                   <Pencil className="w-3 h-3" />
                   {user?.instagramHandle ? "Edit" : "Connect"}
@@ -396,7 +401,7 @@ export default function ProfilePage() {
                     placeholder="yourhandle"
                     maxLength={30}
                     autoFocus
-                    className="w-full pl-7 pr-3 py-2 rounded-xl border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-pink-50/40"
+                    className="w-full pl-7 pr-3 py-2 rounded-xl border border-pink-200 dark:border-pink-700 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-pink-50 dark:bg-pink-900/30"
                   />
                 </div>
                 <button
@@ -412,7 +417,7 @@ export default function ProfilePage() {
                 </button>
                 <button
                   onClick={() => setIgEditing(false)}
-                  className="w-9 h-9 rounded-xl flex items-center justify-center border border-border text-muted-foreground hover:bg-slate-100 transition-colors flex-shrink-0"
+                  className="w-9 h-9 rounded-xl flex items-center justify-center border border-border text-muted-foreground hover:bg-slate-100 dark:bg-slate-800/50 transition-colors flex-shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -449,7 +454,7 @@ export default function ProfilePage() {
             </div>
             {!bioEditing && (
               <button onClick={() => { setBioInput((user as { bio?: string | null } | null)?.bio || ""); setBioEditing(true); }}
-                className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border border-violet-200 text-violet-600 hover:bg-violet-50 transition-colors">
+                className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border border-violet-200 dark:border-violet-700 text-violet-600 dark:text-violet-400 hover:bg-violet-50 dark:bg-violet-900/20 transition-colors">
                 <Pencil className="w-3 h-3" />{(user as { bio?: string | null } | null)?.bio ? "Edit" : "Add Bio"}
               </button>
             )}
@@ -458,12 +463,12 @@ export default function ProfilePage() {
             <div className="mt-3">
               <textarea value={bioInput} onChange={(e) => setBioInput(e.target.value)}
                 placeholder="e.g. MS3 at NYU, aiming for Cardiology" maxLength={300} rows={2} autoFocus
-                className="w-full px-3 py-2 rounded-xl border border-violet-200 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-violet-50/40 resize-none" />
+                className="w-full px-3 py-2 rounded-xl border border-violet-200 dark:border-violet-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-violet-50 dark:bg-violet-900/30 resize-none" />
               <div className="flex items-center justify-between mt-2">
                 <span className="text-xs text-muted-foreground">{bioInput.length}/300</span>
                 <div className="flex gap-2">
                   <button onClick={() => setBioEditing(false)}
-                    className="px-3 py-1.5 rounded-xl border border-border text-xs text-muted-foreground hover:bg-slate-100 transition-colors">Cancel</button>
+                    className="px-3 py-1.5 rounded-xl border border-border text-xs text-muted-foreground hover:bg-slate-100 dark:bg-slate-800/50 transition-colors">Cancel</button>
                   <button onClick={() => updateBio.mutate({ bio: bioInput.trim() || null })} disabled={updateBio.isPending}
                     className="px-3 py-1.5 rounded-xl bg-violet-500 text-white text-xs font-semibold hover:bg-violet-600 transition-colors disabled:opacity-50">
                     {updateBio.isPending ? "Saving..." : "Save"}
@@ -501,7 +506,7 @@ export default function ProfilePage() {
                 </div>
                 {!twEditing && (
                   <button onClick={() => { setTwInput(user?.twitterHandle || ""); setTwEditing(true); }}
-                    className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
+                    className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:bg-slate-800/30 transition-colors">
                     <Pencil className="w-3 h-3" />{user?.twitterHandle ? "Edit" : "Connect"}
                   </button>
                 )}
@@ -513,14 +518,14 @@ export default function ProfilePage() {
                     <input type="text" value={twInput} onChange={(e) => setTwInput(e.target.value.replace(/^@/, ""))}
                       onKeyDown={(e) => { if (e.key === "Enter") handleTwSave(); if (e.key === "Escape") setTwEditing(false); }}
                       placeholder="yourhandle" maxLength={50} autoFocus
-                      className="w-full pl-7 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300 bg-slate-50/40" />
+                      className="w-full pl-7 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300 bg-slate-50 dark:bg-slate-800/40" />
                   </div>
                   <button onClick={handleTwSave} disabled={updateSocialLinks.isPending}
                     className="w-9 h-9 rounded-xl flex items-center justify-center bg-black text-white hover:opacity-80 transition-opacity disabled:opacity-50 flex-shrink-0">
                     {updateSocialLinks.isPending ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Check className="w-4 h-4" />}
                   </button>
                   <button onClick={() => setTwEditing(false)}
-                    className="w-9 h-9 rounded-xl flex items-center justify-center border border-border text-muted-foreground hover:bg-slate-100 transition-colors flex-shrink-0">
+                    className="w-9 h-9 rounded-xl flex items-center justify-center border border-border text-muted-foreground hover:bg-slate-100 dark:bg-slate-800/50 transition-colors flex-shrink-0">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -557,7 +562,7 @@ export default function ProfilePage() {
                 </div>
                 {!liEditing && (
                   <button onClick={() => { setLiInput(user?.linkedinHandle || ""); setLiEditing(true); }}
-                    className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border border-blue-200 text-blue-600 hover:bg-blue-50 transition-colors">
+                    className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border border-blue-200 dark:border-blue-700 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:bg-blue-900/20 transition-colors">
                     <Pencil className="w-3 h-3" />{user?.linkedinHandle ? "Edit" : "Connect"}
                   </button>
                 )}
@@ -567,13 +572,13 @@ export default function ProfilePage() {
                   <input type="text" value={liInput} onChange={(e) => setLiInput(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter") handleLiSave(); if (e.key === "Escape") setLiEditing(false); }}
                     placeholder="linkedin.com/in/yourname or just yourname" maxLength={128} autoFocus
-                    className="flex-1 px-3 py-2 rounded-xl border border-blue-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 bg-blue-50/40" />
+                    className="flex-1 px-3 py-2 rounded-xl border border-blue-200 dark:border-blue-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 bg-blue-50 dark:bg-blue-900/30" />
                   <button onClick={handleLiSave} disabled={updateSocialLinks.isPending}
                     className="w-9 h-9 rounded-xl flex items-center justify-center bg-[#0A66C2] text-white hover:opacity-80 transition-opacity disabled:opacity-50 flex-shrink-0">
                     {updateSocialLinks.isPending ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Check className="w-4 h-4" />}
                   </button>
                   <button onClick={() => setLiEditing(false)}
-                    className="w-9 h-9 rounded-xl flex items-center justify-center border border-border text-muted-foreground hover:bg-slate-100 transition-colors flex-shrink-0">
+                    className="w-9 h-9 rounded-xl flex items-center justify-center border border-border text-muted-foreground hover:bg-slate-100 dark:bg-slate-800/50 transition-colors flex-shrink-0">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -596,7 +601,7 @@ export default function ProfilePage() {
               <div>
                 <p className="font-bold text-sm text-foreground">Username</p>
                 {user?.username ? (
-                  <p className="text-sm font-semibold text-violet-600">@{user.username}</p>
+                  <p className="text-sm font-semibold text-violet-600 dark:text-violet-400">@{user.username}</p>
                 ) : (
                   <p className="text-xs text-muted-foreground">Set a username for a clean share link</p>
                 )}
@@ -604,7 +609,7 @@ export default function ProfilePage() {
             </div>
             {!unEditing && (
               <button onClick={() => { setUnInput(user?.username || ""); setUnEditing(true); }}
-                className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border border-violet-200 text-violet-600 hover:bg-violet-50 transition-colors">
+                className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border border-violet-200 dark:border-violet-700 text-violet-600 dark:text-violet-400 hover:bg-violet-50 dark:bg-violet-900/20 transition-colors">
                 <Pencil className="w-3 h-3" />{user?.username ? "Edit" : "Set"}
               </button>
             )}
@@ -618,7 +623,7 @@ export default function ProfilePage() {
                     onChange={(e) => setUnInput(e.target.value.replace(/[^a-zA-Z0-9_-]/g, "").toLowerCase())}
                     onKeyDown={(e) => { if (e.key === "Enter" && checkUsernameQuery.data?.available) setUsername.mutate({ username: unInput }); if (e.key === "Escape") setUnEditing(false); }}
                     placeholder="yourname" maxLength={32} autoFocus
-                    className="w-full pl-7 pr-3 py-2 rounded-xl border border-violet-200 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-violet-50/40" />
+                    className="w-full pl-7 pr-3 py-2 rounded-xl border border-violet-200 dark:border-violet-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-violet-50 dark:bg-violet-900/30" />
                 </div>
                 <button onClick={() => setUsername.mutate({ username: unInput })}
                   disabled={setUsername.isPending || !checkUsernameQuery.data?.available || unInput.length < 3}
@@ -626,14 +631,14 @@ export default function ProfilePage() {
                   {setUsername.isPending ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Check className="w-4 h-4" />}
                 </button>
                 <button onClick={() => setUnEditing(false)}
-                  className="w-9 h-9 rounded-xl flex items-center justify-center border border-border text-muted-foreground hover:bg-slate-100 transition-colors flex-shrink-0">
+                  className="w-9 h-9 rounded-xl flex items-center justify-center border border-border text-muted-foreground hover:bg-slate-100 dark:bg-slate-800/50 transition-colors flex-shrink-0">
                   <X className="w-4 h-4" />
                 </button>
               </div>
               {unInput.length >= 3 && (
                 <p className={cn("mt-1.5 text-xs font-semibold",
                   checkUsernameQuery.isLoading ? "text-muted-foreground" :
-                  checkUsernameQuery.data?.available ? "text-violet-600" : "text-red-500"
+                  checkUsernameQuery.data?.available ? "text-violet-600 dark:text-violet-400" : "text-red-500"
                 )}>
                   {checkUsernameQuery.isLoading ? "Checking..." :
                    checkUsernameQuery.data?.available ? "✓ Available" : "✗ Already taken"}
@@ -667,18 +672,18 @@ export default function ProfilePage() {
             <div className="glass-card shadow-sm p-4 mb-4">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-sm font-bold text-foreground">Profile completion</p>
-                <span className="text-sm font-bold text-violet-600">{pct}%</span>
+                <span className="text-sm font-bold text-violet-600 dark:text-violet-400">{pct}%</span>
               </div>
-              <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-3">
+              <div className="w-full h-2 bg-slate-100 dark:bg-slate-800/50 rounded-full overflow-hidden mb-3">
                 <div className="h-full bg-gradient-to-r from-violet-400 to-violet-400 rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
               </div>
               <div className="flex flex-wrap gap-2">
                 {steps.map((s) => (
                   <span key={s.label} className={cn(
                     "inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border font-medium",
-                    s.done ? "bg-violet-50 border-violet-200 text-violet-700 line-through opacity-60" : "bg-slate-50 border-slate-200 text-slate-600"
+                    s.done ? "bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700 text-violet-700 dark:text-violet-300 line-through opacity-60" : "bg-slate-50 dark:bg-slate-800/30 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400"
                   )}>
-                    {s.done ? <Check className="w-3 h-3" /> : <span className="w-3 h-3 rounded-full border border-slate-300 inline-block" />}
+                    {s.done ? <Check className="w-3 h-3" /> : <span className="w-3 h-3 rounded-full border border-slate-300 dark:border-slate-700 inline-block" />}
                     {s.label}
                   </span>
                 ))}
@@ -691,8 +696,8 @@ export default function ProfilePage() {
         {heatmapData && heatmapData.length > 0 && (
           <div className="glass-card shadow-sm p-5 mb-4">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
-                <Calendar className="w-4 h-4 text-violet-600" />
+              <div className="w-8 h-8 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0">
+                <Calendar className="w-4 h-4 text-violet-600 dark:text-violet-400" />
               </div>
               <div>
                 <p className="font-bold text-sm text-foreground">Review Activity</p>
@@ -710,7 +715,7 @@ export default function ProfilePage() {
                       const count = cell?.count ?? 0;
                       const intensity = count === 0 ? 0 : count < 5 ? 1 : count < 15 ? 2 : count < 30 ? 3 : 4;
                       const colors = [
-                        "bg-slate-100",
+                        "bg-slate-100 dark:bg-slate-800/50",
                         "bg-violet-200",
                         "bg-violet-400",
                         "bg-violet-500",
@@ -730,7 +735,7 @@ export default function ProfilePage() {
             </div>
             <div className="flex items-center gap-2 mt-3 text-[10px] text-muted-foreground">
               <span>Less</span>
-              {["bg-slate-100", "bg-violet-200", "bg-violet-400", "bg-violet-500", "bg-violet-700"].map((c, i) => (
+              {["bg-slate-100 dark:bg-slate-800/50", "bg-violet-200", "bg-violet-400", "bg-violet-500", "bg-violet-700"].map((c, i) => (
                 <div key={i} className={cn("w-3 h-3 rounded-sm", c)} />
               ))}
               <span>More</span>
@@ -742,8 +747,8 @@ export default function ProfilePage() {
         <div className="glass-card shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 flex-1 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0">
-                <Calendar className="w-5 h-5 text-blue-600" />
+              <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
+                <Calendar className="w-5 h-5 text-blue-600 dark:text-blue-400" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-sm text-foreground">Exam Date</p>
@@ -787,7 +792,7 @@ export default function ProfilePage() {
             {!examDateEditing && (
               <button
                 onClick={() => { setExamDateInput(examDateData?.examDate ?? ""); setExamDateEditing(true); }}
-                className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors flex-shrink-0 ml-2"
+                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:text-blue-400 transition-colors flex-shrink-0 ml-2"
               >
                 {examDateData?.examDate ? "Edit" : "Set date"}
               </button>
@@ -806,8 +811,8 @@ export default function ProfilePage() {
         {/* Study Track Switcher */}
         <div className="glass-card shadow-sm p-4 mb-4">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
-              <GraduationCap className="w-4 h-4 text-violet-600" />
+            <div className="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0">
+              <GraduationCap className="w-4 h-4 text-violet-600 dark:text-violet-400" />
             </div>
             <div>
               <p className="font-bold text-sm text-foreground">Study Track</p>
@@ -822,13 +827,13 @@ export default function ProfilePage() {
                 disabled={updateStudyGoal.isPending}
                 className={`flex items-center gap-2.5 p-4 rounded-xl border text-left transition-all ${
                   currentGoal === opt.value
-                    ? "border-violet-400 bg-violet-50 ring-1 ring-violet-300"
-                    : "border-border hover:border-violet-200 hover:bg-violet-50/50"
+                    ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20 ring-1 ring-violet-300"
+                    : "border-border hover:border-violet-200 dark:border-violet-700 hover:bg-violet-50 dark:bg-violet-900/30"
                 }`}
               >
-                <opt.Icon className="w-5 h-5 flex-shrink-0 text-violet-600" />
+                <opt.Icon className="w-5 h-5 flex-shrink-0 text-violet-600 dark:text-violet-400" />
                 <div className="min-w-0">
-                  <div className={`text-xs font-bold truncate ${currentGoal === opt.value ? "text-violet-700" : "text-foreground"}`}>{opt.label}</div>
+                  <div className={`text-xs font-bold truncate ${currentGoal === opt.value ? "text-violet-700 dark:text-violet-300" : "text-foreground"}`}>{opt.label}</div>
                   <div className="text-[10px] text-muted-foreground truncate">{opt.desc}</div>
                 </div>
                 {currentGoal === opt.value && (
@@ -845,8 +850,8 @@ export default function ProfilePage() {
         <div className="glass-card shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
-                <RotateCcw className="w-4 h-4 text-violet-600" />
+              <div className="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0">
+                <RotateCcw className="w-4 h-4 text-violet-600 dark:text-violet-400" />
               </div>
               <div>
                 <p className="font-bold text-sm text-foreground">Replay App Tour</p>
@@ -855,7 +860,7 @@ export default function ProfilePage() {
             </div>
             <button
               onClick={handleReplayTour}
-              className="text-xs font-semibold text-violet-700 hover:text-violet-900 bg-violet-50 hover:bg-violet-100 border border-violet-200 px-3 py-1.5 rounded-lg transition-colors flex-shrink-0"
+              className="text-xs font-semibold text-violet-700 dark:text-violet-300 hover:text-violet-900 dark:text-violet-100 bg-violet-50 dark:bg-violet-900/20 hover:bg-violet-100 dark:bg-violet-900/30 border border-violet-200 dark:border-violet-700 px-3 py-1.5 rounded-lg transition-colors flex-shrink-0"
             >
               Replay Tour
             </button>
@@ -866,7 +871,7 @@ export default function ProfilePage() {
         <div className="glass-card shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center flex-shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center flex-shrink-0">
                 <Mail className="w-5 h-5 text-indigo-600" />
               </div>
               <div>
@@ -895,8 +900,8 @@ export default function ProfilePage() {
         <div className="glass-card shadow-sm p-4 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
-                <Bell className="w-5 h-5 text-violet-600" />
+              <div className="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0">
+                <Bell className="w-5 h-5 text-violet-600 dark:text-violet-400" />
               </div>
               <div>
                 <p className="font-bold text-sm text-foreground">Due-Card Reminders</p>
@@ -934,7 +939,7 @@ export default function ProfilePage() {
               href={user?.username ? `/u/${user.username}` : `/u/${user.id}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border border-violet-200 text-violet-700 bg-violet-50 hover:bg-violet-100 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border border-violet-200 dark:border-violet-700 text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-900/20 hover:bg-violet-100 dark:bg-violet-900/30 transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               Share my profile
@@ -950,10 +955,10 @@ export default function ProfilePage() {
         {/* Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
           {[
-            { label: "Total XP", value: (stats?.xp ?? 0).toLocaleString(), icon: Star, iconCls: "text-amber-500", bg: "bg-amber-50 border-amber-200" },
-            { label: "Weekly XP", value: weeklyXp.toLocaleString(), icon: Zap, iconCls: "text-blue-500", bg: "bg-blue-50 border-blue-200" },
-            { label: "Topics Passed", value: `${totalPassed}`, icon: CheckCircle, iconCls: "text-violet-500", bg: "bg-violet-50 border-violet-200" },
-            { label: "Badges Earned", value: `${myBadges?.length || 0}`, icon: Trophy, iconCls: "text-violet-500", bg: "bg-violet-50 border-violet-200" },
+            { label: "Total XP", value: (stats?.xp ?? 0).toLocaleString(), icon: Star, iconCls: "text-amber-500", bg: "bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700" },
+            { label: "Weekly XP", value: weeklyXp.toLocaleString(), icon: Zap, iconCls: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-700" },
+            { label: "Topics Passed", value: `${totalPassed}`, icon: CheckCircle, iconCls: "text-violet-500", bg: "bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700" },
+            { label: "Badges Earned", value: `${myBadges?.length || 0}`, icon: Trophy, iconCls: "text-violet-500", bg: "bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700" },
           ].map((stat) => (
             <div key={stat.label} className={`rounded-xl border p-4 text-center ${stat.bg}`}>
               <div className="w-10 h-10 rounded-lg bg-card/60 flex items-center justify-center mx-auto mb-2">
@@ -984,7 +989,7 @@ export default function ProfilePage() {
 
         {/* Weak Topics (AI Assistant Suggestions) */}
         {weakTopics && weakTopics.length > 0 && (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 mb-6">
+          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl p-5 mb-6">
             <div className="flex items-center gap-2 mb-4">
               <AlertTriangle className="w-5 h-5 text-amber-500" />
               <h2 className="font-bold text-foreground">Topics to Review</h2>
@@ -992,14 +997,14 @@ export default function ProfilePage() {
             <p className="text-xs text-muted-foreground mb-3">These topics have your lowest quiz scores. The AI Assistant can help!</p>
             <div className="space-y-2">
               {weakTopics.map((t) => (
-                <div key={t.topicId} className="flex items-center justify-between glass-card border-amber-200 px-4 py-3">
+                <div key={t.topicId} className="flex items-center justify-between glass-card border-amber-200 dark:border-amber-700 px-4 py-3">
                   <div className="flex items-center gap-2">
                     <Target className="w-4 h-4 text-amber-500" />
                     <span className="text-sm font-semibold text-foreground">{t.topicName}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-xs text-muted-foreground">{t.attempts} attempt{t.attempts !== 1 ? "s" : ""}</span>
-                    <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", Math.round(t.avgScore) >= 60 ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700")}>
+                    <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", Math.round(t.avgScore) >= 60 ? "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400" : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400")}>
                       {Math.round(t.avgScore)}%
                     </span>
                   </div>
@@ -1019,22 +1024,22 @@ export default function ProfilePage() {
               <span className="text-sm text-muted-foreground">{passageStats.totalCompleted} completed</span>
             </div>
             <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-2 sm:p-3 text-center">
-                <p className="text-xl sm:text-2xl font-bold text-amber-600">{passageStats.totalCompleted}</p>
-                <p className="text-xs text-amber-700 font-medium mt-0.5">Completed</p>
+              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl p-2 sm:p-3 text-center">
+                <p className="text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400">{passageStats.totalCompleted}</p>
+                <p className="text-xs text-amber-700 dark:text-amber-400 font-medium mt-0.5">Completed</p>
               </div>
-              <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-center">
-                <p className="text-2xl font-bold text-blue-600">{passageStats.avgScore}%</p>
-                <p className="text-xs text-blue-700 font-medium mt-0.5">Avg Score</p>
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{passageStats.avgScore}%</p>
+                <p className="text-xs text-blue-700 dark:text-blue-400 font-medium mt-0.5">Avg Score</p>
               </div>
-              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
-                <p className="text-2xl font-bold text-emerald-600">{passageStats.perfectCount}</p>
-                <p className="text-xs text-emerald-700 font-medium mt-0.5">Perfect 100%</p>
+              <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-700 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{passageStats.perfectCount}</p>
+                <p className="text-xs text-emerald-700 dark:text-emerald-300 font-medium mt-0.5">Perfect 100%</p>
               </div>
             </div>
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex items-center justify-between">
+            <div className="rounded-xl border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 flex items-center justify-between">
               <span className="text-sm font-medium text-foreground">Total XP from passages</span>
-              <span className="font-bold text-sm text-amber-700">+{passageStats.totalXpEarned} XP</span>
+              <span className="font-bold text-sm text-amber-700 dark:text-amber-400">+{passageStats.totalXpEarned} XP</span>
             </div>
           </div>
         )}
@@ -1049,26 +1054,26 @@ export default function ProfilePage() {
             </div>
             {/* Win/Loss summary */}
             <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
-              <div className="bg-green-50 border border-green-200 rounded-xl p-2 sm:p-3 text-center">
-                <p className="text-xl sm:text-2xl font-bold text-green-600">{wins}</p>
-                <p className="text-xs text-green-700 font-medium mt-0.5">Wins</p>
+              <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-xl p-2 sm:p-3 text-center">
+                <p className="text-xl sm:text-2xl font-bold text-green-600 dark:text-green-400">{wins}</p>
+                <p className="text-xs text-green-700 dark:text-green-400 font-medium mt-0.5">Wins</p>
               </div>
-              <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-center">
-                <p className="text-2xl font-bold text-red-600">{losses}</p>
-                <p className="text-xs text-red-700 font-medium mt-0.5">Losses</p>
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-red-600 dark:text-red-400">{losses}</p>
+                <p className="text-xs text-red-700 dark:text-red-400 font-medium mt-0.5">Losses</p>
               </div>
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
-                <p className="text-2xl font-bold text-slate-600">{ties}</p>
-                <p className="text-xs text-slate-600 font-medium mt-0.5">Ties</p>
+              <div className="bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-slate-600 dark:text-slate-400">{ties}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-0.5">Ties</p>
               </div>
             </div>
             {/* Net XP from battles */}
             <div className={cn(
               "rounded-xl border px-4 py-3 mb-4 flex items-center justify-between",
-              totalXpFromBattles >= 0 ? "bg-violet-50 border-violet-200" : "bg-red-50 border-red-200"
+              totalXpFromBattles >= 0 ? "bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700" : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700"
             )}>
               <span className="text-sm font-medium text-foreground">Net XP from battles</span>
-              <span className={cn("font-bold text-sm", totalXpFromBattles >= 0 ? "text-violet-700" : "text-red-600")}>
+              <span className={cn("font-bold text-sm", totalXpFromBattles >= 0 ? "text-violet-700 dark:text-violet-300" : "text-red-600 dark:text-red-400")}>
                 {totalXpFromBattles >= 0 ? "+" : ""}{totalXpFromBattles} XP
               </span>
             </div>
@@ -1078,10 +1083,10 @@ export default function ProfilePage() {
                 <div key={b.id} className="flex items-center gap-3 bg-card border border-border rounded-xl px-4 py-3">
                   <div className={cn(
                     "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0",
-                    b.status !== "finished" ? "bg-yellow-100 text-yellow-600"
-                    : b.tied ? "bg-slate-100 text-slate-600"
-                    : b.won ? "bg-green-100 text-green-600"
-                    : "bg-red-100 text-red-600"
+                    b.status !== "finished" ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600"
+                    : b.tied ? "bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400"
+                    : b.won ? "bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400"
+                    : "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400"
                   )}>
                     {b.status !== "finished" ? "⏳" : b.tied ? "=" : b.won ? "W" : "L"}
                   </div>
@@ -1093,7 +1098,7 @@ export default function ProfilePage() {
                     {b.status === "finished" ? (
                       <>
                         <p className="text-xs font-medium text-foreground">{b.myScore ?? 0}% vs {b.oppScore ?? 0}%</p>
-                        <p className={cn("text-xs font-bold", b.won ? "text-green-600" : b.tied ? "text-slate-500" : "text-red-500")}>
+                        <p className={cn("text-xs font-bold", b.won ? "text-green-600 dark:text-green-400" : b.tied ? "text-slate-500" : "text-red-500")}>
                           {b.won ? `+${b.xpTransferred}` : b.tied ? "±0" : `-${b.xpTransferred}`} XP
                         </p>
                       </>
@@ -1171,7 +1176,7 @@ export default function ProfilePage() {
                     flashcard_completed: <RotateCcw className="w-4 h-4 text-purple-500" />,
                     srs_review: <Repeat className="w-4 h-4 text-indigo-500" />,
                     battle_won: <Swords className="w-4 h-4 text-red-500" />,
-                    boss_battle_won: <Swords className="w-4 h-4 text-red-600" />,
+                    boss_battle_won: <Swords className="w-4 h-4 text-red-600 dark:text-red-400" />,
                     feynman_completed: <Brain className="w-4 h-4 text-purple-600" />,
                     practice_exam: <ClipboardList className="w-4 h-4 text-indigo-500" />,
                   };
@@ -1234,13 +1239,13 @@ export default function ProfilePage() {
                 return (
                   <div key={item.id} className={cn(
                     "glass-card p-4 text-center shadow-sm transition-all",
-                    equipped ? "border-violet-400 ring-2 ring-violet-200" : owned ? "border-violet-200" : "border-border"
+                    equipped ? "border-violet-400 ring-2 ring-violet-200" : owned ? "border-violet-200 dark:border-violet-700" : "border-border"
                   )}>
                     <div className="text-3xl mb-2">{(item as any).icon ? <span>{(item as any).icon}</span> : <Palette className="w-7 h-7 text-muted-foreground mx-auto" />}</div>
                     <p className="font-semibold text-sm text-foreground mb-1">{item.name}</p>
                     <p className="text-xs text-muted-foreground mb-3">{item.description}</p>
                     {equipped ? (
-                      <span className="text-xs font-bold text-violet-600 bg-violet-50 px-2 py-1 rounded-full">Equipped</span>
+                      <span className="text-xs font-bold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-900/20 px-2 py-1 rounded-full">Equipped</span>
                     ) : owned ? (
                       <Button size="sm" variant="outline" className="w-full text-xs" onClick={() => equipItem.mutate({ itemId: item.id })}>
                         Equip
@@ -1259,10 +1264,10 @@ export default function ProfilePage() {
         </div>
 
         {/* Referral Program */}
-        <div className="mb-6 bg-card border border-green-200 rounded-xl p-6 shadow-sm">
+        <div className="mb-6 bg-card border border-green-200 dark:border-green-700 rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
-              <Gift className="w-5 h-5 text-green-600" />
+            <div className="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+              <Gift className="w-5 h-5 text-green-600 dark:text-green-400" />
             </div>
             <div>
               <h2 className="text-lg font-display font-bold text-foreground">Refer a Friend</h2>
@@ -1271,11 +1276,11 @@ export default function ProfilePage() {
           </div>
           {referralStats && (
             <>
-              <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-xl px-4 py-3 mb-4">
-                <code className="flex-1 text-sm font-mono text-green-800 truncate">
+              <div className="flex items-center gap-2 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-xl px-4 py-3 mb-4">
+                <code className="flex-1 text-sm font-mono text-green-800 dark:text-green-300 truncate">
                   {window.location.origin}?ref={(referralStats as any).code}
                 </code>
-                <button onClick={handleCopyReferral} className="shrink-0 text-green-600 hover:text-green-700">
+                <button onClick={handleCopyReferral} className="shrink-0 text-green-600 dark:text-green-400 hover:text-green-700 dark:text-green-400">
                   <Copy className="w-4 h-4" />
                 </button>
               </div>
@@ -1324,7 +1329,7 @@ export default function ProfilePage() {
               className="flex items-center gap-3 w-full mb-3"
               onClick={() => setShowFeynmanHistory(v => !v)}
             >
-              <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center flex-shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
                 <Brain className="w-5 h-5 text-purple-600" />
               </div>
               <div className="flex-1 text-left">
@@ -1345,7 +1350,7 @@ export default function ProfilePage() {
                     </div>
                     <div className={cn(
                       "text-sm font-bold px-2 py-1 rounded-lg",
-                      score >= 85 ? "bg-green-100 text-green-700" : score >= 60 ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700"
+                      score >= 85 ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400" : score >= 60 ? "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400" : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
                     )}>{score}/100</div>
                   </div>
                   );
@@ -1357,7 +1362,7 @@ export default function ProfilePage() {
         {/* SRS & Exam Notification Preferences */}
         <div className="mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
               <Bell className="w-5 h-5 text-indigo-600" />
             </div>
             <div>
@@ -1395,7 +1400,7 @@ export default function ProfilePage() {
                 <label className="text-xs text-muted-foreground">cards due</label>
                 <button
                   onClick={() => { if (srsThreshold !== null) updateNotifPrefs.mutate({ notifSrsThreshold: srsThreshold }); }}
-                  className="text-xs text-violet-600 font-semibold hover:underline"
+                  className="text-xs text-violet-600 dark:text-violet-400 font-semibold hover:underline"
                 >Save</button>
               </div>
             )}
@@ -1428,7 +1433,7 @@ export default function ProfilePage() {
                 <label className="text-xs text-muted-foreground">days to exam</label>
                 <button
                   onClick={() => { if (examDaysThreshold !== null) updateNotifPrefs.mutate({ notifExamDaysThreshold: examDaysThreshold }); }}
-                  className="text-xs text-violet-600 font-semibold hover:underline"
+                  className="text-xs text-violet-600 dark:text-violet-400 font-semibold hover:underline"
                 >Save</button>
               </div>
             )}
@@ -1437,7 +1442,7 @@ export default function ProfilePage() {
         {/* Streak Freeze */}
         <div className="mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
               <Snowflake className="w-5 h-5 text-blue-500" />
             </div>
             <div className="flex-1">

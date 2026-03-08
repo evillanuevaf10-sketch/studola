@@ -180,9 +180,9 @@ function ExamFeynmanHome() {
 
   const getScoreBadge = (score: number | null) => {
     if (score == null) return <Badge variant="outline" className="text-xs text-muted-foreground">Not tried</Badge>;
-    if (score >= 80) return <Badge className="bg-green-100 text-green-700 border-green-200 text-xs">{score}/100</Badge>;
-    if (score >= 60) return <Badge className="bg-amber-100 text-amber-700 border-amber-200 text-xs">{score}/100</Badge>;
-    return <Badge className="bg-red-100 text-red-700 border-red-200 text-xs">{score}/100</Badge>;
+    if (score >= 80) return <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-700 text-xs">{score}/100</Badge>;
+    if (score >= 60) return <Badge className="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-700 text-xs">{score}/100</Badge>;
+    return <Badge className="bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 border-red-200 dark:border-red-700 text-xs">{score}/100</Badge>;
   };
 
   const totalAttempted = feynmanHistory.length;
@@ -306,7 +306,7 @@ function ExamFeynmanHome() {
                       {avgScore != null && (
                         <span className={cn(
                           "text-xs font-bold px-2 py-0.5 rounded-full",
-                          avgScore >= 80 ? "bg-green-100 text-green-700" : avgScore >= 60 ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700"
+                          avgScore >= 80 ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400" : avgScore >= 60 ? "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400" : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
                         )}>{avgScore}% avg</span>
                       )}
                       {attempted > 0 && (

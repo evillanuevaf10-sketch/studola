@@ -42,7 +42,7 @@ function QualityButton({ label, sublabel, color, onClick }: QualityButtonProps) 
 function IntervalBadge({ interval, repetitions }: { interval: number; repetitions: number }) {
   const label = interval === 1 ? "Tomorrow" : interval < 7 ? `${interval}d` : interval < 30 ? `${Math.round(interval / 7)}w` : `${Math.round(interval / 30)}mo`;
   return (
-    <span className="text-[10px] text-muted-foreground bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
+    <span className="text-[10px] text-muted-foreground bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-full">
       Rep {repetitions} · Next: {label}
     </span>
   );
@@ -131,16 +131,16 @@ export default function SRSReviewPage() {
     return (
       <AppLayout>
         <div className="container py-8 max-w-lg mx-auto text-center">
-          <div className="w-20 h-20 rounded-full bg-violet-50 border-2 border-violet-200 flex items-center justify-center mx-auto mb-6">
+          <div className="w-20 h-20 rounded-full bg-violet-50 dark:bg-violet-900/20 border-2 border-violet-200 dark:border-violet-700 flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-10 h-10 text-violet-500" />
           </div>
           <h1 className="text-3xl font-display font-display font-bold text-foreground mb-2">All caught up!</h1>
           <p className="text-muted-foreground mb-6">
             You have no flashcards due for review right now. Keep studying to build your review queue.
           </p>
-          <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 mb-6 text-sm text-violet-700">
+          <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl p-4 mb-6 text-sm text-violet-700 dark:text-violet-300">
             <p className="font-semibold mb-1">How spaced repetition works</p>
-            <p className="text-violet-600">When you rate a card as "Easy" or "Good," it won't reappear for days or weeks. Cards you find "Hard" or "Again" come back sooner. This optimizes your memory retention automatically.</p>
+            <p className="text-violet-600 dark:text-violet-400">When you rate a card as "Easy" or "Good," it won't reappear for days or weeks. Cards you find "Hard" or "Again" come back sooner. This optimizes your memory retention automatically.</p>
           </div>
           <Button className="btn-gradient" onClick={() => navigate("/dashboard")}>
             <BookOpen className="w-4 h-4 mr-2" /> Study New Cards
@@ -156,7 +156,7 @@ export default function SRSReviewPage() {
     return (
       <AppLayout>
         <div className="container py-8 max-w-lg mx-auto text-center">
-          <div className="w-20 h-20 rounded-full bg-violet-50 border-2 border-violet-200 flex items-center justify-center mx-auto mb-6">
+          <div className="w-20 h-20 rounded-full bg-violet-50 dark:bg-violet-900/20 border-2 border-violet-200 dark:border-violet-700 flex items-center justify-center mx-auto mb-6">
             <TrendingUp className="w-10 h-10 text-violet-500" />
           </div>
           <h1 className="text-3xl font-display font-display font-bold text-foreground mb-2">Review Complete!</h1>
@@ -164,16 +164,16 @@ export default function SRSReviewPage() {
             You reviewed {totalReviewed} card{totalReviewed !== 1 ? "s" : ""} with {pct}% accuracy.
           </p>
           <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-6">
-            <div className="rounded-xl border bg-violet-50 border-violet-200 p-3">
-              <div className="text-xl font-bold text-violet-700">{totalReviewed}</div>
+            <div className="rounded-xl border bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700 p-3">
+              <div className="text-xl font-bold text-violet-700 dark:text-violet-300">{totalReviewed}</div>
               <div className="text-xs text-muted-foreground">Reviewed</div>
             </div>
-            <div className="rounded-xl border bg-green-50 border-green-200 p-3">
-              <div className="text-xl font-bold text-green-700">{correctCount}</div>
+            <div className="rounded-xl border bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700 p-3">
+              <div className="text-xl font-bold text-green-700 dark:text-green-400">{correctCount}</div>
               <div className="text-xs text-muted-foreground">Correct</div>
             </div>
-            <div className="rounded-xl border bg-amber-50 border-amber-200 p-3">
-              <div className="text-xl font-bold text-amber-700">{pct}%</div>
+            <div className="rounded-xl border bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 p-3">
+              <div className="text-xl font-bold text-amber-700 dark:text-amber-400">{pct}%</div>
               <div className="text-xs text-muted-foreground">Accuracy</div>
             </div>
           </div>
@@ -226,7 +226,7 @@ export default function SRSReviewPage() {
           />
         )}
         {/* SRS info banner */}
-        <div className="flex items-center gap-2 mb-4 text-xs text-muted-foreground bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+        <div className="flex items-center gap-2 mb-4 text-xs text-muted-foreground bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2">
           <Clock className="w-3.5 h-3.5 shrink-0" />
           <span>Rate each card honestly — the algorithm adjusts review intervals based on your confidence.</span>
         </div>
@@ -261,7 +261,7 @@ export default function SRSReviewPage() {
               className="flashcard-front glass-card flex flex-col items-center justify-center p-4 sm:p-8 cursor-pointer select-none"
               onClick={() => { playCardFlip(); setIsFlipped(true); }}
             >
-              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-200 font-semibold">
+              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-700 font-semibold">
                 Question
               </span>
               <p className="text-sm sm:text-lg font-semibold text-foreground text-center leading-relaxed">
@@ -276,10 +276,10 @@ export default function SRSReviewPage() {
             </div>
             {/* Back */}
             <div
-              className="flashcard-back glass-card flex flex-col items-center justify-center p-4 sm:p-8 select-none border-violet-200 bg-primary/10"
+              className="flashcard-back glass-card flex flex-col items-center justify-center p-4 sm:p-8 select-none border-violet-200 dark:border-violet-700 bg-primary/10"
 
             >
-              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-violet-100 text-violet-700 border border-violet-300 font-semibold">
+              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 border border-violet-300 dark:border-violet-700 font-semibold">
                 Answer
               </span>
               <p className="text-sm sm:text-base text-foreground text-center leading-relaxed">
@@ -305,7 +305,7 @@ export default function SRSReviewPage() {
                   <Star className="w-3 h-3 text-yellow-400" />
                   Confidence before revealing
                 </span>
-                <span className="text-xs font-semibold text-violet-600">
+                <span className="text-xs font-semibold text-violet-600 dark:text-violet-400">
                   {["—", "Very Low", "Low", "Medium", "High", "Very High"][confidenceRating]}
                 </span>
               </div>
@@ -327,21 +327,21 @@ export default function SRSReviewPage() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
                 onClick={() => handleQuality(1)}
-                className="w-full sm:w-auto flex flex-col items-center justify-center rounded-xl border-2 border-red-300 text-red-700 bg-red-50 hover:bg-red-100 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md sm:min-w-[130px]"
+                className="w-full sm:w-auto flex flex-col items-center justify-center rounded-xl border-2 border-red-300 dark:border-red-700 text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:bg-red-900/30 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md sm:min-w-[130px]"
               >
                 <span className="text-base font-bold leading-none">Struggled</span>
                 <span className="text-[11px] mt-1 opacity-70 leading-none">Review soon</span>
               </button>
               <button
                 onClick={() => handleQuality(4)}
-                className="w-full sm:w-auto flex flex-col items-center justify-center rounded-xl border-2 border-violet-300 text-violet-700 bg-violet-50 hover:bg-violet-100 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md sm:min-w-[130px]"
+                className="w-full sm:w-auto flex flex-col items-center justify-center rounded-xl border-2 border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-900/20 hover:bg-violet-100 dark:bg-violet-900/30 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md sm:min-w-[130px]"
               >
                 <span className="text-base font-bold leading-none">Got It</span>
                 <span className="text-[11px] mt-1 opacity-70 leading-none">Good interval</span>
               </button>
             </div>
             {lastReviewInterval !== null && (
-              <p className="text-center text-xs font-semibold text-violet-600 mt-1.5 animate-fade-in-up">
+              <p className="text-center text-xs font-semibold text-violet-600 dark:text-violet-400 mt-1.5 animate-fade-in-up">
                 Next review in {lastReviewInterval} day{lastReviewInterval !== 1 ? "s" : ""}
               </p>
             )}

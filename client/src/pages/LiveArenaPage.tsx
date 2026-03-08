@@ -252,7 +252,7 @@ export default function LiveArenaPage() {
             <p className="text-sm text-muted-foreground">Real-time multiplayer MCAT quizzes. Race your friends to the top.</p>
           </div>
 
-          <Card className="border-2 border-violet-200">
+          <Card className="border-2 border-violet-200 dark:border-violet-700">
             <CardContent className="p-5 space-y-3">
               <Button onClick={handleCreate} className="w-full bg-violet-600 hover:bg-violet-700 text-white h-12 text-base font-semibold flex items-center gap-2">
                 <Plus className="w-5 h-5" />Create a Room
@@ -270,14 +270,14 @@ export default function LiveArenaPage() {
                   onChange={e => setJoinCode(e.target.value.toUpperCase())}
                   onKeyDown={e => e.key === "Enter" && handleJoin()}
                 />
-                <Button onClick={handleJoin} variant="outline" className="flex items-center gap-1 border-violet-300 text-violet-700 hover:bg-violet-50">
+                <Button onClick={handleJoin} variant="outline" className="flex items-center gap-1 border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:bg-violet-900/20">
                   <LogIn className="w-4 h-4" />Join
                 </Button>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border bg-slate-50">
+          <Card className="border bg-slate-50 dark:bg-slate-800/30">
             <CardContent className="p-4 space-y-2">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">How it works</p>
               <div className="space-y-1.5 text-sm text-foreground">
@@ -308,14 +308,14 @@ export default function LiveArenaPage() {
           </div>
 
           {/* Room code */}
-          <Card className="border-2 border-violet-300 bg-violet-50">
+          <Card className="border-2 border-violet-300 dark:border-violet-700 bg-violet-50 dark:bg-violet-900/20">
             <CardContent className="p-4 text-center">
-              <p className="text-xs text-violet-600 font-semibold uppercase tracking-widest mb-1">Room Code</p>
-              <p className="text-4xl font-black tracking-[0.3em] text-violet-700 font-mono">{roomCode}</p>
+              <p className="text-xs text-violet-600 dark:text-violet-400 font-semibold uppercase tracking-widest mb-1">Room Code</p>
+              <p className="text-4xl font-black tracking-[0.3em] text-violet-700 dark:text-violet-300 font-mono">{roomCode}</p>
               <Button
                 size="sm"
                 variant="ghost"
-                className="mt-2 text-xs text-violet-600 hover:text-violet-800"
+                className="mt-2 text-xs text-violet-600 dark:text-violet-400 hover:text-violet-800 dark:text-violet-300"
                 onClick={() => { navigator.clipboard.writeText(roomCode); toast.success("Code copied!"); }}
               >
                 Copy code
@@ -333,7 +333,7 @@ export default function LiveArenaPage() {
             </CardHeader>
             <CardContent className="space-y-2">
               {players.map((p, i) => (
-                <div key={p.userId} className="flex items-center gap-3 p-2 rounded-lg bg-slate-50">
+                <div key={p.userId} className="flex items-center gap-3 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/30">
                   <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-400 to-pink-400 flex items-center justify-center text-white text-xs font-bold">
                     {p.name.charAt(0).toUpperCase()}
                   </div>
@@ -352,9 +352,9 @@ export default function LiveArenaPage() {
               </CardHeader>
               <CardContent className="space-y-2">
                 {topicName && (
-                  <div className="flex items-center gap-2 p-2 rounded-lg bg-violet-50 border border-violet-200">
-                    <CheckCircle className="w-4 h-4 text-violet-600" />
-                    <span className="text-sm font-medium text-violet-800">{topicName}</span>
+                  <div className="flex items-center gap-2 p-2 rounded-lg bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700">
+                    <CheckCircle className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+                    <span className="text-sm font-medium text-violet-800 dark:text-violet-300">{topicName}</span>
                   </div>
                 )}
                 <input
@@ -369,7 +369,7 @@ export default function LiveArenaPage() {
                       <button
                         key={t.id}
                         onClick={() => handleSetTopic(t.id, t.name)}
-                        className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-violet-50 text-foreground transition-colors"
+                        className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-violet-50 dark:bg-violet-900/20 text-foreground transition-colors"
                       >
                         {t.name}
                       </button>
@@ -430,7 +430,7 @@ export default function LiveArenaPage() {
           {/* Score */}
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground">Your score</span>
-            <span className="font-bold text-violet-600">{myScore.toLocaleString()} pts</span>
+            <span className="font-bold text-violet-600 dark:text-violet-400">{myScore.toLocaleString()} pts</span>
           </div>
 
           {/* Question */}
@@ -452,13 +452,13 @@ export default function LiveArenaPage() {
                   className={cn(
                     "w-full text-left flex items-start gap-3 px-4 py-3 rounded-xl border-2 text-sm transition-all font-medium",
                     isSelected
-                      ? "border-violet-500 bg-violet-100 text-violet-900"
+                      ? "border-violet-500 bg-violet-100 dark:bg-violet-900/30 text-violet-900 dark:text-violet-100"
                       : selectedAnswer
-                      ? "border-border bg-slate-50 text-muted-foreground opacity-60"
-                      : "border-border hover:border-violet-400 hover:bg-violet-50 text-foreground active:scale-[0.98]"
+                      ? "border-border bg-slate-50 dark:bg-slate-800/30 text-muted-foreground opacity-60"
+                      : "border-border hover:border-violet-400 hover:bg-violet-50 dark:bg-violet-900/20 text-foreground active:scale-[0.98]"
                   )}
                 >
-                  <span className={cn("font-black w-6 shrink-0", isSelected ? "text-violet-600" : "text-muted-foreground")}>{letter}</span>
+                  <span className={cn("font-black w-6 shrink-0", isSelected ? "text-violet-600 dark:text-violet-400" : "text-muted-foreground")}>{letter}</span>
                   <span>{question[optKey(letter)]}</span>
                 </button>
               );
@@ -471,7 +471,7 @@ export default function LiveArenaPage() {
 
           {/* Mini leaderboard */}
           {leaderboard.length > 0 && (
-            <Card className="border bg-slate-50">
+            <Card className="border bg-slate-50 dark:bg-slate-800/30">
               <CardContent className="p-3">
                 <p className="text-xs font-semibold text-muted-foreground mb-2">Live Standings</p>
                 <div className="space-y-1">
@@ -479,7 +479,7 @@ export default function LiveArenaPage() {
                     <div key={p.userId} className="flex items-center gap-2 text-xs">
                       <span className="w-4 font-bold text-muted-foreground">{i + 1}</span>
                       <span className="flex-1 font-medium text-foreground truncate">{p.name}</span>
-                      <span className="font-bold text-violet-600">{(p.score ?? 0).toLocaleString()}</span>
+                      <span className="font-bold text-violet-600 dark:text-violet-400">{(p.score ?? 0).toLocaleString()}</span>
                     </div>
                   ))}
                 </div>
@@ -501,18 +501,18 @@ export default function LiveArenaPage() {
           {answerResult && (
             <div className={cn(
               "rounded-xl p-4 text-center border-2",
-              answerResult.correct ? "bg-green-50 border-green-300" : "bg-red-50 border-red-300"
+              answerResult.correct ? "bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700" : "bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700"
             )}>
               {answerResult.correct ? (
                 <>
                   <CheckCircle className="w-8 h-8 text-green-500 mx-auto mb-1" />
-                  <p className="font-bold text-green-700">Correct! +{answerResult.pointsEarned.toLocaleString()} pts</p>
-                  {answerResult.streak >= 2 && <p className="text-xs text-green-600">{answerResult.streak}x streak bonus!</p>}
+                  <p className="font-bold text-green-700 dark:text-green-400">Correct! +{answerResult.pointsEarned.toLocaleString()} pts</p>
+                  {answerResult.streak >= 2 && <p className="text-xs text-green-600 dark:text-green-400">{answerResult.streak}x streak bonus!</p>}
                 </>
               ) : (
                 <>
                   <XCircle className="w-8 h-8 text-red-500 mx-auto mb-1" />
-                  <p className="font-bold text-red-700">Incorrect</p>
+                  <p className="font-bold text-red-700 dark:text-red-400">Incorrect</p>
                 </>
               )}
             </div>
@@ -528,20 +528,20 @@ export default function LiveArenaPage() {
                   return (
                     <div key={letter} className={cn(
                       "flex items-start gap-3 px-3 py-2 rounded-lg border text-sm",
-                      isCorrect ? "bg-green-100 border-green-300 text-green-800 font-semibold" :
-                      isUserWrong ? "bg-red-100 border-red-300 text-red-700" :
-                      "bg-slate-50 border-slate-200 text-slate-600"
+                      isCorrect ? "bg-green-100 dark:bg-green-900/30 border-green-300 dark:border-green-700 text-green-800 dark:text-green-300 font-semibold" :
+                      isUserWrong ? "bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700 text-red-700 dark:text-red-400" :
+                      "bg-slate-50 dark:bg-slate-800/30 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400"
                     )}>
                       <span className="font-bold w-5 shrink-0">{letter}.</span>
                       <span>{question[optKey(letter)]}</span>
-                      {isCorrect && <CheckCircle className="w-4 h-4 ml-auto shrink-0 text-green-600" />}
+                      {isCorrect && <CheckCircle className="w-4 h-4 ml-auto shrink-0 text-green-600 dark:text-green-400" />}
                     </div>
                   );
                 })}
                 {explanation && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-2">
-                    <p className="text-xs font-semibold text-blue-700 mb-1">Explanation</p>
-                    <p className="text-sm text-blue-800">{explanation}</p>
+                  <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-3 mt-2">
+                    <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1">Explanation</p>
+                    <p className="text-sm text-blue-800 dark:text-blue-300">{explanation}</p>
                   </div>
                 )}
               </CardContent>
@@ -559,15 +559,15 @@ export default function LiveArenaPage() {
               {leaderboard.map((p, i) => (
                 <div key={p.userId} className={cn(
                   "flex items-center gap-3 p-2 rounded-lg",
-                  i === 0 ? "bg-yellow-50 border border-yellow-200" : "bg-slate-50"
+                  i === 0 ? "bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200" : "bg-slate-50 dark:bg-slate-800/30"
                 )}>
                   <span className={cn("w-6 h-6 rounded-full flex items-center justify-center text-xs font-black",
-                    i === 0 ? "bg-yellow-400 text-white" : i === 1 ? "bg-slate-300 text-slate-700" : i === 2 ? "bg-amber-600 text-white" : "bg-slate-100 text-slate-500"
+                    i === 0 ? "bg-yellow-400 text-white" : i === 1 ? "bg-slate-300 text-slate-700 dark:text-slate-300" : i === 2 ? "bg-amber-600 text-white" : "bg-slate-100 dark:bg-slate-800/50 text-slate-500"
                   )}>
                     {i === 0 ? <Crown className="w-3 h-3" /> : i + 1}
                   </span>
                   <span className="flex-1 text-sm font-medium text-foreground truncate">{p.name}</span>
-                  <span className="font-bold text-violet-600 text-sm">{(p.score ?? 0).toLocaleString()}</span>
+                  <span className="font-bold text-violet-600 dark:text-violet-400 text-sm">{(p.score ?? 0).toLocaleString()}</span>
                 </div>
               ))}
             </CardContent>
@@ -590,7 +590,7 @@ export default function LiveArenaPage() {
             <h2 className="text-3xl font-display font-800 tracking-tight text-foreground">Game Over!</h2>
             {myRank > 0 && (
               <p className="text-sm text-muted-foreground">
-                You finished <span className="font-bold text-foreground">#{myRank}</span> with <span className="font-bold text-violet-600">{myScore.toLocaleString()} pts</span>
+                You finished <span className="font-bold text-foreground">#{myRank}</span> with <span className="font-bold text-violet-600 dark:text-violet-400">{myScore.toLocaleString()} pts</span>
               </p>
             )}
           </div>
@@ -605,18 +605,18 @@ export default function LiveArenaPage() {
               {leaderboard.map((p, i) => (
                 <div key={p.userId} className={cn(
                   "flex items-center gap-3 p-4 rounded-xl border-2",
-                  i === 0 ? "bg-yellow-50 border-yellow-300" :
-                  i === 1 ? "bg-slate-50 border-slate-200" :
-                  i === 2 ? "bg-amber-50 border-amber-200" :
+                  i === 0 ? "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-300" :
+                  i === 1 ? "bg-slate-50 dark:bg-slate-800/30 border-slate-200 dark:border-slate-700" :
+                  i === 2 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700" :
                   "bg-card border-slate-100"
                 )}>
                   <span className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black",
-                    i === 0 ? "bg-yellow-400 text-white" : i === 1 ? "bg-slate-300 text-slate-700" : i === 2 ? "bg-amber-600 text-white" : "bg-slate-100 text-slate-500"
+                    i === 0 ? "bg-yellow-400 text-white" : i === 1 ? "bg-slate-300 text-slate-700 dark:text-slate-300" : i === 2 ? "bg-amber-600 text-white" : "bg-slate-100 dark:bg-slate-800/50 text-slate-500"
                   )}>
-                    {i === 0 ? <Medal className="w-5 h-5 text-yellow-400" /> : i === 1 ? <Medal className="w-5 h-5 text-slate-400" /> : i === 2 ? <Medal className="w-5 h-5 text-amber-600" /> : i + 1}
+                    {i === 0 ? <Medal className="w-5 h-5 text-yellow-400" /> : i === 1 ? <Medal className="w-5 h-5 text-slate-400" /> : i === 2 ? <Medal className="w-5 h-5 text-amber-600 dark:text-amber-400" /> : i + 1}
                   </span>
                   <span className="flex-1 font-semibold text-foreground truncate">{p.name}</span>
-                  <span className="font-bold text-violet-600">{(p.score ?? 0).toLocaleString()} pts</span>
+                  <span className="font-bold text-violet-600 dark:text-violet-400">{(p.score ?? 0).toLocaleString()} pts</span>
                 </div>
               ))}
             </CardContent>

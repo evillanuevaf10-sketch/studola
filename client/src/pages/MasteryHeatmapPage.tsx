@@ -10,12 +10,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 function masteryColor(score: number, status: string): string {
-  if (status === "locked") return "bg-gray-100 text-gray-400 border-gray-200";
-  if (status === "unlocked" && score === 0) return "bg-slate-100 text-slate-500 border-slate-200";
+  if (status === "locked") return "bg-gray-100 dark:bg-gray-800/50 text-gray-400 border-gray-200 dark:border-gray-700";
+  if (status === "unlocked" && score === 0) return "bg-slate-100 dark:bg-slate-800/50 text-slate-500 border-slate-200 dark:border-slate-700";
   if (score >= 90) return "bg-emerald-500 text-white border-emerald-600";
   if (score >= 75) return "bg-green-400 text-white border-green-500";
   if (score >= 60) return "bg-lime-400 text-white border-lime-500";
-  if (score >= 45) return "bg-yellow-400 text-gray-900 border-yellow-500";
+  if (score >= 45) return "bg-yellow-400 text-gray-900 dark:text-gray-100 border-yellow-500";
   if (score >= 30) return "bg-orange-400 text-white border-orange-500";
   return "bg-red-400 text-white border-red-500";
 }
@@ -269,7 +269,7 @@ export default function MasteryHeatmapPage() {
             className={cn(
               "ml-auto flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-all",
               showCalibration
-                ? "bg-yellow-100 border-yellow-300 text-yellow-700"
+                ? "bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 text-yellow-700"
                 : "bg-muted border-border text-muted-foreground hover:text-foreground"
             )}
             title="Toggle confidence calibration overlay"
@@ -304,14 +304,14 @@ export default function MasteryHeatmapPage() {
         {/* Weak topics callout */}
         {!isLoading && weakTopicsCount > 0 && (
           <div className="flex items-start gap-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-xl p-4 mb-6">
-            <div className="w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <div className="w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-900/30 dark:bg-orange-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
               <Info className="w-4 h-4 text-orange-500" />
             </div>
             <div>
               <p className="text-sm font-semibold text-orange-700 dark:text-orange-400">
                 {weakTopicsCount} topic{weakTopicsCount !== 1 ? "s" : ""} need{weakTopicsCount === 1 ? "s" : ""} attention
               </p>
-              <p className="text-xs text-orange-600 dark:text-orange-500 mt-0.5">
+              <p className="text-xs text-orange-600 dark:text-orange-400 dark:text-orange-500 mt-0.5">
                 Click any <span className="font-semibold">orange or red</span> topic to add it to your study plan for targeted review.
               </p>
             </div>
@@ -329,7 +329,7 @@ export default function MasteryHeatmapPage() {
             { label: "Weak (30–44%)", cls: "bg-orange-400" },
             { label: "Struggling (<30%)", cls: "bg-red-400" },
             { label: "Not started", cls: "bg-slate-200" },
-            { label: "Locked", cls: "bg-gray-100 border border-gray-300" },
+            { label: "Locked", cls: "bg-gray-100 dark:bg-gray-800/50 border border-gray-300 dark:border-gray-700" },
           ].map((item) => (
             <div key={item.label} className="flex items-center gap-1.5">
               <div className={cn("w-3 h-3 rounded-sm", item.cls)} />

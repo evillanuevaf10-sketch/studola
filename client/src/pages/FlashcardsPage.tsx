@@ -366,7 +366,7 @@ export default function FlashcardsPage() {
     return (
       <AppLayout>
         <div className="container py-8 flex flex-col items-center justify-center min-h-[60vh] text-center max-w-md mx-auto">
-          <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mb-6">
+          <div className="w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-800/50 flex items-center justify-center mb-6">
             <BookOpen className="w-10 h-10 text-slate-400" />
           </div>
           <h2 className="text-xl font-semibold text-foreground mb-2">No flashcards yet</h2>
@@ -397,17 +397,17 @@ export default function FlashcardsPage() {
 
           <h2 className="text-3xl font-display font-800 mb-2 gradient-text animate-fade-in-up">Deck Complete!</h2>
           <p className="text-muted-foreground mb-2 animate-fade-in-up">You reviewed all {totalCards} cards.</p>
-          <p className="text-2xl font-display font-700 text-violet-600 mb-1 animate-fade-in-up">{pct}% mastered</p>
+          <p className="text-2xl font-display font-700 text-violet-600 dark:text-violet-400 mb-1 animate-fade-in-up">{pct}% mastered</p>
           <p className="text-sm text-muted-foreground mb-5 animate-fade-in-up">{knownCount} of {totalCards} cards marked as known</p>
 
           {/* Variable bonus XP reward reveal */}
-          <div className="animate-reward-reveal mb-6 bg-gradient-to-r from-violet-50 to-blue-50 border border-violet-200 rounded-xl px-6 py-4 flex items-center gap-3 w-full">
+          <div className="animate-reward-reveal mb-6 bg-gradient-to-r from-violet-50 to-blue-50 border border-violet-200 dark:border-violet-700 rounded-xl px-6 py-4 flex items-center gap-3 w-full">
             <div className="w-10 h-10 rounded-full bg-violet-500 flex items-center justify-center shrink-0">
               <Zap className="w-5 h-5 text-white" />
             </div>
             <div className="text-left">
-              <p className="text-xs text-violet-600 font-semibold uppercase tracking-wide">Bonus Reward</p>
-              <p className="text-xl font-display font-bold text-violet-700">+{bonusXp} XP earned!</p>
+              <p className="text-xs text-violet-600 dark:text-violet-400 font-semibold uppercase tracking-wide">Bonus Reward</p>
+              <p className="text-xl font-display font-bold text-violet-700 dark:text-violet-300">+{bonusXp} XP earned!</p>
               <p className="text-xs text-muted-foreground">{pct >= 80 ? "Great accuracy bonus" : "Completion bonus"}</p>
             </div>
           </div>
@@ -433,7 +433,7 @@ export default function FlashcardsPage() {
 
           {/* Keep going — flow state */}
           <button
-            className="mt-4 text-sm text-violet-600 hover:text-violet-700 underline underline-offset-2 transition-colors"
+            className="mt-4 text-sm text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:text-violet-300 underline underline-offset-2 transition-colors"
             onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}`)}
           >
             Browse more topics →
@@ -478,8 +478,8 @@ export default function FlashcardsPage() {
             className={cn(
               "flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors",
               timedMode
-                ? "bg-orange-100 border-orange-300 text-orange-700 hover:bg-orange-200"
-                : "bg-slate-50 border-slate-200 text-muted-foreground hover:bg-slate-100"
+                ? "bg-orange-100 dark:bg-orange-900/30 border-orange-300 dark:border-orange-700 text-orange-700 hover:bg-orange-200"
+                : "bg-slate-50 dark:bg-slate-800/30 border-slate-200 dark:border-slate-700 text-muted-foreground hover:bg-slate-100 dark:bg-slate-800/50"
             )}
             title={timedMode ? "Disable timed mode" : "Enable timed mode (15s per card)"}
           >
@@ -495,15 +495,15 @@ export default function FlashcardsPage() {
               <span className={cn(
                 "text-xs font-bold px-2.5 py-1 rounded-full border flex items-center gap-1 transition-all",
                 isHotStreak
-                  ? "bg-orange-100 border-orange-300 text-orange-700 animate-pulse"
-                  : "bg-amber-50 border-amber-200 text-amber-700"
+                  ? "bg-orange-100 dark:bg-orange-900/30 border-orange-300 dark:border-orange-700 text-orange-700 animate-pulse"
+                  : "bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 text-amber-700 dark:text-amber-400"
               )}>
                 {isHotStreak ? <Flame className="w-3 h-3 inline" /> : <Zap className="w-3 h-3 inline" />} {comboCount}x Combo{isHotStreak ? " (2x XP!)" : ""}
               </span>
             )}
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="secondary" className="text-xs bg-violet-50 text-violet-700 border-violet-200">
+            <Badge variant="secondary" className="text-xs bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-700">
               ✓ {knownCount} known
             </Badge>
             {currentCard && (
@@ -516,7 +516,7 @@ export default function FlashcardsPage() {
                     setBookmarkedCards(newSet);
                     toggleBookmark.mutate({ type: "flashcard", itemId: currentCard.id });
                   }}
-                  className="p-1.5 rounded-lg hover:bg-amber-50 transition-colors"
+                  className="p-1.5 rounded-lg hover:bg-amber-50 dark:bg-amber-900/20 transition-colors"
                   title="Bookmark this card"
                 >
                   {bookmarkedCards.has(currentCard.id)
@@ -525,7 +525,7 @@ export default function FlashcardsPage() {
                 </button>
                 <button
                   onClick={() => { setNoteOpen(true); setNoteText(currentNote ?? ""); }}
-                  className="p-1.5 rounded-lg hover:bg-blue-50 transition-colors"
+                  className="p-1.5 rounded-lg hover:bg-blue-50 dark:bg-blue-900/20 transition-colors"
                   title="Add note"
                 >
                   <StickyNote className="w-4 h-4 text-muted-foreground" />
@@ -533,7 +533,7 @@ export default function FlashcardsPage() {
                 <button
                   onClick={handleShareDeck}
                   disabled={shareLoading}
-                  className="p-1.5 rounded-lg hover:bg-violet-50 transition-colors disabled:opacity-50"
+                  className="p-1.5 rounded-lg hover:bg-violet-50 dark:bg-violet-900/20 transition-colors disabled:opacity-50"
                   title={shareLink ? "Copy share link" : "Share this deck"}
                 >
                   {shareCopied
@@ -549,7 +549,7 @@ export default function FlashcardsPage() {
                     flagContent.mutate({ contentType: "flashcard", contentId: currentCard.id, reason: "Incorrect or unclear content" });
                   }}
                   disabled={flaggedCards.has(currentCard?.id ?? 0)}
-                  className="p-1.5 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-40"
+                  className="p-1.5 rounded-lg hover:bg-red-50 dark:bg-red-900/20 transition-colors disabled:opacity-40"
                   title="Flag as incorrect"
                 >
                   <Flag className={cn("w-4 h-4", flaggedCards.has(currentCard?.id ?? 0) ? "text-red-500" : "text-muted-foreground")} />
@@ -558,7 +558,7 @@ export default function FlashcardsPage() {
                 <button
                   onClick={handleGenerateMnemonic}
                   disabled={mnemonicLoading}
-                  className="p-1.5 rounded-lg hover:bg-amber-50 transition-colors disabled:opacity-50"
+                  className="p-1.5 rounded-lg hover:bg-amber-50 dark:bg-amber-900/20 transition-colors disabled:opacity-50"
                   title="Generate a mnemonic for this card"
                 >
                   {mnemonicLoading ? <Loader2 className="w-4 h-4 text-amber-500 animate-spin" /> : <Lightbulb className="w-4 h-4 text-muted-foreground" />}
@@ -567,7 +567,7 @@ export default function FlashcardsPage() {
                 <button
                   onClick={handleVoiceToggle}
                   disabled={voiceLoading}
-                  className={cn("p-1.5 rounded-lg transition-colors disabled:opacity-50", isRecording ? "bg-red-100 hover:bg-red-200" : "hover:bg-green-50")}
+                  className={cn("p-1.5 rounded-lg transition-colors disabled:opacity-50", isRecording ? "bg-red-100 dark:bg-red-900/30 hover:bg-red-200" : "hover:bg-green-50 dark:bg-green-900/20")}
                   title={isRecording ? "Stop recording" : "Answer aloud — AI will grade your response"}
                 >
                   {voiceLoading ? <Loader2 className="w-4 h-4 text-green-500 animate-spin" /> : isRecording ? <MicOff className="w-4 h-4 text-red-500" /> : <Mic className="w-4 h-4 text-muted-foreground" />}
@@ -579,13 +579,13 @@ export default function FlashcardsPage() {
 
         {/* Note panel */}
         {noteOpen && currentCard && (
-          <div className="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-xl space-y-2">
+          <div className="mb-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold text-blue-700">My Note</p>
+              <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">My Note</p>
               <button onClick={() => setNoteOpen(false)} className="text-muted-foreground hover:text-foreground"><X className="w-3.5 h-3.5" /></button>
             </div>
             <textarea
-              className="w-full text-xs p-2 rounded-lg border border-blue-200 bg-card resize-none focus:outline-none focus:ring-1 focus:ring-blue-300"
+              className="w-full text-xs p-2 rounded-lg border border-blue-200 dark:border-blue-700 bg-card resize-none focus:outline-none focus:ring-1 focus:ring-blue-300"
               rows={3}
               placeholder="Write a personal note for this card..."
               value={noteText}
@@ -593,7 +593,7 @@ export default function FlashcardsPage() {
             />
             <button
               onClick={() => upsertNote.mutate({ flashcardId: currentCard.id, note: noteText })}
-              className="text-xs font-semibold text-blue-700 hover:text-blue-900"
+              className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:text-blue-900"
             >
               {noteSaved ? "✓ Saved!" : "Save Note"}
             </button>
@@ -601,26 +601,26 @@ export default function FlashcardsPage() {
         )}
         {/* Mnemonic panel */}
         {mnemonic && (
-          <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-xl">
+          <div className="mb-3 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl">
             <div className="flex items-center justify-between mb-1">
-              <p className="text-xs font-semibold text-amber-700 flex items-center gap-2"><Lightbulb className="w-3.5 h-3.5" /> Memory Trick</p>
+              <p className="text-xs font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-2"><Lightbulb className="w-3.5 h-3.5" /> Memory Trick</p>
               <button onClick={() => setMnemonic(null)} className="text-muted-foreground hover:text-foreground"><X className="w-3.5 h-3.5" /></button>
             </div>
-            <p className="text-xs text-amber-900">{mnemonic}</p>
+            <p className="text-xs text-amber-900 dark:text-amber-100">{mnemonic}</p>
           </div>
         )}
 
         {/* Voice result panel */}
         {voiceResult && (
-          <div className={cn("mb-3 p-4 rounded-xl border", voiceResult.correct ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200")}>
+          <div className={cn("mb-3 p-4 rounded-xl border", voiceResult.correct ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700" : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700")}>
             <div className="flex items-center justify-between mb-1">
-              <p className={cn("text-xs font-semibold flex items-center gap-2", voiceResult.correct ? "text-green-700" : "text-red-700")}>
+              <p className={cn("text-xs font-semibold flex items-center gap-2", voiceResult.correct ? "text-green-700 dark:text-green-400" : "text-red-700 dark:text-red-400")}>
                 {voiceResult.correct ? <CheckCircle className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
                 {voiceResult.correct ? "Correct!" : "Not quite"} &mdash; Score: {voiceResult.score}/5
               </p>
               <button onClick={() => setVoiceResult(null)} className="text-muted-foreground hover:text-foreground"><X className="w-3.5 h-3.5" /></button>
             </div>
-            <p className={cn("text-xs", voiceResult.correct ? "text-green-800" : "text-red-800")}>{voiceResult.feedback}</p>
+            <p className={cn("text-xs", voiceResult.correct ? "text-green-800 dark:text-green-300" : "text-red-800 dark:text-red-300")}>{voiceResult.feedback}</p>
           </div>
         )}
 
@@ -655,7 +655,7 @@ export default function FlashcardsPage() {
               className="flashcard-front glass-card flex flex-col items-center justify-center p-4 sm:p-8 cursor-pointer select-none"
               onClick={() => { playCardFlip(); setIsFlipped(true); if (!hasEverFlipped) { setHasEverFlipped(true); try { localStorage.setItem("medola_hasFlipped", "1"); } catch {} } }}
             >
-              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-200 font-semibold">
+              <span className="mb-4 text-xs px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-700 font-semibold">
                 Question
               </span>
               {currentCard?.frontImageUrl && (
@@ -676,7 +676,7 @@ export default function FlashcardsPage() {
               {showFlipHint ? (
                 <div className="mt-6 flex items-center gap-2 animate-pulse">
                   <div className="w-2 h-2 rounded-full bg-violet-400" />
-                  <p className="text-xs text-violet-600 font-semibold">Tap the card or press Space to flip</p>
+                  <p className="text-xs text-violet-600 dark:text-violet-400 font-semibold">Tap the card or press Space to flip</p>
                 </div>
               ) : (
                 <p className="mt-6 text-xs text-muted-foreground">Tap to reveal answer</p>
@@ -732,7 +732,7 @@ export default function FlashcardsPage() {
             <div className="flex items-center justify-center gap-2 mb-1">
               <button
                 onClick={() => handleAnswer(false, 1)}
-                className="flex flex-col items-center justify-center rounded-xl border-2 border-red-200 text-red-700 bg-red-50 hover:bg-red-100 active:bg-red-200 px-4 sm:px-8 py-4 transition-all active:scale-95 hover:shadow-md flex-1"
+                className="flex flex-col items-center justify-center rounded-xl border-2 border-red-200 dark:border-red-700 text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:bg-red-900/30 active:bg-red-200 px-4 sm:px-8 py-4 transition-all active:scale-95 hover:shadow-md flex-1"
               >
                 <ThumbsDown className="w-4 h-4 mb-1" />
                 <span className="text-sm font-bold leading-none">Struggled</span>
@@ -748,7 +748,7 @@ export default function FlashcardsPage() {
               </button>
               <button
                 onClick={() => handleAnswer(true, 5)}
-                className="flex flex-col items-center justify-center rounded-xl border-2 border-slate-200 text-slate-600 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 px-4 sm:px-6 py-4 transition-all active:scale-95 hover:shadow-md flex-1"
+                className="flex flex-col items-center justify-center rounded-xl border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/30 hover:bg-slate-100 dark:bg-slate-800/50 active:bg-slate-200 px-4 sm:px-6 py-4 transition-all active:scale-95 hover:shadow-md flex-1"
                 title="Too easy — extends review interval significantly"
               >
                 <Zap className="w-4 h-4 mb-1" />
@@ -757,7 +757,7 @@ export default function FlashcardsPage() {
               </button>
             </div>
             {lastReviewInterval !== null && (
-              <p className="text-center text-xs font-semibold text-violet-600 mt-1.5 animate-fade-in-up">
+              <p className="text-center text-xs font-semibold text-violet-600 dark:text-violet-400 mt-1.5 animate-fade-in-up">
                 Next review in {lastReviewInterval} day{lastReviewInterval !== 1 ? "s" : ""}
               </p>
             )}

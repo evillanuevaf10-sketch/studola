@@ -399,7 +399,7 @@ function OcclusionBoxOverlay({ box, selected, readOnly, onSelect, onDelete }: Bo
       )}
       {/* Label preview */}
       {box.label && (
-        <span className="absolute bottom-0.5 left-0.5 right-0.5 text-[10px] font-semibold text-amber-900 bg-amber-200/80 rounded px-0.5 truncate leading-tight">
+        <span className="absolute bottom-0.5 left-0.5 right-0.5 text-[10px] font-semibold text-amber-900 dark:text-amber-100 bg-amber-200/80 rounded px-0.5 truncate leading-tight">
           {box.label}
         </span>
       )}

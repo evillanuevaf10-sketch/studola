@@ -427,7 +427,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   Profile
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => logout()} className="text-red-600 focus:text-red-600">
+                <DropdownMenuItem onClick={() => logout()} className="text-red-600 dark:text-red-400 focus:text-red-600 dark:text-red-400">
                   <LogOut className="w-4 h-4 mr-2" />
                   Sign out
                 </DropdownMenuItem>

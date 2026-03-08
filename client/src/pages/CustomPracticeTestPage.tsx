@@ -124,10 +124,10 @@ function DeckRecallQuiz() {
                         )}
                         className={cn(
                           "w-full text-left px-3 py-2 rounded-lg text-sm transition-colors flex items-center gap-2",
-                          isSelected ? "bg-violet-100 text-violet-800 font-medium border border-violet-300" : "hover:bg-slate-50 text-foreground border border-transparent"
+                          isSelected ? "bg-violet-100 dark:bg-violet-900/30 text-violet-800 dark:text-violet-300 font-medium border border-violet-300 dark:border-violet-700" : "hover:bg-slate-50 dark:bg-slate-800/30 text-foreground border border-transparent"
                         )}
                       >
-                        {isSelected ? <CheckCircle className="w-3.5 h-3.5 text-violet-600 shrink-0" /> : <div className="w-3.5 h-3.5 rounded-full border border-slate-300 shrink-0" />}
+                        {isSelected ? <CheckCircle className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400 shrink-0" /> : <div className="w-3.5 h-3.5 rounded-full border border-slate-300 dark:border-slate-700 shrink-0" />}
                         {deck.title}
                       </button>
                     );
@@ -169,7 +169,7 @@ function DeckRecallQuiz() {
           <div
             className={cn(
               "rounded-2xl border-2 p-8 min-h-[200px] flex flex-col items-center justify-center text-center cursor-pointer transition-all select-none",
-              flipped ? "border-violet-300 bg-violet-50" : "border-border bg-card hover:border-violet-200"
+              flipped ? "border-violet-300 dark:border-violet-700 bg-violet-50 dark:bg-violet-900/20" : "border-border bg-card hover:border-violet-200 dark:border-violet-700"
             )}
             onClick={() => !flipped && setFlipped(true)}
           >
@@ -182,14 +182,14 @@ function DeckRecallQuiz() {
               </>
             ) : (
               <>
-                <p className="text-xs font-medium text-violet-600 uppercase tracking-wide mb-2">Answer</p>
+                <p className="text-xs font-medium text-violet-600 dark:text-violet-400 uppercase tracking-wide mb-2">Answer</p>
                 <p className="text-base text-foreground leading-relaxed">{card.back}</p>
               </>
             )}
           </div>
           {flipped ? (
             <div className="grid grid-cols-2 gap-3">
-              <Button variant="outline" onClick={() => advance(false)} className="border-red-200 text-red-600 hover:bg-red-50">
+              <Button variant="outline" onClick={() => advance(false)} className="border-red-200 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20">
                 <XCircle className="w-4 h-4 mr-1.5" /> Didn't know
               </Button>
               <Button onClick={() => advance(true)} className="bg-violet-600 hover:bg-violet-700 text-white">
@@ -207,8 +207,8 @@ function DeckRecallQuiz() {
   }
 
   // Results
-  const scoreColor = score >= 80 ? "text-green-600" : score >= 60 ? "text-yellow-600" : "text-red-600";
-  const scoreBg = score >= 80 ? "bg-green-50 border-green-200" : score >= 60 ? "bg-yellow-50 border-yellow-200" : "bg-red-50 border-red-200";
+  const scoreColor = score >= 80 ? "text-green-600 dark:text-green-400" : score >= 60 ? "text-yellow-600" : "text-red-600 dark:text-red-400";
+  const scoreBg = score >= 80 ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700" : score >= 60 ? "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200" : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700";
   return (
     <AppLayout>
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
@@ -334,8 +334,8 @@ export default function CustomPracticeTestPage() {
   const correctCount = questions.filter((q, i) => answers[i] === q.correctOption).length;
   const score = questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0;
 
-  const scoreColor = score >= 80 ? "text-green-600" : score >= 60 ? "text-yellow-600" : "text-red-600";
-  const scoreBg = score >= 80 ? "bg-green-50 border-green-200" : score >= 60 ? "bg-yellow-50 border-yellow-200" : "bg-red-50 border-red-200";
+  const scoreColor = score >= 80 ? "text-green-600 dark:text-green-400" : score >= 60 ? "text-yellow-600" : "text-red-600 dark:text-red-400";
+  const scoreBg = score >= 80 ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700" : score >= 60 ? "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200" : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700";
 
   // ── BUILDER VIEW ─────────────────────────────────────────────────────────────
   if (testState === "builder") {
@@ -383,10 +383,10 @@ export default function CustomPracticeTestPage() {
                       )}
                       className={cn(
                         "w-full text-left px-3 py-2 rounded-lg text-sm transition-colors flex items-center gap-2",
-                        isSelected ? "bg-violet-100 text-violet-800 font-medium border border-violet-300" : "hover:bg-slate-50 text-foreground border border-transparent"
+                        isSelected ? "bg-violet-100 dark:bg-violet-900/30 text-violet-800 dark:text-violet-300 font-medium border border-violet-300 dark:border-violet-700" : "hover:bg-slate-50 dark:bg-slate-800/30 text-foreground border border-transparent"
                       )}
                     >
-                      {isSelected ? <CheckCircle className="w-3.5 h-3.5 text-violet-600 shrink-0" /> : <div className="w-3.5 h-3.5 rounded-full border border-slate-300 shrink-0" />}
+                      {isSelected ? <CheckCircle className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400 shrink-0" /> : <div className="w-3.5 h-3.5 rounded-full border border-slate-300 dark:border-slate-700 shrink-0" />}
                       {t.name}
                     </button>
                   );
@@ -411,7 +411,7 @@ export default function CustomPracticeTestPage() {
             <CardContent className="space-y-4">
               <div>
                 <label className="text-sm font-medium text-foreground block mb-1">
-                  Number of Questions: <span className="text-violet-600 font-bold">{questionCount}</span>
+                  Number of Questions: <span className="text-violet-600 dark:text-violet-400 font-bold">{questionCount}</span>
                 </label>
                 <input
                   type="range" min={5} max={60} step={5}
@@ -445,7 +445,7 @@ export default function CustomPracticeTestPage() {
               {timed && (
                 <div>
                   <label className="text-sm font-medium text-foreground block mb-1">
-                    Minutes per Question: <span className="text-violet-600 font-bold">{minsPerQ}</span>
+                    Minutes per Question: <span className="text-violet-600 dark:text-violet-400 font-bold">{minsPerQ}</span>
                   </label>
                   <input
                     type="range" min={0.5} max={5} step={0.5}
@@ -527,11 +527,11 @@ export default function CustomPracticeTestPage() {
                       className={cn(
                         "w-full text-left flex items-start gap-3 px-4 py-3 rounded-xl border-2 text-sm transition-all",
                         isSelected
-                          ? "border-violet-500 bg-violet-50 text-violet-900 font-medium"
-                          : "border-border hover:border-violet-300 hover:bg-violet-50/50 text-foreground"
+                          ? "border-violet-500 bg-violet-50 dark:bg-violet-900/20 text-violet-900 dark:text-violet-100 font-medium"
+                          : "border-border hover:border-violet-300 dark:border-violet-700 hover:bg-violet-50 dark:bg-violet-900/30 text-foreground"
                       )}
                     >
-                      <span className={cn("font-bold shrink-0 w-5", isSelected ? "text-violet-600" : "text-muted-foreground")}>{letter}.</span>
+                      <span className={cn("font-bold shrink-0 w-5", isSelected ? "text-violet-600 dark:text-violet-400" : "text-muted-foreground")}>{letter}.</span>
                       <span>{q[optKey]}</span>
                     </button>
                   );
@@ -560,9 +560,9 @@ export default function CustomPracticeTestPage() {
                   className={cn(
                     "w-6 h-6 rounded text-xs font-bold transition-colors",
                     i === currentIdx ? "bg-violet-600 text-white" :
-                    answers[i] ? "bg-green-200 text-green-800" :
+                    answers[i] ? "bg-green-200 text-green-800 dark:text-green-300" :
                     flagged.has(i) ? "bg-yellow-200 text-yellow-800" :
-                    "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                    "bg-slate-100 dark:bg-slate-800/50 text-slate-500 hover:bg-slate-200"
                   )}
                 >
                   {i + 1}
@@ -627,7 +627,7 @@ export default function CustomPracticeTestPage() {
               const isCorrect = userAnswer === q.correctOption;
               const optKey = (l: string) => `option${l}` as "optionA" | "optionB" | "optionC" | "optionD";
               return (
-                <Card key={i} className={cn("border-2", isCorrect ? "border-green-200" : "border-red-200")}>
+                <Card key={i} className={cn("border-2", isCorrect ? "border-green-200 dark:border-green-700" : "border-red-200 dark:border-red-700")}>
                   <CardContent className="p-4 space-y-2">
                     <div className="flex items-start gap-2">
                       {isCorrect ? <CheckCircle className="w-4 h-4 text-green-500 shrink-0 mt-0.5" /> : <XCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />}
@@ -643,9 +643,9 @@ export default function CustomPracticeTestPage() {
                         return (
                           <div key={letter} className={cn(
                             "text-xs px-2 py-1.5 rounded-lg border",
-                            isCorrectOpt ? "bg-green-100 border-green-300 text-green-800 font-semibold" :
-                            isUserOpt && !isCorrectOpt ? "bg-red-100 border-red-300 text-red-800" :
-                            "bg-slate-50 border-slate-200 text-slate-600"
+                            isCorrectOpt ? "bg-green-100 dark:bg-green-900/30 border-green-300 dark:border-green-700 text-green-800 dark:text-green-300 font-semibold" :
+                            isUserOpt && !isCorrectOpt ? "bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700 text-red-800 dark:text-red-300" :
+                            "bg-slate-50 dark:bg-slate-800/30 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400"
                           )}>
                             <span className="font-bold">{letter}.</span> {q[optKey(letter)]}
                           </div>
@@ -653,8 +653,8 @@ export default function CustomPracticeTestPage() {
                       })}
                     </div>
                     {q.explanation && (
-                      <div className="ml-6 bg-blue-50 border border-blue-200 rounded-lg p-2">
-                        <p className="text-xs text-blue-800">{q.explanation}</p>
+                      <div className="ml-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-2">
+                        <p className="text-xs text-blue-800 dark:text-blue-300">{q.explanation}</p>
                       </div>
                     )}
                   </CardContent>

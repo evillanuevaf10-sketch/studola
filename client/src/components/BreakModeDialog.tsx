@@ -61,7 +61,7 @@ export function BreakModeDialog({ open, onOpenChange, onBreakStarted }: BreakMod
                 <Calendar className="w-4 h-4 text-muted-foreground" />
                 Break duration
               </label>
-              <span className="text-sm font-bold text-violet-600">
+              <span className="text-sm font-bold text-violet-600 dark:text-violet-400">
                 {days} day{days !== 1 ? "s" : ""}
               </span>
             </div>
@@ -86,7 +86,7 @@ export function BreakModeDialog({ open, onOpenChange, onBreakStarted }: BreakMod
                 <Shuffle className="w-4 h-4 text-muted-foreground" />
                 Spread overdue cards over
               </label>
-              <span className="text-sm font-bold text-violet-600">
+              <span className="text-sm font-bold text-violet-600 dark:text-violet-400">
                 {spreadDays} day{spreadDays !== 1 ? "s" : ""}
               </span>
             </div>
@@ -104,9 +104,9 @@ export function BreakModeDialog({ open, onOpenChange, onBreakStarted }: BreakMod
           </div>
 
           {/* Info box */}
-          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">
+          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-3 text-sm text-amber-800 dark:text-amber-300">
             <p className="font-semibold mb-1">What happens during your break?</p>
-            <ul className="space-y-0.5 text-amber-700 text-xs list-disc list-inside">
+            <ul className="space-y-0.5 text-amber-700 dark:text-amber-400 text-xs list-disc list-inside">
               <li>Your review queue is hidden — no due card counts shown</li>
               <li>No SRS notifications will be sent</li>
               <li>Break ends automatically on the return date</li>

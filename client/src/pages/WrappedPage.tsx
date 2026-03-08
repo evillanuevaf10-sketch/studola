@@ -33,13 +33,13 @@ export default function WrappedPage() {
   }
 
   const statCards = wrapped ? [
-    { icon: <Zap className="w-5 h-5" />, label: "XP Earned", value: `+${wrapped.totalXpEarned ?? 0}`, color: "text-yellow-600 bg-yellow-50" },
-    { icon: <BookOpen className="w-5 h-5" />, label: "Flashcards Reviewed", value: wrapped.totalFlashcards ?? 0, color: "text-blue-600 bg-blue-50" },
-    { icon: <Brain className="w-5 h-5" />, label: "Questions Answered", value: wrapped.totalQuestions ?? 0, color: "text-purple-600 bg-purple-50" },
-    { icon: <Flame className="w-5 h-5" />, label: "Best Streak", value: `${wrapped.longestStreak ?? 0} days`, color: "text-orange-600 bg-orange-50" },
-    { icon: <Trophy className="w-5 h-5" />, label: "Battles Won", value: wrapped.battlesWon ?? 0, color: "text-red-600 bg-red-50" },
-    { icon: <Star className="w-5 h-5" />, label: "Badges Earned", value: wrapped.badgesEarned ?? 0, color: "text-indigo-600 bg-indigo-50" },
-    { icon: <Target className="w-5 h-5" />, label: "Total Battles", value: wrapped.totalBattles ?? 0, color: "text-green-600 bg-green-50" },
+    { icon: <Zap className="w-5 h-5" />, label: "XP Earned", value: `+${wrapped.totalXpEarned ?? 0}`, color: "text-yellow-600 bg-yellow-50 dark:bg-yellow-900/20" },
+    { icon: <BookOpen className="w-5 h-5" />, label: "Flashcards Reviewed", value: wrapped.totalFlashcards ?? 0, color: "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20" },
+    { icon: <Brain className="w-5 h-5" />, label: "Questions Answered", value: wrapped.totalQuestions ?? 0, color: "text-purple-600 bg-purple-50 dark:bg-purple-900/20" },
+    { icon: <Flame className="w-5 h-5" />, label: "Best Streak", value: `${wrapped.longestStreak ?? 0} days`, color: "text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20" },
+    { icon: <Trophy className="w-5 h-5" />, label: "Battles Won", value: wrapped.battlesWon ?? 0, color: "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20" },
+    { icon: <Star className="w-5 h-5" />, label: "Badges Earned", value: wrapped.badgesEarned ?? 0, color: "text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20" },
+    { icon: <Target className="w-5 h-5" />, label: "Total Battles", value: wrapped.totalBattles ?? 0, color: "text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20" },
   ] : [];
 
   usePageTitle("Monthly Wrapped");
@@ -79,7 +79,7 @@ export default function WrappedPage() {
         {!wrapped && !isLoading && (
           <Card className="border-dashed border-2 border-purple-200">
             <CardContent className="p-8 text-center space-y-4">
-              <div className="w-16 h-16 rounded-full bg-purple-50 flex items-center justify-center mx-auto">
+              <div className="w-16 h-16 rounded-full bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center mx-auto">
                 <BarChart3 className="w-8 h-8 text-purple-400" />
               </div>
               <div>
@@ -153,7 +153,7 @@ export default function WrappedPage() {
                       .map(([subject, accuracy]) => (
                         <div key={subject} className="flex items-center gap-3">
                           <span className="text-sm text-foreground w-32 truncate">{subject}</span>
-                          <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                          <div className="flex-1 h-2 bg-slate-100 dark:bg-slate-800/50 rounded-full overflow-hidden">
                             <div
                               className={cn(
                                 "h-full rounded-full",

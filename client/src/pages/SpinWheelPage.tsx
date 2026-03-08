@@ -195,7 +195,7 @@ export default function SpinWheelPage() {
         {phase === "quiz" && questions[currentQ] && (
           <div className="space-y-4">
             <div className="flex items-center justify-between mb-2">
-              <Badge variant="outline" className="border-purple-400 text-purple-700">
+              <Badge variant="outline" className="border-purple-400 text-purple-700 dark:text-purple-300">
                 {selectedTopic?.name}
               </Badge>
               <span className="text-muted-foreground text-sm">{currentQ + 1} / {questions.length}</span>
@@ -229,11 +229,11 @@ export default function SpinWheelPage() {
                     className={cn(
                       "w-full text-left p-3.5 rounded-xl border text-sm font-medium transition-all",
                       !selected
-                        ? "bg-card border-border text-foreground hover:bg-slate-50 hover:border-purple-400"
+                        ? "bg-card border-border text-foreground hover:bg-slate-50 dark:bg-slate-800/30 hover:border-purple-400"
                         : isCorrect
-                          ? "bg-green-50 border-green-500 text-green-800"
+                          ? "bg-green-50 dark:bg-green-900/20 border-green-500 text-green-800 dark:text-green-300"
                           : isSelected
-                            ? "bg-red-50 border-red-500 text-red-800"
+                            ? "bg-red-50 dark:bg-red-900/20 border-red-500 text-red-800 dark:text-red-300"
                             : "bg-card border-border text-muted-foreground"
                     )}
                     onClick={() => handleAnswer(opt)}
@@ -265,7 +265,7 @@ export default function SpinWheelPage() {
                       : <XCircle key={i} className="w-5 h-5 text-red-500" />
                   ))}
                 </div>
-                <Badge className="bg-yellow-100 text-yellow-800 border-yellow-300 text-sm px-3 py-1">
+                <Badge className="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 border-yellow-300 text-sm px-3 py-1">
                   +{score * 5 + 25} XP earned
                 </Badge>
               </CardContent>
@@ -291,7 +291,7 @@ export default function SpinWheelPage() {
               <div className="space-y-2">
                 {spinHistory.map((s: { id: number; topicName: string; completedAt: Date; score: number; total: number; xpEarned: number }) => (
                   <div key={s.id} className="flex items-center gap-4 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
-                    <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
                       <Zap className="w-4 h-4 text-purple-600" />
                     </div>
                     <div className="flex-1 min-w-0">

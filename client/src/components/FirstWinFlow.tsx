@@ -101,8 +101,8 @@ export default function FirstWinFlow({ onComplete }: FirstWinFlowProps) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-background">
         <div className="text-center max-w-sm px-6">
-          <div className="w-14 h-14 rounded-full bg-violet-100 flex items-center justify-center mx-auto mb-4">
-            <Sparkles className="w-7 h-7 text-violet-600" />
+          <div className="w-14 h-14 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center mx-auto mb-4">
+            <Sparkles className="w-7 h-7 text-violet-600 dark:text-violet-400" />
           </div>
           <h2 className="text-2xl font-display font-700 tracking-tight text-foreground mb-2">You're all set!</h2>
           <p className="text-sm text-muted-foreground mb-6">Your study plan is ready. Let's get started.</p>
@@ -119,8 +119,8 @@ export default function FirstWinFlow({ onComplete }: FirstWinFlowProps) {
     return (
       <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background px-6">
         <div className="w-full max-w-md text-center">
-          <div className="w-16 h-16 rounded-2xl bg-violet-100 flex items-center justify-center mx-auto mb-6">
-            <BookOpen className="w-8 h-8 text-violet-600" />
+          <div className="w-16 h-16 rounded-2xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center mx-auto mb-6">
+            <BookOpen className="w-8 h-8 text-violet-600 dark:text-violet-400" />
           </div>
           <h2 className="text-3xl font-display font-800 tracking-tight text-foreground mb-3">
             Let's learn your first 5 concepts
@@ -167,7 +167,7 @@ export default function FirstWinFlow({ onComplete }: FirstWinFlowProps) {
         <div className="px-6 pt-6 pb-4 border-b border-border/50">
           <div className="flex items-center justify-between mb-3 max-w-lg mx-auto w-full">
             <div className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-violet-600" />
+              <BookOpen className="w-4 h-4 text-violet-600 dark:text-violet-400" />
               <span className="text-sm font-medium text-muted-foreground">{data?.topicName}</span>
             </div>
             <span className="text-sm text-muted-foreground">{cardIndex + 1} / {totalCards}</span>
@@ -209,10 +209,10 @@ export default function FirstWinFlow({ onComplete }: FirstWinFlowProps) {
 
                 {/* Back */}
                 <div
-                  className="absolute inset-0 w-full rounded-2xl border border-violet-200 bg-violet-50 dark:bg-violet-900/20 dark:border-violet-800 p-8 flex flex-col items-center justify-center text-center"
+                  className="absolute inset-0 w-full rounded-2xl border border-violet-200 dark:border-violet-700 bg-violet-50 dark:bg-violet-900/20 dark:border-violet-800 p-8 flex flex-col items-center justify-center text-center"
                   style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
                 >
-                  <p className="text-xs font-semibold text-violet-600 uppercase tracking-wide mb-4">Answer</p>
+                  <p className="text-xs font-semibold text-violet-600 dark:text-violet-400 uppercase tracking-wide mb-4">Answer</p>
                   <p className="text-lg font-semibold text-foreground leading-relaxed">{currentCard.back}</p>
                 </div>
               </div>
@@ -250,8 +250,8 @@ export default function FirstWinFlow({ onComplete }: FirstWinFlowProps) {
     return (
       <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background px-6">
         <div className="w-full max-w-md text-center">
-          <div className="w-20 h-20 rounded-full bg-violet-100 flex items-center justify-center mx-auto mb-6 shadow-lg">
-            <Trophy className="w-10 h-10 text-violet-600" />
+          <div className="w-20 h-20 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center mx-auto mb-6 shadow-lg">
+            <Trophy className="w-10 h-10 text-violet-600 dark:text-violet-400" />
           </div>
 
           <h2 className="text-3xl font-bold text-foreground mb-3">

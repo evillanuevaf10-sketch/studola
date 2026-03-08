@@ -227,7 +227,7 @@ export default function QuizPage() {
     return (
       <AppLayout>
         <div className="container py-8 flex flex-col items-center justify-center min-h-[60vh] text-center max-w-md mx-auto">
-          <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mb-6">
+          <div className="w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-800/50 flex items-center justify-center mb-6">
             <svg className="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
             </svg>
@@ -273,11 +273,11 @@ export default function QuizPage() {
           <div className="space-y-3">
             <button
               onClick={() => setMode("normal")}
-              className="w-full rounded-2xl border-2 border-border bg-card hover:border-violet-400 hover:bg-violet-50 p-5 text-left transition-all group"
+              className="w-full rounded-2xl border-2 border-border bg-card hover:border-violet-400 hover:bg-violet-50 dark:bg-violet-900/20 p-5 text-left transition-all group"
             >
               <div className="flex items-center gap-3 mb-1">
-                <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center">
-                  <BookOpen className="w-5 h-5 text-violet-600" />
+                <div className="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
+                  <BookOpen className="w-5 h-5 text-violet-600 dark:text-violet-400" />
                 </div>
                 <span className="font-semibold text-foreground">Normal Mode</span>
               </div>
@@ -285,11 +285,11 @@ export default function QuizPage() {
             </button>
             <button
               onClick={() => setMode("timed")}
-              className="w-full rounded-2xl border-2 border-border bg-card hover:border-amber-400 hover:bg-amber-50 p-5 text-left transition-all group"
+              className="w-full rounded-2xl border-2 border-border bg-card hover:border-amber-400 hover:bg-amber-50 dark:bg-amber-900/20 p-5 text-left transition-all group"
             >
               <div className="flex items-center gap-3 mb-1">
-                <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center">
-                  <Timer className="w-5 h-5 text-amber-600" />
+                <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                  <Timer className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                 </div>
                 <span className="font-semibold text-foreground">Timed Mode</span>
                 <Badge variant="secondary" className="text-xs">90s per question</Badge>
@@ -298,12 +298,12 @@ export default function QuizPage() {
             </button>
             <button
               onClick={() => { setMode("normal"); }}
-              className="w-full rounded-2xl border-2 border-border bg-card hover:border-blue-400 hover:bg-blue-50 p-5 text-left transition-all group"
+              className="w-full rounded-2xl border-2 border-border bg-card hover:border-blue-400 hover:bg-blue-50 dark:bg-blue-900/20 p-5 text-left transition-all group"
               title="Adaptive mode adjusts difficulty based on your answers"
             >
               <div className="flex items-center gap-3 mb-1">
-                <div className="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center">
-                  <Zap className="w-5 h-5 text-blue-600" />
+                <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                  <Zap className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 </div>
                 <span className="font-semibold text-foreground">Adaptive Mode</span>
                 <Badge variant="secondary" className="text-xs">Smart difficulty</Badge>
@@ -325,11 +325,11 @@ export default function QuizPage() {
         <div className="container py-8 max-w-2xl mx-auto text-center">
           <div className={cn(
             "animate-bounce-in w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 border-2",
-            passed ? "bg-violet-50 border-violet-300" : "bg-red-50 border-red-300"
+            passed ? "bg-violet-50 dark:bg-violet-900/20 border-violet-300 dark:border-violet-700" : "bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700"
           )}>
             {passed ? <Trophy className="w-12 h-12 text-violet-500" /> : <XCircle className="w-12 h-12 text-red-500" />}
           </div>
-          <h2 className={cn("text-4xl font-display font-800 mb-2", passed ? "text-violet-600" : "text-red-500")}>
+          <h2 className={cn("text-4xl font-display font-800 mb-2", passed ? "text-violet-600 dark:text-violet-400" : "text-red-500")}>
             {passed ? "You Passed!" : "Not Quite Yet"}
           </h2>
           <p className="text-muted-foreground mb-8">
@@ -338,17 +338,17 @@ export default function QuizPage() {
 
           <div className="grid grid-cols-3 gap-4 mb-8">
             <div className="bg-card dark:bg-card border border-border rounded-2xl p-4 text-center shadow-sm">
-              <div className={cn("text-3xl font-display font-800", passed ? "text-violet-600" : "text-red-500")}>
+              <div className={cn("text-3xl font-display font-800", passed ? "text-violet-600 dark:text-violet-400" : "text-red-500")}>
                 {Math.round(result.score)}%
               </div>
               <div className="text-xs text-muted-foreground mt-1">Your Score</div>
             </div>
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center">
-              <div className="text-3xl font-display font-800 text-amber-600">+{result.xpGain}</div>
+            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-2xl p-4 text-center">
+              <div className="text-3xl font-display font-800 text-amber-600 dark:text-amber-400">+{result.xpGain}</div>
               <div className="text-xs text-muted-foreground mt-1">XP Earned</div>
             </div>
-            <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center">
-              <div className="text-3xl font-display font-800 text-blue-600">
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-2xl p-4 text-center">
+              <div className="text-3xl font-display font-800 text-blue-600 dark:text-blue-400">
                 {answers.filter((a) => a.correct).length}/{totalQuestions}
               </div>
               <div className="text-xs text-muted-foreground mt-1">Correct</div>
@@ -364,7 +364,7 @@ export default function QuizPage() {
                   key={i}
                   className={cn(
                     "flex items-center gap-4 rounded-xl border px-4 py-3",
-                    a.correct ? "border-violet-200 bg-violet-50" : "border-red-200 bg-red-50"
+                    a.correct ? "border-violet-200 dark:border-violet-700 bg-violet-50 dark:bg-violet-900/20" : "border-red-200 dark:border-red-700 bg-red-50 dark:bg-red-900/20"
                   )}
                 >
                   {a.correct
@@ -385,7 +385,7 @@ export default function QuizPage() {
               <RotateCcw className="w-4 h-4 mr-2" />Retake Quiz
             </Button>
             {wrongCount > 0 && (
-              <Button variant="outline" onClick={handleReviewMistakes} className="border-red-300 text-red-700 hover:bg-red-50">
+              <Button variant="outline" onClick={handleReviewMistakes} className="border-red-300 dark:border-red-700 text-red-700 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20">
                 <BookOpen className="w-4 h-4 mr-2" />Review {wrongCount} Mistake{wrongCount !== 1 ? "s" : ""}
               </Button>
             )}
@@ -434,16 +434,16 @@ export default function QuizPage() {
             className={cn(
               "text-xs",
               currentQuestion?.difficulty === "hard"
-                ? "bg-red-50 text-red-600 border-red-200"
+                ? "bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border-red-200 dark:border-red-700"
                 : currentQuestion?.difficulty === "easy"
-                ? "bg-violet-50 text-violet-700 border-violet-200"
-                : "bg-amber-50 text-amber-700 border-amber-200"
+                ? "bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-700"
+                : "bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-700"
             )}
           >
             {currentQuestion?.difficulty}
           </Badge>
           {mode === "review" && (
-            <Badge variant="outline" className="ml-2 text-xs text-red-600 border-red-300">Review Mode</Badge>
+            <Badge variant="outline" className="ml-2 text-xs text-red-600 dark:text-red-400 border-red-300 dark:border-red-700">Review Mode</Badge>
           )}
         </div>
 
@@ -459,10 +459,10 @@ export default function QuizPage() {
             const isCorrect = label === currentQuestion?.correctOption;
             const showResult = !!selectedOption;
 
-            let optionClass = "bg-card border-border text-foreground hover:border-violet-400 hover:bg-violet-50 cursor-pointer";
+            let optionClass = "bg-card border-border text-foreground hover:border-violet-400 hover:bg-violet-50 dark:bg-violet-900/20 cursor-pointer";
             if (showResult) {
-              if (isCorrect) optionClass = "border-violet-400 bg-violet-50 text-violet-800";
-              else if (isSelected && !isCorrect) optionClass = "border-red-400 bg-red-50 text-red-800";
+              if (isCorrect) optionClass = "border-violet-400 bg-violet-50 dark:bg-violet-900/20 text-violet-800 dark:text-violet-300";
+              else if (isSelected && !isCorrect) optionClass = "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300";
               else optionClass = "bg-card border-border text-muted-foreground opacity-50 cursor-default";
             }
 
@@ -483,7 +483,7 @@ export default function QuizPage() {
                   "w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5",
                   showResult && isCorrect ? "bg-violet-500 text-white"
                     : showResult && isSelected && !isCorrect ? "bg-red-500 text-white"
-                    : "bg-slate-100 text-slate-600"
+                    : "bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400"
                 )}>
                   {label}
                 </span>
@@ -502,7 +502,7 @@ export default function QuizPage() {
               <p className="text-sm font-semibold text-blue-700 dark:text-blue-300">Explanation</p>
               <button
                 onClick={() => setShowDeepDive(true)}
-                className="flex items-center gap-1.5 text-xs text-purple-600 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/30 border border-purple-200 dark:border-purple-700 px-2.5 py-1 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/50 transition-colors flex-shrink-0"
+                className="flex items-center gap-1.5 text-xs text-purple-600 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/20 dark:bg-purple-900/30 border border-purple-200 dark:border-purple-700 px-2.5 py-1 rounded-lg hover:bg-purple-100 dark:bg-purple-900/30 dark:hover:bg-purple-900/50 transition-colors flex-shrink-0"
               >
                 <Sparkles className="w-3 h-3" />
                 Explain This to Me
@@ -519,7 +519,7 @@ export default function QuizPage() {
             <button
               onClick={() => { rateQuestion.mutate({ questionId: currentQuestion.id, rating: "up" }); setRatedQuestions((r) => ({ ...r, [currentQuestion.id]: "up" })); }}
               className={cn("flex items-center gap-1 px-2 py-1 rounded-lg border transition-colors",
-                ratedQuestions[currentQuestion.id] === "up" ? "bg-green-100 border-green-300 text-green-700" : "bg-card border-border hover:border-green-300 text-muted-foreground"
+                ratedQuestions[currentQuestion.id] === "up" ? "bg-green-100 dark:bg-green-900/30 border-green-300 dark:border-green-700 text-green-700 dark:text-green-400" : "bg-card border-border hover:border-green-300 dark:border-green-700 text-muted-foreground"
               )}
             >
               <ThumbsUp className="w-3.5 h-3.5" /> Good
@@ -527,7 +527,7 @@ export default function QuizPage() {
             <button
               onClick={() => { rateQuestion.mutate({ questionId: currentQuestion.id, rating: "down" }); setRatedQuestions((r) => ({ ...r, [currentQuestion.id]: "down" })); }}
               className={cn("flex items-center gap-1 px-2 py-1 rounded-lg border transition-colors",
-                ratedQuestions[currentQuestion.id] === "down" ? "bg-red-100 border-red-300 text-red-700" : "bg-card border-border hover:border-red-300 text-muted-foreground"
+                ratedQuestions[currentQuestion.id] === "down" ? "bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700 text-red-700 dark:text-red-400" : "bg-card border-border hover:border-red-300 dark:border-red-700 text-muted-foreground"
               )}
             >
               <ThumbsDown className="w-3.5 h-3.5" /> Confusing
@@ -542,7 +542,7 @@ export default function QuizPage() {
               }}
               disabled={flaggedQuestions.has(currentQuestion.id)}
               className={cn("flex items-center gap-1 px-2 py-1 rounded-lg border transition-colors ml-auto",
-                flaggedQuestions.has(currentQuestion.id) ? "bg-red-100 border-red-300 text-red-700" : "bg-card border-border hover:border-red-300 text-muted-foreground"
+                flaggedQuestions.has(currentQuestion.id) ? "bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700 text-red-700 dark:text-red-400" : "bg-card border-border hover:border-red-300 dark:border-red-700 text-muted-foreground"
               )}
             >
               <Flag className="w-3.5 h-3.5" /> {flaggedQuestions.has(currentQuestion.id) ? "Flagged" : "Flag"}

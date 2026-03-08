@@ -10,13 +10,13 @@ import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 const TASK_TYPE_COLORS: Record<string, string> = {
-  quiz: "bg-blue-100 text-blue-700",
-  flashcards: "bg-purple-100 text-purple-700",
-  practice_exam: "bg-red-100 text-red-700",
-  passages: "bg-amber-100 text-amber-700",
-  review: "bg-violet-100 text-violet-700",
-  feynman: "bg-indigo-100 text-indigo-700",
-  rest: "bg-slate-100 text-slate-500",
+  quiz: "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400",
+  flashcards: "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300",
+  practice_exam: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400",
+  passages: "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400",
+  review: "bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300",
+  feynman: "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700",
+  rest: "bg-slate-100 dark:bg-slate-800/50 text-slate-500",
 };
 
 export default function StudyPlanTemplatesPage() {
@@ -164,8 +164,8 @@ export default function StudyPlanTemplatesPage() {
                 {/* Template card header */}
                 <div className="p-5">
                   <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
-                      <BookOpen className="w-5 h-5 text-violet-600" />
+                    <div className="w-11 h-11 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0">
+                      <BookOpen className="w-5 h-5 text-violet-600 dark:text-violet-400" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -173,7 +173,7 @@ export default function StudyPlanTemplatesPage() {
                         {isAdmin && (
                           <span className={cn(
                             "text-xs px-2 py-0.5 rounded-full font-semibold",
-                            t.isPublished ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500"
+                            t.isPublished ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400" : "bg-slate-100 dark:bg-slate-800/50 text-slate-500"
                           )}>
                             {t.isPublished ? "Published" : "Draft"}
                           </span>
@@ -198,7 +198,7 @@ export default function StudyPlanTemplatesPage() {
                         >
                           {t.isPublished
                             ? <EyeOff className="w-4 h-4 text-muted-foreground" />
-                            : <Eye className="w-4 h-4 text-violet-600" />}
+                            : <Eye className="w-4 h-4 text-violet-600 dark:text-violet-400" />}
                         </button>
                       )}
                       <button
@@ -265,7 +265,7 @@ export default function StudyPlanTemplatesPage() {
                         {expandedTemplate.tasks.map((task) => (
                           <div key={task.id} className="flex items-center gap-3 text-sm">
                             <span className="text-xs text-muted-foreground w-14 flex-shrink-0">Day {task.dayOffset + 1}</span>
-                            <span className={cn("text-xs px-2 py-0.5 rounded-full font-medium capitalize flex-shrink-0", TASK_TYPE_COLORS[task.taskType] ?? "bg-slate-100 text-slate-600")}>
+                            <span className={cn("text-xs px-2 py-0.5 rounded-full font-medium capitalize flex-shrink-0", TASK_TYPE_COLORS[task.taskType] ?? "bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400")}>
                               {task.taskType.replace("_", " ")}
                             </span>
                             <span className="text-foreground truncate">{task.contentLabel}</span>

@@ -217,8 +217,8 @@ export default function BattlesPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Card className="cursor-pointer hover:shadow-md transition-shadow border-2 hover:border-violet-400" onClick={() => setView("create")}>
               <CardContent className="p-5 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-violet-50 flex items-center justify-center">
-                  <Swords className="w-6 h-6 text-violet-600" />
+                <div className="w-12 h-12 rounded-xl bg-violet-50 dark:bg-violet-900/20 flex items-center justify-center">
+                  <Swords className="w-6 h-6 text-violet-600 dark:text-violet-400" />
                 </div>
                 <div>
                   <p className="font-semibold text-foreground">Live Battle</p>
@@ -230,7 +230,7 @@ export default function BattlesPage() {
 
             <Card className="cursor-pointer hover:shadow-md transition-shadow border-2 hover:border-purple-400" onClick={() => setAsyncView(true)}>
               <CardContent className="p-5 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-violet-50 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-violet-50 dark:bg-violet-900/20 flex items-center justify-center">
                   <Timer className="w-6 h-6 text-purple-600" />
                 </div>
                 <div>
@@ -272,7 +272,7 @@ export default function BattlesPage() {
                 {openBattles.map((b) => (
                   <Card key={b.id} className="border hover:shadow-sm transition-shadow">
                     <CardContent className="p-4 flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-bold text-sm">
+                      <div className="w-8 h-8 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-orange-600 dark:text-orange-400 font-bold text-sm">
                         {(b.challengerName ?? "?")[0]}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -305,8 +305,8 @@ export default function BattlesPage() {
                       <div className={cn(
                         "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold",
                         b.status === "finished"
-                          ? b.tied ? "bg-gray-100 text-gray-600" : b.won ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"
-                          : "bg-yellow-100 text-yellow-600"
+                          ? b.tied ? "bg-gray-100 dark:bg-gray-800/50 text-gray-600 dark:text-gray-400" : b.won ? "bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400" : "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400"
+                          : "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600"
                       )}>
                         {b.status === "finished" ? (b.tied ? "=" : b.won ? "W" : "L") : "⏳"}
                       </div>
@@ -318,7 +318,7 @@ export default function BattlesPage() {
                         {b.status === "finished" ? (
                           <>
                             <p className="text-sm font-bold text-foreground">{b.myScore ?? 0}% vs {b.oppScore ?? 0}%</p>
-                            <p className={cn("text-xs font-medium", b.won ? "text-green-600" : b.tied ? "text-gray-500" : "text-red-500")}>
+                            <p className={cn("text-xs font-medium", b.won ? "text-green-600 dark:text-green-400" : b.tied ? "text-gray-500" : "text-red-500")}>
                               {b.won ? `+${b.xpTransferred} XP` : b.tied ? "Tie" : `-${b.xpTransferred} XP`}
                             </p>
                           </>
@@ -355,7 +355,7 @@ export default function BattlesPage() {
                   return (
                     <Card key={b.id} className="border border-purple-200">
                       <CardContent className="p-4 flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-violet-100 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
                           <Timer className="w-4 h-4 text-purple-600" />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -422,12 +422,12 @@ export default function BattlesPage() {
             </div>
           )}
           {(!myBattles || myBattles.length === 0) && (!openBattles || openBattles.length === 0) && (
-            <div className="rounded-xl border border-red-200 bg-gradient-to-br from-red-50 to-orange-50 p-8 text-center">
-              <div className="w-16 h-16 rounded-xl bg-red-100 flex items-center justify-center mx-auto mb-4">
+            <div className="rounded-xl border border-red-200 dark:border-red-700 bg-gradient-to-br from-red-50 to-orange-50 p-8 text-center">
+              <div className="w-16 h-16 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center mx-auto mb-4">
               <Swords className="w-8 h-8 text-red-500" />
             </div>
-              <h3 className="text-lg font-bold text-red-900 mb-2">No battles yet — challenge someone!</h3>
-              <p className="text-sm text-red-700 mb-5 max-w-sm mx-auto">Go head-to-head with classmates in live or async battles. Win streaks earn you the Battle Blaze badge.</p>
+              <h3 className="text-lg font-bold text-red-900 dark:text-red-100 mb-2">No battles yet — challenge someone!</h3>
+              <p className="text-sm text-red-700 dark:text-red-400 mb-5 max-w-sm mx-auto">Go head-to-head with classmates in live or async battles. Win streaks earn you the Battle Blaze badge.</p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <button
                   onClick={() => setView("create")}
@@ -437,7 +437,7 @@ export default function BattlesPage() {
                 </button>
                 <button
                   onClick={() => navigate("/leaderboard")}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-red-300 bg-card hover:bg-red-50 text-sm font-semibold text-red-700 transition-colors"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-red-300 dark:border-red-700 bg-card hover:bg-red-50 dark:bg-red-900/20 text-sm font-semibold text-red-700 dark:text-red-400 transition-colors"
                 >
                   <Trophy className="w-4 h-4 text-amber-500" /> Challenge from Leaderboard
                 </button>
@@ -451,7 +451,7 @@ export default function BattlesPage() {
               <div className="glass-card p-6 w-full max-w-md shadow-2xl">
                 {asyncResult ? (
                   <div className="text-center space-y-4">
-                    <div className="w-16 h-16 rounded-full bg-violet-100 flex items-center justify-center mx-auto">
+                    <div className="w-16 h-16 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center mx-auto">
                       <Share2 className="w-8 h-8 text-purple-600" />
                     </div>
                     <h3 className="text-2xl font-display font-700 tracking-tight text-foreground">Challenge Created!</h3>
@@ -583,8 +583,8 @@ export default function BattlesPage() {
     return (
       <AppLayout>
         <div className="max-w-md mx-auto px-4 py-16 text-center space-y-6">
-          <div className="w-20 h-20 rounded-full bg-violet-50 border-4 border-violet-200 flex items-center justify-center mx-auto animate-pulse">
-            <Users className="w-10 h-10 text-violet-600" />
+          <div className="w-20 h-20 rounded-full bg-violet-50 dark:bg-violet-900/20 border-4 border-violet-200 dark:border-violet-700 flex items-center justify-center mx-auto animate-pulse">
+            <Users className="w-10 h-10 text-violet-600 dark:text-violet-400" />
           </div>
           <div>
             <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Waiting for opponent…</h1>
@@ -630,7 +630,7 @@ export default function BattlesPage() {
             <CheckCircle className="w-16 h-16 text-green-500 mx-auto" />
             <h2 className="text-2xl font-display font-700 tracking-tight text-foreground">You finished!</h2>
             <p className="text-muted-foreground">Waiting for your opponent to finish… ({oppDone}/{totalQ} answered)</p>
-            <div className="w-full bg-slate-100 rounded-full h-2 mt-2">
+            <div className="w-full bg-slate-100 dark:bg-slate-800/50 rounded-full h-2 mt-2">
               <div className="bg-violet-500 h-2 rounded-full transition-all" style={{ width: `${(oppDone / totalQ) * 100}%` }} />
             </div>
           </div>
@@ -654,7 +654,7 @@ export default function BattlesPage() {
           </div>
 
           {/* Progress bar */}
-          <div className="w-full bg-slate-100 rounded-full h-1.5">
+          <div className="w-full bg-slate-100 dark:bg-slate-800/50 rounded-full h-1.5">
             <div className="bg-violet-500 h-1.5 rounded-full transition-all" style={{ width: `${((currentQuestionIdx) / totalQ) * 100}%` }} />
           </div>
           {/* Countdown timer */}
@@ -662,7 +662,7 @@ export default function BattlesPage() {
             <div className="flex items-center justify-center gap-2">
               <div className={cn(
                 "relative w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg border-4 transition-all",
-                timeLeft > 10 ? "border-violet-400 text-violet-600" : timeLeft > 5 ? "border-amber-400 text-amber-600" : "border-red-500 text-red-600 animate-pulse"
+                timeLeft > 10 ? "border-violet-400 text-violet-600 dark:text-violet-400" : timeLeft > 5 ? "border-amber-400 text-amber-600 dark:text-amber-400" : "border-red-500 text-red-600 dark:text-red-400 animate-pulse"
               )}>
                 {timeLeft}
               </div>
@@ -675,7 +675,7 @@ export default function BattlesPage() {
             <Card className="border-2">
               <CardContent className="p-5 space-y-4">
                 <div className="flex items-start gap-2">
-                  <span className="text-xs font-bold text-muted-foreground bg-slate-100 px-2 py-0.5 rounded mt-0.5">Q{currentQuestionIdx + 1}</span>
+                  <span className="text-xs font-bold text-muted-foreground bg-slate-100 dark:bg-slate-800/50 px-2 py-0.5 rounded mt-0.5">Q{currentQuestionIdx + 1}</span>
                   <p className="text-base font-medium text-foreground leading-relaxed">{currentQuestion.question}</p>
                 </div>
                 <div className="grid grid-cols-1 gap-2">
@@ -691,11 +691,11 @@ export default function BattlesPage() {
                         className={cn(
                           "w-full text-left px-4 py-3 rounded-xl border-2 text-sm font-medium transition-all",
                           selectedAnswer === null
-                            ? "border-border hover:border-violet-400 hover:bg-violet-50 text-foreground"
+                            ? "border-border hover:border-violet-400 hover:bg-violet-50 dark:bg-violet-900/20 text-foreground"
                             : isCorrect
-                              ? "border-green-500 bg-green-50 text-green-800"
+                              ? "border-green-500 bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300"
                               : isWrong
-                                ? "border-red-400 bg-red-50 text-red-800"
+                                ? "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300"
                                 : "border-border text-muted-foreground opacity-60"
                         )}
                       >
@@ -730,12 +730,12 @@ export default function BattlesPage() {
         <div className="max-w-md mx-auto px-4 py-12 text-center space-y-6">
           <div className={cn(
             "w-24 h-24 rounded-full flex items-center justify-center mx-auto text-5xl",
-            tied ? "bg-gray-100" : won ? "bg-yellow-100" : "bg-red-50"
+            tied ? "bg-gray-100 dark:bg-gray-800/50" : won ? "bg-yellow-100 dark:bg-yellow-900/30" : "bg-red-50 dark:bg-red-900/20"
           )}>
             {tied ? <Handshake className="w-12 h-12 text-gray-500" /> : won ? <Trophy className="w-12 h-12 text-yellow-500" /> : <Frown className="w-12 h-12 text-red-500" />}
           </div>
           <div>
-            <h1 className={cn("text-3xl font-bold", tied ? "text-gray-700" : won ? "text-yellow-600" : "text-red-600")}>
+            <h1 className={cn("text-3xl font-bold", tied ? "text-gray-700 dark:text-gray-300" : won ? "text-yellow-600" : "text-red-600 dark:text-red-400")}>
               {tied ? "It's a Tie!" : won ? "You Won!" : "You Lost!"}
             </h1>
             <p className="text-muted-foreground mt-1">
@@ -849,7 +849,7 @@ function TopicPicker({ selectedTopicId, onSelect }: { selectedTopicId: number | 
               onClick={() => onSelect(t.id)}
               className={cn(
                 "w-full text-left px-3 py-2 rounded-lg border text-sm transition-all",
-                selectedTopicId === t.id ? "bg-violet-50 border-violet-400 text-violet-800 font-medium" : "border-border text-foreground hover:border-violet-300"
+                selectedTopicId === t.id ? "bg-violet-50 dark:bg-violet-900/20 border-violet-400 text-violet-800 dark:text-violet-300 font-medium" : "border-border text-foreground hover:border-violet-300 dark:border-violet-700"
               )}
             >
               {t.name}

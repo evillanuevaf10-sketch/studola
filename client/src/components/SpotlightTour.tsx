@@ -177,7 +177,7 @@ export default function SpotlightTour({ onDone }: { onDone: () => void }) {
         {/* Header */}
         <div className="flex items-start justify-between mb-2">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-violet-600 bg-violet-50 px-2 py-0.5 rounded-full border border-violet-200">
+            <span className="text-xs font-bold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-900/20 px-2 py-0.5 rounded-full border border-violet-200 dark:border-violet-700">
               {step + 1} / {TOUR_STEPS.length}
             </span>
             <h3 className="text-sm font-bold text-foreground">{current.title}</h3>

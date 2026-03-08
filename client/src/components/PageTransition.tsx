@@ -1,33 +1,28 @@
 import { useLocation } from "wouter";
-import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
 /**
- * PageTransition — wraps route content with a 150ms fade-in + translateY(8px → 0)
- * on every route change. Matches the Phase 4 spec (Stripe/Robinhood standard).
+ * PageTransition — wraps route content with smooth framer-motion fade + slide
+ * on every route change. Premium feel inspired by Stripe/Linear.
  */
 export default function PageTransition({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
-  const [key, setKey] = useState(location);
-  const [animating, setAnimating] = useState(false);
-  const prevLocation = useRef(location);
-
-  useEffect(() => {
-    if (location !== prevLocation.current) {
-      prevLocation.current = location;
-      setKey(location);
-      setAnimating(true);
-      const timer = setTimeout(() => setAnimating(false), 150);
-      return () => clearTimeout(timer);
-    }
-  }, [location]);
 
   return (
-    <div
-      key={key}
-      className={animating ? "page-enter" : undefined}
-      style={{ minHeight: "100%" }}
-    >
-      {children}
-    </div>
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={location}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -4 }}
+        transition={{
+          duration: 0.18,
+          ease: [0.25, 0.46, 0.45, 0.94],
+        }}
+        style={{ minHeight: "100%" }}
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
   );
 }

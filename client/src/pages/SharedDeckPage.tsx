@@ -44,7 +44,7 @@ function TopicDeckView({ token }: { token: string }) {
     return (
       <AppLayout>
         <div className="container py-16 flex flex-col items-center justify-center min-h-[60vh] text-center max-w-md mx-auto">
-          <div className="w-20 h-20 rounded-full bg-red-50 flex items-center justify-center mb-6">
+          <div className="w-20 h-20 rounded-full bg-red-50 dark:bg-red-900/20 flex items-center justify-center mb-6">
             <BookOpen className="w-10 h-10 text-red-300" />
           </div>
           <h2 className="text-xl font-semibold text-foreground mb-2">Deck Not Found</h2>
@@ -104,7 +104,7 @@ function TopicDeckView({ token }: { token: string }) {
           <div className="px-6 py-5">
             {imported ? (
               <div className="flex flex-col items-center text-center py-4">
-                <div className="w-14 h-14 rounded-full bg-violet-50 flex items-center justify-center mb-3">
+                <div className="w-14 h-14 rounded-full bg-violet-50 dark:bg-violet-900/20 flex items-center justify-center mb-3">
                   <CheckCircle className="w-7 h-7 text-violet-500" />
                 </div>
                 <h3 className="font-semibold text-foreground mb-1">Deck Added to Your SRS Queue!</h3>
@@ -169,7 +169,7 @@ function CustomDeckView({ token }: { token: string }) {
     return (
       <AppLayout>
         <div className="container py-16 flex flex-col items-center justify-center min-h-[60vh] text-center max-w-md mx-auto">
-          <div className="w-20 h-20 rounded-full bg-red-50 flex items-center justify-center mb-6">
+          <div className="w-20 h-20 rounded-full bg-red-50 dark:bg-red-900/20 flex items-center justify-center mb-6">
             <BookOpen className="w-10 h-10 text-red-300" />
           </div>
           <h2 className="text-xl font-semibold text-foreground mb-2">Deck Not Found</h2>
@@ -229,7 +229,7 @@ function CustomDeckView({ token }: { token: string }) {
           <div className="px-6 py-5">
             {imported ? (
               <div className="flex flex-col items-center text-center py-4">
-                <div className="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center mb-3">
+                <div className="w-14 h-14 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center mb-3">
                   <CheckCircle className="w-7 h-7 text-blue-500" />
                 </div>
                 <h3 className="font-semibold text-foreground mb-1">Deck Added to My Decks!</h3>

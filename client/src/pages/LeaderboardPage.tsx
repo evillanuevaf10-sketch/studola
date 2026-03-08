@@ -10,10 +10,10 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 type Tab = "weekly" | "alltime" | "friends" | "groups" | "feynman" | "passages";
 
 function getTier(xp: number): { name: string; color: string; bg: string; border: string } {
-  if (xp >= 5000) return { name: "Diamond", color: "text-violet-400", bg: "bg-violet-50", border: "border-violet-300" };
-  if (xp >= 2000) return { name: "Gold",    color: "text-amber-500", bg: "bg-amber-50", border: "border-amber-300" };
-  if (xp >= 500)  return { name: "Silver",  color: "text-slate-500", bg: "bg-slate-100", border: "border-slate-300" };
-  return              { name: "Bronze",  color: "text-orange-700", bg: "bg-orange-50", border: "border-orange-300" };
+  if (xp >= 5000) return { name: "Diamond", color: "text-violet-400", bg: "bg-violet-50 dark:bg-violet-900/20", border: "border-violet-300 dark:border-violet-700" };
+  if (xp >= 2000) return { name: "Gold",    color: "text-amber-500", bg: "bg-amber-50 dark:bg-amber-900/20", border: "border-amber-300 dark:border-amber-700" };
+  if (xp >= 500)  return { name: "Silver",  color: "text-slate-500", bg: "bg-slate-100 dark:bg-slate-800/50", border: "border-slate-300 dark:border-slate-700" };
+  return              { name: "Bronze",  color: "text-orange-700", bg: "bg-orange-50 dark:bg-orange-900/20", border: "border-orange-300 dark:border-orange-700" };
 }
 
 export default function LeaderboardPage() {
@@ -73,11 +73,11 @@ export default function LeaderboardPage() {
   const isLoading = isSearching ? loadingSearch : (tab === "weekly" ? loadingWeekly : tab === "friends" ? loadingFriends : loadingAll);
   const leaderboard = isSearching ? searchResults : (tab === "weekly" ? weekly : tab === "friends" ? friends : allTime);
 
-  const medalColors = ["text-amber-500", "text-slate-400", "text-amber-700"];
+  const medalColors = ["text-amber-500", "text-slate-400", "text-amber-700 dark:text-amber-400"];
   const medalBgs = [
-    "bg-amber-50 border border-amber-300",
-    "bg-slate-100 border border-slate-300",
-    "bg-orange-50 border border-orange-300",
+    "bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700",
+    "bg-muted/50 dark:bg-muted/30 border border-border",
+    "bg-orange-50 dark:bg-orange-900/20 border border-orange-300 dark:border-orange-700",
   ];
 
   return (
@@ -100,10 +100,10 @@ export default function LeaderboardPage() {
               {weekly && weekly.length > 0 && (
                 <div className="space-y-2 mb-4">
                   {weekly.slice(0, 3).map((entry, i) => (
-                    <div key={entry.id} className="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                      <Crown className={cn("w-4 h-4", i === 0 ? "text-amber-500" : i === 1 ? "text-slate-400" : "text-orange-600")} />
+                    <div key={entry.id} className="flex items-center gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl px-3 py-2">
+                      <Crown className={cn("w-4 h-4", i === 0 ? "text-amber-500" : i === 1 ? "text-slate-400" : "text-orange-600 dark:text-orange-400")} />
                       <span className="flex-1 text-sm font-semibold text-foreground truncate">{entry.name}</span>
-                      <span className="text-xs font-bold text-amber-600">{((entry as any).weeklyXp ?? 0).toLocaleString()} XP</span>
+                      <span className="text-xs font-bold text-amber-600 dark:text-amber-400">{((entry as any).weeklyXp ?? 0).toLocaleString()} XP</span>
                     </div>
                   ))}
                 </div>
@@ -118,7 +118,7 @@ export default function LeaderboardPage() {
       <div className="container py-8 max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8 text-center">
-          <div className="w-16 h-16 rounded-full bg-amber-50 border-2 border-amber-300 flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 rounded-full bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-300 dark:border-amber-700 flex items-center justify-center mx-auto mb-4">
             <Trophy className="w-8 h-8 text-amber-500" />
           </div>
           <h1 className="text-3xl font-display font-800 text-foreground">Leaderboard</h1>
@@ -148,10 +148,10 @@ export default function LeaderboardPage() {
         {/* League Tier Legend */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
           {[
-            { name: "Bronze", xp: "0–499 XP", color: "text-orange-700", bg: "bg-orange-50", border: "border-orange-200" },
-            { name: "Silver", xp: "500–1999 XP", color: "text-slate-500", bg: "bg-slate-100", border: "border-slate-300" },
-            { name: "Gold",   xp: "2000–4999 XP", color: "text-amber-500", bg: "bg-amber-50", border: "border-amber-300" },
-            { name: "Diamond", xp: "5000+ XP", color: "text-violet-400", bg: "bg-violet-50", border: "border-violet-300" },
+            { name: "Bronze", xp: "0–499 XP", color: "text-orange-700", bg: "bg-orange-50 dark:bg-orange-900/20", border: "border-orange-200 dark:border-orange-700" },
+            { name: "Silver", xp: "500–1999 XP", color: "text-slate-500", bg: "bg-slate-100 dark:bg-slate-800/50", border: "border-slate-300 dark:border-slate-700" },
+            { name: "Gold",   xp: "2000–4999 XP", color: "text-amber-500", bg: "bg-amber-50 dark:bg-amber-900/20", border: "border-amber-300 dark:border-amber-700" },
+            { name: "Diamond", xp: "5000+ XP", color: "text-violet-400", bg: "bg-violet-50 dark:bg-violet-900/20", border: "border-violet-300 dark:border-violet-700" },
           ].map((tier) => (
             <div key={tier.name} className={cn("rounded-xl p-2 text-center border", tier.bg, tier.border)}>
               <div className={cn("text-xs font-bold", tier.color)}>{tier.name}</div>
@@ -169,7 +169,7 @@ export default function LeaderboardPage() {
 
         {/* Tabs — hidden while searching */}
         {!isSearching && (
-        <div className="flex bg-slate-100 rounded-xl p-1 mb-6">
+        <div className="flex bg-muted/50 dark:bg-muted/30 rounded-xl p-1 mb-6">
           <button
             onClick={() => setTab("weekly")}
             className={cn(
@@ -235,9 +235,9 @@ export default function LeaderboardPage() {
         )}
         {!isSearching && tab === "friends" && !loadingFriends && (!friends || friends.length <= 1) && (
           <div className="mb-6">
-            <div className="text-center py-6 px-6 bg-violet-50 border border-violet-200 rounded-xl mb-4">
-              <p className="text-sm font-semibold text-violet-700 mb-1">No friends yet</p>
-              <p className="text-xs text-violet-600">Follow classmates to compete on a private leaderboard.</p>
+            <div className="text-center py-6 px-6 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl mb-4">
+              <p className="text-sm font-semibold text-violet-700 dark:text-violet-300 mb-1">No friends yet</p>
+              <p className="text-xs text-violet-600 dark:text-violet-400">Follow classmates to compete on a private leaderboard.</p>
             </div>
             {suggestions && suggestions.length > 0 && (
               <div>
@@ -249,7 +249,7 @@ export default function LeaderboardPage() {
                       onClick={() => navigate(`/u/${s.username ?? s.id}`)}
                       className="w-full flex items-center gap-3 bg-card border border-border rounded-xl p-3 hover:border-primary/30 hover:shadow-sm transition-all text-left"
                     >
-                      <div className="w-9 h-9 rounded-full bg-slate-100 border border-border flex items-center justify-center text-sm font-semibold flex-shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800/50 border border-border flex items-center justify-center text-sm font-semibold flex-shrink-0">
                         {(s.name ?? "?").charAt(0).toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -257,7 +257,7 @@ export default function LeaderboardPage() {
                         {s.username && <p className="text-xs text-muted-foreground">@{s.username}</p>}
                       </div>
                       <div className="flex flex-col items-end gap-0.5">
-                        <span className="text-xs font-semibold text-amber-600">{(s.xp ?? 0).toLocaleString()} XP</span>
+                        <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">{(s.xp ?? 0).toLocaleString()} XP</span>
                         <span className="text-[10px] text-primary bg-primary/10 border border-primary/20 rounded-full px-2 py-0.5">Follow</span>
                       </div>
                     </button>
@@ -272,7 +272,7 @@ export default function LeaderboardPage() {
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(10)].map((_, i) => (
-              <div key={i} className="h-16 rounded-xl bg-slate-100 animate-pulse" />
+              <div key={i} className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800/50 animate-pulse" />
             ))}
           </div>
         ) : (
@@ -289,13 +289,13 @@ export default function LeaderboardPage() {
                   key={entry.id}
                   className={cn(
                     "flex items-center gap-5 rounded-xl border px-5 py-4 transition-all shadow-sm",
-                    isCurrentUser ? "border-primary/30 bg-primary/5" : "bg-card border-border hover:border-slate-300"
+                    isCurrentUser ? "border-primary/30 bg-primary/5" : "bg-card border-border hover:border-slate-300 dark:border-slate-700"
                   )}
                 >
                   {/* Rank */}
                   <div className={cn(
                     "w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-bold",
-                    isTop3 ? medalBgs[rank - 1] : "bg-slate-100 border border-slate-200"
+                    isTop3 ? medalBgs[rank - 1] : "bg-muted/50 border border-border"
                   )}>
                     {isTop3 ? (
                       <Medal className={cn("w-5 h-5", medalColors[rank - 1])} />
@@ -305,7 +305,7 @@ export default function LeaderboardPage() {
                   </div>
 
                   {/* Avatar */}
-                  <div className="w-9 h-9 rounded-full bg-slate-100 border border-border flex items-center justify-center flex-shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800/50 border border-border flex items-center justify-center flex-shrink-0">
                     <span className="text-sm font-semibold text-foreground">{(entry.name || "?")[0].toUpperCase()}</span>
                   </div>
 
@@ -320,7 +320,7 @@ export default function LeaderboardPage() {
                         {tier.name}
                       </span>
                       {tab === "friends" && !isCurrentUser && (entry as { isMutual?: boolean }).isMutual && (
-                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-violet-50 border border-violet-200 text-violet-600">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 text-violet-600 dark:text-violet-400">
                           <Handshake className="w-3 h-3 inline mr-0.5" /> Mutual
                         </span>
                       )}
@@ -330,7 +330,7 @@ export default function LeaderboardPage() {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full border border-pink-200 bg-pink-50 text-pink-600 hover:bg-pink-100 transition-colors"
+                          className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full border border-pink-200 dark:border-pink-700 bg-pink-50 dark:bg-pink-900/20 text-pink-600 hover:bg-pink-100 transition-colors"
                         >
                           <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
@@ -363,7 +363,7 @@ export default function LeaderboardPage() {
                       <button
                         onClick={() => navigate(`/battles?challenge=${encodeURIComponent(entry.name || "")}`)}
                         title={`Challenge ${entry.name}`}
-                        className="p-1.5 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 hover:border-red-400 transition-all"
+                        className="p-1.5 rounded-lg border border-red-200 dark:border-red-700 text-red-500 hover:bg-red-50 dark:bg-red-900/20 hover:border-red-400 transition-all"
                       >
                         <Swords className="w-3.5 h-3.5" />
                       </button>
@@ -410,17 +410,17 @@ export default function LeaderboardPage() {
             ) : groupsLb.map((g, idx) => (
               <div key={g.groupId} className={cn(
                 "flex items-center gap-3 p-5 rounded-xl border transition-all",
-                idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-card border-border"
+                idx === 0 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700" : idx === 1 ? "bg-slate-100 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700" : idx === 2 ? "bg-orange-50 dark:bg-orange-900/20 border-orange-300 dark:border-orange-700" : "bg-card border-border"
               )}>
                 <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black",
-                  idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"
+                  idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-muted/50 dark:bg-muted/30 text-muted-foreground"
                 )}>{idx + 1}</div>
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-sm text-foreground truncate">{g.name}</p>
                   <p className="text-xs text-muted-foreground">{Number(g.memberCount)} member{Number(g.memberCount) !== 1 ? "s" : ""}</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-black text-sm text-violet-600">{Number(g.totalXp).toLocaleString()} XP</p>
+                  <p className="font-black text-sm text-violet-600 dark:text-violet-400">{Number(g.totalXp).toLocaleString()} XP</p>
                   {idx < 3 && <Medal className={cn("w-4 h-4 inline", idx === 0 ? "text-amber-500" : idx === 1 ? "text-slate-400" : "text-orange-500")} />}
                 </div>
               </div>
@@ -445,7 +445,7 @@ export default function LeaderboardPage() {
               return (
                 <div key={p.passageId} className="flex items-center gap-3 p-5 rounded-xl border bg-card border-border">
                   <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black flex-shrink-0",
-                    idx === 0 ? "bg-red-500 text-white" : idx === 1 ? "bg-orange-500 text-white" : idx === 2 ? "bg-amber-500 text-white" : "bg-slate-100 text-muted-foreground"
+                    idx === 0 ? "bg-red-500 text-white" : idx === 1 ? "bg-orange-500 text-white" : idx === 2 ? "bg-amber-500 text-white" : "bg-muted/50 dark:bg-muted/30 text-muted-foreground"
                   )}>{idx + 1}</div>
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-sm text-foreground">Passage #{p.passageId}</p>
@@ -459,9 +459,9 @@ export default function LeaderboardPage() {
                   </div>
                   <div className="text-right flex-shrink-0">
                     <div className="flex gap-1 text-[10px] font-medium">
-                      <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-600">{p.hardCount}H</span>
-                      <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-600">{p.mediumCount}M</span>
-                      <span className="px-1.5 py-0.5 rounded bg-green-100 text-green-600">{p.easyCount}E</span>
+                      <span className="px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400">{p.hardCount}H</span>
+                      <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">{p.mediumCount}M</span>
+                      <span className="px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400">{p.easyCount}E</span>
                     </div>
                   </div>
                 </div>
@@ -492,18 +492,18 @@ export default function LeaderboardPage() {
               return (
                 <div key={entry.userId} className={cn(
                   "flex items-center gap-3 p-5 rounded-xl border transition-all",
-                  isCurrentUser ? "bg-violet-50 border-violet-300 ring-1 ring-violet-400" :
-                  idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-card border-border"
+                  isCurrentUser ? "bg-violet-50 dark:bg-violet-900/20 border-violet-300 dark:border-violet-700 ring-1 ring-violet-400" :
+                  idx === 0 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700" : idx === 1 ? "bg-slate-100 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700" : idx === 2 ? "bg-orange-50 dark:bg-orange-900/20 border-orange-300 dark:border-orange-700" : "bg-card border-border"
                 )}>
                   <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black",
-                    idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"
+                    idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-muted/50 dark:bg-muted/30 text-muted-foreground"
                   )}>{idx + 1}</div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-bold text-sm text-foreground truncate">{entry.name}{isCurrentUser && <span className="ml-1.5 text-xs text-violet-600 font-semibold">(you)</span>}</p>
+                    <p className="font-bold text-sm text-foreground truncate">{entry.name}{isCurrentUser && <span className="ml-1.5 text-xs text-violet-600 dark:text-violet-400 font-semibold">(you)</span>}</p>
                     <p className="text-xs text-muted-foreground">{Number(entry.attempts)} attempt{Number(entry.attempts) !== 1 ? "s" : ""} · Best: {entry.bestScore ?? "—"}</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-black text-sm text-violet-600">{entry.avgScore ?? "—"}<span className="text-xs font-normal text-muted-foreground ml-0.5">/100</span></p>
+                    <p className="font-black text-sm text-violet-600 dark:text-violet-400">{entry.avgScore ?? "—"}<span className="text-xs font-normal text-muted-foreground ml-0.5">/100</span></p>
                     <p className="text-xs text-muted-foreground">{Number(entry.totalXp)} XP</p>
                   </div>
                 </div>

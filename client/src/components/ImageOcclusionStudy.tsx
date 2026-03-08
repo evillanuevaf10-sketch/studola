@@ -153,7 +153,7 @@ export default function ImageOcclusionStudy({ data, onComplete }: Props) {
                   className={[
                     "flex items-center gap-3 px-3 py-2 rounded-lg border transition-colors",
                     state === "known" ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20" :
-                    state === "unknown" ? "border-red-300 bg-red-50 dark:bg-red-900/20" :
+                    state === "unknown" ? "border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20" :
                     "border-border bg-card",
                   ].join(" ")}
                 >
@@ -166,7 +166,7 @@ export default function ImageOcclusionStudy({ data, onComplete }: Props) {
                     variant={state === "known" ? "default" : "outline"}
                     className={[
                       "h-7 w-7 shrink-0",
-                      state === "known" ? "bg-emerald-500 hover:bg-emerald-600 border-emerald-500" : "hover:border-emerald-400 hover:text-emerald-600",
+                      state === "known" ? "bg-emerald-500 hover:bg-emerald-600 border-emerald-500" : "hover:border-emerald-400 hover:text-emerald-600 dark:text-emerald-400",
                     ].join(" ")}
                     onClick={() => rateBox(box.id, true)}
                   >
@@ -178,7 +178,7 @@ export default function ImageOcclusionStudy({ data, onComplete }: Props) {
                     variant={state === "unknown" ? "default" : "outline"}
                     className={[
                       "h-7 w-7 shrink-0",
-                      state === "unknown" ? "bg-red-500 hover:bg-red-600 border-red-500" : "hover:border-red-400 hover:text-red-600",
+                      state === "unknown" ? "bg-red-500 hover:bg-red-600 border-red-500" : "hover:border-red-400 hover:text-red-600 dark:text-red-400",
                     ].join(" ")}
                     onClick={() => rateBox(box.id, false)}
                   >
@@ -191,10 +191,10 @@ export default function ImageOcclusionStudy({ data, onComplete }: Props) {
 
           {/* Bulk rate */}
           <div className="flex items-center gap-2 pt-1">
-            <Button type="button" size="sm" variant="outline" onClick={() => rateAll(true)} className="gap-1.5 text-emerald-600 border-emerald-300 hover:bg-emerald-50">
+            <Button type="button" size="sm" variant="outline" onClick={() => rateAll(true)} className="gap-1.5 text-emerald-600 dark:text-emerald-400 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-50 dark:bg-emerald-900/20">
               <Check className="w-3.5 h-3.5" /> All Known
             </Button>
-            <Button type="button" size="sm" variant="outline" onClick={() => rateAll(false)} className="gap-1.5 text-red-600 border-red-300 hover:bg-red-50">
+            <Button type="button" size="sm" variant="outline" onClick={() => rateAll(false)} className="gap-1.5 text-red-600 dark:text-red-400 border-red-300 dark:border-red-700 hover:bg-red-50 dark:bg-red-900/20">
               <X className="w-3.5 h-3.5" /> All Unknown
             </Button>
             <div className="ml-auto flex items-center gap-3">
@@ -257,7 +257,7 @@ function StudyBox({ box, state, phase, onClick }: StudyBoxProps) {
       {!isHidden && box.label && (
         <span className={[
           "absolute inset-0 flex items-center justify-center text-[11px] font-bold px-1 text-center leading-tight",
-          isRevealed ? "text-violet-900" : isKnown ? "text-emerald-900" : "text-red-900",
+          isRevealed ? "text-violet-900 dark:text-violet-100" : isKnown ? "text-emerald-900 dark:text-emerald-100" : "text-red-900 dark:text-red-100",
         ].join(" ")}>
           {box.label}
         </span>

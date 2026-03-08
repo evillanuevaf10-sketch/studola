@@ -34,8 +34,8 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
   mcat_prep: [
     {
       icon: Brain,
-      iconColor: "text-violet-600",
-      iconBg: "bg-violet-50",
+      iconColor: "text-violet-600 dark:text-violet-400",
+      iconBg: "bg-violet-50 dark:bg-violet-900/20",
       title: "Welcome to MCAT Prep",
       subtitle: "Your dashboard is now tuned for MCAT success.",
       bullets: [
@@ -46,8 +46,8 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
     },
     {
       icon: BookOpen,
-      iconColor: "text-violet-600",
-      iconBg: "bg-violet-50",
+      iconColor: "text-violet-600 dark:text-violet-400",
+      iconBg: "bg-violet-50 dark:bg-violet-900/20",
       title: "How to Study on MCAT Track",
       subtitle: "Three paths, one goal — master every topic.",
       bullets: [
@@ -58,8 +58,8 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
     },
     {
       icon: Target,
-      iconColor: "text-violet-600",
-      iconBg: "bg-violet-50",
+      iconColor: "text-violet-600 dark:text-violet-400",
+      iconBg: "bg-violet-50 dark:bg-violet-900/20",
       title: "Daily Habits That Move the Needle",
       subtitle: "Small consistent actions compound into a 515+.",
       bullets: [
@@ -73,7 +73,7 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
     {
       icon: Stethoscope,
       iconColor: "text-indigo-600",
-      iconBg: "bg-indigo-50",
+      iconBg: "bg-indigo-50 dark:bg-indigo-900/20",
       title: "Welcome to Step 2 CK Prep",
       subtitle: "Your dashboard is now tuned for clinical exam success.",
       bullets: [
@@ -85,7 +85,7 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
     {
       icon: ClipboardList,
       iconColor: "text-indigo-600",
-      iconBg: "bg-indigo-50",
+      iconBg: "bg-indigo-50 dark:bg-indigo-900/20",
       title: "How to Study on Step 2 Track",
       subtitle: "Clinical reasoning is the core skill — practice it daily.",
       bullets: [
@@ -97,7 +97,7 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
     {
       icon: Target,
       iconColor: "text-indigo-600",
-      iconBg: "bg-indigo-50",
+      iconBg: "bg-indigo-50 dark:bg-indigo-900/20",
       title: "Daily Habits for Step 2",
       subtitle: "Consistency over cramming — every day counts.",
       bullets: [
@@ -110,8 +110,8 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
   premed_classes: [
     {
       icon: FlaskConical,
-      iconColor: "text-blue-600",
-      iconBg: "bg-blue-50",
+      iconColor: "text-blue-600 dark:text-blue-400",
+      iconBg: "bg-blue-50 dark:bg-blue-900/20",
       title: "Welcome to Pre-med Classes",
       subtitle: "Your dashboard is now focused on your coursework.",
       bullets: [
@@ -122,8 +122,8 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
     },
     {
       icon: CalendarDays,
-      iconColor: "text-blue-600",
-      iconBg: "bg-blue-50",
+      iconColor: "text-blue-600 dark:text-blue-400",
+      iconBg: "bg-blue-50 dark:bg-blue-900/20",
       title: "Build Your Study Routine",
       subtitle: "Consistent daily review is what separates A students.",
       bullets: [
@@ -136,8 +136,8 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
   med_student_classes: [
     {
       icon: GraduationCap,
-      iconColor: "text-violet-600",
-      iconBg: "bg-violet-50",
+      iconColor: "text-violet-600 dark:text-violet-400",
+      iconBg: "bg-violet-50 dark:bg-violet-900/20",
       title: "Welcome to Med School Classes",
       subtitle: "Your dashboard is now tuned for MS1/MS2 coursework.",
       bullets: [
@@ -148,8 +148,8 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
     },
     {
       icon: CalendarDays,
-      iconColor: "text-violet-600",
-      iconBg: "bg-violet-50",
+      iconColor: "text-violet-600 dark:text-violet-400",
+      iconBg: "bg-violet-50 dark:bg-violet-900/20",
       title: "Keep Up With Your Blocks",
       subtitle: "Med school moves fast — let spaced repetition do the heavy lifting.",
       bullets: [

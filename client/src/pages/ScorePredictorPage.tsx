@@ -134,7 +134,7 @@ export default function ScorePredictorPage() {
                         <button
                           key={oi}
                           onClick={() => setDrillAnswers(prev => ({ ...prev, [qi]: oi }))}
-                          className={`w-full text-left px-4 py-2.5 rounded-lg border text-sm transition-colors ${drillAnswers[qi] === oi ? "border-violet-500 bg-violet-50 text-violet-800" : "border-gray-200 hover:border-gray-300"}`}
+                          className={`w-full text-left px-4 py-2.5 rounded-lg border text-sm transition-colors ${drillAnswers[qi] === oi ? "border-violet-500 bg-violet-50 dark:bg-violet-900/20 text-violet-800 dark:text-violet-300" : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:border-gray-700"}`}
                         >
                           {opt}
                         </button>
@@ -287,9 +287,9 @@ export default function ScorePredictorPage() {
               const targetScore = (user as any)?.goalScore ?? 510;
               const readiness = estimateReadinessDate(history, prediction.composite, targetScore);
               return (
-                <Card className={readiness.onTrack ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}>
+                <Card className={readiness.onTrack ? "border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/20" : "border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20"}>
                   <CardContent className="py-5 flex items-center gap-4">
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${readiness.onTrack ? "bg-emerald-100" : "bg-amber-100"}`}>
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${readiness.onTrack ? "bg-emerald-100 dark:bg-emerald-900/30" : "bg-amber-100 dark:bg-amber-900/30"}`}>
                       {readiness.daysNeeded === 0
                         ? <CheckCircle2 className="w-6 h-6 text-emerald-500" />
                         : readiness.onTrack
@@ -297,15 +297,15 @@ export default function ScorePredictorPage() {
                         : <Clock className="w-6 h-6 text-amber-500" />}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className={`text-xs font-bold uppercase tracking-wide mb-0.5 ${readiness.onTrack ? "text-emerald-700" : "text-amber-700"}`}>
+                      <p className={`text-xs font-bold uppercase tracking-wide mb-0.5 ${readiness.onTrack ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-400"}`}>
                         Predicted Readiness Date
                       </p>
                       {readiness.daysNeeded === 0 ? (
-                        <p className="text-lg font-bold text-emerald-700">You\'ve reached your goal score of {targetScore}! <PartyPopper className="w-5 h-5 inline-block text-emerald-600" /></p>
+                        <p className="text-lg font-bold text-emerald-700 dark:text-emerald-300">You\'ve reached your goal score of {targetScore}! <PartyPopper className="w-5 h-5 inline-block text-emerald-600 dark:text-emerald-400" /></p>
                       ) : readiness.date ? (
                         <>
                           <p className="text-xl font-display font-700 text-foreground">{readiness.date}</p>
-                          <p className={`text-xs mt-0.5 ${readiness.onTrack ? "text-emerald-600" : "text-amber-600"}`}>
+                          <p className={`text-xs mt-0.5 ${readiness.onTrack ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}>
                             {readiness.daysNeeded} days at your current pace to reach {targetScore}
                             {readiness.onTrack ? " — you\\'re on track!" : " — consider increasing your daily study time"}                          </p>
                         </>
@@ -337,10 +337,10 @@ export default function ScorePredictorPage() {
                     const isUnderconfident = topic.delta < -0.5;
                     const isCalibrated = !isOverconfident && !isUnderconfident;
                     return (
-                      <Card key={topic.topicId} className={isOverconfident ? "border-orange-200" : isUnderconfident ? "border-blue-200" : "border-emerald-200"}>
+                      <Card key={topic.topicId} className={isOverconfident ? "border-orange-200 dark:border-orange-700" : isUnderconfident ? "border-blue-200 dark:border-blue-700" : "border-emerald-200 dark:border-emerald-700"}>
                         <CardContent className="py-3 px-4 flex items-center gap-3">
                           <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                            isOverconfident ? "bg-orange-100" : isUnderconfident ? "bg-blue-100" : "bg-emerald-100"
+                            isOverconfident ? "bg-orange-100 dark:bg-orange-900/30" : isUnderconfident ? "bg-blue-100 dark:bg-blue-900/30" : "bg-emerald-100 dark:bg-emerald-900/30"
                           }`}>
                             {isOverconfident ? <AlertTriangle className="w-4 h-4 text-orange-500" /> : isUnderconfident ? <AlertCircle className="w-4 h-4 text-blue-500" /> : <ThumbsUp className="w-4 h-4 text-emerald-500" />}
                           </div>
@@ -353,7 +353,7 @@ export default function ScorePredictorPage() {
                             </div>
                           </div>
                           <Badge variant="outline" className={`text-xs flex-shrink-0 ${
-                            isOverconfident ? "border-orange-300 text-orange-700 bg-orange-50" : isUnderconfident ? "border-blue-300 text-blue-700 bg-blue-50" : "border-emerald-300 text-emerald-700 bg-emerald-50"
+                            isOverconfident ? "border-orange-300 dark:border-orange-700 text-orange-700 bg-orange-50 dark:bg-orange-900/20" : isUnderconfident ? "border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20" : "border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/20"
                           }`}>
                             {isOverconfident ? `Overconfident +${topic.delta}` : isUnderconfident ? `Underconfident ${topic.delta}` : "Calibrated"}
                           </Badge>

@@ -137,7 +137,7 @@ export default function PassagesListPage() {
                                 {config.label}
                               </Badge>
                               {communityLabel && (
-                                <Badge variant="outline" className="text-xs bg-slate-100 text-slate-500 border-slate-200">
+                                <Badge variant="outline" className="text-xs bg-slate-100 dark:bg-slate-800/50 text-slate-500 border-slate-200 dark:border-slate-700">
                                   <Users className="w-3 h-3 inline mr-0.5" /> {communityLabel}
                                 </Badge>
                               )}

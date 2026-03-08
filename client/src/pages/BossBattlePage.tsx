@@ -173,19 +173,19 @@ export default function BossBattlePage() {
             </div>
 
             {battleStatus?.passed && (
-              <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 mb-6 flex items-center gap-3">
+              <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl p-4 mb-6 flex items-center gap-3">
                 <Trophy className="w-6 h-6 text-violet-500 flex-shrink-0" />
                 <div>
-                  <p className="font-bold text-violet-800">Already Defeated!</p>
-                  <p className="text-sm text-violet-600">You scored {battleStatus.score}% and earned {battleStatus.xpEarned} XP. Challenge again!</p>
+                  <p className="font-bold text-violet-800 dark:text-violet-300">Already Defeated!</p>
+                  <p className="text-sm text-violet-600 dark:text-violet-400">You scored {battleStatus.score}% and earned {battleStatus.xpEarned} XP. Challenge again!</p>
                 </div>
               </div>
             )}
 
             {questions && questions.length < 5 && (
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex items-center gap-3">
+              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl p-4 mb-6 flex items-center gap-3">
                 <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0" />
-                <p className="text-sm text-amber-700">Not enough questions yet. Complete more topics to unlock the full Boss Battle!</p>
+                <p className="text-sm text-amber-700 dark:text-amber-400">Not enough questions yet. Complete more topics to unlock the full Boss Battle!</p>
               </div>
             )}
 
@@ -208,7 +208,7 @@ export default function BossBattlePage() {
               <div className="flex items-center gap-4">
                 <div className="flex-1">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-bold text-blue-600">You</span>
+                    <span className="text-xs font-bold text-blue-600 dark:text-blue-400">You</span>
                     <span className="text-xs text-muted-foreground">{Math.round(playerHp)}%</span>
                   </div>
                   <div className="h-3 bg-slate-200 rounded-full overflow-hidden">
@@ -225,7 +225,7 @@ export default function BossBattlePage() {
                 <div className="text-xl font-bold text-muted-foreground"><Swords className="w-5 h-5 inline" /></div>
                 <div className="flex-1">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-bold text-red-600">{boss.name}</span>
+                    <span className="text-xs font-bold text-red-600 dark:text-red-400">{boss.name}</span>
                     <span className="text-xs text-muted-foreground">{Math.round(bossHp)}%</span>
                   </div>
                   <div className="h-3 bg-slate-200 rounded-full overflow-hidden">
@@ -249,9 +249,9 @@ export default function BossBattlePage() {
                 {!selected && (
                   <div className={cn(
                     "w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold transition-all",
-                    timeLeft > 10 ? "border-violet-400 text-violet-600"
-                    : timeLeft > 5 ? "border-amber-400 text-amber-600"
-                    : "border-red-500 text-red-600 animate-pulse"
+                    timeLeft > 10 ? "border-violet-400 text-violet-600 dark:text-violet-400"
+                    : timeLeft > 5 ? "border-amber-400 text-amber-600 dark:text-amber-400"
+                    : "border-red-500 text-red-600 dark:text-red-400 animate-pulse"
                   )}>
                     {timeLeft}
                   </div>
@@ -281,10 +281,10 @@ export default function BossBattlePage() {
                     disabled={!!selected}
                     className={cn(
                       "w-full text-left rounded-xl border p-3 text-sm transition-all",
-                      !selected ? "border-border hover:border-red-300 hover:bg-red-50" : "",
-                      isCorrect ? "border-violet-400 bg-violet-50 text-violet-800" : "",
-                      isWrong ? "border-red-400 bg-red-50 text-red-800" : "",
-                      isSelected && !isWrong ? "border-red-400 bg-red-50" : ""
+                      !selected ? "border-border hover:border-red-300 dark:border-red-700 hover:bg-red-50 dark:bg-red-900/20" : "",
+                      isCorrect ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20 text-violet-800 dark:text-violet-300" : "",
+                      isWrong ? "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300" : "",
+                      isSelected && !isWrong ? "border-red-400 bg-red-50 dark:bg-red-900/20" : ""
                     )}
                   >
                     <span className="font-bold mr-2">{label}.</span>{text}

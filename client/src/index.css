@@ -638,4 +638,78 @@
   background-image: radial-gradient(circle, rgba(167,139,250,0.03) 1px, transparent 1px);
 }
 
+/* ─── XP Bar Shimmer ─────────────────────────────────────────────────────── */
+.xp-bar-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.xp-bar-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255,255,255,0.25) 50%,
+    transparent 100%
+  );
+  animation: xp-shimmer 2.5s ease-in-out infinite;
+}
+@keyframes xp-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ─── Badge Glow Pulse ───────────────────────────────────────────────────── */
+.badge-earned-glow {
+  animation: badge-glow 3s ease-in-out infinite;
+}
+@keyframes badge-glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(245, 158, 11, 0.1); }
+  50% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.2); }
+}
+
+/* ─── Streak Fire Glow ───────────────────────────────────────────────────── */
+.streak-fire {
+  animation: streak-glow 2s ease-in-out infinite;
+}
+@keyframes streak-glow {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.3)); }
+  50% { filter: drop-shadow(0 0 12px rgba(249, 115, 22, 0.6)); }
+}
+
+/* ─── Level Up Shine ─────────────────────────────────────────────────────── */
+.level-shine {
+  position: relative;
+  overflow: hidden;
+}
+.level-shine::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(124, 58, 237, 0.08) 60deg,
+    transparent 120deg
+  );
+  animation: level-rotate 8s linear infinite;
+}
+@keyframes level-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Combo Pulse ────────────────────────────────────────────────────────── */
+.combo-pulse {
+  animation: combo-beat 0.8s ease-in-out infinite;
+}
+@keyframes combo-beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
 } /* end @layer components */

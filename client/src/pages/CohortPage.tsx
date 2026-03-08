@@ -243,7 +243,7 @@ export default function CohortPage() {
           <Button
             variant="outline"
             size="sm"
-            className="text-red-500 hover:text-red-600 hover:border-red-300"
+            className="text-red-500 hover:text-red-600 dark:text-red-400 hover:border-red-300 dark:border-red-700"
             onClick={() => leaveMutation.mutate()}
           >
             <LogOut className="h-4 w-4 mr-1" />
@@ -325,14 +325,14 @@ export default function CohortPage() {
                   className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors"
                 >
                   {/* Rank */}
-                  <span className={`w-6 text-center text-sm font-bold ${idx === 0 ? "text-yellow-500" : idx === 1 ? "text-slate-400" : idx === 2 ? "text-amber-600" : "text-muted-foreground"}`}>
+                  <span className={`w-6 text-center text-sm font-bold ${idx === 0 ? "text-yellow-500" : idx === 1 ? "text-slate-400" : idx === 2 ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"}`}>
                     {idx + 1}
                   </span>
 
                   {/* Avatar */}
                   <Avatar className="h-9 w-9">
                     <AvatarImage src={member.avatarUrl ?? undefined} />
-                    <AvatarFallback className="text-xs bg-violet-500/20 text-violet-700">
+                    <AvatarFallback className="text-xs bg-violet-500/20 text-violet-700 dark:text-violet-300">
                       {(member.name ?? "?").charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>

@@ -54,7 +54,7 @@ export default function SubjectPage() {
           <div className="flex items-center gap-3 mb-1">
             <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">{subject?.name}</h1>
             {subjectCrowned && (
-              <span className="flex items-center gap-1 text-sm px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">
+              <span className="flex items-center gap-1 text-sm px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-700 font-semibold">
                 <Crown className="w-4 h-4" /> Mastered
               </span>
             )}
@@ -88,13 +88,13 @@ export default function SubjectPage() {
               {bossBattleLb.slice(0, 5).map((entry, idx) => (
                 <div key={entry.userId} className={cn(
                   "flex items-center gap-3 p-4 rounded-xl border",
-                  idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-card border-border"
+                  idx === 0 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700" : idx === 1 ? "bg-slate-100 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700" : idx === 2 ? "bg-orange-50 dark:bg-orange-900/20 border-orange-300 dark:border-orange-700" : "bg-card border-border"
                 )}>
                   <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
-                    idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"
+                    idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 dark:bg-slate-800/50 text-muted-foreground"
                   )}>{idx + 1}</div>
                   <p className="flex-1 text-sm font-semibold text-foreground truncate">{entry.name ?? "Unknown"}</p>
-                  <p className="text-sm font-bold text-red-600">{entry.score} pts</p>
+                  <p className="text-sm font-bold text-red-600 dark:text-red-400">{entry.score} pts</p>
                   <p className="text-xs text-muted-foreground">Lv {entry.level}</p>
                 </div>
               ))}
@@ -112,14 +112,14 @@ export default function SubjectPage() {
               <button
                 onClick={() => setLbTab("topScore")}
                 className={cn("px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors",
-                  lbTab === "topScore" ? "bg-blue-600 text-white border-blue-600" : "bg-card text-muted-foreground border-border hover:border-blue-300")}
+                  lbTab === "topScore" ? "bg-blue-600 text-white border-blue-600" : "bg-card text-muted-foreground border-border hover:border-blue-300 dark:border-blue-700")}
               >
                 <Trophy className="w-3 h-3 inline mr-1" />Top Score
               </button>
               <button
                 onClick={() => setLbTab("mostDedicated")}
                 className={cn("px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors",
-                  lbTab === "mostDedicated" ? "bg-orange-500 text-white border-orange-500" : "bg-card text-muted-foreground border-border hover:border-orange-300")}
+                  lbTab === "mostDedicated" ? "bg-orange-500 text-white border-orange-500" : "bg-card text-muted-foreground border-border hover:border-orange-300 dark:border-orange-700")}
               >
                 <Flame className="w-3 h-3 inline mr-1" />Most Dedicated
               </button>
@@ -128,16 +128,16 @@ export default function SubjectPage() {
               {(lbTab === "topScore" ? twoTierLb.topScore : twoTierLb.mostDedicated).slice(0, 5).map((entry, idx) => (
                 <div key={entry.userId} className={cn(
                   "flex items-center gap-3 p-4 rounded-xl border",
-                  idx === 0 ? "bg-amber-50 border-amber-300" : idx === 1 ? "bg-slate-100 border-slate-300" : idx === 2 ? "bg-orange-50 border-orange-300" : "bg-card border-border"
+                  idx === 0 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700" : idx === 1 ? "bg-slate-100 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700" : idx === 2 ? "bg-orange-50 dark:bg-orange-900/20 border-orange-300 dark:border-orange-700" : "bg-card border-border"
                 )}>
                   <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
-                    idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 text-muted-foreground"
+                    idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 dark:bg-slate-800/50 text-muted-foreground"
                   )}>{idx + 1}</div>
                   <p className="flex-1 text-sm font-semibold text-foreground truncate">{(entry as { userName?: string | null }).userName ?? "Unknown"}</p>
                   {lbTab === "topScore" ? (
-                    <p className="text-sm font-bold text-blue-600">{Math.round((entry as { bestScore?: number }).bestScore ?? 0)}%</p>
+                    <p className="text-sm font-bold text-blue-600 dark:text-blue-400">{Math.round((entry as { bestScore?: number }).bestScore ?? 0)}%</p>
                   ) : (
-                    <p className="text-sm font-bold text-orange-600">{(entry as { totalAnswered?: number }).totalAnswered ?? 0} Qs</p>
+                    <p className="text-sm font-bold text-orange-600 dark:text-orange-400">{(entry as { totalAnswered?: number }).totalAnswered ?? 0} Qs</p>
                   )}
                 </div>
               ))}
@@ -172,8 +172,8 @@ export default function SubjectPage() {
                     isLocked
                       ? "opacity-50 cursor-not-allowed border-border"
                       : isPassed
-                      ? "bg-violet-50/50 border-violet-200/80 hover:bg-violet-50 hover:border-violet-200"
-                      : "hover:bg-slate-50 hover:border-slate-300"
+                      ? "bg-violet-50 dark:bg-violet-900/30 border-violet-200 dark:border-violet-700/80 hover:bg-violet-50 dark:bg-violet-900/20 hover:border-violet-200 dark:border-violet-700"
+                      : "hover:bg-slate-50 dark:bg-slate-800/30 hover:border-slate-300 dark:border-slate-700"
                   )}
                 >
                   <div className="flex items-center gap-4">
@@ -182,10 +182,10 @@ export default function SubjectPage() {
                       className={cn(
                         "w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-sm",
                         isPassed
-                          ? "bg-violet-100 text-violet-600 border border-violet-200"
+                          ? "bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400 border border-violet-200 dark:border-violet-700"
                           : isUnlocked
                           ? "bg-gradient-to-br from-violet-500 to-violet-400 text-white"
-                          : "bg-slate-100 text-slate-400 border border-slate-200"
+                          : "bg-slate-100 dark:bg-slate-800/50 text-slate-400 border border-slate-200 dark:border-slate-700"
                       )}
                     >
                       {isPassed ? (
@@ -201,12 +201,12 @@ export default function SubjectPage() {
                       <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                         <h3 className="font-semibold text-foreground">{topic.name}</h3>
                         {isPassed && (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200 font-semibold">
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-700 font-semibold">
                             Passed ✓
                           </span>
                         )}
                         {isLocked && (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 font-semibold">
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800/50 text-slate-500 font-semibold">
                             Locked
                           </span>
                         )}
@@ -216,7 +216,7 @@ export default function SubjectPage() {
                       {!isLocked && (
                         <div className="flex items-center gap-4 mt-1 text-xs text-muted-foreground">
                           {topic.bestScore > 0 && (
-                            <span className="text-violet-600 font-semibold">
+                            <span className="text-violet-600 dark:text-violet-400 font-semibold">
                               Best: {Math.round(topic.bestScore)}%
                             </span>
                           )}

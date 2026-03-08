@@ -344,7 +344,7 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
           </div>
           <button
             onClick={() => setShowExplainer(false)}
-            className="text-blue-400 hover:text-blue-600 shrink-0 self-start"
+            className="text-blue-400 hover:text-blue-600 dark:text-blue-400 shrink-0 self-start"
             aria-label="Dismiss"
           >
             <X className="w-4 h-4" />
@@ -385,14 +385,14 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
           variant="outline"
           className={
             currentCard.mode === "multiple_choice"
-              ? "border-blue-300 text-blue-600 dark:text-blue-400"
-              : "border-violet-300 text-violet-600 dark:text-violet-400"
+              ? "border-blue-300 dark:border-blue-700 text-blue-600 dark:text-blue-400"
+              : "border-violet-300 dark:border-violet-700 text-violet-600 dark:text-violet-400"
           }
         >
           {currentCard.mode === "multiple_choice" ? "Multiple Choice" : "Written Recall"}
         </Badge>
         {currentCard.wrongCount > 0 && (
-          <Badge variant="outline" className="border-amber-300 text-amber-600 dark:text-amber-400 text-xs">
+          <Badge variant="outline" className="border-amber-300 dark:border-amber-700 text-amber-600 dark:text-amber-400 text-xs">
             Missed {currentCard.wrongCount}×
           </Badge>
         )}
@@ -414,7 +414,7 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
               cls +=
                 answer === opt
                   ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300"
-                  : "border-border hover:border-blue-300 hover:bg-muted/40";
+                  : "border-border hover:border-blue-300 dark:border-blue-700 hover:bg-muted/40";
             } else {
               if (opt === currentFlashcard.back) {
                 cls += "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300";
@@ -898,9 +898,9 @@ export default function AIStudyHubPage() {
                     key={f.name}
                     className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
                       f.status === "extracting"
-                        ? "border-blue-200 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400"
+                        ? "border-blue-200 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400"
                         : f.status === "done"
-                        ? "border-emerald-200 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300"
+                        ? "border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300"
                         : "border-rose-200 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400"
                     }`}
                   >
@@ -922,7 +922,7 @@ export default function AIStudyHubPage() {
             {/* Single chat box */}
             <div
               className={`rounded-2xl border-2 transition-colors bg-card shadow-sm ${
-                isDragOver ? "border-blue-400 bg-blue-50/30 dark:bg-blue-900/10" : "border-border focus-within:border-blue-400"
+                isDragOver ? "border-blue-400 bg-blue-50 dark:bg-blue-900/30 dark:bg-blue-900/10" : "border-border focus-within:border-blue-400"
               }`}
               onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
               onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setIsDragOver(false); }}
@@ -1050,7 +1050,7 @@ export default function AIStudyHubPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 transition-all whitespace-nowrap ${
                     activeTab === tab.id
-                      ? "border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-900/10"
+                      ? "border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 dark:bg-blue-900/10"
                       : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
                   }`}
                 >
@@ -1061,7 +1061,7 @@ export default function AIStudyHubPage() {
                   )}
                   {tab.label}
                   {tab.isLoading && (
-                    <span className="text-xs px-1.5 py-0.5 rounded-full font-semibold bg-blue-100 dark:bg-blue-900/40 text-blue-500 dark:text-blue-400 animate-pulse">
+                    <span className="text-xs px-1.5 py-0.5 rounded-full font-semibold bg-blue-100 dark:bg-blue-900/30 dark:bg-blue-900/40 text-blue-500 dark:text-blue-400 animate-pulse">
                       …
                     </span>
                   )}
@@ -1069,7 +1069,7 @@ export default function AIStudyHubPage() {
                     <span
                       className={`text-xs px-1.5 py-0.5 rounded-full font-semibold ${
                         activeTab === tab.id
-                          ? "bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400"
+                          ? "bg-blue-100 dark:bg-blue-900/30 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400"
                           : "bg-muted text-muted-foreground"
                       }`}
                     >
@@ -1171,7 +1171,7 @@ export default function AIStudyHubPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="border-violet-300 text-violet-600 hover:bg-violet-50 dark:hover:bg-violet-900/20"
+                      className="border-violet-300 dark:border-violet-700 text-violet-600 dark:text-violet-400 hover:bg-violet-50 dark:bg-violet-900/20 dark:hover:bg-violet-900/20"
                       onClick={() => setActiveTab("learn")}
                     >
                       <Brain className="w-3.5 h-3.5 mr-1.5" />
@@ -1196,7 +1196,7 @@ export default function AIStudyHubPage() {
                           className={`min-h-[140px] rounded-xl border-2 p-4 transition-all duration-200 flex flex-col justify-between ${
                             flipped
                               ? "border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/20"
-                              : "border-border bg-card hover:border-blue-200 dark:hover:border-blue-800 hover:shadow-sm"
+                              : "border-border bg-card hover:border-blue-200 dark:border-blue-700 dark:hover:border-blue-800 hover:shadow-sm"
                           }`}
                         >
                           <div className="flex items-center justify-between mb-2">
@@ -1304,7 +1304,7 @@ export default function AIStudyHubPage() {
                               const letter = opt[0];
                               let cls = "w-full text-left px-3 py-2.5 rounded-lg border text-sm transition-all flex items-center gap-2.5 ";
                               if (!selected) {
-                                cls += "border-border hover:border-blue-300 hover:bg-blue-50/50 dark:hover:bg-blue-900/10";
+                                cls += "border-border hover:border-blue-300 dark:border-blue-700 hover:bg-blue-50 dark:bg-blue-900/30 dark:hover:bg-blue-900/10";
                               } else if (letter === q.correct_answer) {
                                 cls += "border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300";
                               } else if (opt === selected) {
@@ -1343,7 +1343,7 @@ export default function AIStudyHubPage() {
                   <Card className={`border-2 ${quizScore >= 80 ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/20" : "border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20"}`}>
                     <CardContent className="p-5 flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
-                        <div className={`w-12 h-12 rounded-full flex items-center justify-center ${quizScore >= 80 ? "bg-emerald-100 dark:bg-emerald-900/40" : "bg-amber-100 dark:bg-amber-900/40"}`}>
+                        <div className={`w-12 h-12 rounded-full flex items-center justify-center ${quizScore >= 80 ? "bg-emerald-100 dark:bg-emerald-900/30 dark:bg-emerald-900/40" : "bg-amber-100 dark:bg-amber-900/30 dark:bg-amber-900/40"}`}>
                           {quizScore >= 80 ? <Trophy className="w-6 h-6 text-emerald-500" /> : <Target className="w-6 h-6 text-amber-500" />}
                         </div>
                         <div>
@@ -1414,7 +1414,7 @@ export default function AIStudyHubPage() {
                             <button
                               key={q}
                               onClick={() => { setChatInput(q); }}
-                              className="text-xs px-3 py-1.5 rounded-full border border-border hover:border-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 text-muted-foreground hover:text-blue-600 transition-colors"
+                              className="text-xs px-3 py-1.5 rounded-full border border-border hover:border-blue-300 dark:border-blue-700 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 text-muted-foreground hover:text-blue-600 dark:text-blue-400 transition-colors"
                             >
                               {q}
                             </button>

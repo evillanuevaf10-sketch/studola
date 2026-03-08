@@ -75,10 +75,10 @@ export function DeckModeSelector({ deckTitle, cardCount, onSelect, onClose }: Mo
         {/* Learn Mode */}
         <button
           onClick={() => onSelect("learn")}
-          className="group flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-transparent bg-card hover:border-violet-400 hover:bg-violet-50/30 transition-all text-left"
+          className="group flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-transparent bg-card hover:border-violet-400 hover:bg-violet-50 dark:bg-violet-900/30 transition-all text-left"
         >
-          <div className="w-12 h-12 rounded-xl bg-violet-100 flex items-center justify-center group-hover:bg-violet-200 transition-colors">
-            <Brain className="w-6 h-6 text-violet-600" />
+          <div className="w-12 h-12 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center group-hover:bg-violet-200 transition-colors">
+            <Brain className="w-6 h-6 text-violet-600 dark:text-violet-400" />
           </div>
           <div>
             <p className="font-semibold text-base">Learn</p>
@@ -90,10 +90,10 @@ export function DeckModeSelector({ deckTitle, cardCount, onSelect, onClose }: Mo
         {/* Flashcard Mode */}
         <button
           onClick={() => onSelect("flashcards")}
-          className="group flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-transparent bg-card hover:border-blue-400 hover:bg-blue-50/30 transition-all text-left"
+          className="group flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-transparent bg-card hover:border-blue-400 hover:bg-blue-50 dark:bg-blue-900/30 transition-all text-left"
         >
-          <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center group-hover:bg-blue-200 transition-colors">
-            <BookOpen className="w-6 h-6 text-blue-600" />
+          <div className="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center group-hover:bg-blue-200 transition-colors">
+            <BookOpen className="w-6 h-6 text-blue-600 dark:text-blue-400" />
           </div>
           <div>
             <p className="font-semibold text-base">Flashcards</p>
@@ -104,9 +104,9 @@ export function DeckModeSelector({ deckTitle, cardCount, onSelect, onClose }: Mo
         {/* Quiz Mode */}
         <button
           onClick={() => onSelect("quiz")}
-          className="group flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-transparent bg-card hover:border-purple-400 hover:bg-purple-50/30 transition-all text-left"
+          className="group flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-transparent bg-card hover:border-purple-400 hover:bg-purple-50 dark:bg-purple-900/30 transition-all text-left"
         >
-          <div className="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center group-hover:bg-purple-200 transition-colors">
+          <div className="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center group-hover:bg-purple-200 transition-colors">
             <ClipboardList className="w-6 h-6 text-purple-600" />
           </div>
           <div>
@@ -215,7 +215,7 @@ export function FlashcardMode({ cards, deckId, onClose }: FlashcardModeProps) {
             </div>
             {/* Back */}
             <div
-              className="absolute inset-0 rounded-2xl border bg-violet-50 dark:bg-violet-950/30 flex flex-col items-center justify-center p-8 text-center"
+              className="absolute inset-0 rounded-2xl border bg-violet-50 dark:bg-violet-900/20 dark:bg-violet-950/30 flex flex-col items-center justify-center p-8 text-center"
               style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
             >
               {card.backImageUrl && <img src={card.backImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-4 border" />}
@@ -384,8 +384,8 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
     };
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-6 text-center">
-        <div className="w-16 h-16 rounded-full bg-violet-100 flex items-center justify-center">
-          <Trophy className="w-8 h-8 text-violet-600" />
+        <div className="w-16 h-16 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
+          <Trophy className="w-8 h-8 text-violet-600 dark:text-violet-400" />
         </div>
         <div>
           <h2 className="text-2xl font-bold">Session Complete!</h2>
@@ -462,7 +462,7 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
                   <p className="text-xl font-semibold leading-relaxed">{current.card.front}</p>
                   <p className="text-xs text-muted-foreground mt-3">Click to reveal</p>
                 </div>
-                <div className="absolute inset-0 rounded-2xl border bg-violet-50 dark:bg-violet-950/30 flex flex-col items-center justify-center p-8 text-center" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
+                <div className="absolute inset-0 rounded-2xl border bg-violet-50 dark:bg-violet-900/20 dark:bg-violet-950/30 flex flex-col items-center justify-center p-8 text-center" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
                   {current.card.backImageUrl && <img src={current.card.backImageUrl} alt="" className="max-h-28 rounded-xl object-contain mb-3 border" />}
                   <p className="text-xl font-semibold text-violet-800 dark:text-violet-200 leading-relaxed">{current.card.back}</p>
                 </div>
@@ -470,7 +470,7 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
             </div>
             {flipped && (
               <div className="flex gap-3 w-full max-w-sm">
-                <Button variant="outline" className="flex-1 border-red-300 text-red-600 hover:bg-red-50" onClick={() => handleFlashcardRate(false)}>
+                <Button variant="outline" className="flex-1 border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20" onClick={() => handleFlashcardRate(false)}>
                   <X className="w-4 h-4 mr-2" />Still Learning
                 </Button>
                 <Button className="flex-1 bg-violet-500 hover:bg-violet-600 text-white" onClick={() => handleFlashcardRate(true)}>
@@ -496,18 +496,18 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
               const isSelected = selectedOption === opt;
               let cls = "w-full text-left p-5 rounded-xl border-2 transition-all ";
               if (!selectedOption) {
-                cls += "hover:border-purple-300 hover:bg-purple-50/30 border-border bg-card";
+                cls += "hover:border-purple-300 hover:bg-purple-50 dark:bg-purple-900/30 border-border bg-card";
               } else if (isCorrect) {
-                cls += "border-violet-400 bg-violet-50 dark:bg-violet-950/30";
+                cls += "border-violet-400 bg-violet-50 dark:bg-violet-900/20 dark:bg-violet-950/30";
               } else if (isSelected && !isCorrect) {
-                cls += "border-red-400 bg-red-50 dark:bg-red-950/30";
+                cls += "border-red-400 bg-red-50 dark:bg-red-900/20 dark:bg-red-950/30";
               } else {
                 cls += "border-border bg-card opacity-60";
               }
               return (
                 <button key={opt} className={cls} onClick={() => handleMCAnswer(opt)} disabled={!!selectedOption}>
                   <span className="font-semibold mr-2">{opt}.</span>{text}
-                  {selectedOption && isCorrect && <Check className="inline w-4 h-4 ml-2 text-violet-600" />}
+                  {selectedOption && isCorrect && <Check className="inline w-4 h-4 ml-2 text-violet-600 dark:text-violet-400" />}
                   {isSelected && !isCorrect && <X className="inline w-4 h-4 ml-2 text-red-500" />}
                 </button>
               );
@@ -624,7 +624,7 @@ export function QuizMode({ cards, deckId, onClose }: QuizModeProps) {
   if (phase === "setup") {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-6 text-center">
-        <div className="w-14 h-14 rounded-xl bg-purple-100 flex items-center justify-center">
+        <div className="w-14 h-14 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
           <ClipboardList className="w-7 h-7 text-purple-600" />
         </div>
         <div>
@@ -635,7 +635,7 @@ export function QuizMode({ cards, deckId, onClose }: QuizModeProps) {
           <Button className="w-full" onClick={() => startQuiz(false)}>
             <ClipboardList className="w-4 h-4 mr-2" />Start Quiz
           </Button>
-          <Button variant="outline" className="w-full border-orange-300 text-orange-600 hover:bg-orange-50" onClick={() => startQuiz(true)}>
+          <Button variant="outline" className="w-full border-orange-300 dark:border-orange-700 text-orange-600 dark:text-orange-400 hover:bg-orange-50 dark:bg-orange-900/20" onClick={() => startQuiz(true)}>
             <Zap className="w-4 h-4 mr-2" />Exam Mode
             <span className="ml-2 text-xs opacity-70">(timer · no going back)</span>
           </Button>
@@ -657,15 +657,15 @@ export function QuizMode({ cards, deckId, onClose }: QuizModeProps) {
   if (phase === "results") {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-6 text-center max-w-2xl mx-auto">
-        <div className={`w-16 h-16 rounded-full flex items-center justify-center ${pct >= 70 ? "bg-violet-100" : "bg-red-100"}`}>
-          {pct >= 70 ? <Trophy className="w-8 h-8 text-violet-600" /> : <AlertTriangle className="w-8 h-8 text-red-500" />}
+        <div className={`w-16 h-16 rounded-full flex items-center justify-center ${pct >= 70 ? "bg-violet-100 dark:bg-violet-900/30" : "bg-red-100 dark:bg-red-900/30"}`}>
+          {pct >= 70 ? <Trophy className="w-8 h-8 text-violet-600 dark:text-violet-400" /> : <AlertTriangle className="w-8 h-8 text-red-500" />}
         </div>
         <div>
           <h2 className="text-3xl font-bold">{pct}%</h2>
           <p className="text-muted-foreground mt-1">{score} / {questions.length} correct</p>
-          {pct >= 90 && <p className="text-violet-600 font-medium mt-2">Excellent! You've mastered this material.</p>}
-          {pct >= 70 && pct < 90 && <p className="text-blue-600 font-medium mt-2">Good job! Review the missed questions.</p>}
-          {pct < 70 && <p className="text-red-600 font-medium mt-2">Keep studying — try Learn Mode to reinforce weak areas.</p>}
+          {pct >= 90 && <p className="text-violet-600 dark:text-violet-400 font-medium mt-2">Excellent! You've mastered this material.</p>}
+          {pct >= 70 && pct < 90 && <p className="text-blue-600 dark:text-blue-400 font-medium mt-2">Good job! Review the missed questions.</p>}
+          {pct < 70 && <p className="text-red-600 dark:text-red-400 font-medium mt-2">Keep studying — try Learn Mode to reinforce weak areas.</p>}
         </div>
 
         {/* Review wrong answers */}
@@ -675,9 +675,9 @@ export function QuizMode({ cards, deckId, onClose }: QuizModeProps) {
             const correct = userAns === q.correctOption;
             if (correct) return null;
             return (
-              <div key={i} className="rounded-xl border border-red-200 bg-red-50 dark:bg-red-950/20 p-4 text-sm">
+              <div key={i} className="rounded-xl border border-red-200 dark:border-red-700 bg-red-50 dark:bg-red-900/20 dark:bg-red-950/20 p-4 text-sm">
                 <p className="font-medium text-red-800 dark:text-red-200">{q.question}</p>
-                <p className="text-red-600 mt-1">Your answer: {userAns ? q[`option${userAns}` as keyof typeof q] : "—"}</p>
+                <p className="text-red-600 dark:text-red-400 mt-1">Your answer: {userAns ? q[`option${userAns}` as keyof typeof q] : "—"}</p>
                 <p className="text-violet-700 dark:text-violet-300">Correct: {q[`option${q.correctOption}` as keyof typeof q] as string}</p>
                 <p className="text-muted-foreground mt-1">{q.explanation}</p>
               </div>
@@ -708,14 +708,14 @@ export function QuizMode({ cards, deckId, onClose }: QuizModeProps) {
         {!examMode ? (
           <Button variant="ghost" size="sm" onClick={onClose}><ArrowLeft className="w-4 h-4 mr-1" />Back</Button>
         ) : (
-          <div className="flex items-center gap-2 text-orange-600">
+          <div className="flex items-center gap-2 text-orange-600 dark:text-orange-400">
             <Zap className="w-4 h-4" />
             <span className="text-sm font-semibold">Exam Mode</span>
           </div>
         )}
         <span className="text-sm text-muted-foreground font-medium">{currentQ + 1} / {questions.length}</span>
         {examMode ? (
-          <div className="flex items-center gap-1 text-orange-600 font-mono font-semibold">
+          <div className="flex items-center gap-1 text-orange-600 dark:text-orange-400 font-mono font-semibold">
             <Clock className="w-4 h-4" />{formatTime(timeLeft)}
           </div>
         ) : <div className="w-16" />}
@@ -735,20 +735,20 @@ export function QuizMode({ cards, deckId, onClose }: QuizModeProps) {
             const isSelected = userAnswer === opt;
             let cls = "w-full text-left p-5 rounded-xl border-2 transition-all ";
             if (examMode) {
-              cls += isSelected ? "border-purple-400 bg-purple-50 dark:bg-purple-950/30" : "hover:border-purple-300 hover:bg-purple-50/30 border-border bg-card";
+              cls += isSelected ? "border-purple-400 bg-purple-50 dark:bg-purple-900/20 dark:bg-purple-950/30" : "hover:border-purple-300 hover:bg-purple-50 dark:bg-purple-900/30 border-border bg-card";
             } else if (!userAnswer) {
-              cls += "hover:border-purple-300 hover:bg-purple-50/30 border-border bg-card";
+              cls += "hover:border-purple-300 hover:bg-purple-50 dark:bg-purple-900/30 border-border bg-card";
             } else if (isCorrect) {
-              cls += "border-violet-400 bg-violet-50 dark:bg-violet-950/30";
+              cls += "border-violet-400 bg-violet-50 dark:bg-violet-900/20 dark:bg-violet-950/30";
             } else if (isSelected) {
-              cls += "border-red-400 bg-red-50 dark:bg-red-950/30";
+              cls += "border-red-400 bg-red-50 dark:bg-red-900/20 dark:bg-red-950/30";
             } else {
               cls += "border-border bg-card opacity-60";
             }
             return (
               <button key={opt} className={cls} onClick={() => handleAnswer(opt)} disabled={!examMode && !!userAnswer}>
                 <span className="font-semibold mr-2">{opt}.</span>{text}
-                {!examMode && userAnswer && isCorrect && <Check className="inline w-4 h-4 ml-2 text-violet-600" />}
+                {!examMode && userAnswer && isCorrect && <Check className="inline w-4 h-4 ml-2 text-violet-600 dark:text-violet-400" />}
                 {!examMode && isSelected && !isCorrect && <X className="inline w-4 h-4 ml-2 text-red-500" />}
               </button>
             );

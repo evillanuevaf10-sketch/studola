@@ -86,7 +86,7 @@ export default function TestDayModePage() {
           </Button>
         </div>
 
-        <p className="text-center text-slate-600 text-xs">
+        <p className="text-center text-slate-600 dark:text-slate-400 text-xs">
           Test Day Mode results are tracked separately from regular practice attempts.
         </p>
       </div>

@@ -1,33 +1,41 @@
 import { useAuth } from "@/_core/hooks/useAuth";
-import { BookOpen, Brain, CheckCircle, ChevronRight, Flame, Star, TrendingUp, Zap, Swords, ClipboardList, BarChart3 } from "lucide-react";
+import {
+  BookOpen, Brain, CheckCircle, ChevronRight, Flame, Star,
+  TrendingUp, Zap, Swords, ClipboardList, BarChart3, Sparkles,
+  ArrowRight, Shield, Users, Target, GraduationCap
+} from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { motion, useInView } from "framer-motion";
 
-// ─── Intersection Observer hook for scroll animations ─────────────────────────
-function useFadeIn(threshold = 0.15) {
+// ─── Reusable animated section wrapper ──────────────────────────────────────
+function AnimatedSection({
+  children,
+  className = "",
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.classList.add("opacity-100", "translate-y-0");
-          el.classList.remove("opacity-0", "translate-y-6");
-          observer.disconnect();
-        }
-      },
-      { threshold }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-  return ref;
+  const isInView = useInView(ref, { once: true, margin: "-60px" });
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 24 }}
+      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.6, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 export default function Home() {
-  const { user, isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
   const [, navigate] = useLocation();
 
   useEffect(() => {
@@ -38,296 +46,416 @@ export default function Home() {
 
   const features = [
     {
-      icon: <Brain className="w-6 h-6" />,
+      icon: <Brain className="w-5 h-5" />,
       title: "Active Recall Flashcards",
-      desc: "Flip through high-yield cards built from the official exam blueprints. Tap to reveal, swipe to rate.",
-      color: "text-violet-600",
-      bg: "bg-violet-50",
-      border: "border-violet-100",
+      desc: "High-yield cards built from official exam blueprints. Flip, rate, and build lasting memory.",
+      color: "text-violet-500",
+      bg: "bg-violet-500/10",
+      accent: "from-violet-500/20 to-violet-600/5",
     },
     {
-      icon: <CheckCircle className="w-6 h-6" />,
+      icon: <CheckCircle className="w-5 h-5" />,
       title: "Mastery-Gated Quizzes",
-      desc: "Score 80% or higher to unlock the next topic. No skipping ahead — every concept gets tested.",
-      color: "text-blue-600",
-      bg: "bg-blue-50",
-      border: "border-blue-100",
+      desc: "Score 80%+ to unlock the next topic. No shortcuts — every concept gets tested.",
+      color: "text-blue-500",
+      bg: "bg-blue-500/10",
+      accent: "from-blue-500/20 to-blue-600/5",
     },
     {
-      icon: <TrendingUp className="w-6 h-6" />,
+      icon: <TrendingUp className="w-5 h-5" />,
       title: "Spaced Repetition (SRS)",
-      desc: "The SM-2 algorithm tracks your weak spots and resurfaces them at the right intervals for long-term retention.",
-      color: "text-emerald-600",
-      bg: "bg-emerald-50",
-      border: "border-emerald-100",
+      desc: "SM-2 algorithm tracks weak spots and resurfaces them at optimal intervals.",
+      color: "text-emerald-500",
+      bg: "bg-emerald-500/10",
+      accent: "from-emerald-500/20 to-emerald-600/5",
     },
     {
-      icon: <ClipboardList className="w-6 h-6" />,
+      icon: <ClipboardList className="w-5 h-5" />,
       title: "Full-Length Practice Exams",
-      desc: "15 timed full-length practice exams with 290–320 questions each — section-by-section, just like the real thing.",
-      color: "text-indigo-600",
-      bg: "bg-indigo-50",
-      border: "border-indigo-100",
+      desc: "15 timed exams with 290–320 questions each, section-by-section like the real thing.",
+      color: "text-indigo-500",
+      bg: "bg-indigo-500/10",
+      accent: "from-indigo-500/20 to-indigo-600/5",
     },
     {
-      icon: <BarChart3 className="w-6 h-6" />,
+      icon: <BarChart3 className="w-5 h-5" />,
       title: "Score Predictor",
-      desc: "Real-time composite score prediction based on your performance. Know where you stand before exam day.",
-      color: "text-purple-600",
-      bg: "bg-purple-50",
-      border: "border-purple-100",
+      desc: "Real-time composite score prediction based on your performance data.",
+      color: "text-purple-500",
+      bg: "bg-purple-500/10",
+      accent: "from-purple-500/20 to-purple-600/5",
     },
     {
-      icon: <Swords className="w-6 h-6" />,
+      icon: <Swords className="w-5 h-5" />,
       title: "Study Battles & Groups",
-      desc: "Challenge friends to real-time quiz battles. Join study groups to stay accountable and motivated.",
-      color: "text-rose-600",
-      bg: "bg-rose-50",
-      border: "border-rose-100",
+      desc: "Challenge friends to real-time quiz battles. Join groups to stay accountable.",
+      color: "text-rose-500",
+      bg: "bg-rose-500/10",
+      accent: "from-rose-500/20 to-rose-600/5",
     },
     {
-      icon: <Zap className="w-6 h-6" />,
+      icon: <Zap className="w-5 h-5" />,
       title: "XP & Leaderboards",
-      desc: "Earn points for every card reviewed and quiz passed. Climb the leaderboard and stay accountable.",
-      color: "text-amber-600",
-      bg: "bg-amber-50",
-      border: "border-amber-100",
+      desc: "Earn points for every card and quiz. Climb weekly and all-time leaderboards.",
+      color: "text-amber-500",
+      bg: "bg-amber-500/10",
+      accent: "from-amber-500/20 to-amber-600/5",
     },
     {
-      icon: <Flame className="w-6 h-6" />,
+      icon: <Flame className="w-5 h-5" />,
       title: "Daily Streaks & Challenges",
-      desc: "Build a consistent study habit with streak tracking and daily 10-question challenges with 1.5× XP bonus.",
-      color: "text-orange-600",
-      bg: "bg-orange-50",
-      border: "border-orange-100",
+      desc: "Build consistency with streak tracking and daily challenges with 1.5× XP bonus.",
+      color: "text-orange-500",
+      bg: "bg-orange-500/10",
+      accent: "from-orange-500/20 to-orange-600/5",
     },
     {
-      icon: <BookOpen className="w-6 h-6" />,
+      icon: <BookOpen className="w-5 h-5" />,
       title: "AI Study Tutor",
-      desc: "Ask anything. Get clear, high-yield explanations of any concept, tailored to your exam and weak areas.",
-      color: "text-violet-600",
-      bg: "bg-violet-50",
-      border: "border-violet-100",
+      desc: "Ask anything. Get clear, high-yield explanations tailored to your exam and weak areas.",
+      color: "text-violet-500",
+      bg: "bg-violet-500/10",
+      accent: "from-violet-500/20 to-violet-600/5",
     },
   ];
 
   const stats = [
-    { value: "5,473", label: "Flashcards" },
-    { value: "5,304", label: "Practice Questions" },
-    { value: "15", label: "Full Practice Exams" },
-    { value: "80%", label: "Mastery Threshold" },
+    { value: "5,473", label: "Flashcards", icon: <BookOpen className="w-4 h-4" /> },
+    { value: "5,304", label: "Practice Questions", icon: <ClipboardList className="w-4 h-4" /> },
+    { value: "15", label: "Full Practice Exams", icon: <Target className="w-4 h-4" /> },
+    { value: "80%", label: "Mastery Threshold", icon: <Shield className="w-4 h-4" /> },
   ];
 
-  const exams = [
+  const steps = [
     {
-      name: "MCAT",
-      desc: "Biology, Biochemistry, Gen Chem, Org Chem, Physics, Psych/Soc, CARS",
-      color: "from-violet-500 to-violet-400",
-      subjects: 7,
+      step: "01",
+      title: "Learn with Flashcards",
+      desc: "Work through high-yield cards for each topic. Flip to reveal the answer and rate your confidence.",
+      icon: <Brain className="w-6 h-6" />,
+      gradient: "from-violet-500 to-fuchsia-500",
     },
     {
-      name: "USMLE Step 2 CK",
-      desc: "Internal Medicine, Surgery, Pediatrics, OB/GYN, Psychiatry, Neurology, Family Medicine",
-      color: "from-blue-500 to-indigo-600",
-      subjects: 7,
+      step: "02",
+      title: "Prove It with a Quiz",
+      desc: "Take a board-style quiz. Score 80% or higher to pass and unlock the next topic.",
+      icon: <CheckCircle className="w-6 h-6" />,
+      gradient: "from-blue-500 to-cyan-500",
+    },
+    {
+      step: "03",
+      title: "Review What You Miss",
+      desc: "The spaced repetition engine resurfaces weak cards automatically so nothing slips through.",
+      icon: <TrendingUp className="w-6 h-6" />,
+      gradient: "from-emerald-500 to-teal-500",
     },
   ];
-
-  // Refs for scroll animations
-  const statsRef = useFadeIn();
-  const examsRef = useFadeIn();
-  const howRef = useFadeIn();
-  const featuresRef = useFadeIn();
-  const ctaRef = useFadeIn();
 
   usePageTitle("Medola — Ace the MCAT", true);
+
   return (
-    <div className="min-h-screen bg-background">
-      {/* Nav */}
+    <div className="min-h-screen bg-background overflow-hidden">
+      {/* ─── Navigation ─────────────────────────────────────────────────────── */}
       <nav className="sticky top-0 z-50 nav-glass">
         <div className="container flex items-center justify-between h-16">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center shadow-sm">
               <Brain className="w-4 h-4 text-white" />
             </div>
             <span className="font-display font-800 text-lg tracking-tight text-foreground">Medola</span>
           </div>
-          <a
-            href="/login"
-            className="btn-gradient px-5 py-2 text-sm font-semibold rounded-lg inline-flex items-center gap-1.5 transition-transform hover:scale-105 active:scale-95"
-          >
-            Get Started <ChevronRight className="w-4 h-4" />
-          </a>
+          <div className="flex items-center gap-3">
+            <a
+              href="/login"
+              className="hidden sm:inline-flex text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-2"
+            >
+              Log in
+            </a>
+            <a
+              href="/login"
+              className="btn-gradient px-5 py-2 text-sm font-semibold rounded-lg inline-flex items-center gap-1.5 transition-transform hover:scale-105 active:scale-95"
+            >
+              Get Started <ChevronRight className="w-4 h-4" />
+            </a>
+          </div>
         </div>
       </nav>
 
-      {/* Hero */}
-      <section className="hero-gradient pt-20 pb-24 px-4">
-        <div className="container max-w-4xl mx-auto text-center animate-fade-in-up">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-sm font-semibold mb-6">
-            <Star className="w-3.5 h-3.5" />
-            MCAT &amp; USMLE Step 2 CK
-          </div>
+      {/* ─── Hero ───────────────────────────────────────────────────────────── */}
+      <section className="relative pt-20 pb-28 px-4">
+        {/* Background effects */}
+        <div className="absolute inset-0 hero-gradient" />
+        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-violet-500/[0.03] dark:bg-violet-500/[0.06] rounded-full blur-3xl pointer-events-none" />
 
-          <h1 className="text-5xl md:text-6xl font-display font-800 text-foreground mb-6 leading-tight">
-            Study smarter.<br />
+        <div className="container max-w-4xl mx-auto text-center relative">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-600 dark:text-violet-400 text-sm font-semibold mb-8">
+              <Sparkles className="w-3.5 h-3.5" />
+              MCAT &amp; USMLE Step 2 CK
+            </div>
+          </motion.div>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="text-5xl sm:text-6xl md:text-7xl font-display font-800 text-foreground mb-6 leading-[1.08] tracking-tight"
+          >
+            Study smarter.
+            <br />
             <span className="gradient-text">Pass with confidence.</span>
-          </h1>
+          </motion.h1>
 
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-            Medola combines active recall, spaced repetition, and mastery-gated progression to help you retain everything you need for exam day — not just the night before.
-          </p>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed"
+          >
+            Active recall, spaced repetition, and mastery-gated progression — everything you need to retain what matters for exam day.
+          </motion.p>
 
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="flex flex-col sm:flex-row gap-3 justify-center"
+          >
             <a
               href="/login"
-              className="btn-gradient px-8 py-3.5 text-base font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-transform hover:scale-105 active:scale-95 shadow-lg"
+              className="btn-gradient px-8 py-3.5 text-base font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all hover:scale-105 active:scale-95 shadow-lg shadow-violet-500/25"
             >
-              Start Studying Free <ChevronRight className="w-4 h-4" />
+              Start Studying Free <ArrowRight className="w-4 h-4" />
             </a>
             <a
               href="#how-it-works"
-              className="px-8 py-3.5 text-base font-semibold rounded-xl border border-border text-foreground hover:border-violet-300 hover:bg-violet-50 transition-colors inline-flex items-center justify-center gap-2"
+              className="px-8 py-3.5 text-base font-semibold rounded-xl border border-border text-foreground hover:border-violet-400/50 hover:bg-violet-500/5 transition-all inline-flex items-center justify-center gap-2"
             >
               See How It Works
             </a>
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Stats Bar */}
-      <section className="border-y border-border bg-card py-8">
-        <div
-          ref={statsRef}
-          className="container opacity-0 translate-y-6 transition-all duration-700"
-        >
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+      {/* ─── Stats Bar ──────────────────────────────────────────────────────── */}
+      <section className="border-y border-border bg-card/50 py-10">
+        <div className="container">
+          <motion.div
+            className="grid grid-cols-2 md:grid-cols-4 gap-8"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-40px" }}
+            variants={{
+              hidden: {},
+              visible: { transition: { staggerChildren: 0.1 } },
+            }}
+          >
             {stats.map((s) => (
-              <div key={s.label}>
-                <div className="text-3xl font-display font-800 gradient-text">{s.value}</div>
-                <div className="text-sm text-muted-foreground mt-1">{s.label}</div>
-              </div>
+              <motion.div
+                key={s.label}
+                variants={{
+                  hidden: { opacity: 0, y: 16 },
+                  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] } },
+                }}
+                className="text-center"
+              >
+                <div className="flex items-center justify-center gap-2 mb-2">
+                  <span className="text-violet-500">{s.icon}</span>
+                  <span className="text-3xl sm:text-4xl font-display font-800 gradient-text">{s.value}</span>
+                </div>
+                <div className="text-sm text-muted-foreground font-medium">{s.label}</div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Exams */}
-      <section className="py-20 px-4">
-        <div
-          ref={examsRef}
-          className="container max-w-4xl mx-auto opacity-0 translate-y-6 transition-all duration-700"
-        >
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-display font-700 text-foreground mb-3">Exams Covered</h2>
-            <p className="text-muted-foreground">Structured content for the two most critical pre-clinical milestones.</p>
+      {/* ─── Exams Covered ──────────────────────────────────────────────────── */}
+      <section className="py-24 px-4">
+        <AnimatedSection className="container max-w-4xl mx-auto">
+          <div className="text-center mb-14">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-wider mb-4">
+              <GraduationCap className="w-3.5 h-3.5" />
+              Exam Coverage
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-display font-800 text-foreground mb-3">Two exams. One platform.</h2>
+            <p className="text-muted-foreground max-w-lg mx-auto">Structured content for the most critical pre-clinical milestones.</p>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
-            {exams.map((exam) => (
-              <div key={exam.name} className="glass-card p-6 rounded-xl overflow-hidden relative hover:shadow-md transition-shadow">
-                <div className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${exam.color}`} />
-                <div className={`inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br ${exam.color} mb-4`}>
-                  <BookOpen className="w-6 h-6 text-white" />
+            {[
+              {
+                name: "MCAT",
+                desc: "Biology, Biochemistry, Gen Chem, Org Chem, Physics, Psych/Soc, CARS",
+                gradient: "from-violet-500 to-fuchsia-500",
+                subjects: 7,
+              },
+              {
+                name: "USMLE Step 2 CK",
+                desc: "Internal Medicine, Surgery, Pediatrics, OB/GYN, Psychiatry, Neurology, Family Medicine",
+                gradient: "from-blue-500 to-indigo-600",
+                subjects: 7,
+              },
+            ].map((exam, i) => (
+              <AnimatedSection key={exam.name} delay={i * 0.12}>
+                <div className="relative glass-card p-7 rounded-2xl overflow-hidden group hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 h-full">
+                  <div className={`absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r ${exam.gradient}`} />
+                  <div className="absolute inset-0 bg-gradient-to-br from-violet-500/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <div className="relative">
+                    <div className={`inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br ${exam.gradient} mb-5 shadow-sm`}>
+                      <BookOpen className="w-6 h-6 text-white" />
+                    </div>
+                    <h3 className="text-xl font-display font-800 text-foreground mb-2">{exam.name}</h3>
+                    <p className="text-sm text-muted-foreground mb-5 leading-relaxed">{exam.desc}</p>
+                    <div className="flex items-center gap-2 text-xs font-bold text-violet-600 dark:text-violet-400">
+                      <CheckCircle className="w-3.5 h-3.5" />
+                      {exam.subjects} subjects available
+                    </div>
+                  </div>
                 </div>
-                <h3 className="text-xl font-display font-700 text-foreground mb-2">{exam.name}</h3>
-                <p className="text-sm text-muted-foreground mb-4 leading-relaxed">{exam.desc}</p>
-                <div className="flex items-center gap-2 text-xs font-semibold text-violet-600">
-                  <CheckCircle className="w-3.5 h-3.5" />
-                  {exam.subjects} subjects available
-                </div>
-              </div>
+              </AnimatedSection>
             ))}
           </div>
-        </div>
+        </AnimatedSection>
       </section>
 
-      {/* How It Works */}
-      <section id="how-it-works" className="py-20 px-4 bg-slate-50/60">
-        <div
-          ref={howRef}
-          className="container max-w-4xl mx-auto opacity-0 translate-y-6 transition-all duration-700"
-        >
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-display font-700 text-foreground mb-3">How It Works</h2>
-            <p className="text-muted-foreground">A simple three-step loop designed around how memory actually works.</p>
+      {/* ─── How It Works ───────────────────────────────────────────────────── */}
+      <section id="how-it-works" className="py-24 px-4 bg-muted/30 dark:bg-muted/10">
+        <AnimatedSection className="container max-w-4xl mx-auto">
+          <div className="text-center mb-14">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold uppercase tracking-wider mb-4">
+              <Target className="w-3.5 h-3.5" />
+              Method
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-display font-800 text-foreground mb-3">Three steps. One loop.</h2>
+            <p className="text-muted-foreground max-w-lg mx-auto">Designed around how memory actually works — not how textbooks are organized.</p>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
-            {[
-              { step: "01", title: "Learn with Flashcards", desc: "Work through high-yield cards for each topic. Flip to reveal the answer and rate your confidence." },
-              { step: "02", title: "Prove It with a Quiz", desc: "Take a board-style quiz. Score 80% or higher to pass and unlock the next topic in the sequence." },
-              { step: "03", title: "Review What You Miss", desc: "The spaced repetition engine resurfaces weak cards automatically so nothing slips through the cracks." },
-            ].map((item, i) => (
-              <div
-                key={item.step}
-                className="glass-card p-6 rounded-xl text-center hover:shadow-md transition-all hover:-translate-y-1"
-                style={{ transitionDelay: `${i * 100}ms` }}
-              >
-                <div className="text-4xl font-display font-900 gradient-text mb-4">{item.step}</div>
-                <h3 className="font-display font-700 text-foreground mb-2">{item.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="py-20 px-4">
-        <div
-          ref={featuresRef}
-          className="container max-w-5xl mx-auto opacity-0 translate-y-6 transition-all duration-700"
-        >
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-display font-700 text-foreground mb-3">Everything You Need to Pass</h2>
-            <p className="text-muted-foreground">Built around the study techniques that actually work.</p>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {features.map((f, i) => (
-              <div
-                key={f.title}
-                className={`glass-card p-5 rounded-xl border ${f.border} hover:shadow-md transition-all hover:-translate-y-0.5`}
-                style={{ transitionDelay: `${(i % 3) * 60}ms` }}
-              >
-                <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl ${f.bg} ${f.color} mb-4`}>
-                  {f.icon}
+            {steps.map((item, i) => (
+              <AnimatedSection key={item.step} delay={i * 0.12}>
+                <div className="relative glass-card p-7 rounded-2xl text-center group hover:shadow-lg transition-all duration-300 hover:-translate-y-1 h-full">
+                  <div className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${item.gradient} opacity-60`} />
+                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${item.gradient} flex items-center justify-center mx-auto mb-5 shadow-sm text-white`}>
+                    {item.icon}
+                  </div>
+                  <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3">Step {item.step}</div>
+                  <h3 className="font-display font-700 text-foreground mb-3 text-lg">{item.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
-                <h3 className="font-display font-700 text-foreground mb-2 text-sm">{f.title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
+              </AnimatedSection>
+            ))}
+          </div>
+        </AnimatedSection>
+      </section>
+
+      {/* ─── Features Grid ──────────────────────────────────────────────────── */}
+      <section className="py-24 px-4">
+        <AnimatedSection className="container max-w-5xl mx-auto">
+          <div className="text-center mb-14">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-600 dark:text-violet-400 text-xs font-bold uppercase tracking-wider mb-4">
+              <Sparkles className="w-3.5 h-3.5" />
+              Features
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-display font-800 text-foreground mb-3">Everything you need to pass</h2>
+            <p className="text-muted-foreground max-w-lg mx-auto">Built around the study techniques that actually work — not gimmicks.</p>
+          </div>
+          <motion.div
+            className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-40px" }}
+            variants={{
+              hidden: {},
+              visible: { transition: { staggerChildren: 0.06 } },
+            }}
+          >
+            {features.map((f) => (
+              <motion.div
+                key={f.title}
+                variants={{
+                  hidden: { opacity: 0, y: 16 },
+                  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] } },
+                }}
+                className="relative glass-card p-6 rounded-2xl group hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 overflow-hidden"
+              >
+                <div className={`absolute inset-0 bg-gradient-to-br ${f.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
+                <div className="relative">
+                  <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl ${f.bg} ${f.color} mb-4`}>
+                    {f.icon}
+                  </div>
+                  <h3 className="font-display font-700 text-foreground mb-2 text-sm">{f.title}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+        </AnimatedSection>
+      </section>
+
+      {/* ─── Social Proof ───────────────────────────────────────────────────── */}
+      <section className="py-20 px-4 bg-muted/30 dark:bg-muted/10">
+        <AnimatedSection className="container max-w-3xl mx-auto text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold uppercase tracking-wider mb-6">
+            <Users className="w-3.5 h-3.5" />
+            Community
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-display font-800 text-foreground mb-4">
+            Join students who study with intention
+          </h2>
+          <p className="text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">
+            Medola is built for students who want to understand the material deeply — not just memorize it for a day.
+          </p>
+          <div className="grid grid-cols-3 gap-6">
+            {[
+              { icon: <Star className="w-5 h-5 text-amber-500" />, label: "Active recall", sub: "Evidence-based" },
+              { icon: <Shield className="w-5 h-5 text-emerald-500" />, label: "Free to start", sub: "No credit card" },
+              { icon: <Flame className="w-5 h-5 text-orange-500" />, label: "Gamified", sub: "Stay motivated" },
+            ].map((item) => (
+              <div key={item.label} className="text-center">
+                <div className="w-12 h-12 rounded-2xl bg-card border border-border flex items-center justify-center mx-auto mb-3 shadow-sm">
+                  {item.icon}
+                </div>
+                <div className="text-sm font-bold text-foreground">{item.label}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">{item.sub}</div>
               </div>
             ))}
           </div>
-        </div>
+        </AnimatedSection>
       </section>
 
-      {/* CTA */}
-      <section className="py-20 px-4 bg-gradient-to-br from-violet-500 to-violet-400">
-        <div
-          ref={ctaRef}
-          className="container max-w-2xl mx-auto text-center opacity-0 translate-y-6 transition-all duration-700"
-        >
-          <h2 className="text-3xl font-display font-800 text-white mb-4">Ready to start?</h2>
-          <p className="text-violet-100 mb-8 leading-relaxed">
+      {/* ─── CTA ────────────────────────────────────────────────────────────── */}
+      <section className="py-24 px-4 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-violet-600 via-violet-500 to-fuchsia-500" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.1),transparent_50%)]" />
+        <AnimatedSection className="container max-w-2xl mx-auto text-center relative">
+          <div className="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center mx-auto mb-6 shadow-lg">
+            <Brain className="w-8 h-8 text-white" />
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-display font-800 text-white mb-4">Ready to start?</h2>
+          <p className="text-violet-100 mb-10 leading-relaxed text-lg">
             Create a free account and begin your first topic today. No credit card required.
           </p>
           <a
             href="/login"
-            className="inline-flex items-center gap-2 bg-card text-violet-700 font-display font-700 px-8 py-3.5 rounded-xl hover:bg-violet-50 transition-all hover:scale-105 active:scale-95 shadow-lg"
+            className="inline-flex items-center gap-2.5 bg-white text-violet-700 font-display font-700 px-8 py-4 rounded-xl hover:bg-violet-50 transition-all hover:scale-105 active:scale-95 shadow-xl shadow-violet-900/20 text-base"
           >
-            Get Started Free <ChevronRight className="w-4 h-4" />
+            Get Started Free <ArrowRight className="w-4 h-4" />
           </a>
-        </div>
+        </AnimatedSection>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-border py-8 px-4">
+      {/* ─── Footer ─────────────────────────────────────────────────────────── */}
+      <footer className="border-t border-border py-10 px-4 bg-card/50">
         <div className="container flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center shadow-sm">
               <Brain className="w-3.5 h-3.5 text-white" />
             </div>
             <span className="font-display font-700 text-sm text-foreground">Medola</span>
           </div>
-          <p className="text-xs text-muted-foreground">© 2026 Medola. Built for medical students.</p>
+          <p className="text-xs text-muted-foreground">&copy; 2026 Medola. Built for medical students, by medical students.</p>
         </div>
       </footer>
     </div>

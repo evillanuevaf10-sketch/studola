@@ -44,8 +44,8 @@ const DAYS_OF_WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const SCORE_MILESTONES = [
   { score: 500, label: "50th %ile", color: "text-yellow-600" },
-  { score: 508, label: "75th %ile", color: "text-orange-600" },
-  { score: 515, label: "90th %ile", color: "text-red-600" },
+  { score: 508, label: "75th %ile", color: "text-orange-600 dark:text-orange-400" },
+  { score: 515, label: "90th %ile", color: "text-red-600 dark:text-red-400" },
   { score: 520, label: "97th %ile", color: "text-purple-600" },
 ];
 
@@ -64,8 +64,8 @@ const GOAL_OPTIONS: {
     icon: FlaskConical,
     title: "Pre-med Classes",
     subtitle: "Crushing orgo, bio, physics & more",
-    color: "text-blue-600",
-    bgColor: "bg-blue-50",
+    color: "text-blue-600 dark:text-blue-400",
+    bgColor: "bg-blue-50 dark:bg-blue-900/20",
     borderColor: "border-blue-500",
     track: "class",
   },
@@ -74,8 +74,8 @@ const GOAL_OPTIONS: {
     icon: Brain,
     title: "MCAT Prep",
     subtitle: "Building a personalized study plan",
-    color: "text-violet-600",
-    bgColor: "bg-violet-50",
+    color: "text-violet-600 dark:text-violet-400",
+    bgColor: "bg-violet-50 dark:bg-violet-900/20",
     borderColor: "border-violet-500",
     track: "exam",
   },
@@ -85,7 +85,7 @@ const GOAL_OPTIONS: {
     title: "Med School Classes",
     subtitle: "Surviving M1/M2 with your sanity intact",
     color: "text-purple-600",
-    bgColor: "bg-purple-50",
+    bgColor: "bg-purple-50 dark:bg-purple-900/20",
     borderColor: "border-purple-500",
     track: "class",
   },
@@ -94,8 +94,8 @@ const GOAL_OPTIONS: {
     icon: Stethoscope,
     title: "Step 2 / Shelf Prep",
     subtitle: "Targeting a competitive score",
-    color: "text-orange-600",
-    bgColor: "bg-orange-50",
+    color: "text-orange-600 dark:text-orange-400",
+    bgColor: "bg-orange-50 dark:bg-orange-900/20",
     borderColor: "border-orange-500",
     track: "exam",
   },
@@ -213,10 +213,10 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
   }
 
   function getSectionScoreLabel(score: number) {
-    if (score >= 80) return { label: "Strong", color: "text-violet-600" };
-    if (score >= 60) return { label: "Good", color: "text-blue-600" };
-    if (score >= 40) return { label: "Needs Work", color: "text-orange-600" };
-    return { label: "Focus Area", color: "text-red-600" };
+    if (score >= 80) return { label: "Strong", color: "text-violet-600 dark:text-violet-400" };
+    if (score >= 60) return { label: "Good", color: "text-blue-600 dark:text-blue-400" };
+    if (score >= 40) return { label: "Needs Work", color: "text-orange-600 dark:text-orange-400" };
+    return { label: "Focus Area", color: "text-red-600 dark:text-red-400" };
   }
 
   async function handleGoalSelected() {
@@ -313,7 +313,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
         <div className="px-8 pt-8 pb-4">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-violet-600" />
+              <Sparkles className="w-5 h-5 text-violet-600 dark:text-violet-400" />
               <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
                 {myWhyStep ? "Almost there!" : step === 6 ? "You're all set!" : "Setting up your experience"}
               </span>
@@ -327,11 +327,11 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
         {classExamStep && !myWhyStep && (
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                <BookOpen className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 dark:text-white">
                   Tell us about your {studyGoal === "med_student_classes" ? "class" : "course"}
                 </h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400">We'll personalize your AI Study Hub for it.</p>
@@ -349,7 +349,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   onChange={(e) => setClassExamName(e.target.value)}
                   placeholder={studyGoal === "med_student_classes" ? "e.g. Biochemistry, Anatomy, Physiology" : "e.g. Orgo 2, Biochem, Physics"}
                   maxLength={80}
-                  className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-4 py-3 text-sm text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+                  className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/40 dark:bg-gray-800 px-4 py-3 text-sm text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
                 />
               </div>
 
@@ -362,8 +362,8 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                     <button
                       className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 text-left transition-colors ${
                         classExamDate
-                          ? "border-blue-500 bg-blue-50 text-blue-700"
-                          : "border-gray-200 dark:border-gray-700 hover:border-blue-300 text-gray-500 dark:text-gray-400"
+                          ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400"
+                          : "border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:border-blue-700 text-gray-500 dark:text-gray-400"
                       }`}
                     >
                       <CalendarIcon className="w-5 h-5 shrink-0" />
@@ -385,7 +385,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 {classExamDate && (
                   <button
                     onClick={() => setClassExamDate(undefined)}
-                    className="mt-1.5 text-xs text-gray-400 hover:text-gray-600"
+                    className="mt-1.5 text-xs text-gray-400 hover:text-gray-600 dark:text-gray-400"
                   >
                     Clear date
                   </button>
@@ -415,7 +415,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
         {step === 0 && !myWhyStep && !classExamStep && (
           <div className="px-8 pb-8">
             <div className="mb-6">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">Hey! What are you studying for?</h2>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 dark:text-white mb-1">Hey! What are you studying for?</h2>
               <p className="text-sm text-gray-500 dark:text-gray-400">We'll set up the right experience for you.</p>
             </div>
 
@@ -430,19 +430,19 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                     className={`flex items-start gap-4 p-5 rounded-xl border-2 text-left transition-all ${
                       isSelected
                         ? `${goal.borderColor} ${goal.bgColor}`
-                        : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
+                        : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600"
                     }`}
                   >
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isSelected ? goal.bgColor : "bg-gray-100 dark:bg-gray-800"}`}>
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isSelected ? goal.bgColor : "bg-gray-100 dark:bg-gray-800/50 dark:bg-gray-800"}`}>
                       <Icon className={`w-5 h-5 ${isSelected ? goal.color : "text-gray-500"}`} />
                     </div>
                     <div>
-                      <div className={`font-semibold text-sm ${isSelected ? "text-gray-900 dark:text-white" : "text-gray-800 dark:text-gray-200"}`}>
+                      <div className={`font-semibold text-sm ${isSelected ? "text-gray-900 dark:text-gray-100 dark:text-white" : "text-gray-800 dark:text-gray-200"}`}>
                         {goal.title}
                       </div>
                       <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{goal.subtitle}</div>
                       {goal.track === "exam" && (
-                        <span className="inline-block mt-1.5 text-xs px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 font-medium">Includes study plan</span>
+                        <span className="inline-block mt-1.5 text-xs px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 font-medium">Includes study plan</span>
                       )}
                     </div>
                     {isSelected && (
@@ -467,11 +467,11 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
         {step === 1 && !myWhyStep && (
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-full bg-violet-100 flex items-center justify-center">
-                <CalendarIcon className="w-5 h-5 text-violet-600" />
+              <div className="w-10 h-10 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
+                <CalendarIcon className="w-5 h-5 text-violet-600 dark:text-violet-400" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 dark:text-white">
                   When is your {studyGoal === "step2_prep" ? "Step 2" : "MCAT"}?
                 </h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400">We'll build your plan around your test date.</p>
@@ -484,8 +484,8 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   <button
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 text-left transition-colors ${
                       examDate
-                        ? "border-violet-500 bg-violet-50 text-violet-700"
-                        : "border-gray-200 dark:border-gray-700 hover:border-violet-300 text-gray-500 dark:text-gray-400"
+                        ? "border-violet-500 bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300"
+                        : "border-gray-200 dark:border-gray-700 hover:border-violet-300 dark:border-violet-700 text-gray-500 dark:text-gray-400"
                     }`}
                     onClick={() => { if (notScheduled) setNotScheduled(false); }}
                   >
@@ -510,18 +510,18 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 onClick={() => { setNotScheduled(!notScheduled); setExamDate(undefined); }}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 text-left transition-colors ${
                   notScheduled
-                    ? "border-violet-500 bg-violet-50 text-violet-700"
-                    : "border-gray-200 dark:border-gray-700 hover:border-gray-300 text-gray-600 dark:text-gray-400"
+                    ? "border-violet-500 bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300"
+                    : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400"
                 }`}
               >
-                <div className={`w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 ${notScheduled ? "border-violet-500 bg-violet-500" : "border-gray-300"}`}>
+                <div className={`w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 ${notScheduled ? "border-violet-500 bg-violet-500" : "border-gray-300 dark:border-gray-700"}`}>
                   {notScheduled && <CheckCircle2 className="w-3 h-3 text-white" />}
                 </div>
                 <span className="font-medium">I haven't scheduled my exam yet</span>
               </button>
 
               {notScheduled && (
-                <p className="text-sm text-gray-500 bg-gray-50 dark:bg-gray-800 rounded-lg px-4 py-3">
+                <p className="text-sm text-gray-500 bg-gray-50 dark:bg-gray-800/40 dark:bg-gray-800 rounded-lg px-4 py-3">
                   No problem! We'll create a 16-week plan. You can update your exam date anytime.
                 </p>
               )}
@@ -546,17 +546,17 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
         {step === 2 && !myWhyStep && (
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                <Target className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                <Target className="w-5 h-5 text-blue-600 dark:text-blue-400" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">What's your target score?</h2>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 dark:text-white">What's your target score?</h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400">We'll tailor the difficulty and pacing to your goal.</p>
               </div>
             </div>
 
             <div className="text-center mb-8">
-              <div className="text-6xl font-bold text-gray-900 dark:text-white mb-1">{targetScore}</div>
+              <div className="text-6xl font-bold text-gray-900 dark:text-gray-100 dark:text-white mb-1">{targetScore}</div>
               <div className="text-sm text-gray-500">out of 528</div>
             </div>
 
@@ -582,11 +582,11 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   onClick={() => setTargetScore(m.score)}
                   className={`px-4 py-3 rounded-xl border-2 text-left transition-colors ${
                     targetScore === m.score
-                      ? "border-violet-500 bg-violet-50"
-                      : "border-gray-200 dark:border-gray-700 hover:border-gray-300"
+                      ? "border-violet-500 bg-violet-50 dark:bg-violet-900/20"
+                      : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:border-gray-700"
                   }`}
                 >
-                  <div className="font-bold text-gray-900 dark:text-white">{m.score}</div>
+                  <div className="font-bold text-gray-900 dark:text-gray-100 dark:text-white">{m.score}</div>
                   <div className={`text-xs font-medium ${m.color}`}>{m.label}</div>
                 </button>
               ))}
@@ -607,11 +607,11 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
         {step === 3 && !myWhyStep && (
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
                 <ClipboardList className="w-5 h-5 text-purple-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">Quick Diagnostic</h2>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 dark:text-white">Quick Diagnostic</h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400">12 questions · No time limit · Finds your weak spots</p>
               </div>
             </div>
@@ -623,7 +623,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
 
             <div className="flex gap-2 mb-4 flex-wrap">
               {SECTIONS.map(s => (
-                <div key={s.id} className="flex items-center gap-1 text-xs bg-gray-100 dark:bg-gray-800 rounded-full px-2 py-1">
+                <div key={s.id} className="flex items-center gap-1 text-xs bg-gray-100 dark:bg-gray-800/50 dark:bg-gray-800 rounded-full px-2 py-1">
                   <div className={`w-2 h-2 rounded-full ${s.color}`} />
                   <span className="text-gray-600 dark:text-gray-400">{s.label}</span>
                 </div>
@@ -632,7 +632,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
 
             {(diagnosticError || diagnosticTimedOut) ? (
               <div className="text-center py-8">
-                <div className="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center mx-auto mb-4">
+                <div className="w-12 h-12 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center mx-auto mb-4">
                   <ClipboardList className="w-6 h-6 text-orange-500" />
                 </div>
                 <p className="text-gray-700 dark:text-gray-300 font-semibold mb-2">Couldn't load diagnostic questions</p>
@@ -645,14 +645,14 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               <div className="text-center py-8">
                 <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
                 <p className="text-sm text-gray-500 mb-4">Loading questions...</p>
-                <Button variant="outline" onClick={() => setStep(4)} className="text-gray-600 border-gray-300 hover:bg-gray-50">
+                <Button variant="outline" onClick={() => setStep(4)} className="text-gray-600 dark:text-gray-400 border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:bg-gray-800/40">
                   Skip Diagnostic →
                 </Button>
               </div>
             ) : currentQuestion ? (
               <div className="space-y-4">
                 {currentQuestion.passage_text && (
-                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 max-h-48 overflow-y-auto">
+                  <div className="bg-gray-50 dark:bg-gray-800/40 dark:bg-gray-800 rounded-xl p-4 max-h-48 overflow-y-auto">
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Passage</p>
                     <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
                       {currentQuestion.passage_text.slice(0, 600)}
@@ -665,7 +665,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   <p className="text-sm font-semibold text-gray-500 mb-2">
                     Q{currentQuestionIdx + 1} · {currentQuestion.topic ?? "General"}
                   </p>
-                  <p className="text-base font-medium text-gray-900 dark:text-white leading-relaxed">
+                  <p className="text-base font-medium text-gray-900 dark:text-gray-100 dark:text-white leading-relaxed">
                     {currentQuestion.question_text}
                   </p>
                 </div>
@@ -676,11 +676,11 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                     const isSelected = key === selectedAnswer;
                     let cls = "w-full text-left px-4 py-3 rounded-xl border-2 text-sm transition-all ";
                     if (!showExplanation) {
-                      cls += "border-gray-200 dark:border-gray-700 hover:border-violet-300 hover:bg-violet-50 text-gray-700 dark:text-gray-300";
+                      cls += "border-gray-200 dark:border-gray-700 hover:border-violet-300 dark:border-violet-700 hover:bg-violet-50 dark:bg-violet-900/20 text-gray-700 dark:text-gray-300";
                     } else if (isCorrect) {
-                      cls += "border-violet-500 bg-violet-50 text-violet-800 font-medium";
+                      cls += "border-violet-500 bg-violet-50 dark:bg-violet-900/20 text-violet-800 dark:text-violet-300 font-medium";
                     } else if (isSelected) {
-                      cls += "border-red-400 bg-red-50 text-red-800";
+                      cls += "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300";
                     } else {
                       cls += "border-gray-200 dark:border-gray-700 text-gray-400";
                     }
@@ -688,7 +688,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                       <button key={key} className={cls} onClick={() => handleSelectAnswer(key)}>
                         <span className="font-bold mr-2">{key}.</span>
                         {text as string}
-                        {showExplanation && isCorrect && <CheckCircle2 className="inline w-4 h-4 ml-2 text-violet-600" />}
+                        {showExplanation && isCorrect && <CheckCircle2 className="inline w-4 h-4 ml-2 text-violet-600 dark:text-violet-400" />}
                         {showExplanation && isSelected && !isCorrect && <XCircle className="inline w-4 h-4 ml-2 text-red-500" />}
                       </button>
                     );
@@ -696,8 +696,8 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 </div>
 
                 {showExplanation && (
-                  <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
-                    <p className="text-xs font-semibold text-blue-600 mb-1">Explanation</p>
+                  <div className="bg-blue-50 dark:bg-blue-900/20 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+                    <p className="text-xs font-semibold text-blue-600 dark:text-blue-400 mb-1">Explanation</p>
                     <p className="text-sm text-blue-900 dark:text-blue-200">{currentQuestion.explanation}</p>
                   </div>
                 )}
@@ -727,11 +727,11 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
         {step === 4 && !myWhyStep && (
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
-                <BarChart3 className="w-5 h-5 text-orange-600" />
+              <div className="w-10 h-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
+                <BarChart3 className="w-5 h-5 text-orange-600 dark:text-orange-400" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">Your Diagnostic Results</h2>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 dark:text-white">Your Diagnostic Results</h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400">We'll prioritize your weakest sections.</p>
               </div>
             </div>
@@ -741,13 +741,13 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 const score = getSectionScore(s.id);
                 const { label, color } = getSectionScoreLabel(score);
                 return (
-                  <div key={s.id} className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                  <div key={s.id} className="bg-gray-50 dark:bg-gray-800/40 dark:bg-gray-800 rounded-xl p-4">
                     <div className="flex justify-between items-start mb-2">
                       <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{s.label}</span>
                       <span className={`text-xs font-bold ${color}`}>{label}</span>
                     </div>
                     <div className="flex items-end gap-2">
-                      <span className="text-2xl font-bold text-gray-900 dark:text-white">{score}%</span>
+                      <span className="text-2xl font-bold text-gray-900 dark:text-gray-100 dark:text-white">{score}%</span>
                     </div>
                     <div className="mt-2 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                       <div className={`h-full rounded-full ${s.color}`} style={{ width: `${score}%` }} />
@@ -760,13 +760,13 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
             <div className="border-t dark:border-gray-700 pt-6">
               <div className="flex items-center gap-2 mb-4">
                 <Clock className="w-4 h-4 text-gray-500" />
-                <h3 className="font-semibold text-gray-900 dark:text-white">Study Availability</h3>
+                <h3 className="font-semibold text-gray-900 dark:text-gray-100 dark:text-white">Study Availability</h3>
               </div>
 
               <div className="mb-4">
                 <div className="flex justify-between items-center mb-2">
                   <label className="text-sm text-gray-600 dark:text-gray-400">Hours per study day</label>
-                  <span className="font-bold text-violet-600">{hoursPerDay}h</span>
+                  <span className="font-bold text-violet-600 dark:text-violet-400">{hoursPerDay}h</span>
                 </div>
                 <Slider
                   min={0.5}
@@ -791,7 +791,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                       className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                         studyDays.includes(day)
                           ? "bg-violet-600 text-white"
-                          : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
+                          : "bg-gray-100 dark:bg-gray-800/50 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
                       }`}
                     >
                       {day}
@@ -820,11 +820,11 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
         {myWhyStep && step !== 6 && (
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center">
-                <Heart className="w-6 h-6 text-rose-600" />
+              <div className="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center">
+                <Heart className="w-6 h-6 text-rose-600 dark:text-rose-400" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">What's Your Why?</h2>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 dark:text-white">What's Your Why?</h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400">Your motivation will keep you going on tough days.</p>
               </div>
             </div>
@@ -843,7 +843,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 <button
                   key={prompt}
                   onClick={() => setMyWhy(prompt)}
-                  className="text-xs px-3 py-1.5 rounded-full border border-rose-200 text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors"
+                  className="text-xs px-3 py-1.5 rounded-full border border-rose-200 text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/20 hover:bg-rose-100 dark:bg-rose-900/30 transition-colors"
                 >
                   {prompt}
                 </button>
@@ -856,7 +856,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               placeholder="e.g. I want to become a doctor to give back to my community and honor my grandmother's memory…"
               rows={4}
               maxLength={500}
-              className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 p-4 text-sm text-gray-800 dark:text-gray-200 resize-none focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent"
+              className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/40 dark:bg-gray-800 p-4 text-sm text-gray-800 dark:text-gray-200 resize-none focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent"
             />
             <div className="text-right text-xs text-gray-400 mt-1">{myWhy.length}/500</div>
 
@@ -886,31 +886,31 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
         {step === 6 && (
           <div className="px-8 pb-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-full bg-violet-100 flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-violet-600" />
+              <div className="w-10 h-10 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-violet-600 dark:text-violet-400" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">Your Study Plan is Ready!</h2>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 dark:text-white">Your Study Plan is Ready!</h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400">Personalized to your strengths and schedule.</p>
               </div>
             </div>
 
             <div className="grid grid-cols-3 gap-4 mb-6">
-              <div className="bg-violet-50 dark:bg-violet-900/30 rounded-xl p-4 text-center">
-                <div className="text-2xl font-bold text-violet-700 dark:text-violet-400">{weeksUntilExam}</div>
-                <div className="text-xs text-violet-600 dark:text-violet-500 mt-1">Weeks to Exam</div>
+              <div className="bg-violet-50 dark:bg-violet-900/20 dark:bg-violet-900/30 rounded-xl p-4 text-center">
+                <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">{weeksUntilExam}</div>
+                <div className="text-xs text-violet-600 dark:text-violet-400 dark:text-violet-500 mt-1">Weeks to Exam</div>
               </div>
-              <div className="bg-blue-50 dark:bg-blue-900/30 rounded-xl p-4 text-center">
+              <div className="bg-blue-50 dark:bg-blue-900/20 dark:bg-blue-900/30 rounded-xl p-4 text-center">
                 <div className="text-2xl font-bold text-blue-700 dark:text-blue-400">{totalTasks}</div>
-                <div className="text-xs text-blue-600 dark:text-blue-500 mt-1">Study Sessions</div>
+                <div className="text-xs text-blue-600 dark:text-blue-400 dark:text-blue-500 mt-1">Study Sessions</div>
               </div>
-              <div className="bg-purple-50 dark:bg-purple-900/30 rounded-xl p-4 text-center">
-                <div className="text-2xl font-bold text-purple-700 dark:text-purple-400">{targetScore}</div>
+              <div className="bg-purple-50 dark:bg-purple-900/20 dark:bg-purple-900/30 rounded-xl p-4 text-center">
+                <div className="text-2xl font-bold text-purple-700 dark:text-purple-300 dark:text-purple-400">{targetScore}</div>
                 <div className="text-xs text-purple-600 dark:text-purple-500 mt-1">Target Score</div>
               </div>
             </div>
 
-            <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 mb-6">
+            <div className="bg-gray-50 dark:bg-gray-800/40 dark:bg-gray-800 rounded-xl p-4 mb-6">
               <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Priority Focus Areas</h3>
               <div className="space-y-2">
                 {SECTIONS

@@ -329,7 +329,7 @@ export default function PassageReaderPage() {
               </div>
 
               {/* Difficulty Rating */}
-              <div className="mb-6 p-5 rounded-xl border border-border bg-slate-50">
+              <div className="mb-6 p-5 rounded-xl border border-border bg-slate-50 dark:bg-slate-800/30">
                 <p className="text-sm font-semibold text-foreground mb-3 text-center">How difficult was this passage?</p>
                 <div className="flex gap-2 justify-center mb-2">
                   {(["easy", "medium", "hard"] as const).map((r) => (
@@ -368,7 +368,7 @@ export default function PassageReaderPage() {
                 </Button>
                 <Button
                   variant="outline"
-                  className="flex-1 min-w-[120px] border-violet-300 text-violet-700 hover:bg-violet-50"
+                  className="flex-1 min-w-[120px] border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:bg-violet-900/20"
                   onClick={handleRetry}
                 >
                   <RotateCcw className="w-4 h-4 mr-2" /> Retry

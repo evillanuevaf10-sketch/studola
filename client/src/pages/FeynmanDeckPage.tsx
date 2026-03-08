@@ -156,7 +156,7 @@ export default function FeynmanDeckPage() {
               <ScoreRing score={result.aiScore} />
               <div className="flex items-center justify-center gap-2 mt-2">
                 {result.xpAwarded > 0 && (
-                  <Badge className="bg-yellow-100 text-yellow-700 border-yellow-300">
+                  <Badge className="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 border-yellow-300">
                     <Zap className="w-3 h-3 mr-1" />+{result.xpAwarded} XP
                   </Badge>
                 )}
