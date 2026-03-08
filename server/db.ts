@@ -6529,3 +6529,175 @@ export async function getLearnAllDeckDueCounts(userId: number): Promise<Record<n
   }
   return result;
 }
+
+// ─── Daily Study Goal ─────────────────────────────────────────────────────────
+
+export async function getDailyGoalProgress(userId: number, goal: number) {
+  const db = await getDb();
+  if (!db) return { cardsToday: 0, goal, completed: false };
+
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const todayEnd = new Date();
+  todayEnd.setHours(23, 59, 59, 999);
+
+  // Count SRS cards reviewed today (both MCAT and custom deck cards)
+  const result = await db
+    .select({ count: sql<number>`COUNT(*)` })
+    .from(spacedRepetitionCards)
+    .where(
+      and(
+        eq(spacedRepetitionCards.userId, userId),
+        gte(spacedRepetitionCards.lastReviewedAt, todayStart),
+        lte(spacedRepetitionCards.lastReviewedAt, todayEnd)
+      )
+    );
+
+  const cardsToday = result[0]?.count ?? 0;
+  return { cardsToday, goal, completed: cardsToday >= goal };
+}
+
+export async function setUserDailyCardGoal(userId: number, goal: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set({ dailyCardGoal: goal }).where(eq(users.id, userId));
+}
+
+// We use userActivity to track if the daily goal bonus was claimed today
+export async function checkDailyGoalBonusClaimed(userId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  const today = new Date().toISOString().slice(0, 10);
+  const result = await db
+    .select({ id: userActivity.id })
+    .from(userActivity)
+    .where(
+      and(
+        eq(userActivity.userId, userId),
+        eq(userActivity.type, "daily_goal_bonus"),
+        sql`DATE(${userActivity.createdAt}) = ${today}`
+      )
+    )
+    .limit(1);
+  return result.length > 0;
+}
+
+export async function markDailyGoalBonusClaimed(userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.insert(userActivity).values({
+    userId,
+    type: "daily_goal_bonus",
+    payload: { xp: 25 },
+    createdAt: new Date(),
+  });
+}
+
+// ─── AI Study Plan Generator ──────────────────────────────────────────────────
+
+export async function generateDeckStudyPlan(
+  userId: number,
+  deckId: number,
+  examDate: string,
+  dailyMinutes: number
+): Promise<{ days: Array<{ date: string; focus: string; tasks: string[]; cardCount: number }> }> {
+  const db = await getDb();
+  if (!db) return { days: [] };
+
+  // Get deck info
+  const deck = await db
+    .select({ title: customDecks.title, examName: customDecks.examName, cardCount: sql<number>`COUNT(${customDeckCards.id})` })
+    .from(customDecks)
+    .leftJoin(customDeckCards, eq(customDeckCards.deckId, customDecks.id))
+    .where(and(eq(customDecks.id, deckId), eq(customDecks.userId, userId)))
+    .groupBy(customDecks.id)
+    .limit(1);
+
+  if (!deck[0]) return { days: [] };
+
+  // Get weak spots (cards with lowest ease factor)
+  const weakCards = await db
+    .select({
+      front: customDeckCards.front,
+      easeFactor: spacedRepetitionCards.easeFactor,
+      cardStatus: spacedRepetitionCards.cardStatus,
+    })
+    .from(customDeckCards)
+    .leftJoin(
+      spacedRepetitionCards,
+      and(
+        eq(spacedRepetitionCards.customDeckCardId, customDeckCards.id),
+        eq(spacedRepetitionCards.userId, userId)
+      )
+    )
+    .where(eq(customDeckCards.deckId, deckId))
+    .orderBy(asc(spacedRepetitionCards.easeFactor))
+    .limit(10);
+
+  const today = new Date();
+  const exam = new Date(examDate + "T00:00:00");
+  const daysLeft = Math.max(1, Math.ceil((exam.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)));
+
+  const deckInfo = deck[0];
+  const weakSpots = weakCards
+    .filter((c) => c.front)
+    .slice(0, 5)
+    .map((c) => c.front)
+    .join(", ");
+
+  const { invokeLLM } = await import("./_core/llm");
+  const prompt = `You are a medical study coach. Create a concise day-by-day study plan for a student preparing for their ${deckInfo.examName || deckInfo.title} exam.
+
+Details:
+- Exam date: ${examDate} (${daysLeft} days away)
+- Total cards in deck: ${deckInfo.cardCount}
+- Daily study time available: ${dailyMinutes} minutes
+- Weak areas to prioritize: ${weakSpots || "none identified yet"}
+
+Generate a study plan for the next ${Math.min(daysLeft, 14)} days. For each day, provide:
+1. A focus theme (e.g., "Review weak spots", "New material", "Mixed practice", "Light review")
+2. 2-3 specific tasks
+3. Estimated card count to study that day
+
+Respond with JSON matching this exact schema:
+{
+  "days": [
+    {
+      "date": "YYYY-MM-DD",
+      "focus": "string",
+      "tasks": ["task1", "task2"],
+      "cardCount": number
+    }
+  ]
+}`;
+
+  try {
+    const response = await invokeLLM({
+      messages: [
+        { role: "system", content: "You are a medical study coach. Always respond with valid JSON only." },
+        { role: "user", content: prompt },
+      ],
+      response_format: { type: "json_object" } as any,
+    });
+
+    const content = response.choices?.[0]?.message?.content;
+    if (!content) return { days: [] };
+
+    const parsed = JSON.parse(content as string);
+    // Fill in actual dates if LLM used placeholders
+    const days = (parsed.days || []).map((d: any, i: number) => {
+      const date = new Date(today);
+      date.setDate(date.getDate() + i);
+      return {
+        date: d.date || date.toISOString().slice(0, 10),
+        focus: d.focus || "Study session",
+        tasks: Array.isArray(d.tasks) ? d.tasks : [],
+        cardCount: d.cardCount || Math.ceil(deckInfo.cardCount / daysLeft),
+      };
+    });
+
+    return { days };
+  } catch {
+    return { days: [] };
+  }
+}

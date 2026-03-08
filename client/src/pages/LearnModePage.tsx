@@ -17,6 +17,8 @@ import {
   Star,
   ArrowRight,
   Eye,
+  Timer,
+  Bolt,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -67,11 +69,13 @@ function IntroScreen({
 }: {
   cards: SessionCard[];
   deckName: string;
-  onStart: () => void;
+  onStart: (timedSeconds: number | null) => void;
   onBack: () => void;
 }) {
   const newCards = cards.filter((c) => c.isNew);
   const reviewCards = cards.filter((c) => !c.isNew);
+  const [timedMode, setTimedMode] = useState(false);
+  const [timerSeconds, setTimerSeconds] = useState(20);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -95,7 +99,7 @@ function IntroScreen({
         </p>
 
         {/* Session breakdown */}
-        <div className="w-full grid grid-cols-2 gap-3 mb-10">
+        <div className="w-full grid grid-cols-2 gap-3 mb-6">
           <div className="glass-card rounded-xl p-4 text-center">
             <div className="text-3xl font-black text-primary mb-1">{newCards.length}</div>
             <div className="text-xs text-muted-foreground uppercase tracking-wider font-medium">New Cards</div>
@@ -104,6 +108,54 @@ function IntroScreen({
             <div className="text-3xl font-black text-amber-400 mb-1">{reviewCards.length}</div>
             <div className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Review Cards</div>
           </div>
+        </div>
+
+        {/* Timed Mode Toggle */}
+        <div className="w-full glass-card rounded-xl p-4 mb-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-amber-500/15 flex items-center justify-center">
+                <Timer className="w-4 h-4 text-amber-400" />
+              </div>
+              <div>
+                <div className="text-sm font-semibold text-foreground">Timed Mode</div>
+                <div className="text-xs text-muted-foreground">Earn bonus XP for fast answers</div>
+              </div>
+            </div>
+            <button
+              onClick={() => setTimedMode(!timedMode)}
+              className={`w-11 h-6 rounded-full transition-colors relative ${
+                timedMode ? 'bg-amber-500' : 'bg-white/10'
+              }`}
+            >
+              <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                timedMode ? 'translate-x-5' : 'translate-x-0.5'
+              }`} />
+            </button>
+          </div>
+          {timedMode && (
+            <div className="mt-4 pt-4 border-t border-white/8">
+              <p className="text-xs text-muted-foreground mb-3">Seconds per card</p>
+              <div className="flex gap-2">
+                {[10, 15, 20, 30].map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => setTimerSeconds(s)}
+                    className={`flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${
+                      timerSeconds === s
+                        ? 'bg-amber-500 text-white'
+                        : 'bg-white/5 text-muted-foreground hover:bg-white/10'
+                    }`}
+                  >
+                    {s}s
+                  </button>
+                ))}
+              </div>
+              <p className="text-[10px] text-amber-400/70 mt-2 text-center">
+                +2 XP bonus for each card answered under pressure
+              </p>
+            </div>
+          )}
         </div>
 
         {/* How it works */}
@@ -126,11 +178,10 @@ function IntroScreen({
         </div>
 
         <Button
-          onClick={onStart}
+          onClick={() => onStart(timedMode ? timerSeconds : null)}
           className="w-full h-14 text-base font-bold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25"
         >
-          Start Session
-          <ArrowRight className="w-5 h-5 ml-2" />
+          {timedMode ? <><Timer className="w-5 h-5 mr-2" /> Start Timed Session</> : <>Start Session <ArrowRight className="w-5 h-5 ml-2" /></>}
         </Button>
       </div>
     </div>
@@ -143,17 +194,23 @@ function QuizCard({
   onAnswer,
   sessionProgress,
   penaltyCount,
+  timerSeconds,
+  onPressureBonus,
 }: {
   card: SessionCard;
   allCards: Card[];
   onAnswer: (correct: boolean) => void;
   sessionProgress: { mastered: number; total: number };
   penaltyCount: number;
+  timerSeconds: number | null;
+  onPressureBonus: () => void;
 }) {
   const [flipped, setFlipped] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [typedAnswer, setTypedAnswer] = useState("");
   const [showResult, setShowResult] = useState<"correct" | "incorrect" | null>(null);
+  const [timeLeft, setTimeLeft] = useState<number | null>(timerSeconds);
+  const [answeredUnderPressure, setAnsweredUnderPressure] = useState(false);
   const [quizMode] = useState<QuizMode>(() => {
     // Decide quiz mode based on card status and back length
     if (card.isNew) return "show_answer"; // New cards: always show answer first
@@ -173,11 +230,30 @@ function QuizCard({
     setSelectedOption(null);
     setTypedAnswer("");
     setShowResult(null);
+    setTimeLeft(timerSeconds);
+    setAnsweredUnderPressure(false);
   }, [card.id]);
+
+  // Countdown timer
+  useEffect(() => {
+    if (timerSeconds === null || timeLeft === null || showResult !== null) return;
+    if (timeLeft <= 0) {
+      // Time's up — auto-mark incorrect
+      setShowResult("incorrect");
+      setTimeout(() => onAnswer(false), 800);
+      return;
+    }
+    const t = setTimeout(() => setTimeLeft((prev) => (prev !== null ? prev - 1 : null)), 1000);
+    return () => clearTimeout(t);
+  }, [timeLeft, timerSeconds, showResult]);
 
   const handleFlip = () => setFlipped(true);
 
   const handleShowAnswerResult = (correct: boolean) => {
+    if (timerSeconds !== null && timeLeft !== null && timeLeft > 0 && correct) {
+      setAnsweredUnderPressure(true);
+      onPressureBonus();
+    }
     setShowResult(correct ? "correct" : "incorrect");
     setTimeout(() => onAnswer(correct), 600);
   };
@@ -185,6 +261,10 @@ function QuizCard({
   const handleMCSelect = (option: string) => {
     if (showResult) return;
     const correct = option === card.back;
+    if (timerSeconds !== null && timeLeft !== null && timeLeft > 0 && correct) {
+      setAnsweredUnderPressure(true);
+      onPressureBonus();
+    }
     setSelectedOption(option);
     setShowResult(correct ? "correct" : "incorrect");
     setTimeout(() => onAnswer(correct), 800);
@@ -216,11 +296,17 @@ function QuizCard({
     // Allow 1 typo for answers ≤ 10 chars, 2 typos for longer answers
     const tolerance = maxLen <= 10 ? 1 : 2;
     const correct = a === b || (maxLen <= 60 && levenshtein(a, b) <= tolerance);
+    if (timerSeconds !== null && timeLeft !== null && timeLeft > 0 && correct) {
+      setAnsweredUnderPressure(true);
+      onPressureBonus();
+    }
     setShowResult(correct ? "correct" : "incorrect");
     setTimeout(() => onAnswer(correct), 800);
   };
 
   const progressPct = (sessionProgress.mastered / sessionProgress.total) * 100;
+  const timerPct = timerSeconds !== null && timeLeft !== null ? (timeLeft / timerSeconds) * 100 : null;
+  const timerUrgent = timeLeft !== null && timeLeft <= 5;
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -240,6 +326,27 @@ function QuizCard({
           </div>
           <div className="text-xs text-muted-foreground">mastered</div>
         </div>
+        {/* Timer */}
+        {timerPct !== null && timeLeft !== null && (
+          <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-colors ${
+            timerUrgent
+              ? 'bg-red-500/15 border-red-500/30 text-red-400'
+              : 'bg-amber-500/10 border-amber-500/20 text-amber-400'
+          }`}>
+            <Timer className="w-3.5 h-3.5" />
+            <span className={`text-sm font-black tabular-nums ${
+              timerUrgent ? 'animate-pulse' : ''
+            }`}>{timeLeft}s</span>
+            <div className="w-16 h-1.5 bg-white/10 rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-1000 ${
+                  timerUrgent ? 'bg-red-400' : 'bg-amber-400'
+                }`}
+                style={{ width: `${timerPct}%` }}
+              />
+            </div>
+          </div>
+        )}
         {penaltyCount > 0 && (
           <div className="flex items-center gap-1.5 text-amber-400">
             <RotateCcw className="w-3.5 h-3.5" />
@@ -247,6 +354,11 @@ function QuizCard({
           </div>
         )}
         <div className="flex items-center gap-1.5">
+          {answeredUnderPressure && (
+            <Badge className="bg-amber-500/15 text-amber-400 border-amber-500/20 text-xs animate-bounce">
+              +2 XP
+            </Badge>
+          )}
           {card.isNew && (
             <Badge className="bg-primary/15 text-primary border-primary/20 text-xs">New</Badge>
           )}
@@ -660,6 +772,8 @@ export default function LearnModePage() {
   const [missedCount, setMissedCount] = useState(0);
   const [bonusXp, setBonusXp] = useState(0);
   const [deckName, setDeckName] = useState("Deck");
+  const [timerSeconds, setTimerSeconds] = useState<number | null>(null);
+  const [pressureXp, setPressureXp] = useState(0);
 
   const startSession = trpc.learnMode.startSession.useMutation();
   const answerCard = trpc.learnMode.answerCard.useMutation();
@@ -797,7 +911,7 @@ export default function LearnModePage() {
       <IntroScreen
         cards={sessionCards}
         deckName={deckName}
-        onStart={() => setPhase("quiz")}
+        onStart={(seconds) => { setTimerSeconds(seconds); setPhase("quiz"); }}
         onBack={() => navigate(`/my-decks`)}
       />
     );
@@ -809,7 +923,7 @@ export default function LearnModePage() {
         masteredCount={masteredIds.length}
         totalCards={sessionCards.length}
         missedCount={missedCount}
-        bonusXp={bonusXp}
+        bonusXp={bonusXp + pressureXp}
         deckName={deckName}
         onRestart={handleRestart}
         onBack={() => navigate(`/my-decks`)}
@@ -826,6 +940,8 @@ export default function LearnModePage() {
       onAnswer={handleAnswer}
       sessionProgress={{ mastered: masteredIds.length, total: sessionCards.length }}
       penaltyCount={queue.length - 1}
+      timerSeconds={timerSeconds}
+      onPressureBonus={() => setPressureXp((p) => p + 2)}
     />
   );
 }

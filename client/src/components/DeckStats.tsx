@@ -1,8 +1,9 @@
 import { trpc } from "@/lib/trpc";
 import { useState } from "react";
-import { CalendarDays, TrendingUp, Zap, Target, BookOpen, AlertTriangle, BarChart3, Flame, Award, ChevronRight } from "lucide-react";
+import { CalendarDays, TrendingUp, Zap, Target, BookOpen, AlertTriangle, BarChart3, Flame, Award, ChevronRight, Sparkles, CheckCircle2, Bell } from "lucide-react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
 
 interface DeckStatsProps {
   deckId: number;
@@ -71,30 +72,50 @@ function StudyHeatmap({ heatmap }: { heatmap: { date: string; count: number }[] 
   );
 }
 
-function ScoreSparkline({ data }: { data: { score: number; completedAt: number }[] }) {
+function ScoreTrendChart({ data }: { data: { score: number; completedAt: number }[] }) {
   if (data.length < 2) return null;
-  const w = 200, h = 56, pad = 8;
+  const chartData = data.map((d, i) => ({
+    session: i + 1,
+    score: d.score,
+    label: new Date(d.completedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+  }));
   const scores = data.map(d => d.score);
-  const min = Math.min(...scores), max = Math.max(...scores);
-  const range = max - min || 1;
-  const pts = data.map((d, i) => {
-    const x = pad + (i / (data.length - 1)) * (w - pad * 2);
-    const y = h - pad - ((d.score - min) / range) * (h - pad * 2);
-    return `${x},${y}`;
-  }).join(" ");
-  const lastPt = pts.split(" ").pop()!.split(",");
+  const minScore = Math.max(0, Math.min(...scores) - 10);
+  const maxScore = Math.min(100, Math.max(...scores) + 10);
+  const trend = scores.length >= 2 ? scores[scores.length - 1] - scores[0] : 0;
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="w-full" style={{ height: 56 }}>
-      <defs>
-        <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#14b8a6" stopOpacity="0.25" />
-          <stop offset="100%" stopColor="#14b8a6" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <polyline points={pts} fill="none" stroke="#14b8a6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <polygon points={`${pad},${h} ${pts} ${w - pad},${h}`} fill="url(#sg)" />
-      <circle cx={lastPt[0]} cy={lastPt[1]} r="4" fill="#14b8a6" />
-    </svg>
+    <div>
+      <div className="flex items-center justify-between mb-2">
+        <p className="text-[9px] text-muted-foreground uppercase tracking-wider">Score trend ({data.length} sessions)</p>
+        <span className={`text-[10px] font-bold flex items-center gap-0.5 ${
+          trend > 0 ? 'text-emerald-400' : trend < 0 ? 'text-red-400' : 'text-muted-foreground'
+        }`}>
+          {trend > 0 ? '↑' : trend < 0 ? '↓' : '→'} {Math.abs(trend)}%
+        </span>
+      </div>
+      <ResponsiveContainer width="100%" height={80}>
+        <AreaChart data={chartData} margin={{ top: 4, right: 4, left: -32, bottom: 0 }}>
+          <defs>
+            <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#14b8a6" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#14b8a6" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <XAxis dataKey="label" tick={{ fontSize: 8, fill: 'oklch(0.55 0.02 264)' }} axisLine={false} tickLine={false} />
+          <YAxis domain={[minScore, maxScore]} tick={{ fontSize: 8, fill: 'oklch(0.55 0.02 264)' }} axisLine={false} tickLine={false} />
+          <Tooltip
+            contentStyle={{ background: 'oklch(0.118 0.022 264)', border: '1px solid oklch(0.255 0.028 264)', borderRadius: 8, fontSize: 11 }}
+            labelStyle={{ color: 'oklch(0.92 0.02 264)' }}
+            itemStyle={{ color: '#14b8a6' }}
+            formatter={(v: number) => [`${v}%`, 'Score']}
+          />
+          {scores.length >= 2 && (
+            <ReferenceLine y={scores[0]} stroke="oklch(0.55 0.02 264)" strokeDasharray="3 3" strokeWidth={1} />
+          )}
+          <Area type="monotone" dataKey="score" stroke="#14b8a6" strokeWidth={2} fill="url(#scoreGrad)" dot={{ fill: '#14b8a6', r: 3 }} activeDot={{ r: 5 }} />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
   );
 }
 
@@ -103,9 +124,16 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
   const [editingDate, setEditingDate] = useState(false);
   const [dateInput, setDateInput] = useState(examDate ?? "");
   const [nameInput, setNameInput] = useState(examName ?? "");
+  const [generatingPlan, setGeneratingPlan] = useState(false);
+  const [studyPlan, setStudyPlan] = useState<string | null>(null);
   const utils = trpc.useUtils();
 
   const { data: stats, isLoading } = trpc.customDecks.getDeckStats.useQuery({ deckId });
+  const generatePlan = trpc.studyPlan.generateForDeck.useMutation({
+    onMutate: () => setGeneratingPlan(true),
+    onSuccess: (result) => { setStudyPlan(JSON.stringify(result.days, null, 2)); setGeneratingPlan(false); },
+    onError: () => { toast.error("Failed to generate plan"); setGeneratingPlan(false); },
+  });
   const updateMeta = trpc.customDecks.updateExamMeta.useMutation({
     onSuccess: () => {
       utils.customDecks.get.invalidate({ deckId });
@@ -379,13 +407,7 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
         )}
 
         {scoreTrend.length >= 2 ? (
-          <div>
-            <p className="text-[9px] text-muted-foreground mb-1 uppercase tracking-wider">Score trend</p>
-            <ScoreSparkline data={scoreTrend} />
-            <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5">
-              <span>oldest</span><span>latest</span>
-            </div>
-          </div>
+          <ScoreTrendChart data={scoreTrend} />
         ) : (
           <button
             onClick={() => navigate(`/my-decks?deckId=${deckId}&mode=quiz`)}
@@ -479,18 +501,91 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
         </div>
       </div>
 
-      {/* ── Exam Ready Banner ────────────────────────────────────────────────── */}
-      {composite >= 85 && (
-        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/8 p-5 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0">
-            <Award className="w-5 h-5 text-emerald-400" />
+      {/* ── Readiness Threshold Alerts ──────────────────────────────────────── */}
+      {composite >= 80 && (
+        <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/12 to-teal-500/5 p-5">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-emerald-400">You're exam-ready! 🎉</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Readiness {composite}% — above the 80% threshold. Go crush it.</p>
+            </div>
           </div>
-          <div>
-            <p className="text-sm font-bold text-emerald-400">You're exam-ready!</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Readiness above 85%. Keep reviewing weak spots and you'll ace it.</p>
+          <div className="flex gap-2 mt-3">
+            <button
+              onClick={() => navigate(`/decks/${deckId}/learn`)}
+              className="flex-1 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xs font-semibold hover:bg-emerald-500/25 transition-colors"
+            >Keep sharp — study now</button>
           </div>
         </div>
       )}
+      {composite > 0 && composite < 40 && (
+        <div className="rounded-2xl border border-red-500/30 bg-gradient-to-br from-red-500/10 to-rose-500/5 p-5">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center shrink-0">
+              <Bell className="w-5 h-5 text-red-400" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-red-400">Time to study!</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Readiness {composite}% — below 40%. Focus on your weak cards today.</p>
+            </div>
+          </div>
+          <button
+            onClick={() => navigate(`/decks/${deckId}/learn`)}
+            className="mt-3 w-full py-2.5 rounded-xl bg-red-500/15 border border-red-500/25 text-red-400 text-xs font-semibold hover:bg-red-500/25 transition-colors"
+          >Start a study session now</button>
+        </div>
+      )}
+
+      {/* ── AI Study Plan ────────────────────────────────────────────────────── */}
+      <div className="rounded-2xl border border-purple-500/20 bg-purple-500/5 backdrop-blur-sm p-5">
+        <div className="flex items-center gap-2 mb-3">
+          <div className="w-7 h-7 rounded-lg bg-purple-500/15 flex items-center justify-center">
+            <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+          </div>
+          <h3 className="text-sm font-semibold text-foreground">AI Study Plan</h3>
+          {examDate && (
+            <span className="ml-auto text-[10px] text-muted-foreground">
+              {daysLeft !== null ? `${daysLeft} days to exam` : ""}
+            </span>
+          )}
+        </div>
+        {!studyPlan ? (
+          <>
+            <p className="text-xs text-muted-foreground mb-3">
+              {examDate
+                ? `Generate a day-by-day plan from today to your ${examName || "exam"}, prioritizing your weak spots.`
+                : "Set an exam date to generate a personalized study plan."}
+            </p>
+            <button
+              onClick={() => {
+                if (!examDate) { toast.error("Set an exam date first"); return; }
+                generatePlan.mutate({ deckId, examDate: examDate! });
+              }}
+              disabled={generatingPlan || !examDate}
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-purple-500/15 border border-purple-500/25 text-purple-400 text-sm font-semibold hover:bg-purple-500/25 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {generatingPlan ? (
+                <><span className="animate-spin">⟳</span> Generating plan...</>
+              ) : (
+                <><Sparkles className="w-4 h-4" /> Generate Study Plan</>
+              )}
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="rounded-xl bg-white/3 border border-white/8 p-3 max-h-64 overflow-y-auto">
+              <pre className="text-xs text-foreground whitespace-pre-wrap font-sans leading-relaxed">{studyPlan}</pre>
+            </div>
+            <button
+              onClick={() => setStudyPlan(null)}
+              className="mt-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2"
+            >Regenerate</button>
+          </>
+        )}
+      </div>
 
     </div>
   );

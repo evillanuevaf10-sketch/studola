@@ -896,6 +896,18 @@ function ExamPrepDashboard() {
   const { data: myWhyData } = trpc.myWhy.get.useQuery();
   const { data: nextAction } = trpc.dashboard.nextAction.useQuery();
   const { data: customDeckDueCount } = trpc.customDecks.getDueCount.useQuery();
+  const { data: dailyGoalData, refetch: refetchDailyGoal } = trpc.dailyGoal.getProgress.useQuery(undefined, { refetchInterval: 60000 });
+  const claimGoalBonus = trpc.dailyGoal.claimGoalBonus.useMutation({
+    onSuccess: (result) => {
+      if (result.awarded) {
+        toast.success(`🎯 Daily goal complete! +${result.xp} XP bonus!`, { duration: 4000 });
+        utils.gamification.stats.invalidate();
+      }
+    },
+  });
+  const setGoalMutation = trpc.dailyGoal.setGoal.useMutation({
+    onSuccess: () => { refetchDailyGoal(); toast.success("Daily goal updated!"); },
+  });
   // Spotlight tour — show once after onboarding completes
   const [showTour, setShowTour] = useState(false);
   useEffect(() => {
@@ -1249,6 +1261,68 @@ function ExamPrepDashboard() {
                 </button>
               </div>
             </div>
+
+            {/* Daily Study Goal Ring */}
+            {(() => {
+              const cardsToday = dailyGoalData?.cardsToday ?? 0;
+              const goal = dailyGoalData?.goal ?? 20;
+              const completed = dailyGoalData?.completed ?? false;
+              const pct = Math.min(1, cardsToday / goal);
+              const r = 28; const circ = 2 * Math.PI * r;
+              const dash = pct * circ;
+              return (
+                <div className="glass-card p-4 relative overflow-hidden">
+                  <div className="absolute top-0 left-0 right-0 h-px" style={{ background: completed ? 'linear-gradient(90deg, transparent, oklch(0.72 0.17 150 / 0.5), transparent)' : 'linear-gradient(90deg, transparent, oklch(0.760 0.145 181 / 0.25), transparent)' }} />
+                  <div className="flex items-center gap-4">
+                    {/* SVG ring */}
+                    <div className="relative flex-shrink-0">
+                      <svg width="72" height="72" viewBox="0 0 72 72">
+                        <circle cx="36" cy="36" r={r} fill="none" stroke="oklch(0.255 0.028 264)" strokeWidth="5" />
+                        <circle cx="36" cy="36" r={r} fill="none"
+                          stroke={completed ? 'oklch(0.72 0.17 150)' : 'oklch(0.760 0.145 181)'}
+                          strokeWidth="5" strokeLinecap="round"
+                          strokeDasharray={`${dash} ${circ}`}
+                          transform="rotate(-90 36 36)"
+                          style={{ transition: 'stroke-dasharray 0.6s ease' }}
+                        />
+                        {completed && (
+                          <text x="36" y="40" textAnchor="middle" fontSize="18" fill="oklch(0.72 0.17 150)">✓</text>
+                        )}
+                        {!completed && (
+                          <text x="36" y="40" textAnchor="middle" fontSize="11" fontWeight="700" fill="oklch(0.92 0.02 264)">{cardsToday}/{goal}</text>
+                        )}
+                      </svg>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Target className="w-4 h-4 text-primary" />
+                        <span className="text-sm font-semibold text-foreground">Daily Goal</span>
+                        {completed && <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">Complete!</span>}
+                      </div>
+                      <p className="text-xs text-muted-foreground mb-2">
+                        {completed ? `You studied ${cardsToday} cards today — goal reached!` : `${cardsToday} of ${goal} cards studied today`}
+                      </p>
+                      <div className="flex items-center gap-2">
+                        {completed && (
+                          <button onClick={() => claimGoalBonus.mutate()} disabled={claimGoalBonus.isPending}
+                            className="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full hover:bg-emerald-500/20 transition-colors">
+                            Claim +25 XP
+                          </button>
+                        )}
+                        <div className="flex gap-1">
+                          {[5, 10, 20, 30, 50].map(g => (
+                            <button key={g} onClick={() => setGoalMutation.mutate({ goal: g })}
+                              className={`text-xs px-2 py-0.5 rounded-full border transition-colors ${
+                                goal === g ? 'bg-primary/20 border-primary/40 text-primary font-bold' : 'border-border text-muted-foreground hover:border-primary/30 hover:text-foreground'
+                              }`}>{g}</button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Streak Recovery Banner */}
             {streakRecovery && (

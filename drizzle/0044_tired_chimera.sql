@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `dailyCardGoal` int DEFAULT 20 NOT NULL;

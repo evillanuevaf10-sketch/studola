@@ -1499,3 +1499,11 @@
 - [x] Celebratory session-complete screen: streak flame badge on trophy, confetti burst (24 particles, 3.5s), XP breakdown card (per-card + session bonus + total), gradient heading, animated XP fade-in
 - [x] "Due today" badge on deck list cards: teal pill showing count of cards due for review, fetched via learnMode.allDeckDueCounts (single batch query for all decks)
 - [x] Fuzzy matching for typed answers: Levenshtein distance ≤ 1 for answers ≤ 10 chars, ≤ 2 for longer; normalizes case, punctuation, and whitespace before comparison
+
+## Five New Features (Mar 08, 2026)
+- [x] Daily study goal: user can set daily card target (default 20); stored in users.dailyCardGoal (DB migrated)
+- [x] Daily study goal progress ring on Dashboard: animated SVG ring, fills as cards studied today, completion animation + XP bonus claim button
+- [x] Predicted score trend chart in DeckStats: recharts AreaChart with gradient fill showing 14-day score trajectory
+- [x] Readiness threshold alert: green banner ≥80% ("You're ready!"), amber nudge ≤40% in DeckStats
+- [x] AI-generated study plan from deck: "Generate Plan" button in Stats tab → LLM creates day-by-day schedule to exam date, prioritizing weak spots
+- [x] Timed quiz mode: configurable countdown (10/15/20/30s) in IntroScreen toggle; countdown bar in QuizCard header (amber→red urgency); auto-submit on timeout; +2 XP bonus per card answered under pressure; pressure XP shown in CompleteScreen

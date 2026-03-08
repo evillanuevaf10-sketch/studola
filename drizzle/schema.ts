@@ -69,6 +69,8 @@ export const users = mysqlTable("users", {
   notifExamDaysThreshold: int("notifExamDaysThreshold").default(30).notNull(),
   // Streak freeze
   streakFreezes: int("streakFreezes").default(0).notNull(),
+  // Daily study goal
+  dailyCardGoal: int("dailyCardGoal").default(20).notNull(),
   // Cohort / institutional mode
   cohortCode: varchar("cohortCode", { length: 32 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

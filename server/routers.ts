@@ -333,6 +333,11 @@ import {
   updateLearnModeCard,
   getLearnDeckStats,
   getLearnAllDeckDueCounts,
+  getDailyGoalProgress,
+  setUserDailyCardGoal,
+  checkDailyGoalBonusClaimed,
+  markDailyGoalBonusClaimed,
+  generateDeckStudyPlan,
 } from "./db";
 import { storagePut } from "./storage";
 import { sdk } from "./_core/sdk";
@@ -3035,6 +3040,18 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
         return addTopicTaskToPlan(me.id, input.topicId, input.topicLabel, input.scheduledDate);
       }),
+    // Generate a day-by-day study plan for a deck using LLM
+    generateForDeck: protectedProcedure
+      .input(z.object({
+        deckId: z.number(),
+        examDate: z.string(), // YYYY-MM-DD
+        dailyMinutes: z.number().min(15).max(480).default(60),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return generateDeckStudyPlan(me.id, input.deckId, input.examDate, input.dailyMinutes);
+      }),
   }),
 
   practiceExamEnhanced: router({
@@ -4004,6 +4021,39 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         if (!me) return {} as Record<number, number>;
         return getLearnAllDeckDueCounts(me.id);
       }),
+  }),
+
+  // ── Daily Study Goal ────────────────────────────────────────────────────────
+  dailyGoal: router({
+    // Get today's progress + goal setting
+    getProgress: protectedProcedure.query(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) return { cardsToday: 0, goal: 20, completed: false };
+      return getDailyGoalProgress(me.id, me.dailyCardGoal ?? 20);
+    }),
+    // Set the daily card goal
+    setGoal: protectedProcedure
+      .input(z.object({ goal: z.number().min(5).max(200) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await setUserDailyCardGoal(me.id, input.goal);
+        return { success: true };
+      }),
+    // Award bonus XP when daily goal is first completed today
+    claimGoalBonus: protectedProcedure.mutation(async ({ ctx }) => {
+      const me = await getUserByOpenId(ctx.user.openId);
+      if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const progress = await getDailyGoalProgress(me.id, me.dailyCardGoal ?? 20);
+      if (!progress.completed) return { awarded: false, xp: 0 };
+      // Only award once per day — check if already claimed
+      const alreadyClaimed = await checkDailyGoalBonusClaimed(me.id);
+      if (alreadyClaimed) return { awarded: false, xp: 0 };
+      const bonusXp = 25;
+      await updateUserXP(me.id, bonusXp);
+      await markDailyGoalBonusClaimed(me.id);
+      return { awarded: true, xp: bonusXp };
+    }),
   }),
 });
 export type AppRouter = typeof appRouter;
