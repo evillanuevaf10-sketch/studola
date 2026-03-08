@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
    - ghost:       Transparent + violet text — secondary actions
    
    Kept for compatibility:
-   - outline:     Teal border + violet text (shadcn compat, maps to ghost visually)
+   - outline:     Violet border + violet text (shadcn compat, maps to ghost visually)
    - destructive: Red — errors and dangerous actions only
    - secondary:   Subtle gray — tertiary actions
    - link:        Text only — inline links

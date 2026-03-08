@@ -146,7 +146,7 @@ function SubNav({ activeTab, location, navigate, subNavMap, examSlug }: {
   const items = subNavMap[activeTab];
 
   return (
-    <div style={{ borderBottom: '1px solid #2a1f47', background: 'rgba(11,9,20,0.95)' }}>
+    <div className="border-b border-border bg-background/95 backdrop-blur-xl">
       <div
         className="flex items-center gap-0 overflow-x-auto"
         style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}
@@ -169,7 +169,7 @@ function SubNav({ activeTab, location, navigate, subNavMap, examSlug }: {
               {item.icon && <item.icon className="w-3.5 h-3.5 shrink-0" />}
               {item.label}
               {active && (
-                <span className="absolute bottom-0 left-3.5 right-3.5 h-[2px] rounded-full" style={{ background: '#a78bfa' }} />
+                <span className="absolute bottom-0 left-3.5 right-3.5 h-[2px] rounded-full bg-primary" />
               )}
             </button>
           );
@@ -188,7 +188,7 @@ function MobileTabBar({ location, navigate, activeTab, dueCount, primaryNav }: {
   primaryNav: NavItem[];
 }) {
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 safe-area-bottom" style={{ background: 'rgba(11,9,20,0.96)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', borderTop: '1px solid #2a1f47' }}>
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 safe-area-bottom bg-background/95 backdrop-blur-xl border-t border-border">
       <div className="flex items-stretch h-[60px]">
         {primaryNav.map((tab) => {         const active = activeTab === tab.href;
           const showBadge = tab.badge && dueCount > 0;
@@ -281,7 +281,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-cyan-600 flex items-center justify-center shadow-lg animate-pulse">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center shadow-lg animate-pulse">
             <Brain className="w-5 h-5 text-white" />
           </div>
           <p className="text-sm text-muted-foreground">Loading...</p>
@@ -296,7 +296,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-cyan-600 flex items-center justify-center shadow-lg">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center shadow-lg">
             <Brain className="w-5 h-5 text-white" />
           </div>
           <p className="text-sm text-muted-foreground">Redirecting...</p>
@@ -318,7 +318,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col bg-background">
 
       {/* ── Top Header ── */}
-      <header className="fixed top-0 left-0 right-0 z-40" style={{ background: 'rgba(11,9,20,0.92)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', borderBottom: '1px solid #2a1f47' }}>
+      <header className="fixed top-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-xl border-b border-border">
         <div className="max-w-screen-xl mx-auto px-4 sm:px-6 h-[58px] flex items-center justify-between gap-3">
 
           {/* Logo */}
@@ -326,7 +326,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             onClick={() => navigate("/dashboard")}
             className="flex items-center gap-2.5 flex-shrink-0 group"
           >
-            <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #a78bfa, #06d6a0)', boxShadow: '0 0 16px rgba(167,139,250,0.35), 0 2px 8px rgba(0,0,0,0.3)' }}>
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-gradient-to-br from-violet-500 to-violet-400 shadow-lg shadow-violet-500/25">
               <Brain className="w-4 h-4 text-white" />
             </div>
             <span className="font-bold text-[15px] text-foreground hidden sm:block tracking-tight">Medola</span>
@@ -411,7 +411,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   className="hidden md:flex items-center gap-1.5 px-2 py-1.5 rounded-xl hover:bg-muted transition-colors"
                   title="Account"
                 >
-                  <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-400 to-cyan-500 flex items-center justify-center text-white font-bold text-[11px]">
+                  <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center text-white font-bold text-[11px]">
                     {user?.name?.[0]?.toUpperCase() ?? "U"}
                   </div>
                 </button>
@@ -437,9 +437,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* XP progress bar */}
-        <div className="h-[2px]" style={{ background: '#2a1f47' }}>
+        <div className="h-[2px] bg-border">
           <div
-            style={{ width: `${xpProgress * 100}%`, background: 'linear-gradient(90deg, #a78bfa, #06d6a0)', height: '100%', transition: 'width 800ms cubic-bezier(0.22, 1, 0.36, 1)', boxShadow: '0 0 8px rgba(167,139,250,0.5)' }}
+            className="h-full bg-gradient-to-r from-violet-500 to-violet-400 transition-all duration-700 ease-out shadow-[0_0_8px_rgba(167,139,250,0.5)]"
+            style={{ width: `${xpProgress * 100}%` }}
           />
         </div>
 
