@@ -334,6 +334,20 @@ import { storagePut } from "./storage";
 import { sdk } from "./_core/sdk";
 import bcrypt from "bcryptjs";
 import { ONE_YEAR_MS } from "@shared/const";
+
+// ─── Study Goal → Exam ID mapping ────────────────────────────────────────────
+// MCAT exam id=1, USMLE Step 2 CK id=2
+function getExamIdForStudyGoal(studyGoal?: string | null): number {
+  if (studyGoal === "step2_prep" || studyGoal === "med_student_classes") return 2;
+  return 1; // default: MCAT (premed_classes, mcat_prep, or unknown)
+}
+
+// ─── Study Goal → Exam slug mapping ──────────────────────────────────────────
+function getExamSlugForStudyGoal(studyGoal?: string | null): string {
+  if (studyGoal === "step2_prep" || studyGoal === "med_student_classes") return "usmle-step-2-ck";
+  return "mcat";
+}
+
 export const appRouter = router({
   system: systemRouter,
 
@@ -776,7 +790,8 @@ export const appRouter = router({
     today: protectedProcedure.query(async ({ ctx }) => {
       const user = await getUserByOpenId(ctx.user.openId);
       if (!user) return null;
-      const topic = await getDailyChallengeTopic();
+      const examId = getExamIdForStudyGoal(user.studyGoal);
+      const topic = await getDailyChallengeTopic(examId);
       if (!topic) return null;
       const today = new Date().toISOString().split("T")[0];
       const attempt = await getDailyChallengeAttempt(user.id, today);
@@ -787,8 +802,11 @@ export const appRouter = router({
         xpEarned: attempt?.xpEarned || null,
       };
     }),
-    questions: protectedProcedure.query(async () => {
-      const topic = await getDailyChallengeTopic();
+    questions: protectedProcedure.query(async ({ ctx }) => {
+      const user = await getUserByOpenId(ctx.user.openId);
+      if (!user) return [];
+      const examId = getExamIdForStudyGoal(user.studyGoal);
+      const topic = await getDailyChallengeTopic(examId);
       if (!topic) return [];
       const allQuestions = await getQuizQuestionsByTopic(topic.id);
       // Pick 10 random questions
@@ -802,7 +820,8 @@ export const appRouter = router({
       .mutation(async ({ input, ctx }) => {
         const user = await getUserByOpenId(ctx.user.openId);
         if (!user) throw new Error("User not found");
-        const topic = await getDailyChallengeTopic();
+        const examId = getExamIdForStudyGoal(user.studyGoal);
+        const topic = await getDailyChallengeTopic(examId);
         if (!topic) throw new Error("No daily challenge topic");
         const today = new Date().toISOString().split("T")[0];
         const existing = await getDailyChallengeAttempt(user.id, today);

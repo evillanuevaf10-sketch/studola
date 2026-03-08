@@ -615,9 +615,13 @@ function ClassStudyingDashboard() {
   const { data: customDecks } = trpc.customDecks.list.useQuery();
   const { data: examDateData } = trpc.examDate.get.useQuery();
 
-  const isPremed = (user as any)?.studyGoal === "premed_classes";
+  const studyGoalClass = (user as any)?.studyGoal as string | undefined;
+  const isPremed = studyGoalClass === "premed_classes";
+  const isMedStudent = studyGoalClass === "med_student_classes";
   const trackLabel = isPremed ? "Pre-med" : "Med School";
   const TrackIcon = isPremed ? FlaskConical : GraduationCap;
+  const classExamSlug = isMedStudent ? "usmle-step-2-ck" : "mcat";
+  const classExamLabel = isMedStudent ? "Step 2 CK" : "MCAT";  // for AI assistant label
   const streakDays = stats?.streakDays ?? 0;
   const xp = stats?.xp ?? 0;
 
@@ -749,17 +753,17 @@ function ClassStudyingDashboard() {
             </div>
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-sm text-foreground">AI Assistant</div>
-              <div className="text-xs text-muted-foreground">Ask any MCAT question</div>
+              <div className="text-xs text-muted-foreground">Ask any {classExamLabel} question</div>
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
           </button>
-          <button onClick={() => navigate("/practice-exams")} className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group">
+          <button onClick={() => navigate(`/exam/${classExamSlug}`)} className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group">
             <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-900/20 flex items-center justify-center shrink-0">
-              <ClipboardList className="w-5 h-5 text-teal-600" />
+              <BookOpen className="w-5 h-5 text-teal-600" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="font-semibold text-sm text-foreground">Practice Exam</div>
-              <div className="text-xs text-muted-foreground">Full-length · Timed & scored</div>
+              <div className="font-semibold text-sm text-foreground">Study Subjects</div>
+              <div className="text-xs text-muted-foreground">Browse topics · Flashcards · Quizzes</div>
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
           </button>
@@ -831,6 +835,11 @@ function ExamPrepDashboard() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
   const utils = trpc.useUtils();
+  // Derive exam routing from study goal
+  const studyGoal = (user as any)?.studyGoal as string | undefined;
+  const isStep2 = studyGoal === "step2_prep";
+  const examSlug = isStep2 ? "usmle-step-2-ck" : "mcat";
+  const examLabel = isStep2 ? "Step 2 CK" : "MCAT";
   const { data: exams } = trpc.exams.list.useQuery(undefined, { staleTime: 10 * 60 * 1000 });
   const { data: stats, isLoading: statsLoading } = trpc.gamification.stats.useQuery();
   const { data: myBadges } = trpc.gamification.myBadges.useQuery(undefined, { staleTime: 10 * 60 * 1000 });
@@ -867,7 +876,7 @@ function ExamPrepDashboard() {
         if (result.srs && result.dueCount >= 10) {
           toast.info(`You have ${result.dueCount} flashcards due for review!`, {
             description: "Keep your streak going — review them now.",
-            action: { label: "Review", onClick: () => navigate("/exam/mcat") },
+            action: { label: "Review", onClick: () => navigate(`/exam/${examSlug}`) },
             duration: 8000,
           });
         }
@@ -1003,7 +1012,7 @@ function ExamPrepDashboard() {
             </h1>
             {countdown !== null && countdown.total > 0 && (
               <span className="text-xs font-semibold text-muted-foreground bg-muted px-2.5 py-1 rounded-full border border-border">
-                MCAT · {countdown.days}d
+                {examLabel} · {countdown.days}d
               </span>
             )}
           </div>
@@ -1082,7 +1091,7 @@ function ExamPrepDashboard() {
                   <div className="space-y-2">
                     {[
                       { done: hasExamDate, label: "Set your exam date", action: () => navigate("/profile"), cta: "Set date" },
-                      { done: hasStudied, label: "Complete your first flashcard deck", action: () => navigate("/exam/mcat"), cta: "Start studying" },
+                      { done: hasStudied, label: "Complete your first flashcard deck", action: () => navigate(`/exam/${examSlug}`), cta: "Start studying" },
                       { done: hasDoneChallenge, label: "Take today's Daily Challenge", action: () => setShowChallenge(true), cta: "Take challenge" },
                     ].map((item, i) => (
                       <div key={i} className="flex items-center justify-between gap-3">
@@ -1251,7 +1260,7 @@ function ExamPrepDashboard() {
                   <h2 className="text-lg font-bold text-teal-900 mb-1">Welcome to MedPass!</h2>
                   <p className="text-sm text-teal-700 mb-3">Pick a subject below to start your first study session and earn your first XP.</p>
                   <div className="flex flex-wrap gap-2">
-                    <button onClick={() => navigate("/exam/mcat")} className="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors">Start Studying MCAT</button>
+                    <button onClick={() => navigate(`/exam/${examSlug}`)} className="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors">Start Studying {examLabel}</button>
                     <button onClick={() => navigate("/practice-exams")} className="px-4 py-2 rounded-xl bg-card border border-teal-300 text-teal-700 text-sm font-semibold hover:bg-teal-50 transition-colors">Take a Practice Exam</button>
                   </div>
                 </div>
@@ -1288,11 +1297,14 @@ function ExamPrepDashboard() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="font-semibold text-sm text-foreground">AI Assistant</div>
-                  <div className="text-xs text-muted-foreground">Ask any MCAT question</div>
+                  <div className="text-xs text-muted-foreground">Ask any {examLabel} question</div>
                 </div>
                 <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
               </button>
-              <button onClick={() => navigate("/practice-exams")} className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group">
+              <button
+                onClick={() => navigate(isStep2 ? `/exam/${examSlug}` : "/practice-exams")}
+                className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:shadow-md transition-all text-left group"
+              >
                 <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-900/20 flex items-center justify-center shrink-0">
                   <ClipboardList className="w-5 h-5 text-teal-600" />
                 </div>
@@ -1404,7 +1416,7 @@ function ExamPrepDashboard() {
                       <TrendingUp className="w-4 h-4 text-blue-600" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-sm text-foreground">Score Predictor</h3>
+                      <h3 className="font-bold text-sm text-foreground">{examLabel} Score Predictor</h3>
                       <p className="text-xs text-muted-foreground">Last 30 days</p>
                     </div>
                   </div>
@@ -1425,7 +1437,7 @@ function ExamPrepDashboard() {
                           </linearGradient>
                         </defs>
                         <XAxis dataKey="date" tick={{ fontSize: 9, fill: "#94a3b8" }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
-                        <YAxis domain={[472, 528]} tick={{ fontSize: 9, fill: "#94a3b8" }} tickLine={false} axisLine={false} />
+                        <YAxis domain={isStep2 ? [1, 300] : [472, 528]} tick={{ fontSize: 9, fill: "#94a3b8" }} tickLine={false} axisLine={false} />
                         <Tooltip contentStyle={{ fontSize: 11, borderRadius: 8, border: "1px solid #e2e8f0", padding: "4px 8px" }} formatter={(v: number) => [v, "Score"]} />
                         <Area type="monotone" dataKey="score" stroke="#3b82f6" strokeWidth={2} fill="url(#scoreGrad)" dot={{ r: 2, fill: "#3b82f6" }} />
                       </AreaChart>
@@ -1434,12 +1446,12 @@ function ExamPrepDashboard() {
                 ) : (
                   <div className="relative mb-4">
                     <div className="w-full h-3 bg-blue-100 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-blue-400 to-indigo-500 rounded-full transition-all" style={{ width: `${((scorePrediction.composite - 472) / 56) * 100}%` }} />
+                      <div className="h-full bg-gradient-to-r from-blue-400 to-indigo-500 rounded-full transition-all" style={{ width: isStep2 ? `${(scorePrediction.composite / 300) * 100}%` : `${((scorePrediction.composite - 472) / 56) * 100}%` }} />
                     </div>
                     <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
-                      <span>472</span>
+                      <span>{isStep2 ? "1" : "472"}</span>
                       <span className="font-semibold text-blue-600">You: {scorePrediction.composite}</span>
-                      <span>528</span>
+                      <span>{isStep2 ? "300" : "528"}</span>
                     </div>
                   </div>
                 )}

@@ -1379,3 +1379,16 @@
 - [x] Fix study track change: added optimistic update + onSettled invalidate so UI updates instantly
 - [x] AI Study Hub sub-nav now shows "AI Study Hub" and "AI Assistant" links
 - [x] Community tab remains on desktop nav via DESKTOP_EXTRA_NAV
+
+## Study Goal Scoping Fixes (Mar 07, 2026)
+- [x] AppLayout: compute examSlug from user's studyGoal (mcat vs usmle-step-2-ck)
+- [x] AppLayout: Study tab in desktop nav and mobile bottom bar routes to correct exam slug
+- [x] AppLayout: SubNav Study items use dynamic exam slug
+- [x] AppLayout: getActiveTab handles both /exam/mcat and /exam/usmle-step-2-ck
+- [x] AppLayout: Practice sub-nav hides "Practice Exams" for class-track users (premed_classes, med_student_classes)
+- [x] Dashboard: countdown chip shows dynamic exam label (MCAT vs Step 2 CK)
+- [x] Dashboard: Score Predictor Y-axis uses correct scale (472-528 for MCAT, 1-300 for Step 2)
+- [x] Dashboard: Score Predictor progress bar uses correct scale
+- [x] Dashboard: Quick Access "Practice Exam" card routes to exam subjects for Step 2 users
+- [x] ScorePredictorPage: description, navigation, Y-axis, and reference line all use dynamic exam label/slug
+- [x] All 207 tests passing, 0 TypeScript errors

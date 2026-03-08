@@ -850,13 +850,18 @@ export async function getWeeklyLeaderboard(limit = 20) {
 }
 
 // ─── Gamification: Daily Challenge ───────────────────────────────────────────
-export async function getDailyChallengeTopic() {
+export async function getDailyChallengeTopic(examId?: number) {
   const db = await getDb();
   if (!db) return null;
-  // Pick a deterministic topic based on today's date
+  // Pick a deterministic topic based on today's date, filtered by exam
   const today = new Date();
   const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
-  const allTopics = await db.select({ id: topics.id, name: topics.name }).from(topics).orderBy(asc(topics.id));
+  const baseQuery = db.select({ id: topics.id, name: topics.name })
+    .from(topics)
+    .innerJoin(subjects, eq(topics.subjectId, subjects.id));
+  const allTopics = examId
+    ? await baseQuery.where(eq(subjects.examId, examId)).orderBy(asc(topics.id))
+    : await baseQuery.orderBy(asc(topics.id));
   if (allTopics.length === 0) return null;
   return allTopics[dayOfYear % allTopics.length];
 }

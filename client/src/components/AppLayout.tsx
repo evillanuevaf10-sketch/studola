@@ -82,22 +82,26 @@ const SUB_NAV: Record<string, SubNavItem[]> = {
 };
 
 // Determine which primary tab is active based on current location
-function getActiveTab(location: string): string | null {
-  // Exact match first
+// examTabHref is either "/exam/mcat" or "/exam/usmle-step-2-ck" depending on user's study goal
+function getActiveTab(location: string, examTabHref = "/exam/mcat"): string | null {
+  // Exact match first (check both static nav and the dynamic exam href)
   for (const tab of PRIMARY_NAV) {
+    const href = tab.href === "/exam/mcat" ? examTabHref : tab.href;
+    if (location === href) return examTabHref;
     if (location === tab.href) return tab.href;
   }
   // Prefix match (most specific first)
   const prefixMap: Array<[string, string]> = [
-    ["/exam/mcat", "/exam/mcat"],
-    ["/feynman-home", "/exam/mcat"],
-    ["/feynman/", "/exam/mcat"],
-    ["/flashcard-search", "/exam/mcat"],
-    ["/my-decks", "/exam/mcat"],
-    ["/decks", "/exam/mcat"],
-    ["/study-plan", "/exam/mcat"],
-    ["/calendar", "/exam/mcat"],
-    ["/review", "/exam/mcat"],
+    ["/exam/mcat", examTabHref],
+    ["/exam/usmle-step-2-ck", examTabHref],
+    ["/feynman-home", examTabHref],
+    ["/feynman/", examTabHref],
+    ["/flashcard-search", examTabHref],
+    ["/my-decks", examTabHref],
+    ["/decks", examTabHref],
+    ["/study-plan", examTabHref],
+    ["/calendar", examTabHref],
+    ["/review", examTabHref],
     ["/ai-study-hub", "/ai-study-hub"],
     ["/chat", "/ai-study-hub"],
     ["/daily-challenge", "/practice-exams"],
@@ -123,13 +127,15 @@ function getActiveTab(location: string): string | null {
 }
 
 // ─── Sub-Navigation Bar ───────────────────────────────────────────────────────
-function SubNav({ activeTab, location, navigate }: {
+function SubNav({ activeTab, location, navigate, subNavMap, examSlug }: {
   activeTab: string | null;
   location: string;
   navigate: (href: string) => void;
+  subNavMap: Record<string, SubNavItem[]>;
+  examSlug: string;
 }) {
-  if (!activeTab || !SUB_NAV[activeTab]) return null;
-  const items = SUB_NAV[activeTab];
+  if (!activeTab || !subNavMap[activeTab]) return null;
+  const items = subNavMap[activeTab];
 
   return (
     <div className="border-b border-border bg-background">
@@ -141,7 +147,8 @@ function SubNav({ activeTab, location, navigate }: {
         {/* Left padding spacer */}
         <div className="shrink-0 w-3 sm:w-6" />
         {items.map((item) => {
-          const active = location === item.href || (item.href !== "/exam/mcat" && location.startsWith(item.href));
+          const examHref = `/exam/${examSlug}`;
+          const active = location === item.href || (item.href !== examHref && item.href !== "/exam/mcat" && location.startsWith(item.href));
           return (
             <button
               key={item.href}
@@ -164,19 +171,18 @@ function SubNav({ activeTab, location, navigate }: {
     </div>
   );
 }
-
-// ─── Mobile Bottom Tab Bar ────────────────────────────────────────────────────
-function MobileTabBar({ location, navigate, activeTab, dueCount }: {
+// ─── Mobile Bottom Tab Bar ───────────────────────────────────────────────────────
+function MobileTabBar({ location, navigate, activeTab, dueCount, primaryNav }: {
   location: string;
   navigate: (href: string) => void;
   activeTab: string | null;
   dueCount: number;
+  primaryNav: NavItem[];
 }) {
   return (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-border safe-area-bottom">
       <div className="flex items-stretch h-[60px]">
-        {PRIMARY_NAV.map((tab) => {
-          const active = activeTab === tab.href;
+        {primaryNav.map((tab) => {         const active = activeTab === tab.href;
           const showBadge = tab.badge && dueCount > 0;
           return (
             <button
@@ -220,7 +226,39 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   const { data: stats } = trpc.gamification.stats.useQuery(undefined, { enabled: isAuthenticated });
 
-  const activeTab = getActiveTab(location);
+  // Derive exam slug from user's study goal for dynamic routing
+  const studyGoalNav = (user as any)?.studyGoal as string | undefined;
+  const examSlugNav = (studyGoalNav === "step2_prep" || studyGoalNav === "med_student_classes")
+    ? "usmle-step-2-ck"
+    : "mcat";
+
+  // Build dynamic nav with correct exam slug
+  const dynamicPrimaryNav = PRIMARY_NAV.map(tab =>
+    tab.href === "/exam/mcat" ? { ...tab, href: `/exam/${examSlugNav}` } : tab
+  );
+  const isClassTrackNav = studyGoalNav === "premed_classes" || studyGoalNav === "med_student_classes";
+  const dynamicSubNav: Record<string, SubNavItem[]> = {
+    ...SUB_NAV,
+    [`/exam/${examSlugNav}`]: [
+      { href: `/exam/${examSlugNav}`,  label: "Subjects" },
+      { href: "/flashcard-search",     label: "Flashcards" },
+      { href: "/feynman-home",         label: "Feynman Mode" },
+      { href: "/my-decks",             label: "My Decks" },
+      { href: "/study-plan",           label: "Study Plan" },
+      { href: "/calendar",             label: "Calendar" },
+      { href: "/review",               label: "SRS Review" },
+    ],
+    "/practice-exams": [
+      { href: "/daily-challenge",  label: "Daily Challenge" },
+      ...(isClassTrackNav ? [] : [{ href: "/practice-exams",   label: "Practice Exams" }]),
+      { href: "/practice-test",    label: "Custom Test" },
+      { href: "/battles",          label: "Battles" },
+    ],
+  };
+  // Remove the old /exam/mcat key if using a different slug
+  if (examSlugNav !== "mcat") delete dynamicSubNav["/exam/mcat"];
+
+  const activeTab = getActiveTab(location, `/exam/${examSlugNav}`);
 
   if (loading) {
     return (
@@ -257,7 +295,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const xpForNextLevel = level * 200;
   const xpProgress = Math.min((xp % xpForNextLevel) / xpForNextLevel, 1);
 
-  const hasSubNav = activeTab !== null && SUB_NAV[activeTab] !== undefined;
+  const hasSubNav = activeTab !== null && dynamicSubNav[activeTab] !== undefined;
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -279,7 +317,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
           {/* Desktop primary nav — 5 tabs + Community (desktop only) */}
           <nav className="hidden md:flex items-center gap-0.5 flex-1 justify-center">
-            {[...PRIMARY_NAV, ...DESKTOP_EXTRA_NAV].map((item) => {
+            {[...dynamicPrimaryNav, ...DESKTOP_EXTRA_NAV].map((item) => {
               const active = activeTab === item.href;
               const showBadge = item.badge && dueCount > 0;
               return (
@@ -371,7 +409,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Sub-navigation — only shown when inside a tab that has sub-items */}
-        <SubNav activeTab={activeTab} location={location} navigate={navigate} />
+        <SubNav activeTab={activeTab} location={location} navigate={navigate} subNavMap={dynamicSubNav} examSlug={examSlugNav} />
       </header>
 
       {/* ── Page Content ── */}
@@ -392,6 +430,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         navigate={navigate}
         activeTab={activeTab}
         dueCount={dueCount}
+        primaryNav={dynamicPrimaryNav}
       />
 
     </div>

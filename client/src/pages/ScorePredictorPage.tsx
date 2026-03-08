@@ -52,6 +52,10 @@ export default function ScorePredictorPage() {
   usePageTitle("Score Predictor");
   const [, navigate] = useLocation();
   const { user } = useAuth();
+  const studyGoalSP = (user as any)?.studyGoal as string | undefined;
+  const isStep2SP = studyGoalSP === "step2_prep" || studyGoalSP === "med_student_classes";
+  const examSlugSP = isStep2SP ? "usmle-step-2-ck" : "mcat";
+  const examLabelSP = isStep2SP ? "Step 2 CK" : "MCAT";
   const [drillSection, setDrillSection] = useState<string | null>(null);
   const [drillAnswers, setDrillAnswers] = useState<Record<number, number>>({});
   const [drillSubmitted, setDrillSubmitted] = useState(false);
@@ -163,7 +167,7 @@ export default function ScorePredictorPage() {
             <TrendingUp className="w-6 h-6 text-teal-500" />
             Score Predictor
           </h1>
-          <p className="text-gray-500 text-sm mt-1">Predicted MCAT composite based on your quiz accuracy, SRS retention, and daily challenge performance.</p>
+          <p className="text-gray-500 text-sm mt-1">Predicted {examLabelSP} composite based on your quiz accuracy, SRS retention, and daily challenge performance.</p>
         </div>
 
         {loadingPred ? (
@@ -174,7 +178,7 @@ export default function ScorePredictorPage() {
               <AlertCircle className="w-10 h-10 text-amber-400 mx-auto mb-3" />
               <h3 className="font-semibold text-lg mb-1">Not enough data yet</h3>
               <p className="text-gray-500 text-sm mb-4">Complete at least 20 quiz questions across different topics to unlock your score prediction.</p>
-              <Button onClick={() => navigate("/exam/mcat")}>
+              <Button onClick={() => navigate(`/exam/${examSlugSP}`)}>
                 <BookOpen className="w-4 h-4 mr-2" /> Start Studying
               </Button>
             </CardContent>
@@ -265,7 +269,7 @@ export default function ScorePredictorPage() {
                             variant="outline"
                             size="sm"
                             className="w-full text-xs"
-                            onClick={() => navigate("/exam/mcat")}
+                            onClick={() => navigate(`/exam/${examSlugSP}`)}
                           >
                             Study topics to unlock <ChevronRight className="w-3 h-3 ml-1" />
                           </Button>
@@ -331,12 +335,12 @@ export default function ScorePredictorPage() {
                       <LineChart data={chartData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                         <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                        <YAxis domain={[472, 528]} tick={{ fontSize: 11 }} />
+                        <YAxis domain={isStep2SP ? [1, 300] : [472, 528]} tick={{ fontSize: 11 }} />
                         <Tooltip
                           formatter={(value: number) => [`${value}`, "Predicted Score"]}
                           contentStyle={{ fontSize: 12 }}
                         />
-                        <ReferenceLine y={510} stroke="#10b981" strokeDasharray="4 4" label={{ value: "510", position: "right", fontSize: 11, fill: "#10b981" }} />
+                        <ReferenceLine y={isStep2SP ? 240 : 510} stroke="#10b981" strokeDasharray="4 4" label={{ value: isStep2SP ? "240" : "510", position: "right", fontSize: 11, fill: "#10b981" }} />
                         <Line
                           type="monotone"
                           dataKey="score"
