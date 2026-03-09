@@ -79,8 +79,9 @@ export default function LoginPage() {
   }
 
   function handleGuestLogin() {
-    // Inject a mock guest user into the tRPC query cache so the app
-    // treats the session as authenticated without hitting the server.
+    // Inject a mock guest user into both localStorage and the tRPC query
+    // cache. The useAuth hook checks for the localStorage flag and disables
+    // the server query, so the app treats the session as authenticated.
     const guestUser = {
       id: 0,
       openId: "guest:demo",
@@ -129,6 +130,8 @@ export default function LoginPage() {
       updatedAt: new Date(),
       passwordHash: null,
     };
+    // Persist to localStorage so useAuth can hydrate on subsequent navigations
+    localStorage.setItem("medola_guest_user", JSON.stringify(guestUser));
     utils.auth.me.setData(undefined, guestUser as any);
     navigate("/dashboard");
   }
