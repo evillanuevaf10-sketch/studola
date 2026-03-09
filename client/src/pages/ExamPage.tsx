@@ -50,7 +50,7 @@ export default function ExamPage() {
         <div className="container py-16 flex flex-col items-center justify-center text-center">
           <button
             onClick={() => navigate("/dashboard")}
-            className="self-start mb-8 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors font-semibold"
+            className="self-start mb-8 flex items-center gap-2 text-base text-muted-foreground hover:text-foreground transition-colors font-semibold"
           >
             <ArrowLeft className="w-4 h-4" /> Back to Dashboard
           </button>
@@ -59,7 +59,7 @@ export default function ExamPage() {
           </div>
           <span className="text-xs font-bold uppercase tracking-widest bg-primary/10 text-primary px-3 py-1.5 rounded-full border border-primary/20 mb-4">Coming Soon</span>
           <h1 className="text-3xl font-display font-800 tracking-tight text-foreground mb-3">USMLE Step 2 CK</h1>
-          <p className="text-muted-foreground max-w-md text-sm leading-relaxed">
+          <p className="text-muted-foreground max-w-md text-base leading-relaxed">
             Step 2 CK content is under development. We're building comprehensive question banks, flashcard decks, and clinical reasoning passages — stay tuned.
           </p>
         </div>
@@ -71,7 +71,7 @@ export default function ExamPage() {
     <AppLayout>
       <div className="container py-8">
         {/* Breadcrumb */}
-        <nav className="mb-5 flex items-center gap-1.5 text-sm text-muted-foreground">
+        <nav className="mb-5 flex items-center gap-1.5 text-base text-muted-foreground">
           <button onClick={() => navigate("/dashboard")} className="hover:text-foreground transition-colors font-medium">Dashboard</button>
           <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
           <span className="text-foreground font-semibold">{exam?.name ?? params.examSlug.toUpperCase()}</span>
@@ -95,11 +95,11 @@ export default function ExamPage() {
                 <div className="flex items-center justify-between mb-3">
                   <div>
                     <span className="text-base font-semibold text-foreground">Overall Progress</span>
-                    <span className="ml-2 text-sm text-muted-foreground">{cfg.label}</span>
+                    <span className="ml-2 text-base text-muted-foreground">{cfg.label}</span>
                   </div>
                   <div className="text-right">
                     <span className="text-2xl font-bold text-primary">{examPct}%</span>
-                    <p className="text-xs text-muted-foreground">{totalPassed} / {totalTopics} topics passed</p>
+                    <p className="text-sm text-muted-foreground">{totalPassed} / {totalTopics} topics passed</p>
                   </div>
                 </div>
                 <div className="w-full h-2 bg-border rounded-full overflow-hidden">
@@ -109,7 +109,7 @@ export default function ExamPage() {
                   />
                 </div>
                 {examPct === 100 && (
-                  <p className="text-sm font-semibold text-primary mt-2 text-center">Exam complete!</p>
+                  <p className="text-base font-semibold text-primary mt-2 text-center">Exam complete!</p>
                 )}
               </div>
             )}
@@ -129,7 +129,7 @@ export default function ExamPage() {
         {subjectsLoading ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[...Array(7)].map((_, i) => (
-              <Skeleton key={i} className="h-36 rounded-xl" />
+              <Skeleton key={i} className="h-36 rounded-xl medola-card" />
             ))}
           </div>
         ) : (
@@ -163,8 +163,8 @@ export default function ExamPage() {
                   {hasStarted ? (
                     <div className="mt-3">
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-xs text-muted-foreground">{prog!.passed}/{prog!.total} topics</span>
-                        <span className="text-xs font-semibold text-foreground">{pct}%</span>
+                        <span className="text-sm text-muted-foreground">{prog!.passed}/{prog!.total} topics</span>
+                        <span className="text-sm font-semibold text-foreground">{pct}%</span>
                       </div>
                       <div className="w-full h-1.5 bg-border rounded-full overflow-hidden">
                         <div
@@ -174,7 +174,7 @@ export default function ExamPage() {
                       </div>
                     </div>
                   ) : (
-                    <p className="text-xs text-muted-foreground mt-2">
+                    <p className="text-sm text-muted-foreground mt-2">
                       {prog ? `${prog.total} topics · Ready to start` : "Ready to start"}
                     </p>
                   )}

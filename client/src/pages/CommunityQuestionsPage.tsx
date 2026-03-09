@@ -112,7 +112,7 @@ function SubmitForm({ onSuccess }: { onSuccess: () => void }) {
           </div>
         ))}
       </div>
-      <p className="text-white/30 text-xs">Click the letter circle to mark the correct answer (green = correct)</p>
+      <p className="text-white/30 text-sm">Click the letter circle to mark the correct answer (green = correct)</p>
 
       <Textarea
         placeholder="Explanation (optional but encouraged)..."
@@ -145,7 +145,7 @@ function QuestionCard({ q, showVote = true }: { q: any; showVote?: boolean }) {
     <Card className="bg-white/5 border-white/10">
       <CardContent className="p-4 space-y-3">
         <div className="flex items-start justify-between gap-2">
-          <p className="text-white font-medium text-sm leading-relaxed flex-1">{q.question}</p>
+          <p className="text-white font-medium text-base leading-relaxed flex-1">{q.question}</p>
           <Badge className={`${statusMeta.color} flex items-center gap-1 text-xs flex-shrink-0`}>
             {statusMeta.icon}{statusMeta.label}
           </Badge>
@@ -162,7 +162,7 @@ function QuestionCard({ q, showVote = true }: { q: any; showVote?: boolean }) {
           ))}
         </div>
         {q.explanation && (
-          <p className="text-white/40 text-xs italic border-l-2 border-white/10 pl-2">{q.explanation}</p>
+          <p className="text-white/40 text-sm italic border-l-2 border-white/10 pl-2">{q.explanation}</p>
         )}
         <div className="flex items-center justify-between pt-1">
           <div className="flex items-center gap-2 text-xs text-white/40">
@@ -220,7 +220,7 @@ export default function CommunityQuestionsPage() {
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="mb-6">
           <h1 className="text-3xl font-display font-bold tracking-tight text-white">Community Questions</h1>
-          <p className="text-white/50 text-sm mt-1">Submit questions, vote on others, and help build the question bank</p>
+          <p className="text-white/50 text-base mt-1">Submit questions, vote on others, and help build the question bank</p>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -236,7 +236,7 @@ export default function CommunityQuestionsPage() {
               <Badge variant="outline" className="text-xs border-white/20 text-white/40">{pendingQs.length}</Badge>
             </div>
             {pendingQs.length === 0 && (
-              <p className="text-white/30 text-sm text-center py-8">No pending questions. Be the first to submit one!</p>
+              <p className="text-white/30 text-base text-center py-8">No pending questions. Be the first to submit one!</p>
             )}
             {pendingQs.map(q => <QuestionCard key={q.id} q={q} />)}
 
@@ -276,13 +276,13 @@ export default function CommunityQuestionsPage() {
           {user && (
             <TabsContent value="mine" className="space-y-3">
               {mySubmissions.length === 0 && (
-                <p className="text-white/30 text-sm text-center py-8">You haven't submitted any questions yet.</p>
+                <p className="text-white/30 text-base text-center py-8">You haven't submitted any questions yet.</p>
               )}
               {mySubmissions.map(q => (
                 <Card key={q.id} className="bg-white/5 border-white/10">
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-white text-sm flex-1">{q.question}</p>
+                      <p className="text-white text-base flex-1">{q.question}</p>
                       <Badge className={`${STATUS_BADGE[q.status]?.color} flex items-center gap-1 text-xs flex-shrink-0`}>
                         {STATUS_BADGE[q.status]?.icon}{STATUS_BADGE[q.status]?.label}
                       </Badge>

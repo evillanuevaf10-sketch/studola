@@ -76,7 +76,7 @@ function PomodoroTimer({
           <span className={`text-2xl font-black font-mono ${isLow ? "text-red-400 animate-pulse" : "text-foreground"}`}>
             {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
           </span>
-          <span className={`text-xs ${isBreak ? "text-amber-400" : "text-muted-foreground"}`}>{phaseLabel}</span>
+          <span className={`text-sm ${isBreak ? "text-amber-400" : "text-muted-foreground"}`}>{phaseLabel}</span>
         </div>
       </div>
       {isBreak && (
@@ -212,7 +212,7 @@ export default function StudyRoomsPage() {
               <Users className="w-6 h-6 text-violet-400" />
               Peer Study Rooms
             </h1>
-            <p className="text-muted-foreground text-sm mt-1">
+            <p className="text-muted-foreground text-base mt-1">
               Study together with Pomodoro timers. Earn +25 XP per session.
             </p>
           </div>
@@ -353,7 +353,7 @@ export default function StudyRoomsPage() {
                     </div>
                   )}
                   {!isHost && phase === "idle" && (
-                    <p className="text-xs text-muted-foreground">Waiting for host to start…</p>
+                    <p className="text-sm text-muted-foreground">Waiting for host to start…</p>
                   )}
                 </div>
 
@@ -368,7 +368,7 @@ export default function StudyRoomsPage() {
                         <div className="w-7 h-7 rounded-full bg-violet-500/20 border border-violet-500/30 flex items-center justify-center text-xs font-bold text-violet-400">
                           {((m.name ?? m.user?.name ?? "?")[0]).toUpperCase()}
                         </div>
-                        <span className="text-sm text-foreground">{m.name ?? m.user?.name ?? "Unknown"}</span>
+                        <span className="text-base text-foreground">{m.name ?? m.user?.name ?? "Unknown"}</span>
                         {(m.id ?? m.member?.userId) === (activeRoom as any).hostUserId && (
                           <Crown className="w-3.5 h-3.5 text-amber-400" />
                         )}
@@ -389,19 +389,19 @@ export default function StudyRoomsPage() {
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between mb-3">
                     <div>
-                      <h3 className="font-semibold text-foreground text-sm">{room.name}</h3>
+                      <h3 className="font-semibold text-foreground text-base">{room.name}</h3>
                       <div className="flex items-center gap-2 mt-1">
                         <Badge className="text-[10px] bg-green-500/20 text-green-400 border-green-500/30">
                           <div className="w-1.5 h-1.5 rounded-full bg-green-400 mr-1 animate-pulse" />
                           Active
                         </Badge>
-                        <span className="text-xs text-muted-foreground flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground flex items-center gap-2">
                           <Timer className="w-3 h-3" />
                           {room.pomodoroMinutes}min
                         </span>
                       </div>
                     </div>
-                    <span className="text-xs text-muted-foreground flex items-center gap-2">
+                    <span className="text-sm text-muted-foreground flex items-center gap-2">
                       <Zap className="w-3 h-3 text-amber-400" />
                       +25 XP
                     </span>
@@ -427,10 +427,10 @@ export default function StudyRoomsPage() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-16 rounded-xl border border-dashed border-border/50">
+          <div className="text-center py-16 rounded-xl medola-card border border-dashed border-border/50">
             <div className="text-4xl mb-4"><Timer className="w-10 h-10 mx-auto text-muted-foreground" /></div>
             <h3 className="text-lg font-display font-semibold text-foreground mb-2">No active study rooms</h3>
-            <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
+            <p className="text-muted-foreground text-base mb-6 max-w-sm mx-auto">
               Be the first to create a study room. Invite friends to join and study together with Pomodoro timers.
             </p>
             {user && (

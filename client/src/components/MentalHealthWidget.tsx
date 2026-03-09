@@ -21,7 +21,7 @@ interface SliderProps {
 function EmojiSlider({ label, icon, value, onChange, emojis, color }: SliderProps) {
   return (
     <div className="space-y-2">
-      <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+      <div className="flex items-center gap-2 text-base font-medium text-foreground">
         {icon}
         <span>{label}</span>
         <span className="ml-auto text-2xl">{emojis[value - 1]}</span>
@@ -106,8 +106,8 @@ export default function MentalHealthWidget() {
               <Heart className="w-4 h-4 text-pink-400" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-foreground">Mental Health</p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-base font-semibold text-foreground">Mental Health</p>
+              <p className="text-sm text-muted-foreground">
                 {hasTodayCheckin ? "Today's check-in done ✓" : "How are you feeling today?"}
               </p>
             </div>
@@ -167,7 +167,7 @@ export default function MentalHealthWidget() {
             </DialogTitle>
           </DialogHeader>
 
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             A quick check-in helps you track your mental state over time. No judgment — just awareness.
           </p>
 
@@ -200,7 +200,7 @@ export default function MentalHealthWidget() {
 
           {/* Low energy / high anxiety suggestions */}
           {(energy <= 2 || anxiety >= 4) && (
-            <div className="rounded-xl bg-amber-950/30 border border-amber-700/30 p-5 text-sm text-amber-200/80">
+            <div className="rounded-xl medola-card bg-amber-950/30 border border-amber-700/30 p-5 text-base text-amber-200/80">
               <p className="font-semibold text-amber-300 mb-1 flex items-center"><Lightbulb className="w-4 h-4 mr-1.5" />Gentle reminder</p>
               {energy <= 2 && <p>Low energy is normal during intense study periods. Consider a rest day or shorter sessions today.</p>}
               {anxiety >= 4 && <p>High anxiety can hurt retention. Try 5 minutes of box breathing before studying.</p>}

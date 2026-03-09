@@ -122,8 +122,8 @@ export default function PassageReaderPage() {
       <AppLayout>
         <div className="container py-8 max-w-3xl mx-auto space-y-4">
           <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-64 w-full rounded-xl" />
-          <Skeleton className="h-48 w-full rounded-xl" />
+          <Skeleton className="h-64 w-full rounded-xl medola-card" />
+          <Skeleton className="h-48 w-full rounded-xl medola-card" />
         </div>
       </AppLayout>
     );
@@ -153,7 +153,7 @@ export default function PassageReaderPage() {
               </Badge>
             </div>
             {phase === "questions" && (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 Question {currentQ + 1} of {totalQ}
               </p>
             )}
@@ -189,10 +189,10 @@ export default function PassageReaderPage() {
 
             {/* Passage reference (collapsed) */}
             <details className="medola-card rounded-xl border border-border bg-card">
-              <summary className="px-5 py-3 text-sm text-muted-foreground cursor-pointer select-none hover:text-foreground">
+              <summary className="px-5 py-3 text-base text-muted-foreground cursor-pointer select-none hover:text-foreground">
                 <FileText className="w-3.5 h-3.5 inline mr-1.5" /> View passage text
               </summary>
-              <div className="px-5 pb-4 text-sm text-foreground leading-relaxed whitespace-pre-wrap border-t border-border pt-4">
+              <div className="px-5 pb-4 text-base text-foreground leading-relaxed whitespace-pre-wrap border-t border-border pt-4">
                 {passage.passageText}
               </div>
             </details>
@@ -213,7 +213,7 @@ export default function PassageReaderPage() {
                       onClick={() => handleSelectAnswer(opt)}
                       disabled={submitted}
                       className={cn(
-                        "w-full text-left rounded-xl border px-4 py-3 transition-all flex items-start gap-3",
+                        "w-full text-left rounded-xl medola-card border px-4 py-3 transition-all flex items-start gap-3",
                         !submitted && !isSelected && "border-border hover:border-amber-500/50 hover:bg-muted/50",
                         !submitted && isSelected && "border-amber-500 bg-amber-500/10",
                         showResult && isCorrect && "border-emerald-500 bg-emerald-500/10",
@@ -230,7 +230,7 @@ export default function PassageReaderPage() {
                         {opt}
                       </span>
                       <span className={cn(
-                        "text-sm leading-relaxed pt-0.5",
+                        "text-base leading-relaxed pt-0.5",
                         showResult && isCorrect ? "text-emerald-400" : "text-foreground",
                         showResult && isSelected && !isCorrect && "text-red-400"
                       )}>
@@ -249,9 +249,9 @@ export default function PassageReaderPage() {
 
               {/* Explanation */}
               {submitted && currentQuestion.explanation && (
-                <div className="mt-5 rounded-xl bg-muted/50 border border-border px-4 py-3">
+                <div className="mt-5 rounded-xl medola-card bg-muted/50 border border-border px-4 py-3">
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Explanation</p>
-                  <p className="text-sm text-foreground leading-relaxed">{currentQuestion.explanation}</p>
+                  <p className="text-base text-foreground leading-relaxed">{currentQuestion.explanation}</p>
                 </div>
               )}
             </div>
@@ -320,7 +320,7 @@ export default function PassageReaderPage() {
                       ? <CheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0" />
                       : <XCircle className="w-4 h-4 text-red-400 flex-shrink-0" />
                     }
-                    <span className="text-sm text-foreground">Question {i + 1}</span>
+                    <span className="text-base text-foreground">Question {i + 1}</span>
                     <span className={cn("text-sm ml-auto", a.correct ? "text-emerald-400" : "text-red-400")}>
                       {a.correct ? "Correct" : `Wrong — correct: ${questions[i]?.correctOption}`}
                     </span>
@@ -329,8 +329,8 @@ export default function PassageReaderPage() {
               </div>
 
               {/* Difficulty Rating */}
-              <div className="mb-6 p-5 rounded-xl border border-border bg-slate-50 dark:bg-slate-800/30">
-                <p className="text-sm font-semibold text-foreground mb-3 text-center">How difficult was this passage?</p>
+              <div className="mb-6 p-5 rounded-xl medola-card border border-border bg-slate-50 dark:bg-slate-800/30">
+                <p className="text-base font-semibold text-foreground mb-3 text-center">How difficult was this passage?</p>
                 <div className="flex gap-2 justify-center mb-2">
                   {(["easy", "medium", "hard"] as const).map((r) => (
                     <button key={r}
@@ -352,7 +352,7 @@ export default function PassageReaderPage() {
                   ))}
                 </div>
                 {communityRating && (communityRating.easy + communityRating.medium + communityRating.hard) > 0 && (
-                  <p className="text-xs text-center text-muted-foreground">
+                  <p className="text-sm text-center text-muted-foreground">
                     Community: {communityRating.easy}E · {communityRating.medium}M · {communityRating.hard}H
                   </p>
                 )}

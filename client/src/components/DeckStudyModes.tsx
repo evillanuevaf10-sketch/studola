@@ -82,7 +82,7 @@ export function DeckModeSelector({ deckTitle, cardCount, onSelect, onClose }: Mo
           </div>
           <div>
             <p className="font-semibold text-base">Learn</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Flashcards + questions mixed until you know it all</p>
+            <p className="text-sm text-muted-foreground mt-0.5">Flashcards + questions mixed until you know it all</p>
           </div>
           <Badge variant="secondary" className="text-xs">Recommended</Badge>
         </button>
@@ -97,7 +97,7 @@ export function DeckModeSelector({ deckTitle, cardCount, onSelect, onClose }: Mo
           </div>
           <div>
             <p className="font-semibold text-base">Flashcards</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Flip through all cards at your own pace</p>
+            <p className="text-sm text-muted-foreground mt-0.5">Flip through all cards at your own pace</p>
           </div>
         </button>
 
@@ -111,7 +111,7 @@ export function DeckModeSelector({ deckTitle, cardCount, onSelect, onClose }: Mo
           </div>
           <div>
             <p className="font-semibold text-base">Quiz</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Multiple choice questions · includes Exam Mode</p>
+            <p className="text-sm text-muted-foreground mt-0.5">Multiple choice questions · includes Exam Mode</p>
           </div>
         </button>
       </div>
@@ -154,7 +154,7 @@ export function FlashcardMode({ cards, deckId, onClose }: FlashcardModeProps) {
       {/* Header */}
       <div className="w-full flex items-center justify-between max-w-2xl">
         <Button variant="ghost" size="sm" onClick={onClose}><ArrowLeft className="w-4 h-4 mr-1" />Back</Button>
-        <span className="text-sm text-muted-foreground font-medium">{index + 1} / {shuffled.length}</span>
+        <span className="text-base text-muted-foreground font-medium">{index + 1} / {shuffled.length}</span>
         <div className="w-16" />
       </div>
 
@@ -179,7 +179,7 @@ export function FlashcardMode({ cards, deckId, onClose }: FlashcardModeProps) {
             if (!od) return <div className="text-center text-muted-foreground py-8">No occlusion data found for this card.</div>;
             return (
               <div className="flex flex-col gap-3">
-                <p className="text-sm font-medium text-center text-foreground">{card.front}</p>
+                <p className="text-base font-medium text-center text-foreground">{card.front}</p>
                 <ImageOcclusionStudy
                   data={od}
                   onComplete={(score) => {
@@ -211,7 +211,7 @@ export function FlashcardMode({ cards, deckId, onClose }: FlashcardModeProps) {
             >
               {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-4 border" />}
               <p className="text-xl font-semibold leading-relaxed">{card.front}</p>
-              <p className="text-xs text-muted-foreground mt-4">Click to reveal answer</p>
+              <p className="text-sm text-muted-foreground mt-4">Click to reveal answer</p>
             </div>
             {/* Back */}
             <div
@@ -372,7 +372,7 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
         <div className="w-10 h-10 border-4 border-violet-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-muted-foreground text-sm">Generating your personalized study session…</p>
+        <p className="text-muted-foreground text-base">Generating your personalized study session…</p>
       </div>
     );
   }
@@ -412,7 +412,7 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
           <Badge variant="secondary" className="text-xs">
             {current.type === "flashcard" ? "Flashcard" : "Question"}
           </Badge>
-          <span className="text-sm text-muted-foreground">{currentIndex + 1} / {totalItems}</span>
+          <span className="text-base text-muted-foreground">{currentIndex + 1} / {totalItems}</span>
         </div>
         <div className="w-16" />
       </div>
@@ -437,7 +437,7 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
               if (!od) return <div className="text-center text-muted-foreground py-8">No occlusion data found for this card.</div>;
               return (
                 <div className="flex flex-col gap-3">
-                  <p className="text-sm font-medium text-center text-foreground">{current.card.front}</p>
+                  <p className="text-base font-medium text-center text-foreground">{current.card.front}</p>
                   <ImageOcclusionStudy
                     data={od}
                     onComplete={(score) => handleFlashcardRate(score >= 0.5)}
@@ -460,7 +460,7 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
                 <div className="absolute inset-0 rounded-2xl border bg-card flex flex-col items-center justify-center p-8 text-center" style={{ backfaceVisibility: "hidden" }}>
                   {current.card.frontImageUrl && <img src={current.card.frontImageUrl} alt="" className="max-h-28 rounded-xl object-contain mb-3 border" />}
                   <p className="text-xl font-semibold leading-relaxed">{current.card.front}</p>
-                  <p className="text-xs text-muted-foreground mt-3">Click to reveal</p>
+                  <p className="text-sm text-muted-foreground mt-3">Click to reveal</p>
                 </div>
                 <div className="absolute inset-0 rounded-2xl border bg-violet-50 dark:bg-violet-900/20 dark:bg-violet-950/30 flex flex-col items-center justify-center p-8 text-center" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
                   {current.card.backImageUrl && <img src={current.card.backImageUrl} alt="" className="max-h-28 rounded-xl object-contain mb-3 border" />}
@@ -494,7 +494,7 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
               const text = current.question[`option${opt}` as keyof typeof current.question] as string;
               const isCorrect = opt === current.question.correctOption;
               const isSelected = selectedOption === opt;
-              let cls = "w-full text-left p-5 rounded-xl border-2 transition-all ";
+              let cls = "w-full text-left p-5 rounded-xl medola-card border-2 transition-all ";
               if (!selectedOption) {
                 cls += "hover:border-purple-300 hover:bg-purple-50 dark:bg-purple-900/30 border-border bg-card";
               } else if (isCorrect) {
@@ -515,7 +515,7 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
           </div>
 
           {showExplanation && (
-            <div className="rounded-xl border bg-muted/40 p-6 text-sm">
+            <div className="rounded-xl medola-card border bg-muted/40 p-6 text-base">
               <p className="font-medium mb-1">Explanation</p>
               <p className="text-muted-foreground">{current.question.explanation}</p>
             </div>
@@ -629,7 +629,7 @@ export function QuizMode({ cards, deckId, onClose }: QuizModeProps) {
         </div>
         <div>
           <h2 className="text-xl font-bold">Quiz Mode</h2>
-          <p className="text-muted-foreground mt-1 text-sm">AI will generate multiple choice questions from your deck</p>
+          <p className="text-muted-foreground mt-1 text-base">AI will generate multiple choice questions from your deck</p>
         </div>
         <div className="flex flex-col gap-3 w-full max-w-xs">
           <Button className="w-full" onClick={() => startQuiz(false)}>
@@ -649,7 +649,7 @@ export function QuizMode({ cards, deckId, onClose }: QuizModeProps) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
         <div className="w-10 h-10 border-4 border-purple-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-muted-foreground text-sm">Generating quiz questions…</p>
+        <p className="text-muted-foreground text-base">Generating quiz questions…</p>
       </div>
     );
   }
@@ -675,7 +675,7 @@ export function QuizMode({ cards, deckId, onClose }: QuizModeProps) {
             const correct = userAns === q.correctOption;
             if (correct) return null;
             return (
-              <div key={i} className="rounded-xl border border-red-200 dark:border-red-700 bg-red-50 dark:bg-red-900/20 dark:bg-red-950/20 p-6 text-sm">
+              <div key={i} className="rounded-xl medola-card border border-red-200 dark:border-red-700 bg-red-50 dark:bg-red-900/20 dark:bg-red-950/20 p-6 text-base">
                 <p className="font-medium text-red-800 dark:text-red-200">{q.question}</p>
                 <p className="text-red-600 dark:text-red-400 mt-1">Your answer: {userAns ? q[`option${userAns}` as keyof typeof q] : "—"}</p>
                 <p className="text-violet-700 dark:text-violet-300">Correct: {q[`option${q.correctOption}` as keyof typeof q] as string}</p>
@@ -713,7 +713,7 @@ export function QuizMode({ cards, deckId, onClose }: QuizModeProps) {
             <span className="text-sm font-semibold">Exam Mode</span>
           </div>
         )}
-        <span className="text-sm text-muted-foreground font-medium">{currentQ + 1} / {questions.length}</span>
+        <span className="text-base text-muted-foreground font-medium">{currentQ + 1} / {questions.length}</span>
         {examMode ? (
           <div className="flex items-center gap-1 text-orange-600 dark:text-orange-400 font-mono font-semibold">
             <Clock className="w-4 h-4" />{formatTime(timeLeft)}
@@ -733,7 +733,7 @@ export function QuizMode({ cards, deckId, onClose }: QuizModeProps) {
             const text = q[`option${opt}` as keyof typeof q] as string;
             const isCorrect = opt === q.correctOption;
             const isSelected = userAnswer === opt;
-            let cls = "w-full text-left p-5 rounded-xl border-2 transition-all ";
+            let cls = "w-full text-left p-5 rounded-xl medola-card border-2 transition-all ";
             if (examMode) {
               cls += isSelected ? "border-purple-400 bg-purple-50 dark:bg-purple-900/20 dark:bg-purple-950/30" : "hover:border-purple-300 hover:bg-purple-50 dark:bg-purple-900/30 border-border bg-card";
             } else if (!userAnswer) {
@@ -756,7 +756,7 @@ export function QuizMode({ cards, deckId, onClose }: QuizModeProps) {
         </div>
 
         {!examMode && showExplanation && (
-          <div className="rounded-xl border bg-muted/40 p-6 text-sm">
+          <div className="rounded-xl medola-card border bg-muted/40 p-6 text-base">
             <p className="font-medium mb-1">Explanation</p>
             <p className="text-muted-foreground">{q.explanation}</p>
           </div>

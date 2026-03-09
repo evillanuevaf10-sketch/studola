@@ -41,7 +41,7 @@ export default function SubjectPage() {
     <AppLayout>
       <div className="container py-8 max-w-3xl mx-auto">
         {/* Breadcrumb */}
-        <nav className="mb-5 flex items-center gap-1.5 text-sm text-muted-foreground flex-wrap">
+        <nav className="mb-5 flex items-center gap-1.5 text-base text-muted-foreground flex-wrap">
           <button onClick={() => navigate("/dashboard")} className="hover:text-foreground transition-colors font-medium">Dashboard</button>
           <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
           <button onClick={() => navigate(`/exam/${params.examSlug}`)} className="hover:text-foreground transition-colors font-medium">{params.examSlug.toUpperCase()}</button>
@@ -59,17 +59,17 @@ export default function SubjectPage() {
               </span>
             )}
           </div>
-          <p className="text-muted-foreground mb-5 text-sm">{subject?.description}</p>
+          <p className="text-muted-foreground mb-5 text-base">{subject?.description}</p>
           {totalCount > 0 && (
             <div className="medola-card bg-card border border-border rounded-xl p-6 shadow-sm">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-semibold text-foreground">Subject Progress</span>
+                <span className="text-base font-semibold text-foreground">Subject Progress</span>
                 <span className="text-sm font-semibold text-primary">{passedCount} / {totalCount} topics passed</span>
               </div>
               <div className="w-full h-1.5 bg-border rounded-full overflow-hidden">
                 <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${progressPct}%` }} />
               </div>
-              <p className="text-xs text-muted-foreground mt-2">
+              <p className="text-sm text-muted-foreground mt-2">
                 {progressPct < 100
                   ? `${Math.round(progressPct)}% complete — keep going!`
                   : "Subject complete!"}
@@ -87,15 +87,15 @@ export default function SubjectPage() {
             <div className="space-y-2">
               {bossBattleLb.slice(0, 5).map((entry, idx) => (
                 <div key={entry.userId} className={cn(
-                  "flex items-center gap-3 p-4 rounded-xl border",
+                  "flex items-center gap-3 p-4 rounded-xl medola-card border",
                   idx === 0 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700" : idx === 1 ? "bg-slate-100 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700" : idx === 2 ? "bg-orange-50 dark:bg-orange-900/20 border-orange-300 dark:border-orange-700" : "bg-card border-border"
                 )}>
                   <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
                     idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 dark:bg-slate-800/50 text-muted-foreground"
                   )}>{idx + 1}</div>
-                  <p className="flex-1 text-sm font-semibold text-foreground truncate">{entry.name ?? "Unknown"}</p>
-                  <p className="text-sm font-bold text-red-600 dark:text-red-400">{entry.score} pts</p>
-                  <p className="text-xs text-muted-foreground">Lv {entry.level}</p>
+                  <p className="flex-1 text-base font-semibold text-foreground truncate">{entry.name ?? "Unknown"}</p>
+                  <p className="text-base font-bold text-red-600 dark:text-red-400">{entry.score} pts</p>
+                  <p className="text-sm text-muted-foreground">Lv {entry.level}</p>
                 </div>
               ))}
             </div>
@@ -127,17 +127,17 @@ export default function SubjectPage() {
             <div className="space-y-2">
               {(lbTab === "topScore" ? twoTierLb.topScore : twoTierLb.mostDedicated).slice(0, 5).map((entry, idx) => (
                 <div key={entry.userId} className={cn(
-                  "flex items-center gap-3 p-4 rounded-xl border",
+                  "flex items-center gap-3 p-4 rounded-xl medola-card border",
                   idx === 0 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700" : idx === 1 ? "bg-slate-100 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700" : idx === 2 ? "bg-orange-50 dark:bg-orange-900/20 border-orange-300 dark:border-orange-700" : "bg-card border-border"
                 )}>
                   <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
                     idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 dark:bg-slate-800/50 text-muted-foreground"
                   )}>{idx + 1}</div>
-                  <p className="flex-1 text-sm font-semibold text-foreground truncate">{(entry as { userName?: string | null }).userName ?? "Unknown"}</p>
+                  <p className="flex-1 text-base font-semibold text-foreground truncate">{(entry as { userName?: string | null }).userName ?? "Unknown"}</p>
                   {lbTab === "topScore" ? (
-                    <p className="text-sm font-bold text-blue-600 dark:text-blue-400">{Math.round((entry as { bestScore?: number }).bestScore ?? 0)}%</p>
+                    <p className="text-base font-bold text-blue-600 dark:text-blue-400">{Math.round((entry as { bestScore?: number }).bestScore ?? 0)}%</p>
                   ) : (
-                    <p className="text-sm font-bold text-orange-600 dark:text-orange-400">{(entry as { totalAnswered?: number }).totalAnswered ?? 0} Qs</p>
+                    <p className="text-base font-bold text-orange-600 dark:text-orange-400">{(entry as { totalAnswered?: number }).totalAnswered ?? 0} Qs</p>
                   )}
                 </div>
               ))}
@@ -149,7 +149,7 @@ export default function SubjectPage() {
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
-              <Skeleton key={i} className="h-20 rounded-xl" />
+              <Skeleton key={i} className="h-20 rounded-xl medola-card" />
             ))}
           </div>
         ) : (
@@ -168,7 +168,7 @@ export default function SubjectPage() {
                     navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${topic.id}`)
                   }
                   className={cn(
-                    "w-full bg-card border rounded-xl p-5 text-left transition-all shadow-sm",
+                    "w-full bg-card border rounded-xl medola-card p-5 text-left transition-all shadow-sm",
                     isLocked
                       ? "opacity-50 cursor-not-allowed border-border"
                       : isPassed
@@ -212,9 +212,9 @@ export default function SubjectPage() {
                         )}
 
                       </div>
-                      <p className="text-sm text-muted-foreground line-clamp-1">{topic.description}</p>
+                      <p className="text-base text-muted-foreground line-clamp-1">{topic.description}</p>
                       {!isLocked && (
-                        <div className="flex items-center gap-4 mt-1 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
                           {topic.bestScore > 0 && (
                             <span className="text-violet-600 dark:text-violet-400 font-semibold">
                               Best: {Math.round(topic.bestScore)}%
@@ -254,7 +254,7 @@ export default function SubjectPage() {
               onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/boss-battle`)}
               disabled={progressPct < 50 || !allPassagesCompleted}
               className={cn(
-                "w-full bg-card border rounded-xl p-4 text-left transition-all shadow-sm flex items-center gap-4",
+                "w-full bg-card border rounded-xl medola-card p-4 text-left transition-all shadow-sm flex items-center gap-4",
                 progressPct >= 50 && allPassagesCompleted
                   ? "border-border hover:shadow-md hover:-translate-y-0.5"
                   : "border-border opacity-50 cursor-not-allowed"
@@ -264,8 +264,8 @@ export default function SubjectPage() {
                 <Swords className="w-5 h-5 text-primary" />
               </div>
               <div className="flex-1">
-                <p className="font-semibold text-foreground text-sm">Boss Battle</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="font-semibold text-foreground text-base">Boss Battle</p>
+                <p className="text-sm text-muted-foreground">
                   {progressPct < 50
                     ? `Complete 50% of topics to unlock (${Math.round(progressPct)}% done)`
                     : !allPassagesCompleted
@@ -288,8 +288,8 @@ export default function SubjectPage() {
                 <Shuffle className="w-5 h-5 text-primary" />
               </div>
               <div className="flex-1">
-                <p className="font-semibold text-foreground text-sm">Mixed Review</p>
-                <p className="text-xs text-muted-foreground">Mix cards from all unlocked topics in one shuffled session</p>
+                <p className="font-semibold text-foreground text-base">Mixed Review</p>
+                <p className="text-sm text-muted-foreground">Mix cards from all unlocked topics in one shuffled session</p>
               </div>
               <ChevronRight className="w-4 h-4 text-muted-foreground" />
             </button>

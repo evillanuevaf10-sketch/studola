@@ -257,7 +257,7 @@ export default function QuizPage() {
           </Button>
           <h1 className="text-3xl font-display font-bold tracking-tight mb-1">{topic?.name}</h1>
           <div className="flex items-center justify-between mb-8">
-            <p className="text-muted-foreground text-sm">{questions.length} questions · Choose your mode</p>
+            <p className="text-muted-foreground text-base">{questions.length} questions · Choose your mode</p>
             <button
               onClick={() => setHighYieldOnly(v => !v)}
               className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-all ${
@@ -281,7 +281,7 @@ export default function QuizPage() {
                 </div>
                 <span className="font-semibold text-foreground">Normal Mode</span>
               </div>
-              <p className="text-sm text-muted-foreground ml-12">Answer at your own pace with full explanations.</p>
+              <p className="text-base text-muted-foreground ml-12">Answer at your own pace with full explanations.</p>
             </button>
             <button
               onClick={() => setMode("timed")}
@@ -294,7 +294,7 @@ export default function QuizPage() {
                 <span className="font-semibold text-foreground">Timed Mode</span>
                 <Badge variant="secondary" className="text-xs">90s per question</Badge>
               </div>
-              <p className="text-sm text-muted-foreground ml-12">Race the clock — unanswered questions count as wrong.</p>
+              <p className="text-base text-muted-foreground ml-12">Race the clock — unanswered questions count as wrong.</p>
             </button>
             <button
               onClick={() => { setMode("normal"); }}
@@ -308,7 +308,7 @@ export default function QuizPage() {
                 <span className="font-semibold text-foreground">Adaptive Mode</span>
                 <Badge variant="secondary" className="text-xs">Smart difficulty</Badge>
               </div>
-              <p className="text-sm text-muted-foreground ml-12">Questions get harder as you improve, easier when you struggle.</p>
+              <p className="text-base text-muted-foreground ml-12">Questions get harder as you improve, easier when you struggle.</p>
             </button>
           </div>
         </div>
@@ -336,22 +336,22 @@ export default function QuizPage() {
             {passed ? "Great work! The next topic is now unlocked." : "Score 80% or higher to unlock the next topic. Keep studying!"}
           </p>
 
-          <div className="grid grid-cols-3 gap-4 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
             <div className="medola-card bg-card dark:bg-card border border-border rounded-2xl p-6 text-center shadow-sm">
               <div className={cn("text-3xl font-display font-800", passed ? "text-violet-600 dark:text-violet-400" : "text-red-500")}>
                 {Math.round(result.score)}%
               </div>
-              <div className="text-xs text-muted-foreground mt-1">Your Score</div>
+              <div className="text-sm text-muted-foreground mt-1">Your Score</div>
             </div>
             <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-2xl p-6 text-center">
               <div className="text-3xl font-display font-800 text-amber-600 dark:text-amber-400">+{result.xpGain}</div>
-              <div className="text-xs text-muted-foreground mt-1">XP Earned</div>
+              <div className="text-sm text-muted-foreground mt-1">XP Earned</div>
             </div>
             <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-2xl p-6 text-center">
               <div className="text-3xl font-display font-800 text-blue-600 dark:text-blue-400">
                 {answers.filter((a) => a.correct).length}/{totalQuestions}
               </div>
-              <div className="text-xs text-muted-foreground mt-1">Correct</div>
+              <div className="text-sm text-muted-foreground mt-1">Correct</div>
             </div>
           </div>
 
@@ -363,15 +363,15 @@ export default function QuizPage() {
                 <div
                   key={i}
                   className={cn(
-                    "flex items-center gap-4 rounded-xl border px-4 py-3",
+                    "flex items-center gap-4 rounded-xl medola-card border px-4 py-3",
                     a.correct ? "border-violet-200 dark:border-violet-700 bg-violet-50 dark:bg-violet-900/20" : "border-red-200 dark:border-red-700 bg-red-50 dark:bg-red-900/20"
                   )}
                 >
                   {a.correct
                     ? <CheckCircle className="w-4 h-4 text-violet-500 flex-shrink-0" />
                     : <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />}
-                  <span className="text-sm text-foreground">Question {i + 1}</span>
-                  <span className="text-sm text-muted-foreground ml-auto">
+                  <span className="text-base text-foreground">Question {i + 1}</span>
+                  <span className="text-base text-muted-foreground ml-auto">
                     {a.selected ? `You: ${a.selected}` : "Timed out"}
                     {!a.correct && a.selected && ` · Correct: ${(activeQuestions ?? [])[i]?.correctOption}`}
                   </span>
@@ -409,10 +409,10 @@ export default function QuizPage() {
           </Button>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-sm font-medium text-foreground truncate">
+              <span className="text-base font-medium text-foreground truncate">
                 {topic?.name} · {mode === "timed" ? "Timed" : mode === "review" ? "Review Mistakes" : "Quiz"}
               </span>
-              <span className="text-sm text-muted-foreground shrink-0 ml-2">{currentIndex + 1} / {totalQuestions}</span>
+              <span className="text-base text-muted-foreground shrink-0 ml-2">{currentIndex + 1} / {totalQuestions}</span>
             </div>
             <div className="progress-bar">
               <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
@@ -477,7 +477,7 @@ export default function QuizPage() {
                 key={label}
                 disabled={!!selectedOption}
                 onClick={() => handleSelect(label)}
-                className={cn("w-full rounded-xl border p-4 text-left transition-all flex items-start gap-3", optionClass, animClass)}
+                className={cn("w-full rounded-xl medola-card border p-4 text-left transition-all flex items-start gap-3", optionClass, animClass)}
               >
                 <span className={cn(
                   "w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5",
@@ -497,9 +497,9 @@ export default function QuizPage() {
 
         {/* Explanation */}
         {showExplanation && currentQuestion?.explanation && (
-          <div className="rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 p-5 mb-5">
+          <div className="rounded-xl medola-card border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 p-5 mb-5">
             <div className="flex items-start justify-between gap-3 mb-2">
-              <p className="text-sm font-semibold text-blue-700 dark:text-blue-300">Explanation</p>
+              <p className="text-base font-semibold text-blue-700 dark:text-blue-300">Explanation</p>
               <button
                 onClick={() => setShowDeepDive(true)}
                 className="flex items-center gap-1.5 text-xs text-purple-600 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/20 dark:bg-purple-900/30 border border-purple-200 dark:border-purple-700 px-2.5 py-1 rounded-lg hover:bg-purple-100 dark:bg-purple-900/30 dark:hover:bg-purple-900/50 transition-colors flex-shrink-0"
@@ -508,13 +508,13 @@ export default function QuizPage() {
                 Explain This to Me
               </button>
             </div>
-            <p className="text-sm text-foreground leading-relaxed">{currentQuestion.explanation}</p>
+            <p className="text-base text-foreground leading-relaxed">{currentQuestion.explanation}</p>
           </div>
         )}
 
         {/* Question quality rating */}
         {showExplanation && currentQuestion && (
-          <div className="flex items-center gap-2 mb-4 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 mb-4 text-sm text-muted-foreground">
             <span>Rate this question:</span>
             <button
               onClick={() => { rateQuestion.mutate({ questionId: currentQuestion.id, rating: "up" }); setRatedQuestions((r) => ({ ...r, [currentQuestion.id]: "up" })); }}

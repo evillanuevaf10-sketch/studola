@@ -92,7 +92,7 @@ export default function LoginPage() {
         <Card className="shadow-xl border-0 bg-white/80 dark:bg-card/80 backdrop-blur-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-center text-xl font-display font-700">{activeTab === "login" ? "Welcome back" : "Create your account"}</CardTitle>
-            <p className="text-center text-sm text-muted-foreground">{activeTab === "login" ? "Sign in to continue studying" : "Join thousands of med students"}</p>
+            <p className="text-center text-base text-muted-foreground">{activeTab === "login" ? "Sign in to continue studying" : "Join thousands of med students"}</p>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="login" className="w-full" onValueChange={setActiveTab}>
@@ -124,7 +124,7 @@ export default function LoginPage() {
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
                       <Label htmlFor="login-password">Password</Label>
-                      <a href="/forgot-password" className="text-xs text-muted-foreground hover:text-foreground underline transition-colors">
+                      <a href="/forgot-password" className="text-sm text-muted-foreground hover:text-foreground underline transition-colors">
                         Forgot password?
                       </a>
                     </div>
@@ -225,7 +225,7 @@ export default function LoginPage() {
           </CardContent>
         </Card>
 
-        <p className="text-center text-xs text-muted-foreground mt-4">
+        <p className="text-center text-sm text-muted-foreground mt-4">
           By signing in you agree to our{" "}
           <a href="#" className="underline hover:text-foreground">Terms of Service</a>
           {" "}and{" "}

@@ -23,7 +23,7 @@ export default function FlashcardSearchPage() {
       <div className="container py-6 max-w-3xl">
         <div className="mb-6">
           <h1 className="text-3xl font-display font-bold tracking-tight mb-1">Flashcard Search</h1>
-          <p className="text-muted-foreground text-sm">Search across all flashcards by keyword</p>
+          <p className="text-muted-foreground text-base">Search across all flashcards by keyword</p>
         </div>
 
         {/* Search input */}
@@ -50,7 +50,7 @@ export default function FlashcardSearchPage() {
           </div>
         ) : results && results.length > 0 ? (
           <div className="space-y-3">
-            <p className="text-sm text-muted-foreground mb-2">{results.length} result{results.length !== 1 ? "s" : ""} for &ldquo;{deferredQuery}&rdquo;</p>
+            <p className="text-base text-muted-foreground mb-2">{results.length} result{results.length !== 1 ? "s" : ""} for &ldquo;{deferredQuery}&rdquo;</p>
             {results.map((card) => (
               <div
                 key={card.id}
@@ -61,19 +61,19 @@ export default function FlashcardSearchPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1.5">
                       <Badge variant="secondary" className="text-xs">{card.subjectName}</Badge>
-                      <span className="text-xs text-muted-foreground">{card.topicName}</span>
+                      <span className="text-sm text-muted-foreground">{card.topicName}</span>
                     </div>
                     {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="h-16 rounded-lg object-cover mb-2 border" />}
-                    <p className="font-medium text-sm">{card.front}</p>
+                    <p className="font-medium text-base">{card.front}</p>
                     {flippedId === card.id && (
                       <div className="mt-3 pt-3 border-t">
                         {card.backImageUrl && <img src={card.backImageUrl} alt="" className="h-16 rounded-lg object-cover mb-2 border" />}
-                        <p className="text-sm text-muted-foreground">{card.back}</p>
-                        {card.hint && <p className="text-xs text-muted-foreground italic mt-1">Hint: {card.hint}</p>}
+                        <p className="text-base text-muted-foreground">{card.back}</p>
+                        {card.hint && <p className="text-sm text-muted-foreground italic mt-1">Hint: {card.hint}</p>}
                       </div>
                     )}
                   </div>
-                  <span className="text-xs text-muted-foreground shrink-0 mt-0.5">{flippedId === card.id ? "Hide" : "Show answer"}</span>
+                  <span className="text-sm text-muted-foreground shrink-0 mt-0.5">{flippedId === card.id ? "Hide" : "Show answer"}</span>
                 </div>
               </div>
             ))}
@@ -82,7 +82,7 @@ export default function FlashcardSearchPage() {
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <BookOpen className="w-10 h-10 text-muted-foreground mb-3" />
             <p className="font-medium mb-1">No results found</p>
-            <p className="text-muted-foreground text-sm">Try a different search term</p>
+            <p className="text-muted-foreground text-base">Try a different search term</p>
           </div>
         )}
       </div>

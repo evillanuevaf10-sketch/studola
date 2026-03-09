@@ -149,18 +149,18 @@ function SRSStudyMode({ deckId, deckTitle, onClose, onSwitchToBrowse }: { deckId
           <Star className="w-10 h-10 text-violet-600 dark:text-violet-400" />
         </div>
         <h2 className="text-2xl font-display font-bold tracking-tight">Session Complete!</h2>
-        <div className="grid grid-cols-3 gap-2 sm:gap-4 text-center">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 text-center">
           <div className="medola-card bg-card border rounded-xl p-6">
             <p className="text-2xl font-bold text-violet-600 dark:text-violet-400">{sessionStats.reviewed}</p>
-            <p className="text-xs text-muted-foreground mt-1">Cards reviewed</p>
+            <p className="text-sm text-muted-foreground mt-1">Cards reviewed</p>
           </div>
           <div className="medola-card bg-card border rounded-xl p-6">
             <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{sessionStats.correct}</p>
-            <p className="text-xs text-muted-foreground mt-1">Correct</p>
+            <p className="text-sm text-muted-foreground mt-1">Correct</p>
           </div>
           <div className="medola-card bg-card border rounded-xl p-6">
             <p className="text-2xl font-bold text-yellow-600">+{sessionStats.xpGained}</p>
-            <p className="text-xs text-muted-foreground mt-1">XP earned</p>
+            <p className="text-sm text-muted-foreground mt-1">XP earned</p>
           </div>
         </div>
         <div className="flex gap-3">
@@ -182,7 +182,7 @@ function SRSStudyMode({ deckId, deckTitle, onClose, onSwitchToBrowse }: { deckId
       <div className="flex items-center justify-between px-4 py-3 border-b">
         <Button variant="ghost" size="sm" onClick={onClose}><ArrowLeft className="w-4 h-4 mr-1" />Exit</Button>
         <div className="flex items-center gap-3">
-          <span className="text-sm font-medium text-muted-foreground">{currentCardIndex + 1} / {dueCards.length}</span>
+          <span className="text-base font-medium text-muted-foreground">{currentCardIndex + 1} / {dueCards.length}</span>
           <Badge variant="outline" className="text-yellow-600 border-yellow-300 bg-yellow-50 dark:bg-yellow-900/20">
             <Zap className="w-3 h-3 mr-1" />+{sessionStats.xpGained} XP
           </Badge>
@@ -201,7 +201,7 @@ function SRSStudyMode({ deckId, deckTitle, onClose, onSwitchToBrowse }: { deckId
       <div className="flex-1 flex flex-col items-center justify-center p-6 gap-6">
         <div
           className={cn(
-            "w-full max-w-lg min-h-[240px] rounded-xl border-2 bg-card shadow-lg flex flex-col items-center justify-center p-8 cursor-pointer select-none transition-all",
+            "w-full max-w-lg min-h-[240px] rounded-xl medola-card border-2 bg-card shadow-lg flex flex-col items-center justify-center p-8 cursor-pointer select-none transition-all",
             flipped ? "border-violet-400" : "border-border hover:border-violet-300 dark:border-violet-700"
           )}
           onClick={() => setFlipped(!flipped)}
@@ -211,7 +211,7 @@ function SRSStudyMode({ deckId, deckTitle, onClose, onSwitchToBrowse }: { deckId
               <span className="text-xs font-semibold text-violet-600 dark:text-violet-400 mb-4 uppercase tracking-wide">Question</span>
               {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-3" />}
               <p className="text-lg font-semibold text-center">{card.front}</p>
-              <p className="text-xs text-muted-foreground mt-6">Space or tap to reveal</p>
+              <p className="text-sm text-muted-foreground mt-6">Space or tap to reveal</p>
             </>
           ) : (
             <>
@@ -225,7 +225,7 @@ function SRSStudyMode({ deckId, deckTitle, onClose, onSwitchToBrowse }: { deckId
         {/* SRS Rating Buttons */}
         {flipped && (
           <div className="w-full max-w-lg space-y-2">
-            <p className="text-xs text-center text-muted-foreground mb-3">How well did you know this? (keys 1–4)</p>
+            <p className="text-sm text-center text-muted-foreground mb-3">How well did you know this? (keys 1–4)</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {QUALITY_BUTTONS.map((btn) => (
                 <button
@@ -233,7 +233,7 @@ function SRSStudyMode({ deckId, deckTitle, onClose, onSwitchToBrowse }: { deckId
                   onClick={() => handleRate(btn.quality)}
                   disabled={reviewCard.isPending}
                   className={cn(
-                    "flex flex-col items-center py-3 px-2 rounded-xl border-2 font-bold transition-all active:scale-95 disabled:opacity-50",
+                    "flex flex-col items-center py-3 px-2 rounded-xl medola-card border-2 font-bold transition-all active:scale-95 disabled:opacity-50",
                     btn.color
                   )}
                 >
@@ -248,7 +248,7 @@ function SRSStudyMode({ deckId, deckTitle, onClose, onSwitchToBrowse }: { deckId
 
         {/* Card interval info */}
         {card.repetitions > 0 && (
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+          <div className="flex items-center gap-1 text-sm text-muted-foreground">
             <Clock className="w-3 h-3" />
             <span>Last interval: {card.interval} day{card.interval !== 1 ? "s" : ""} · Ease: {card.easeFactor.toFixed(1)}</span>
           </div>
@@ -310,7 +310,7 @@ function BrowseStudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () =>
     <div className="fixed inset-0 z-50 bg-background flex flex-col">
       <div className="flex items-center justify-between px-4 py-3 border-b">
         <Button variant="ghost" size="sm" onClick={onClose}><ArrowLeft className="w-4 h-4 mr-1" />Exit</Button>
-        <span className="text-sm font-medium text-muted-foreground">{idx + 1} / {cards.length}</span>
+        <span className="text-base font-medium text-muted-foreground">{idx + 1} / {cards.length}</span>
         <Badge variant="secondary" className="text-xs">Browse</Badge>
       </div>
       <div className="h-1 bg-muted">
@@ -319,7 +319,7 @@ function BrowseStudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () =>
       <div className="flex-1 flex flex-col items-center justify-center p-6 gap-6">
         <div
           className={cn(
-            "w-full max-w-lg min-h-[240px] rounded-xl border-2 bg-card shadow-lg flex flex-col items-center justify-center p-8 cursor-pointer select-none transition-all",
+            "w-full max-w-lg min-h-[240px] rounded-xl medola-card border-2 bg-card shadow-lg flex flex-col items-center justify-center p-8 cursor-pointer select-none transition-all",
             flipped ? "border-blue-400" : "border-border hover:border-blue-300 dark:border-blue-700"
           )}
           onClick={() => setFlipped(!flipped)}
@@ -329,7 +329,7 @@ function BrowseStudyMode({ cards, onClose }: { cards: DeckCard[]; onClose: () =>
               <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 mb-4 uppercase tracking-wide">Question</span>
               {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="max-h-32 rounded-xl object-contain mb-3" />}
               <p className="text-lg font-semibold text-center">{card.front}</p>
-              <p className="text-xs text-muted-foreground mt-6">Space or tap to reveal</p>
+              <p className="text-sm text-muted-foreground mt-6">Space or tap to reveal</p>
             </>
           ) : (
             <>
@@ -405,7 +405,7 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-background rounded-xl border shadow-xl w-full max-w-md p-6">
+      <div className="bg-background rounded-xl medola-card border shadow-xl w-full max-w-md p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-display font-bold">Share "{deckTitle}"</h3>
           <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
@@ -440,13 +440,13 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
               <p className="text-base text-muted-foreground mb-4">
                 Generate a shareable link so others can import your deck into their own library.
               </p>
-              <div className="border rounded-xl p-6 mb-4 space-y-3">
-                <p className="text-sm font-semibold">Visibility</p>
+              <div className="border rounded-xl medola-card p-6 mb-4 space-y-3">
+                <p className="text-base font-semibold">Visibility</p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     onClick={() => setIsPublic(false)}
                     className={cn(
-                      "flex flex-col items-center gap-1.5 p-4 rounded-xl border-2 transition-all text-sm",
+                      "flex flex-col items-center gap-1.5 p-4 rounded-xl medola-card border-2 transition-all text-sm",
                       !isPublic ? "border-violet-500 bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300" : "border-border text-muted-foreground hover:border-muted-foreground"
                     )}
                   >
@@ -457,7 +457,7 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
                   <button
                     onClick={() => setIsPublic(true)}
                     className={cn(
-                      "flex flex-col items-center gap-1.5 p-4 rounded-xl border-2 transition-all text-sm",
+                      "flex flex-col items-center gap-1.5 p-4 rounded-xl medola-card border-2 transition-all text-sm",
                       isPublic ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400" : "border-border text-muted-foreground hover:border-muted-foreground"
                     )}
                   >
@@ -467,7 +467,7 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
                   </button>
                 </div>
                 {isPublic && (
-                  <p className="text-xs text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-2">
+                  <p className="text-sm text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-2">
                     Public decks appear in the Community Decks tab for others to discover and import.
                   </p>
                 )}
@@ -479,12 +479,12 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
             </>
           ) : (
             <>
-              <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl p-6 mb-4">
+              <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card p-6 mb-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Check className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-                  <p className="text-sm font-semibold text-violet-800 dark:text-violet-300">Share link ready!</p>
+                  <p className="text-base font-semibold text-violet-800 dark:text-violet-300">Share link ready!</p>
                 </div>
-                <p className="text-xs text-violet-600 dark:text-violet-400 mb-3">
+                <p className="text-sm text-violet-600 dark:text-violet-400 mb-3">
                   {isPublic ? "This deck is now public and visible in Community Decks." : "Only people with this link can import your deck."}
                 </p>
                 <div className="flex gap-2">
@@ -503,12 +503,12 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
         {tab === "marketplace" && (
           publishDone ? (
             <>
-              <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl p-6 mb-4">
+              <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card p-6 mb-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Check className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-                  <p className="text-sm font-semibold text-violet-800 dark:text-violet-300">Published to Marketplace!</p>
+                  <p className="text-base font-semibold text-violet-800 dark:text-violet-300">Published to Marketplace!</p>
                 </div>
-                <p className="text-xs text-violet-600 dark:text-violet-400 mb-3">
+                <p className="text-sm text-violet-600 dark:text-violet-400 mb-3">
                   Your deck is now live. Others can browse, clone, and rate it.
                 </p>
                 <a
@@ -557,7 +557,7 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
                     onChange={(e) => setSubjectTag(e.target.value)}
                     maxLength={64}
                   />
-                  <p className="text-xs text-muted-foreground mt-1">Helps students find your deck when searching.</p>
+                  <p className="text-sm text-muted-foreground mt-1">Helps students find your deck when searching.</p>
                 </div>
               </div>
 
@@ -726,7 +726,7 @@ function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?:
       {cardType === "image_occlusion" && (
         <div className="space-y-2">
           <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Image &amp; Occlusion Boxes</label>
-          <p className="text-xs text-muted-foreground">Upload an image, then draw boxes over the areas you want to hide during study.</p>
+          <p className="text-sm text-muted-foreground">Upload an image, then draw boxes over the areas you want to hide during study.</p>
           <ImageOcclusionEditor value={occlusionData} onChange={setOcclusionData} />
         </div>
       )}
@@ -790,7 +790,7 @@ function CardEditor({ deckId, card, onSave, onCancel }: { deckId: number; card?:
               </div>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">Students will drag-and-drop terms to match their definitions.</p>
+          <p className="text-sm text-muted-foreground">Students will drag-and-drop terms to match their definitions.</p>
         </div>
       )}
       <div className="flex gap-2 justify-end">
@@ -878,7 +878,7 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
           <div>
             <h1 className="text-3xl font-display font-bold tracking-tight">{(deck as any).examName || deck.title}</h1>
             {(deck as any).examName && (deck as any).examName !== deck.title && (
-              <p className="text-sm text-muted-foreground mt-0.5">{deck.title}</p>
+              <p className="text-base text-muted-foreground mt-0.5">{deck.title}</p>
             )}
             {deck.description && <p className="text-muted-foreground mt-1">{deck.description}</p>}
             <div className="flex items-center gap-2 mt-2 flex-wrap">
@@ -917,10 +917,10 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
         {activeTab === "study" && (
           <div className="space-y-4">
             {deck.cards.length === 0 ? (
-              <div className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">
+              <div className="rounded-xl medola-card border border-dashed p-8 text-center text-muted-foreground">
                 <BookOpen className="w-8 h-8 mx-auto mb-2 opacity-40" />
-                <p className="text-sm font-medium">No cards yet</p>
-                <p className="text-xs mt-1">Add cards below to start studying</p>
+                <p className="text-base font-medium">No cards yet</p>
+                <p className="text-sm mt-1">Add cards below to start studying</p>
                 <Button variant="outline" size="sm" className="mt-3" onClick={() => setActiveTab("cards")}>Add Cards</Button>
               </div>
             ) : (
@@ -934,7 +934,7 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
                     <Brain className="w-5 h-5 text-violet-600 dark:text-violet-400" />
                   </div>
                   <p className="font-semibold">Learn</p>
-                  <p className="text-xs text-muted-foreground mt-1">Adaptive SM-2 session — cards recycle until you master every one</p>
+                  <p className="text-sm text-muted-foreground mt-1">Adaptive SM-2 session — cards recycle until you master every one</p>
                   <Badge variant="secondary" className="mt-3 text-xs">Recommended</Badge>
                 </button>
                 {/* Flashcards */}
@@ -946,7 +946,7 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
                     <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                   </div>
                   <p className="font-semibold">Flashcards</p>
-                  <p className="text-xs text-muted-foreground mt-1">Flip through all cards at your own pace</p>
+                  <p className="text-sm text-muted-foreground mt-1">Flip through all cards at your own pace</p>
                 </button>
                 {/* Quiz */}
                 <button
@@ -957,7 +957,7 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
                     <Zap className="w-5 h-5 text-purple-600" />
                   </div>
                   <p className="font-semibold">Quiz</p>
-                  <p className="text-xs text-muted-foreground mt-1">Multiple choice questions — includes Exam Mode with timer</p>
+                  <p className="text-sm text-muted-foreground mt-1">Multiple choice questions — includes Exam Mode with timer</p>
                 </button>
               </div>
             )}
@@ -991,17 +991,17 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
                       <div className="grid grid-cols-2 gap-4">
                         <div>
                           {card.frontImageUrl && <img src={card.frontImageUrl} alt="" className="h-12 rounded-lg object-cover mb-1 border" />}
-                          <p className="text-sm font-medium truncate">{card.front}</p>
+                          <p className="text-base font-medium truncate">{card.front}</p>
                         </div>
                         <div>
                           {card.cardType === "matching" ? (
-                            <p className="text-sm text-muted-foreground italic">
+                            <p className="text-base text-muted-foreground italic">
                               {parseMatchingPairs(card.back).length} matching pairs
                             </p>
                           ) : (
                             <>
                               {card.backImageUrl && <img src={card.backImageUrl} alt="" className="h-12 rounded-lg object-cover mb-1 border" />}
-                              <p className="text-sm text-muted-foreground truncate">{card.back}</p>
+                              <p className="text-base text-muted-foreground truncate">{card.back}</p>
                             </>
                           )}
                         </div>
@@ -1073,7 +1073,7 @@ function CreateDeckForm({ onCancel, onCreate }: { onCancel: () => void; onCreate
             <CalendarDays className="w-6 h-6 text-violet-600 dark:text-violet-400" />
           </div>
           <h3 className="text-xl font-display font-700 text-foreground">What's your next exam?</h3>
-          <p className="text-sm text-muted-foreground mt-1">We'll build a study plan around your deadline.</p>
+          <p className="text-base text-muted-foreground mt-1">We'll build a study plan around your deadline.</p>
         </div>
 
         <div className="space-y-4">
@@ -1099,7 +1099,7 @@ function CreateDeckForm({ onCancel, onCreate }: { onCancel: () => void; onCreate
               min={new Date().toISOString().split("T")[0]}
             />
             {examDate && (
-              <p className="text-xs text-violet-600 dark:text-violet-400 mt-1.5 flex items-center gap-2">
+              <p className="text-sm text-violet-600 dark:text-violet-400 mt-1.5 flex items-center gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 We'll create a study plan for this date
               </p>
@@ -1128,7 +1128,7 @@ function CreateDeckForm({ onCancel, onCreate }: { onCancel: () => void; onCreate
           <BookOpen className="w-6 h-6 text-blue-600 dark:text-blue-400" />
         </div>
         <h3 className="text-xl font-display font-700 text-foreground">Name your deck</h3>
-        <p className="text-sm text-muted-foreground mt-1">This is how it'll appear in your library.</p>
+        <p className="text-base text-muted-foreground mt-1">This is how it'll appear in your library.</p>
       </div>
 
       <div>
@@ -1180,7 +1180,7 @@ function CommunityDecksTab() {
           <Users className="w-8 h-8 text-muted-foreground" />
         </div>
         <h3 className="font-display font-semibold text-lg mb-1">No community decks yet</h3>
-        <p className="text-muted-foreground text-sm">Be the first to share a public deck!</p>
+        <p className="text-muted-foreground text-base">Be the first to share a public deck!</p>
       </div>
     );
   }
@@ -1194,16 +1194,16 @@ function CommunityDecksTab() {
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-semibold truncate">{deck.title}</p>
-            {deck.description && <p className="text-sm text-muted-foreground truncate">{deck.description}</p>}
+            {deck.description && <p className="text-base text-muted-foreground truncate">{deck.description}</p>}
             <div className="flex items-center gap-3 mt-1">
-              <span className="text-xs text-muted-foreground">{deck.cardCount} cards</span>
+              <span className="text-sm text-muted-foreground">{deck.cardCount} cards</span>
               {deck.importCount > 0 && (
-                <span className="text-xs text-muted-foreground flex items-center gap-2">
+                <span className="text-sm text-muted-foreground flex items-center gap-2">
                   <Download className="w-3 h-3" />{deck.importCount} imports
                 </span>
               )}
               {deck.creatorName && (
-                <span className="text-xs text-muted-foreground">by {deck.creatorName}</span>
+                <span className="text-sm text-muted-foreground">by {deck.creatorName}</span>
               )}
             </div>
           </div>
@@ -1295,7 +1295,7 @@ export default function CustomDecksPage() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-3xl font-display font-bold tracking-tight">My Decks</h1>
-            <p className="text-muted-foreground text-sm mt-1">
+            <p className="text-muted-foreground text-base mt-1">
               Create and study your own custom flashcard decks with spaced repetition
             </p>
           </div>
@@ -1307,7 +1307,7 @@ export default function CustomDecksPage() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 p-1 bg-muted rounded-xl mb-5">
+        <div className="flex gap-1 p-1 bg-muted rounded-xl medola-card mb-5">
           <button
             onClick={() => setActiveTab("my-decks")}
             className={cn(
@@ -1315,7 +1315,7 @@ export default function CustomDecksPage() {
               activeTab === "my-decks" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"
             )}
           >
-            My Decks {decks && decks.length > 0 && <span className="ml-1 text-xs text-muted-foreground">({decks.length})</span>}
+            My Decks {decks && decks.length > 0 && <span className="ml-1 text-sm text-muted-foreground">({decks.length})</span>}
           </button>
           <button
             onClick={() => setActiveTab("community")}
@@ -1336,7 +1336,7 @@ export default function CustomDecksPage() {
             {totalDueCount !== undefined && totalDueCount > 0 && (
               <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl p-3 mb-4 flex items-center gap-3">
                 <Clock className="w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0" />
-                <p className="text-sm text-violet-800 dark:text-violet-300">
+                <p className="text-base text-violet-800 dark:text-violet-300">
                   <span className="font-bold">{totalDueCount} card{totalDueCount !== 1 ? "s" : ""}</span> due for review across all decks
                 </p>
               </div>
@@ -1408,7 +1408,7 @@ export default function CustomDecksPage() {
                           <div className="flex-1 min-w-0">
                             <p className="font-semibold text-foreground truncate leading-tight">{deckAny.examName || deck.title}</p>
                             {deckAny.examName && deckAny.examName !== deck.title && (
-                              <p className="text-xs text-muted-foreground truncate">{deck.title}</p>
+                              <p className="text-sm text-muted-foreground truncate">{deck.title}</p>
                             )}
                             <div className="flex items-center gap-2 mt-1 flex-wrap">
                               <span className="text-[10px] text-muted-foreground">{deck.cardCount} cards</span>

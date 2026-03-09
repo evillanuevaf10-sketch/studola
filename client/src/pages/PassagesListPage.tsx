@@ -40,7 +40,7 @@ export default function PassagesListPage() {
     <AppLayout>
       <div className="container py-8 max-w-3xl mx-auto">
         {/* Breadcrumb */}
-        <nav className="mb-5 flex items-center gap-1.5 text-sm text-muted-foreground flex-wrap">
+        <nav className="mb-5 flex items-center gap-1.5 text-base text-muted-foreground flex-wrap">
           <button onClick={() => navigate("/dashboard")} className="hover:text-foreground transition-colors font-medium">Dashboard</button>
           <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
           <button onClick={() => navigate(`/exam/${params.examSlug}`)} className="hover:text-foreground transition-colors font-medium">{params.examSlug.toUpperCase()}</button>
@@ -57,7 +57,7 @@ export default function PassagesListPage() {
             <Skeleton className="h-10 w-64" />
             <Skeleton className="h-5 w-96" />
             <div className="space-y-3 mt-6">
-              {[1, 2, 3].map((i) => <Skeleton key={i} className="h-28 w-full rounded-xl" />)}
+              {[1, 2, 3].map((i) => <Skeleton key={i} className="h-28 w-full rounded-xl medola-card" />)}
             </div>
           </div>
         ) : (
@@ -69,7 +69,7 @@ export default function PassagesListPage() {
                 </div>
                 <div>
                   <h1 className="text-3xl font-display font-bold tracking-tight text-foreground">Passages</h1>
-                  <p className="text-sm text-muted-foreground">{topicData?.name}</p>
+                  <p className="text-base text-muted-foreground">{topicData?.name}</p>
                 </div>
               </div>
               {totalCount > 0 && (
@@ -80,7 +80,7 @@ export default function PassagesListPage() {
                       style={{ width: `${totalCount > 0 ? (completedCount / totalCount) * 100 : 0}%` }}
                     />
                   </div>
-                  <span className="text-sm text-muted-foreground whitespace-nowrap">
+                  <span className="text-base text-muted-foreground whitespace-nowrap">
                     {completedCount} / {totalCount} completed
                   </span>
                 </div>
@@ -91,7 +91,7 @@ export default function PassagesListPage() {
               <div className="text-center py-16 text-muted-foreground">
                 <FileText className="w-12 h-12 mx-auto mb-4 opacity-30" />
                 <p className="text-lg font-medium">No passages available for this topic yet.</p>
-                <p className="text-sm mt-2">Check back soon — we're adding more content regularly.</p>
+                <p className="text-base mt-2">Check back soon — we're adding more content regularly.</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -113,7 +113,7 @@ export default function PassagesListPage() {
                       key={passage.id}
                       onClick={() => navigate(`${basePath}/passages/${index}`)}
                       className={cn(
-                        "w-full text-left rounded-xl border bg-card p-6 transition-all hover:border-amber-500/40 hover:bg-card/80 group",
+                        "w-full text-left rounded-xl medola-card border bg-card p-6 transition-all hover:border-amber-500/40 hover:bg-card/80 group",
                         isCompleted ? "border-emerald-500/30" : "border-border"
                       )}
                     >
@@ -125,7 +125,7 @@ export default function PassagesListPage() {
                           )}>
                             {isCompleted
                               ? <CheckCircle className="w-5 h-5 text-emerald-400" />
-                              : <span className="text-sm font-bold text-muted-foreground">{index + 1}</span>
+                              : <span className="text-base font-bold text-muted-foreground">{index + 1}</span>
                             }
                           </div>
                           <div className="flex-1 min-w-0">
@@ -147,7 +147,7 @@ export default function PassagesListPage() {
                                 </Badge>
                               )}
                             </div>
-                            <p className="text-sm text-muted-foreground line-clamp-2">
+                            <p className="text-base text-muted-foreground line-clamp-2">
                               {passage.passageText.slice(0, 150).trim()}…
                             </p>
                           </div>

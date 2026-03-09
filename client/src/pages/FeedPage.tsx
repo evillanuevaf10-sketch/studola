@@ -113,7 +113,7 @@ export default function FeedPage() {
       <div className="max-w-xl mx-auto px-4 py-8">
         <div className="mb-6">
           <h1 className="text-3xl font-display font-bold tracking-tight text-white">Study Feed</h1>
-          <p className="text-white/50 text-sm mt-1">Activity from people you follow</p>
+          <p className="text-white/50 text-base mt-1">Activity from people you follow</p>
         </div>
 
         {feedItems.length === 0 && (
@@ -121,7 +121,7 @@ export default function FeedPage() {
             <CardContent className="py-12 text-center">
               <Users className="w-12 h-12 text-white/20 mx-auto mb-3" />
               <p className="text-white/60 font-medium">Nothing here yet</p>
-              <p className="text-white/40 text-sm mt-1">Follow other students on the Leaderboard to see their activity here.</p>
+              <p className="text-white/40 text-base mt-1">Follow other students on the Leaderboard to see their activity here.</p>
               <Button variant="outline" className="mt-4" onClick={() => navigate("/leaderboard")}>
                 Browse Leaderboard
               </Button>
@@ -165,7 +165,7 @@ export default function FeedPage() {
                           </Badge>
                         )}
                       </div>
-                      <p className="text-white/40 text-xs mt-0.5">{timeAgo(item.createdAt)}</p>
+                      <p className="text-white/40 text-sm mt-0.5">{timeAgo(item.createdAt)}</p>
 
                       {/* Kudo reactions */}
                       <div className="flex items-center gap-2 mt-3">

@@ -72,14 +72,14 @@ function QuestionReviewItem({ q, idx }: { q: any; idx: number }) {
             <span className="text-xs font-mono text-muted-foreground">Q{q.questionNumber}</span>
             {q.topic && <Badge variant="outline" className="text-[10px] py-0">{q.topic}</Badge>}
           </div>
-          <p className="text-sm text-foreground line-clamp-2">{q.questionText}</p>
+          <p className="text-base text-foreground line-clamp-2">{q.questionText}</p>
         </div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />}
       </button>
       {open && (
         <div className="px-4 pb-4 space-y-3 border-t border-border/30 pt-3">
           {q.passageText && (
-            <div className="text-xs text-muted-foreground bg-muted/30 rounded p-5 max-h-40 overflow-y-auto whitespace-pre-wrap">
+            <div className="text-sm text-muted-foreground bg-muted/30 rounded p-5 max-h-40 overflow-y-auto whitespace-pre-wrap">
               {q.passageText}
             </div>
           )}
@@ -109,7 +109,7 @@ function QuestionReviewItem({ q, idx }: { q: any; idx: number }) {
             })}
           </div>
           {q.explanation && (
-            <div className="text-xs text-muted-foreground bg-muted/20 rounded p-5">
+            <div className="text-sm text-muted-foreground bg-muted/20 rounded p-5">
               <span className="font-semibold text-foreground">Explanation: </span>
               {q.explanation}
             </div>
@@ -191,13 +191,13 @@ export default function PracticeExamResultsPage() {
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
         {/* ── Composite score hero ── */}
         <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-6 text-center space-y-4">
-          <div className="flex items-center justify-center gap-2 text-muted-foreground text-sm">
+          <div className="flex items-center justify-center gap-2 text-muted-foreground text-base">
             <Trophy className="w-4 h-4 text-amber-400" />
             Exam Complete
           </div>
           <div>
             <div className="text-7xl font-bold text-foreground tabular-nums">{totalScaled}</div>
-            <div className="text-muted-foreground text-sm mt-1">Composite Score (472–528)</div>
+            <div className="text-muted-foreground text-base mt-1">Composite Score (472–528)</div>
           </div>
           <ScoreBand score={totalScaled} />
           <div className="flex items-center justify-center gap-2">
@@ -221,7 +221,7 @@ export default function PracticeExamResultsPage() {
             {sections.map((s: any) => (
               <button
                 key={s.sectionCode}
-                className={`rounded-xl border p-6 text-left transition-all hover:scale-[1.02] ${
+                className={`rounded-xl medola-card border p-6 text-left transition-all hover:scale-[1.02] ${
                   activeSection === s.sectionCode
                     ? SECTION_BG[s.sectionCode] ?? "bg-violet-500/10 border-violet-500/20"
                     : "bg-card/30 border-border/50 hover:border-border"
@@ -232,7 +232,7 @@ export default function PracticeExamResultsPage() {
                   {s.sectionCode}
                 </div>
                 <div className="text-3xl font-display font-800 tracking-tight text-foreground tabular-nums">{s.scaledScore}</div>
-                <div className="text-xs text-muted-foreground mt-1">{s.rawCorrect}/{s.rawTotal} correct</div>
+                <div className="text-sm text-muted-foreground mt-1">{s.rawCorrect}/{s.rawTotal} correct</div>
                 <Progress value={s.pctCorrect} className="h-1 mt-2" />
               </button>
             ))}
@@ -263,7 +263,7 @@ export default function PracticeExamResultsPage() {
               </RadarChart>
             </ResponsiveContainer>
           </div>
-          <div className="flex items-center justify-center gap-6 mt-2 text-xs text-muted-foreground">
+          <div className="flex items-center justify-center gap-6 mt-2 text-sm text-muted-foreground">
             <span className="flex items-center gap-1.5"><span className="w-3 h-1 rounded bg-violet-500 inline-block" /> Your Score</span>
             <span className="flex items-center gap-1.5"><span className="w-3 h-1 rounded bg-indigo-500 inline-block" /> National Avg (125)</span>
           </div>
@@ -277,7 +277,7 @@ export default function PracticeExamResultsPage() {
           <div className="space-y-2">
             {displayedTopics.map((t: any) => (
               <div key={t.topic} className="flex items-center gap-3">
-                <div className="w-40 lg:w-56 text-xs text-foreground truncate shrink-0">{t.topic}</div>
+                <div className="w-40 lg:w-56 text-sm text-foreground truncate shrink-0">{t.topic}</div>
                 <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full ${
@@ -327,7 +327,7 @@ export default function PracticeExamResultsPage() {
             </div>
           </div>
           {reviewQuestions.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground text-sm">
+            <div className="text-center py-8 text-muted-foreground text-base">
               <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto mb-2" />
               {reviewFilter === "wrong" ? "No wrong answers in this section!" : "No questions to show."}
             </div>
@@ -342,13 +342,13 @@ export default function PracticeExamResultsPage() {
 
         {/* ── Weak areas CTA ── */}
         {wrongQuestions.length > 0 && (
-          <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-5 flex items-start gap-4">
+          <div className="rounded-xl medola-card border border-amber-500/20 bg-amber-500/5 p-5 flex items-start gap-4">
             <TrendingUp className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="text-sm font-medium text-foreground">
+              <p className="text-base font-medium text-foreground">
                 You missed {wrongQuestions.length} question{wrongQuestions.length !== 1 ? "s" : ""}.
               </p>
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 Your weakest topics: {topicBreakdown.slice(0, 3).map((t: any) => t.topic).join(", ")}
               </p>
             </div>

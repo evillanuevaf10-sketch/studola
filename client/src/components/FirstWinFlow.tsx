@@ -90,7 +90,7 @@ export default function FirstWinFlow({ onComplete }: FirstWinFlowProps) {
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-background">
         <div className="text-center">
           <div className="w-10 h-10 border-2 border-violet-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-sm text-muted-foreground">Preparing your first lesson…</p>
+          <p className="text-base text-muted-foreground">Preparing your first lesson…</p>
         </div>
       </div>
     );
@@ -105,7 +105,7 @@ export default function FirstWinFlow({ onComplete }: FirstWinFlowProps) {
             <Sparkles className="w-7 h-7 text-violet-600 dark:text-violet-400" />
           </div>
           <h2 className="text-2xl font-display font-700 tracking-tight text-foreground mb-2">You're all set!</h2>
-          <p className="text-sm text-muted-foreground mb-6">Your study plan is ready. Let's get started.</p>
+          <p className="text-base text-muted-foreground mb-6">Your study plan is ready. Let's get started.</p>
           <Button onClick={onComplete} className="bg-violet-600 hover:bg-violet-700 text-white px-8">
             Go to Dashboard <ChevronRight className="w-4 h-4 ml-1" />
           </Button>
@@ -128,7 +128,7 @@ export default function FirstWinFlow({ onComplete }: FirstWinFlowProps) {
           <p className="text-muted-foreground mb-2">
             From <span className="font-semibold text-foreground">{data?.topicName}</span>
           </p>
-          <p className="text-sm text-muted-foreground mb-8">
+          <p className="text-base text-muted-foreground mb-8">
             This takes about 2 minutes. Flip each card to see the answer, then move on.
           </p>
 
@@ -150,7 +150,7 @@ export default function FirstWinFlow({ onComplete }: FirstWinFlowProps) {
 
           <button
             onClick={onComplete}
-            className="mt-4 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            className="mt-4 text-base text-muted-foreground hover:text-foreground transition-colors"
           >
             Skip for now
           </button>
@@ -168,9 +168,9 @@ export default function FirstWinFlow({ onComplete }: FirstWinFlowProps) {
           <div className="flex items-center justify-between mb-3 max-w-lg mx-auto w-full">
             <div className="flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-              <span className="text-sm font-medium text-muted-foreground">{data?.topicName}</span>
+              <span className="text-base font-medium text-muted-foreground">{data?.topicName}</span>
             </div>
-            <span className="text-sm text-muted-foreground">{cardIndex + 1} / {totalCards}</span>
+            <span className="text-base text-muted-foreground">{cardIndex + 1} / {totalCards}</span>
           </div>
           <div className="max-w-lg mx-auto w-full">
             <div className="h-1.5 bg-muted rounded-full overflow-hidden">
@@ -260,7 +260,7 @@ export default function FirstWinFlow({ onComplete }: FirstWinFlowProps) {
           <p className="text-muted-foreground mb-2">
             From <span className="font-semibold text-foreground">{data?.topicName}</span>
           </p>
-          <p className="text-sm text-muted-foreground mb-8">
+          <p className="text-base text-muted-foreground mb-8">
             That's how every great score starts — one concept at a time.
           </p>
 

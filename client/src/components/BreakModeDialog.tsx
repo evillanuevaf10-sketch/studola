@@ -73,7 +73,7 @@ export function BreakModeDialog({ open, onOpenChange, onBreakStarted }: BreakMod
               onValueChange={([v]) => setDays(v!)}
               className="w-full"
             />
-            <div className="flex justify-between text-xs text-muted-foreground mt-1">
+            <div className="flex justify-between text-sm text-muted-foreground mt-1">
               <span>1 day</span>
               <span>30 days</span>
             </div>
@@ -98,15 +98,15 @@ export function BreakModeDialog({ open, onOpenChange, onBreakStarted }: BreakMod
               onValueChange={([v]) => setSpreadDays(v!)}
               className="w-full"
             />
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               When your break ends, overdue cards will be redistributed across this many days so you ease back in gradually.
             </p>
           </div>
 
           {/* Info box */}
-          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-3 text-sm text-amber-800 dark:text-amber-300">
+          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-3 text-base text-amber-800 dark:text-amber-300">
             <p className="font-semibold mb-1">What happens during your break?</p>
-            <ul className="space-y-0.5 text-amber-700 dark:text-amber-400 text-xs list-disc list-inside">
+            <ul className="space-y-0.5 text-amber-700 dark:text-amber-400 text-sm list-disc list-inside">
               <li>Your review queue is hidden — no due card counts shown</li>
               <li>No SRS notifications will be sent</li>
               <li>Break ends automatically on the return date</li>

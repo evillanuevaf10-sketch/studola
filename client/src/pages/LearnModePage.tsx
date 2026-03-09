@@ -84,7 +84,7 @@ function IntroScreen({
         <button onClick={onBack} className="text-muted-foreground hover:text-foreground transition-colors">
           <ChevronLeft className="w-5 h-5" />
         </button>
-        <span className="text-sm text-muted-foreground truncate">{deckName}</span>
+        <span className="text-base text-muted-foreground truncate">{deckName}</span>
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-12 max-w-lg mx-auto w-full">
@@ -118,8 +118,8 @@ function IntroScreen({
                 <Timer className="w-4 h-4 text-amber-400" />
               </div>
               <div>
-                <div className="text-sm font-semibold text-foreground">Timed Mode</div>
-                <div className="text-xs text-muted-foreground">Earn bonus XP for fast answers</div>
+                <div className="text-base font-semibold text-foreground">Timed Mode</div>
+                <div className="text-sm text-muted-foreground">Earn bonus XP for fast answers</div>
               </div>
             </div>
             <button
@@ -135,7 +135,7 @@ function IntroScreen({
           </div>
           {timedMode && (
             <div className="mt-4 pt-4 border-t border-white/8">
-              <p className="text-xs text-muted-foreground mb-3">Seconds per card</p>
+              <p className="text-sm text-muted-foreground mb-3">Seconds per card</p>
               <div className="flex gap-2">
                 {[10, 15, 20, 30].map((s) => (
                   <button
@@ -170,8 +170,8 @@ function IntroScreen({
                 <Icon className="w-4 h-4 text-primary" />
               </div>
               <div>
-                <div className="text-sm font-semibold text-foreground">{label}</div>
-                <div className="text-xs text-muted-foreground">{desc}</div>
+                <div className="text-base font-semibold text-foreground">{label}</div>
+                <div className="text-sm text-muted-foreground">{desc}</div>
               </div>
             </div>
           ))}
@@ -321,10 +321,10 @@ function QuizCard({
       {/* Header */}
       <div className="flex items-center justify-between px-6 py-3 border-b border-border/40">
         <div className="flex items-center gap-2">
-          <div className="text-sm font-semibold text-foreground">
+          <div className="text-base font-semibold text-foreground">
             {sessionProgress.mastered}/{sessionProgress.total}
           </div>
-          <div className="text-xs text-muted-foreground">mastered</div>
+          <div className="text-sm text-muted-foreground">mastered</div>
         </div>
         {/* Timer */}
         {timerPct !== null && timeLeft !== null && (
@@ -449,7 +449,7 @@ function QuizCard({
               const isSelected = selectedOption === option;
               const isCorrect = option === card.back;
               let btnClass =
-                "w-full text-left px-5 py-4 rounded-xl border-2 font-medium text-sm transition-all ";
+                "w-full text-left px-5 py-4 rounded-xl medola-card border-2 font-medium text-sm transition-all ";
               if (!showResult) {
                 btnClass += "border-border/40 bg-card/50 hover:border-primary/40 hover:bg-primary/5 text-foreground";
               } else if (isCorrect) {
@@ -512,7 +512,7 @@ function QuizCard({
                   )}
                 </div>
                 {showResult === "incorrect" && (
-                  <div className="glass-card rounded-xl px-4 py-3 text-sm text-muted-foreground">
+                  <div className="glass-card rounded-xl px-4 py-3 text-base text-muted-foreground">
                     Correct answer: <span className="text-foreground font-medium">{card.back}</span>
                   </div>
                 )}
@@ -638,14 +638,14 @@ function CompleteScreen({
         >
           {isAllMastered ? "Session Complete!" : "Round Complete!"}
         </h1>
-        <p className="text-muted-foreground text-sm mb-8">
+        <p className="text-muted-foreground text-base mb-8">
           {isAllMastered
             ? `You mastered all ${totalCards} cards in ${deckName}. Keep the streak alive!`
             : `You mastered ${masteredCount} of ${totalCards} cards. Finish the rest!`}
         </p>
 
         {/* Stats row */}
-        <div className="grid grid-cols-3 gap-3 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
           <div className="glass-card rounded-2xl p-6 text-center">
             <div className="text-3xl font-black text-emerald-400 mb-1">{masteredCount}</div>
             <div className="text-xs text-muted-foreground uppercase tracking-wider">Mastered</div>
@@ -676,21 +676,21 @@ function CompleteScreen({
             <div className="w-7 h-7 rounded-lg bg-amber-400/15 border border-amber-400/30 flex items-center justify-center">
               <Zap className="w-4 h-4 text-amber-400" />
             </div>
-            <span className="text-sm font-bold text-foreground">XP Earned This Session</span>
+            <span className="text-base font-bold text-foreground">XP Earned This Session</span>
           </div>
           <div className="space-y-2.5">
             <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">{masteredCount} cards mastered</span>
-              <span className="text-sm font-semibold text-foreground">+{perCardXp} XP</span>
+              <span className="text-base text-muted-foreground">{masteredCount} cards mastered</span>
+              <span className="text-base font-semibold text-foreground">+{perCardXp} XP</span>
             </div>
             {bonusXp > 0 && (
               <div className="flex justify-between items-center">
-                <span className="text-sm text-muted-foreground">Session bonus</span>
+                <span className="text-base text-muted-foreground">Session bonus</span>
                 <span className="text-sm font-semibold text-amber-400">+{bonusXp} XP</span>
               </div>
             )}
             <div className="border-t border-border/40 pt-2.5 flex justify-between items-center">
-              <span className="text-sm font-bold text-foreground">Total</span>
+              <span className="text-base font-bold text-foreground">Total</span>
               <span
                 className="text-lg font-black text-primary"
 
@@ -703,7 +703,7 @@ function CompleteScreen({
 
         {/* Mastery progress bar */}
         <div className="glass-card rounded-2xl p-6 mb-8">
-          <div className="flex justify-between text-xs text-muted-foreground mb-2">
+          <div className="flex justify-between text-sm text-muted-foreground mb-2">
             <span>Session Mastery</span>
             <span className={cn("font-semibold", pct === 100 && "text-amber-500")}>{pct}%</span>
           </div>
@@ -873,7 +873,7 @@ export default function LearnModePage() {
           <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto animate-pulse">
             <Brain className="w-8 h-8 text-primary" />
           </div>
-          <p className="text-muted-foreground text-sm">Preparing your session...</p>
+          <p className="text-muted-foreground text-base">Preparing your session...</p>
         </div>
       </div>
     );

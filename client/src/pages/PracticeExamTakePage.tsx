@@ -138,12 +138,12 @@ function SubmitConfirmScreen({
         <div>
           <h2 className="text-3xl font-display font-800 tracking-tight text-foreground mb-2">Submit Exam?</h2>
           {unansweredCount > 0 && (
-            <p className="text-amber-400 text-sm mb-1">{unansweredCount} question{unansweredCount !== 1 ? "s" : ""} unanswered</p>
+            <p className="text-amber-400 text-base mb-1">{unansweredCount} question{unansweredCount !== 1 ? "s" : ""} unanswered</p>
           )}
           {flaggedCount > 0 && (
-            <p className="text-orange-400 text-sm mb-1">{flaggedCount} question{flaggedCount !== 1 ? "s" : ""} flagged for review</p>
+            <p className="text-orange-400 text-base mb-1">{flaggedCount} question{flaggedCount !== 1 ? "s" : ""} flagged for review</p>
           )}
-          <p className="text-muted-foreground text-sm mt-2">
+          <p className="text-muted-foreground text-base mt-2">
             Once submitted, you cannot change your answers.
           </p>
         </div>
@@ -407,8 +407,8 @@ export default function PracticeExamTakePage() {
           {showNav ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
         <div className="flex-1 min-w-0">
-          <div className="text-xs text-muted-foreground truncate">{currentSection.section_name}</div>
-          <div className="text-xs text-foreground font-medium">
+          <div className="text-sm text-muted-foreground truncate">{currentSection.section_name}</div>
+          <div className="text-sm text-foreground font-medium">
             Q{q.question_number} of {currentSection.total_questions}
           </div>
         </div>
@@ -466,7 +466,7 @@ export default function PracticeExamTakePage() {
         <div className="fixed inset-0 z-30 flex">
           <div className="w-72 bg-card border-r border-border/50 overflow-y-auto p-4 flex flex-col gap-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-sm text-foreground">Question Navigator</h3>
+              <h3 className="font-semibold text-base text-foreground">Question Navigator</h3>
               <button onClick={() => setShowNav(false)}>
                 <X className="w-4 h-4 text-muted-foreground" />
               </button>
@@ -512,7 +512,7 @@ export default function PracticeExamTakePage() {
                 </div>
               );
             })}
-            <div className="mt-auto pt-4 border-t border-border/50 flex gap-2 text-xs text-muted-foreground">
+            <div className="mt-auto pt-4 border-t border-border/50 flex gap-2 text-sm text-muted-foreground">
               <span className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-emerald-500/20 inline-block" /> Answered</span>
               <span className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-orange-500/20 inline-block" /> Flagged</span>
             </div>
@@ -531,7 +531,7 @@ export default function PracticeExamTakePage() {
                 <BookOpen className="w-4 h-4 text-violet-400" />
                 <span className="text-xs font-medium text-violet-400 uppercase tracking-wide">Passage</span>
               </div>
-              <div className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
+              <div className="text-base text-foreground leading-relaxed whitespace-pre-wrap">
                 {passageText}
               </div>
             </div>
@@ -563,7 +563,7 @@ export default function PracticeExamTakePage() {
             </div>
 
             {/* Question text */}
-            <p className="text-sm text-foreground leading-relaxed mb-6">{q.question}</p>
+            <p className="text-base text-foreground leading-relaxed mb-6">{q.question}</p>
 
             {/* Choices */}
             <div className="space-y-2">
@@ -602,7 +602,7 @@ export default function PracticeExamTakePage() {
               <ChevronLeft className="w-4 h-4 mr-1" />
               Previous
             </Button>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
               {answers[q.question_id] && (
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
               )}

@@ -175,7 +175,7 @@ function DroppableDay({
   return (
     <div
       ref={setNodeRef}
-      className={`rounded-xl border p-2 min-h-[140px] transition-colors ${
+      className={`rounded-xl medola-card border p-2 min-h-[140px] transition-colors ${
         isOver
           ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20 ring-2 ring-violet-300"
           : isCurrentDay
@@ -243,7 +243,7 @@ function ScoreTrendChart({ targetScore }: { targetScore: number }) {
 
   if (!trend || trend.length < 1) {
     return (
-      <div className="h-48 flex flex-col items-center justify-center text-gray-400 text-sm gap-2">
+      <div className="h-48 flex flex-col items-center justify-center text-gray-400 text-base gap-2">
         <TrendingUp className="w-8 h-8 text-gray-300" />
         <p>Complete practice exams to see your score trend here.</p>
       </div>
@@ -324,7 +324,7 @@ function RegenerateModal({ onConfirm, onCancel, isLoading }: {
           </button>
         </div>
         <h2 className="text-lg font-display font-700 text-gray-900 dark:text-gray-100 dark:text-foreground mb-2">Regenerate Study Plan?</h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
+        <p className="text-base text-gray-600 dark:text-gray-400 mb-6">
           This will deactivate your current plan and restart the onboarding wizard so you can create a fresh plan. Your completed sessions and exam scores are preserved.
         </p>
         <div className="flex gap-3">
@@ -482,7 +482,7 @@ export default function StudyPlanPage() {
               <p className="text-muted-foreground mb-2">
                 You're on the class-studying track. Your AI study plan is built around your specific class and exam date — not a standardized board exam schedule.
               </p>
-              <p className="text-sm text-muted-foreground mb-8">
+              <p className="text-base text-muted-foreground mb-8">
                 Head to the Review Builder to upload your notes, then come back here to generate a week-by-week plan tailored to your material.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -493,16 +493,16 @@ export default function StudyPlanPage() {
                   <CalendarDays className="w-4 h-4 mr-2" /> Set Exam Date
                 </Button>
               </div>
-              <div className="mt-10 grid grid-cols-3 gap-4 text-center">
-                <div className="rounded-xl bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
+              <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                <div className="rounded-xl medola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
                   <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">AI</div>
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Generated plan</div>
                 </div>
-                <div className="rounded-xl bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
+                <div className="rounded-xl medola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
                   <BookOpen className="w-6 h-6 text-violet-700 dark:text-violet-300 dark:text-violet-400 mx-auto" />
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Your material</div>
                 </div>
-                <div className="rounded-xl bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
+                <div className="rounded-xl medola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
                   <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">100%</div>
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Personalized</div>
                 </div>
@@ -514,7 +514,7 @@ export default function StudyPlanPage() {
               <p className="text-muted-foreground mb-2">
                 Your personalized {examLabel} study plan is generated during onboarding. It adapts to your exam date, availability, and diagnostic results.
               </p>
-              <p className="text-sm text-muted-foreground mb-8">
+              <p className="text-base text-muted-foreground mb-8">
                 If you already completed onboarding, your plan may still be generating — try refreshing in a moment.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -525,16 +525,16 @@ export default function StudyPlanPage() {
                   Refresh Page
                 </Button>
               </div>
-              <div className="mt-10 grid grid-cols-3 gap-4 text-center">
-                <div className="rounded-xl bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
+              <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                <div className="rounded-xl medola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
                   <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">26</div>
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Weeks of content</div>
                 </div>
-                <div className="rounded-xl bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
+                <div className="rounded-xl medola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
                   <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">15</div>
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Practice exams</div>
                 </div>
-                <div className="rounded-xl bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
+                <div className="rounded-xl medola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
                   <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">100%</div>
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Personalized</div>
                 </div>
@@ -571,7 +571,7 @@ export default function StudyPlanPage() {
               <Sparkles className="w-6 h-6 text-violet-600 dark:text-violet-400" />
               My Study Plan
             </h1>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-base text-gray-500 mt-1">
               {!isClassTrack && (
                 <>Target: <span className="font-semibold text-gray-700 dark:text-gray-300">{plan.targetScore}</span> · </>
               )}
@@ -588,7 +588,7 @@ export default function StudyPlanPage() {
                 <span className="text-xs font-bold text-violet-600 dark:text-violet-400">{progressPct}%</span>
               </div>
               <Progress value={progressPct} className="h-2" />
-              <p className="text-xs text-gray-400 mt-1">{completedCount} of {totalCount} sessions</p>
+              <p className="text-sm text-gray-400 mt-1">{completedCount} of {totalCount} sessions</p>
             </div>
 
             {/* View Calendar button */}
@@ -616,13 +616,13 @@ export default function StudyPlanPage() {
 
         {/* Overdue banner */}
         {overdueTasks.length > 0 && (
-          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl px-4 py-3 mb-4 flex items-start gap-3">
+          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card px-4 py-3 mb-4 flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
+              <p className="text-base font-semibold text-amber-800 dark:text-amber-300">
                 {overdueTasks.length} overdue {overdueTasks.length === 1 ? "session" : "sessions"}
               </p>
-              <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
+              <p className="text-sm text-amber-700 dark:text-amber-400 mt-0.5">
                 {overdueTasks.slice(0, 2).map((t: any) => t.contentLabel).join(", ")}
                 {overdueTasks.length > 2 && ` +${overdueTasks.length - 2} more`}
               </p>
@@ -647,7 +647,7 @@ export default function StudyPlanPage() {
         </div>
 
         {/* Drag hint */}
-        <p className="text-xs text-gray-400 text-center mb-3">
+        <p className="text-sm text-gray-400 text-center mb-3">
           Drag tasks between days to reschedule · Hover to mark complete
         </p>
 
@@ -707,7 +707,7 @@ export default function StudyPlanPage() {
             <TrendingUp className="w-4 h-4 text-indigo-600" />
             Score Progression
           </h2>
-          <p className="text-xs text-gray-500 mb-4">
+          <p className="text-sm text-gray-500 mb-4">
             Tracks your composite {examLabel} score from the diagnostic through each completed practice exam.
           </p>
           <ScoreTrendChart targetScore={plan.targetScore} />
@@ -731,8 +731,8 @@ export default function StudyPlanPage() {
                     onClick={() => navigate(`/practice-exams/${task.contentId}/take`)}
                   >
                     <div>
-                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100 dark:text-foreground">{task.contentLabel}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">{formatDate(task.scheduledDate)}</p>
+                      <p className="text-base font-medium text-gray-900 dark:text-gray-100 dark:text-foreground">{task.contentLabel}</p>
+                      <p className="text-sm text-gray-500 mt-0.5">{formatDate(task.scheduledDate)}</p>
                     </div>
                     <Badge
                       variant="secondary"

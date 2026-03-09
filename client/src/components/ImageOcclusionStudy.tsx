@@ -88,7 +88,7 @@ export default function ImageOcclusionStudy({ data, onComplete }: Props) {
   return (
     <div className="flex flex-col gap-4">
       {/* Image with boxes */}
-      <div className="relative w-full rounded-xl overflow-hidden border border-border select-none">
+      <div className="relative w-full rounded-xl medola-card overflow-hidden border border-border select-none">
         <img
           src={data.imageUrl}
           alt="Occlusion study"
@@ -121,7 +121,7 @@ export default function ImageOcclusionStudy({ data, onComplete }: Props) {
               Reveal All
             </Button>
           )}
-          <span className="text-xs text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             {revealedCount}/{data.boxes.length} revealed
           </span>
           <Button
@@ -139,7 +139,7 @@ export default function ImageOcclusionStudy({ data, onComplete }: Props) {
 
       {phase === "rate" && (
         <div className="flex flex-col gap-3">
-          <p className="text-sm font-medium text-foreground">
+          <p className="text-base font-medium text-foreground">
             For each box, did you know the answer?
           </p>
 
@@ -157,7 +157,7 @@ export default function ImageOcclusionStudy({ data, onComplete }: Props) {
                     "border-border bg-card",
                   ].join(" ")}
                 >
-                  <span className="flex-1 text-sm font-medium text-foreground truncate">
+                  <span className="flex-1 text-base font-medium text-foreground truncate">
                     {box.label || <span className="text-muted-foreground italic">Unlabelled</span>}
                   </span>
                   <Button
@@ -198,7 +198,7 @@ export default function ImageOcclusionStudy({ data, onComplete }: Props) {
               <X className="w-3.5 h-3.5" /> All Unknown
             </Button>
             <div className="ml-auto flex items-center gap-3">
-              <span className="text-xs text-muted-foreground">
+              <span className="text-sm text-muted-foreground">
                 {knownCount} known · {unknownCount} unknown
               </span>
               <Button

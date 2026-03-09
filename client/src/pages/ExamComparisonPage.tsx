@@ -69,7 +69,7 @@ export default function ExamComparisonPage() {
           Practice Exams
         </Button>
         <div className="flex-1">
-          <h1 className="text-sm font-display font-semibold tracking-tight text-foreground">Attempt Comparison</h1>
+          <h1 className="text-base font-display font-semibold tracking-tight text-foreground">Attempt Comparison</h1>
         </div>
       </div>
 
@@ -77,37 +77,37 @@ export default function ExamComparisonPage() {
         {/* Score comparison hero */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-5 text-center">
-            <div className="text-xs text-muted-foreground mb-2">Previous Attempt</div>
+            <div className="text-sm text-muted-foreground mb-2">Previous Attempt</div>
             <div className="text-5xl font-bold text-foreground tabular-nums">{comparison.previous.composite ?? "—"}</div>
-            <div className="text-xs text-muted-foreground mt-1">
+            <div className="text-sm text-muted-foreground mt-1">
               {comparison.previous.completedAt ? new Date(comparison.previous.completedAt).toLocaleDateString() : ""}
             </div>
           </div>
-          <div className="rounded-xl border border-border/50 bg-card/50 p-5 text-center flex flex-col items-center justify-center">
+          <div className="rounded-xl medola-card border border-border/50 bg-card/50 p-5 text-center flex flex-col items-center justify-center">
             {scoreDiff > 0 ? (
               <>
                 <TrendingUp className="w-8 h-8 text-emerald-400 mb-2" />
                 <div className="text-2xl font-bold text-emerald-400">+{scoreDiff}</div>
-                <div className="text-xs text-muted-foreground">points improved</div>
+                <div className="text-sm text-muted-foreground">points improved</div>
               </>
             ) : scoreDiff < 0 ? (
               <>
                 <TrendingDown className="w-8 h-8 text-red-400 mb-2" />
                 <div className="text-2xl font-bold text-red-400">{scoreDiff}</div>
-                <div className="text-xs text-muted-foreground">points change</div>
+                <div className="text-sm text-muted-foreground">points change</div>
               </>
             ) : (
               <>
                 <Minus className="w-8 h-8 text-muted-foreground mb-2" />
                 <div className="text-2xl font-bold text-muted-foreground">0</div>
-                <div className="text-xs text-muted-foreground">no change</div>
+                <div className="text-sm text-muted-foreground">no change</div>
               </>
             )}
           </div>
           <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-5 text-center">
-            <div className="text-xs text-muted-foreground mb-2">Latest Attempt</div>
+            <div className="text-sm text-muted-foreground mb-2">Latest Attempt</div>
             <div className="text-5xl font-bold text-violet-400 tabular-nums">{comparison.latest.composite ?? "—"}</div>
-            <div className="text-xs text-muted-foreground mt-1">
+            <div className="text-sm text-muted-foreground mt-1">
               {comparison.latest.completedAt ? new Date(comparison.latest.completedAt).toLocaleDateString() : ""}
             </div>
           </div>
@@ -130,7 +130,7 @@ export default function ExamComparisonPage() {
                     <span className="text-xl font-display font-700 text-foreground tabular-nums">{latest ?? "—"}</span>
                   </div>
                   {diff !== null && (
-                    <div className={`text-xs mt-1 font-medium ${diff > 0 ? "text-emerald-400" : diff < 0 ? "text-red-400" : "text-muted-foreground"}`}>
+                    <div className={`text-sm mt-1 font-medium ${diff > 0 ? "text-emerald-400" : diff < 0 ? "text-red-400" : "text-muted-foreground"}`}>
                       {diff > 0 ? `+${diff}` : diff === 0 ? "same" : diff}
                     </div>
                   )}
@@ -143,22 +143,22 @@ export default function ExamComparisonPage() {
         {/* Question-level summary */}
         <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-5">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4">Question Changes</h2>
-          <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 mb-6">
             <div className="text-center">
               <div className="text-3xl font-bold text-emerald-400">{comparison.improved}</div>
-              <div className="text-xs text-muted-foreground mt-1 flex items-center justify-center gap-1">
+              <div className="text-sm text-muted-foreground mt-1 flex items-center justify-center gap-1">
                 <TrendingUp className="w-3 h-3" /> Improved
               </div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold text-muted-foreground">{comparison.same}</div>
-              <div className="text-xs text-muted-foreground mt-1 flex items-center justify-center gap-1">
+              <div className="text-sm text-muted-foreground mt-1 flex items-center justify-center gap-1">
                 <Minus className="w-3 h-3" /> Same
               </div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold text-red-400">{comparison.regressed}</div>
-              <div className="text-xs text-muted-foreground mt-1 flex items-center justify-center gap-1">
+              <div className="text-sm text-muted-foreground mt-1 flex items-center justify-center gap-1">
                 <TrendingDown className="w-3 h-3" /> Regressed
               </div>
             </div>

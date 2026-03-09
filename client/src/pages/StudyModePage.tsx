@@ -73,9 +73,9 @@ function FlipCard({
           <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-4">Question</p>
           <p className="text-xl font-semibold text-center text-foreground leading-relaxed">{front}</p>
           {hint && (
-            <p className="mt-4 text-sm text-muted-foreground italic text-center">Hint: {hint}</p>
+            <p className="mt-4 text-base text-muted-foreground italic text-center">Hint: {hint}</p>
           )}
-          <p className="mt-6 text-xs text-muted-foreground">Tap to reveal answer</p>
+          <p className="mt-6 text-sm text-muted-foreground">Tap to reveal answer</p>
         </div>
 
         {/* Back */}
@@ -122,7 +122,7 @@ function IntroPhase({
           <span className="font-semibold text-foreground">Introduction</span>
           <Badge variant="secondary" className="text-xs">{index + 1} / {cards.length}</Badge>
         </div>
-        <p className="text-sm text-muted-foreground">Learn each card before the quiz</p>
+        <p className="text-base text-muted-foreground">Learn each card before the quiz</p>
       </div>
 
       {/* Progress */}
@@ -159,7 +159,7 @@ function IntroPhase({
         )}
       </div>
 
-      <p className="text-xs text-muted-foreground text-center">
+      <p className="text-sm text-muted-foreground text-center">
         Study all {cards.length} cards, then you'll be quizzed on them
       </p>
     </div>
@@ -323,7 +323,7 @@ function QuizPhase({
         </div>
       )}
 
-      <p className="text-xs text-muted-foreground text-center">
+      <p className="text-sm text-muted-foreground text-center">
         {penaltyBox.length > 0
           ? `${penaltyBox.length} card${penaltyBox.length !== 1 ? "s" : ""} will be shown again — keep going!`
           : `${totalRemaining} card${totalRemaining !== 1 ? "s" : ""} remaining`}
@@ -374,28 +374,28 @@ function CompletePhase({
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-4 w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
         <div className="medola-card bg-card border border-border rounded-xl p-6">
           <div className="text-2xl font-bold text-green-600 dark:text-green-400">{correct}</div>
-          <div className="text-xs text-muted-foreground mt-1">Mastered</div>
+          <div className="text-sm text-muted-foreground mt-1">Mastered</div>
         </div>
         <div className="medola-card bg-card border border-border rounded-xl p-6">
           <div className="text-3xl font-display font-800 tracking-tight text-foreground">{pct}%</div>
-          <div className="text-xs text-muted-foreground mt-1">Score</div>
+          <div className="text-sm text-muted-foreground mt-1">Score</div>
         </div>
         <div className="medola-card bg-card border border-border rounded-xl p-6">
           <div className="text-2xl font-bold text-amber-500">{multiAttempt}</div>
-          <div className="text-xs text-muted-foreground mt-1">Retried</div>
+          <div className="text-sm text-muted-foreground mt-1">Retried</div>
         </div>
       </div>
 
       {/* SM-2 info */}
-      <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 w-full text-left">
+      <div className="bg-primary/5 border border-primary/20 rounded-xl medola-card p-6 w-full text-left">
         <div className="flex items-center gap-2 mb-2">
           <Zap className="w-4 h-4 text-primary" />
-          <span className="text-sm font-semibold text-foreground">Adaptive Scheduling Active</span>
+          <span className="text-base font-semibold text-foreground">Adaptive Scheduling Active</span>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Cards you knew well are scheduled further out. Cards you struggled with will appear sooner.
           This is the SM-2 spaced repetition algorithm working for you.
         </p>
@@ -494,14 +494,14 @@ export default function StudyModePage() {
       <div className="sticky top-0 z-10 bg-background/80 backdrop-blur border-b border-border px-4 py-3 flex items-center justify-between">
         <button
           onClick={handleExit}
-          className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          className="flex items-center gap-2 text-base text-muted-foreground hover:text-foreground transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
           {topicName}
         </button>
         <div className="flex items-center gap-2">
           <Trophy className="w-4 h-4 text-amber-500" />
-          <span className="text-sm font-semibold text-foreground">Study Mode</span>
+          <span className="text-base font-semibold text-foreground">Study Mode</span>
         </div>
         <div className="w-20" />
       </div>

@@ -128,7 +128,7 @@ export default function ScorePredictorPage() {
               {drillQuestions.map((q, qi) => (
                 <Card key={qi}>
                   <CardContent className="pt-5">
-                    <p className="font-medium mb-3 text-sm">{qi + 1}. {q.question}</p>
+                    <p className="font-medium mb-3 text-base">{qi + 1}. {q.question}</p>
                     <div className="space-y-2">
                       {([q.optionA, q.optionB, q.optionC, q.optionD] as string[]).map((opt: string, oi: number) => (
                         <button
@@ -168,7 +168,7 @@ export default function ScorePredictorPage() {
             <TrendingUp className="w-6 h-6 text-violet-500" />
             Score Predictor
           </h1>
-          <p className="text-gray-500 text-sm mt-1">Predicted {examLabelSP} composite based on your quiz accuracy, SRS retention, and daily challenge performance.</p>
+          <p className="text-gray-500 text-base mt-1">Predicted {examLabelSP} composite based on your quiz accuracy, SRS retention, and daily challenge performance.</p>
         </div>
 
         {loadingPred ? (
@@ -178,7 +178,7 @@ export default function ScorePredictorPage() {
             <CardContent className="py-12 text-center">
               <AlertCircle className="w-10 h-10 text-amber-400 mx-auto mb-3" />
               <h3 className="font-display font-semibold text-lg mb-1">Not enough data yet</h3>
-              <p className="text-gray-500 text-sm mb-4">Complete at least 20 quiz questions across different topics to unlock your score prediction.</p>
+              <p className="text-gray-500 text-base mb-4">Complete at least 20 quiz questions across different topics to unlock your score prediction.</p>
               <Button onClick={() => navigate(`/exam/${examSlugSP}`)}>
                 <BookOpen className="w-4 h-4 mr-2" /> Start Studying
               </Button>
@@ -195,24 +195,24 @@ export default function ScorePredictorPage() {
                     <span className="text-5xl font-bold">{prediction.composite}</span>
                     <span className="text-violet-200 text-lg mb-1">({prediction.bandLow}–{prediction.bandHigh})</span>
                   </div>
-                  <p className="text-violet-100 text-xs mt-1">Based on {prediction.totalQuestions} quiz answers</p>
+                  <p className="text-violet-100 text-sm mt-1">Based on {prediction.totalQuestions} quiz answers</p>
                 </div>
                 <div className="flex gap-3 text-center">
                   {prediction.srsModifier !== 0 && (
                     <div className="bg-white/20 rounded-lg px-3 py-2">
-                      <p className="text-xs text-violet-100">SRS Boost</p>
+                      <p className="text-sm text-violet-100">SRS Boost</p>
                       <p className="font-bold">{prediction.srsModifier > 0 ? "+" : ""}{prediction.srsModifier}</p>
                     </div>
                   )}
                   {prediction.dcModifier !== 0 && (
                     <div className="bg-white/20 rounded-lg px-3 py-2">
-                      <p className="text-xs text-violet-100">Daily Challenge</p>
+                      <p className="text-sm text-violet-100">Daily Challenge</p>
                       <p className="font-bold">{prediction.dcModifier > 0 ? "+" : ""}{prediction.dcModifier}</p>
                     </div>
                   )}
                   {prediction.daysModifier !== 0 && (
                     <div className="bg-white/20 rounded-lg px-3 py-2">
-                      <p className="text-xs text-violet-100">Exam Timing</p>
+                      <p className="text-sm text-violet-100">Exam Timing</p>
                       <p className="font-bold">{prediction.daysModifier > 0 ? "+" : ""}{prediction.daysModifier}</p>
                     </div>
                   )}
@@ -235,7 +235,7 @@ export default function ScorePredictorPage() {
                         <div className="flex items-center justify-between">
                           <div>
                             <CardTitle className="text-base">{meta.label}</CardTitle>
-                            <p className="text-xs text-gray-400 mt-0.5">{meta.description}</p>
+                            <p className="text-sm text-gray-400 mt-0.5">{meta.description}</p>
                           </div>
                           {hasData ? (
                             <Badge style={{ backgroundColor: meta.color }} className="text-white text-sm px-2.5 py-0.5">
@@ -305,12 +305,12 @@ export default function ScorePredictorPage() {
                       ) : readiness.date ? (
                         <>
                           <p className="text-xl font-display font-700 text-foreground">{readiness.date}</p>
-                          <p className={`text-xs mt-0.5 ${readiness.onTrack ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}>
+                          <p className={`text-sm mt-0.5 ${readiness.onTrack ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}>
                             {readiness.daysNeeded} days at your current pace to reach {targetScore}
                             {readiness.onTrack ? " — you\\'re on track!" : " — consider increasing your daily study time"}                          </p>
                         </>
                       ) : (
-                        <p className="text-sm text-muted-foreground">Keep studying to unlock your readiness prediction</p>
+                        <p className="text-base text-muted-foreground">Keep studying to unlock your readiness prediction</p>
                       )}
                     </div>
                   </CardContent>
@@ -325,9 +325,9 @@ export default function ScorePredictorPage() {
               </h2>
               {!calibrationData || calibrationData.length === 0 ? (
                 <Card>
-                  <CardContent className="py-8 text-center text-gray-400 text-sm">
+                  <CardContent className="py-8 text-center text-gray-400 text-base">
                     Review flashcards with confidence ratings to see your calibration data here.
-                    <p className="text-xs mt-2 opacity-70">Requires at least 5 reviews per topic with confidence ratings in the last 30 days.</p>
+                    <p className="text-sm mt-2 opacity-70">Requires at least 5 reviews per topic with confidence ratings in the last 30 days.</p>
                   </CardContent>
                 </Card>
               ) : (
@@ -345,11 +345,11 @@ export default function ScorePredictorPage() {
                             {isOverconfident ? <AlertTriangle className="w-4 h-4 text-orange-500" /> : isUnderconfident ? <AlertCircle className="w-4 h-4 text-blue-500" /> : <ThumbsUp className="w-4 h-4 text-emerald-500" />}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-semibold truncate">{topic.topicName}</p>
+                            <p className="text-base font-semibold truncate">{topic.topicName}</p>
                             <div className="flex items-center gap-3 mt-0.5">
-                              <span className="text-xs text-muted-foreground">Confidence: <strong>{topic.avgConfidence}/5</strong></span>
-                              <span className="text-xs text-muted-foreground">Accuracy: <strong>{topic.avgAccuracy}%</strong></span>
-                              <span className="text-xs text-muted-foreground">{topic.reviewCount} reviews</span>
+                              <span className="text-sm text-muted-foreground">Confidence: <strong>{topic.avgConfidence}/5</strong></span>
+                              <span className="text-sm text-muted-foreground">Accuracy: <strong>{topic.avgAccuracy}%</strong></span>
+                              <span className="text-sm text-muted-foreground">{topic.reviewCount} reviews</span>
                             </div>
                           </div>
                           <Badge variant="outline" className={`text-xs flex-shrink-0 ${
@@ -372,7 +372,7 @@ export default function ScorePredictorPage() {
               </h2>
               {!loadingHistory && chartData.length < 2 ? (
                 <Card>
-                  <CardContent className="py-8 text-center text-gray-400 text-sm">
+                  <CardContent className="py-8 text-center text-gray-400 text-base">
                     Complete more section drills to see your score trend over time.
                   </CardContent>
                 </Card>

@@ -34,12 +34,12 @@ export function BreakModeBanner({ endDate, daysRemaining, onEndBreak, spreadDays
     : null;
 
   return (
-    <div className="mb-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl p-4 flex items-start gap-3">
+    <div className="mb-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card p-4 flex items-start gap-3">
       <div className="w-9 h-9 rounded-full bg-amber-100 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 flex items-center justify-center shrink-0">
         <Palmtree className="w-5 h-5 text-amber-600 dark:text-amber-400" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
+        <p className="text-base font-semibold text-amber-800 dark:text-amber-300">
           Break Mode Active
           {daysRemaining !== null && (
             <span className="ml-1.5 text-amber-600 dark:text-amber-400 font-normal">
@@ -48,7 +48,7 @@ export function BreakModeBanner({ endDate, daysRemaining, onEndBreak, spreadDays
             </span>
           )}
         </p>
-        <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
+        <p className="text-sm text-amber-700 dark:text-amber-400 mt-0.5">
           Your review queue is paused. Cards will be redistributed when your break ends.
         </p>
         {!showConfirm ? (
@@ -71,7 +71,7 @@ export function BreakModeBanner({ endDate, daysRemaining, onEndBreak, spreadDays
               {endBreak.isPending ? "Ending…" : "Yes, end break"}
             </Button>
             <button
-              className="text-xs text-muted-foreground hover:text-foreground"
+              className="text-sm text-muted-foreground hover:text-foreground"
               onClick={() => setShowConfirm(false)}
             >
               <X className="w-3.5 h-3.5" />

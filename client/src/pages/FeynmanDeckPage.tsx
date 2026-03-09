@@ -29,7 +29,7 @@ function ScoreRing({ score }: { score: number }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-2xl font-black" style={{ color }}>{score}</span>
-        <span className="text-xs text-muted-foreground">/ 100</span>
+        <span className="text-sm text-muted-foreground">/ 100</span>
       </div>
     </div>
   );
@@ -98,7 +98,7 @@ export default function FeynmanDeckPage() {
 
         <div>
           <h1 className="text-3xl font-display font-bold tracking-tight">{deck.title}</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-base text-muted-foreground mt-1">
             Explain this topic as if you're teaching it to someone who has never heard of it. The simpler and clearer, the better.
           </p>
           <div className="flex items-center gap-2 mt-2">
@@ -108,16 +108,16 @@ export default function FeynmanDeckPage() {
 
         {/* Hint: show a few card fronts to jog memory */}
         {deck.cards.length > 0 && (
-          <div className="bg-muted/40 rounded-xl p-6 space-y-2">
+          <div className="bg-muted/40 rounded-xl medola-card p-6 space-y-2">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Key concepts in this deck</p>
             <div className="flex flex-wrap gap-2">
               {deck.cards.slice(0, 6).map((c) => (
-                <span key={c.id} className="text-xs bg-background border border-border rounded-lg px-2.5 py-1 text-foreground">
+                <span key={c.id} className="text-sm bg-background border border-border rounded-lg px-2.5 py-1 text-foreground">
                   {c.front.length > 40 ? c.front.slice(0, 40) + "…" : c.front}
                 </span>
               ))}
               {deck.cards.length > 6 && (
-                <span className="text-xs text-muted-foreground px-2 py-1">+{deck.cards.length - 6} more</span>
+                <span className="text-sm text-muted-foreground px-2 py-1">+{deck.cards.length - 6} more</span>
               )}
             </div>
           </div>
@@ -128,13 +128,13 @@ export default function FeynmanDeckPage() {
             <div className="space-y-2">
               <label className="text-sm font-semibold text-foreground">Your explanation</label>
               <textarea
-                className="w-full min-h-[200px] rounded-xl border border-border bg-background p-6 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors"
+                className="w-full min-h-[200px] rounded-xl medola-card border border-border bg-background p-6 text-base resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors"
                 placeholder={`Explain "${deck.title}" in your own words, as if you're teaching it to a 10-year-old…`}
                 value={response}
                 onChange={(e) => setResponse(e.target.value)}
               />
               <div className="flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">{response.length} chars</span>
+                <span className="text-sm text-muted-foreground">{response.length} chars</span>
                 <Button
                   onClick={handleSubmit}
                   disabled={submitFeynman.isPending || response.trim().length < 20}
@@ -168,16 +168,16 @@ export default function FeynmanDeckPage() {
 
             {/* Feedback */}
             <div className="medola-card bg-card border rounded-xl p-6 space-y-2">
-              <p className="text-sm font-semibold flex items-center gap-2">
+              <p className="text-base font-semibold flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-violet-500" />AI Feedback
               </p>
-              <p className="text-sm text-muted-foreground leading-relaxed">{result.aiFeedback}</p>
+              <p className="text-base text-muted-foreground leading-relaxed">{result.aiFeedback}</p>
             </div>
 
             {/* Gaps */}
             {result.gaps.length > 0 && (
-              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 rounded-xl p-6 space-y-2">
-                <p className="text-sm font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-2">
+              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 rounded-xl medola-card p-6 space-y-2">
+                <p className="text-base font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4" />Knowledge Gaps
                 </p>
                 <ul className="space-y-1">

@@ -53,7 +53,7 @@ export default function WrappedPage() {
           </div>
           <div>
             <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Monthly Wrapped</h1>
-            <p className="text-sm text-muted-foreground">Your study story, one month at a time</p>
+            <p className="text-base text-muted-foreground">Your study story, one month at a time</p>
           </div>
         </div>
 
@@ -84,7 +84,7 @@ export default function WrappedPage() {
               </div>
               <div>
                 <p className="font-semibold text-foreground">No Wrapped yet for this month</p>
-                <p className="text-sm text-muted-foreground mt-1">Generate your monthly study summary to see your stats.</p>
+                <p className="text-base text-muted-foreground mt-1">Generate your monthly study summary to see your stats.</p>
               </div>
               <Button
                 className="bg-purple-600 hover:bg-purple-700 text-white"
@@ -107,10 +107,10 @@ export default function WrappedPage() {
         {wrapped && (
           <>
             {/* Headline stat */}
-            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-purple-600 via-pink-600 to-orange-500 p-8 text-white shadow-xl">
+            <div className="relative overflow-hidden rounded-xl medola-card bg-gradient-to-br from-purple-600 via-pink-600 to-orange-500 p-8 text-white shadow-xl">
               <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle at 20% 50%, white 1px, transparent 1px), radial-gradient(circle at 80% 20%, white 1px, transparent 1px)", backgroundSize: "30px 30px" }} />
               <div className="relative z-10">
-                <p className="text-sm font-medium opacity-80 mb-1">
+                <p className="text-base font-medium opacity-80 mb-1">
                   {months.find((m) => m.value === selectedMonth)?.label ?? selectedMonth}
                 </p>
                 <h2 className="text-4xl font-display font-black tracking-tight mb-2">+{wrapped.totalXpEarned ?? 0} XP</h2>
@@ -133,7 +133,7 @@ export default function WrappedPage() {
                       {s.icon}
                     </div>
                     <p className="text-2xl font-display font-700 tracking-tight text-foreground">{s.value}</p>
-                    <p className="text-xs text-muted-foreground leading-tight">{s.label}</p>
+                    <p className="text-sm text-muted-foreground leading-tight">{s.label}</p>
                   </CardContent>
                 </Card>
               ))}
@@ -152,7 +152,7 @@ export default function WrappedPage() {
                       .sort(([, a], [, b]) => b - a)
                       .map(([subject, accuracy]) => (
                         <div key={subject} className="flex items-center gap-3">
-                          <span className="text-sm text-foreground w-32 truncate">{subject}</span>
+                          <span className="text-base text-foreground w-32 truncate">{subject}</span>
                           <div className="flex-1 h-2 bg-slate-100 dark:bg-slate-800/50 rounded-full overflow-hidden">
                             <div
                               className={cn(
@@ -162,7 +162,7 @@ export default function WrappedPage() {
                               style={{ width: `${accuracy}%` }}
                             />
                           </div>
-                          <span className="text-xs font-medium text-muted-foreground w-10 text-right">{accuracy}%</span>
+                          <span className="text-sm font-medium text-muted-foreground w-10 text-right">{accuracy}%</span>
                         </div>
                       ))
                     }

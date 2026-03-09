@@ -33,7 +33,7 @@ function ClassFeynmanHome() {
               <Lightbulb className="w-6 h-6 text-amber-400" />
               Feynman Mode
             </h1>
-            <p className="text-muted-foreground text-sm mt-1">
+            <p className="text-muted-foreground text-base mt-1">
               Pick one of your study decks and explain it in plain English. The AI scores your understanding and reveals gaps.
             </p>
           </div>
@@ -41,8 +41,8 @@ function ClassFeynmanHome() {
 
         <Card className="bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800/40">
           <CardContent className="py-4 px-5">
-            <p className="text-sm font-semibold text-amber-800 dark:text-amber-300 mb-1">How Feynman Mode works</p>
-            <ol className="text-sm text-amber-700 dark:text-amber-400 space-y-0.5 list-decimal list-inside">
+            <p className="text-base font-semibold text-amber-800 dark:text-amber-300 mb-1">How Feynman Mode works</p>
+            <ol className="text-base text-amber-700 dark:text-amber-400 space-y-0.5 list-decimal list-inside">
               <li>Choose one of your decks below</li>
               <li>Write a plain-English explanation of the topic as if teaching a 10-year-old</li>
               <li>The AI scores your explanation 0–100 and highlights knowledge gaps</li>
@@ -59,7 +59,7 @@ function ClassFeynmanHome() {
               placeholder="Search your decks…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors"
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl medola-card border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors"
             />
           </div>
         )}
@@ -74,7 +74,7 @@ function ClassFeynmanHome() {
               <Brain className="w-8 h-8 text-primary" />
             </div>
             <h3 className="text-xl font-display font-700 text-foreground mb-2">No decks yet</h3>
-            <p className="text-sm text-muted-foreground mb-5 max-w-sm mx-auto">
+            <p className="text-base text-muted-foreground mb-5 max-w-sm mx-auto">
               Upload your class notes or materials to generate flashcard decks, then come back here to test your understanding with Feynman Mode.
             </p>
             <div className="flex gap-3 justify-center">
@@ -96,11 +96,11 @@ function ClassFeynmanHome() {
               <button
                 key={deck.id}
                 onClick={() => navigate(`/feynman/deck/${deck.id}`)}
-                className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl border border-border hover:border-primary/30 hover:bg-primary/5 transition-colors text-left group"
+                className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl medola-card border border-border hover:border-primary/30 hover:bg-primary/5 transition-colors text-left group"
               >
                 <div>
-                  <p className="font-medium text-sm text-foreground group-hover:text-primary">{deck.title}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{deck.cardCount} cards</p>
+                  <p className="font-medium text-base text-foreground group-hover:text-primary">{deck.title}</p>
+                  <p className="text-sm text-muted-foreground mt-0.5">{deck.cardCount} cards</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {deck.masteryPct > 0 && (
@@ -201,22 +201,22 @@ function ExamFeynmanHome() {
               <Lightbulb className="w-6 h-6 text-amber-400" />
               Feynman Mode
             </h1>
-            <p className="text-muted-foreground text-sm mt-1">
+            <p className="text-muted-foreground text-base mt-1">
               Pick a topic and explain it in plain English. The AI scores your explanation and reveals knowledge gaps.
             </p>
           </div>
           {totalAttempted > 0 && (
             <div className="text-right flex-shrink-0">
               <p className="text-2xl font-black text-primary">{totalAttempted}</p>
-              <p className="text-xs text-muted-foreground">of {totalTopics} tried</p>
+              <p className="text-sm text-muted-foreground">of {totalTopics} tried</p>
             </div>
           )}
         </div>
 
         <Card className="bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800/40">
           <CardContent className="py-4 px-5">
-            <p className="text-sm font-semibold text-amber-800 dark:text-amber-300 mb-1">How Feynman Mode works</p>
-            <ol className="text-sm text-amber-700 dark:text-amber-400 space-y-0.5 list-decimal list-inside">
+            <p className="text-base font-semibold text-amber-800 dark:text-amber-300 mb-1">How Feynman Mode works</p>
+            <ol className="text-base text-amber-700 dark:text-amber-400 space-y-0.5 list-decimal list-inside">
               <li>Choose a topic below</li>
               <li>Write a plain-English explanation as if teaching a 10-year-old</li>
               <li>The AI scores your explanation 0–100 and highlights knowledge gaps</li>
@@ -233,7 +233,7 @@ function ExamFeynmanHome() {
               placeholder="Search topics or subjects…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors"
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl medola-card border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors"
             />
           </div>
         )}
@@ -248,7 +248,7 @@ function ExamFeynmanHome() {
               <Brain className="w-8 h-8 text-primary" />
             </div>
             <h3 className="text-xl font-display font-700 text-foreground mb-2">Feynman Mode unlocks after your first study session</h3>
-            <p className="text-sm text-muted-foreground mb-5 max-w-sm mx-auto">Study at least one topic to start teaching it back — the best way to find gaps in your knowledge.</p>
+            <p className="text-base text-muted-foreground mb-5 max-w-sm mx-auto">Study at least one topic to start teaching it back — the best way to find gaps in your knowledge.</p>
             <div className="flex gap-3 justify-center">
               <Button onClick={() => navigate(`/exam/${examSlug}`)}>Study a Topic First</Button>
               <Button variant="outline" onClick={() => navigate("/dashboard")}>Back to Dashboard</Button>
@@ -266,11 +266,11 @@ function ExamFeynmanHome() {
               <button
                 key={topic.id}
                 onClick={() => navigate(`/feynman/${topic.id}`)}
-                className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl border border-border hover:border-primary/30 hover:bg-primary/5 transition-colors text-left group"
+                className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl medola-card border border-border hover:border-primary/30 hover:bg-primary/5 transition-colors text-left group"
               >
                 <div>
-                  <p className="font-medium text-sm text-foreground group-hover:text-primary">{topic.name}</p>
-                  {topic.subjectName && <p className="text-xs text-muted-foreground mt-0.5">{topic.subjectName}</p>}
+                  <p className="font-medium text-base text-foreground group-hover:text-primary">{topic.name}</p>
+                  {topic.subjectName && <p className="text-sm text-muted-foreground mt-0.5">{topic.subjectName}</p>}
                 </div>
                 <div className="flex items-center gap-2">
                   {getScoreBadge(topic.bestScore)}
@@ -288,7 +288,7 @@ function ExamFeynmanHome() {
                 ? Math.round(topics.filter((t) => t.bestScore != null).reduce((sum, t) => sum + (t.bestScore ?? 0), 0) / attempted)
                 : null;
               return (
-                <div key={subject} className="border border-border rounded-xl overflow-hidden">
+                <div key={subject} className="border border-border rounded-xl medola-card overflow-hidden">
                   <button
                     onClick={() => toggleSubject(subject)}
                     className={cn(
@@ -298,8 +298,8 @@ function ExamFeynmanHome() {
                   >
                     <div className="flex items-center gap-3">
                       <div>
-                        <p className="font-semibold text-sm text-foreground">{subject}</p>
-                        <p className="text-xs text-muted-foreground">{topics.length} topics · {attempted} attempted</p>
+                        <p className="font-semibold text-base text-foreground">{subject}</p>
+                        <p className="text-sm text-muted-foreground">{topics.length} topics · {attempted} attempted</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -325,7 +325,7 @@ function ExamFeynmanHome() {
                           onClick={() => navigate(`/feynman/${topic.id}`)}
                           className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-muted/30 transition-colors group"
                         >
-                          <p className="font-medium text-sm text-foreground group-hover:text-primary">{topic.name}</p>
+                          <p className="font-medium text-base text-foreground group-hover:text-primary">{topic.name}</p>
                           <div className="flex items-center gap-2">
                             {getScoreBadge(topic.bestScore)}
                             <ChevronRight className="w-4 h-4 text-muted-foreground/40 group-hover:text-primary" />

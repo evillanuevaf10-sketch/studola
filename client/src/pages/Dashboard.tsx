@@ -104,14 +104,14 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
                   <CheckCircle className="w-10 h-10 text-violet-500 mx-auto mb-3" />
                   <h3 className="text-2xl font-display font-700 tracking-tight text-foreground mb-2">Already Completed!</h3>
                   <p className="text-muted-foreground text-base mb-4">You scored {challenge.score}% and earned {challenge.xpEarned} XP today.</p>
-                  <p className="text-sm text-muted-foreground">Come back tomorrow for a new challenge.</p>
+                  <p className="text-base text-muted-foreground">Come back tomorrow for a new challenge.</p>
                   <Button onClick={onClose} className="mt-6 w-full">Close</Button>
                 </>
               ) : (
                 <>
                   <h3 className="text-2xl font-display font-700 tracking-tight text-foreground mb-2">Ready for today's challenge?</h3>
-                  <p className="text-muted-foreground text-sm mb-1">10 questions · Topic: <strong>{challenge?.topic?.name}</strong></p>
-                  <p className="text-sm text-violet-600 dark:text-violet-400 font-semibold mb-6">1.5× XP Bonus on all correct answers!</p>
+                  <p className="text-muted-foreground text-base mb-1">10 questions · Topic: <strong>{challenge?.topic?.name}</strong></p>
+                  <p className="text-base text-violet-600 dark:text-violet-400 font-semibold mb-6">1.5× XP Bonus on all correct answers!</p>
                   <Button onClick={() => setStep("quiz")} className="w-full bg-violet-500 hover:bg-violet-600">
                     Start Challenge
                   </Button>
@@ -124,7 +124,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
             <div>
               {/* Progress */}
               <div className="flex items-center justify-between mb-4">
-                <span className="text-sm font-semibold text-muted-foreground">Question {currentQ + 1} / {totalQ}</span>
+                <span className="text-base font-semibold text-muted-foreground">Question {currentQ + 1} / {totalQ}</span>
                 <div className="flex gap-1">
                   {Array.from({ length: totalQ }).map((_, i) => (
                     <div key={i} className={cn("w-2 h-2 rounded-full", i < currentQ ? "bg-violet-500" : i === currentQ ? "bg-violet-300" : "bg-slate-200")} />
@@ -144,7 +144,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
                       onClick={() => handleSelect(label)}
                       disabled={!!selected}
                       className={cn(
-                        "w-full text-left rounded-xl border p-5 text-sm transition-all",
+                        "w-full text-left rounded-xl medola-card border p-5 text-sm transition-all",
                         !selected ? "border-border hover:border-violet-300 dark:border-violet-700 hover:bg-violet-50 dark:bg-violet-900/20" : "",
                         isCorrect ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20 text-violet-800 dark:text-violet-300" : "",
                         isWrong ? "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300" : "",
@@ -171,25 +171,25 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
               <p className="text-muted-foreground text-base mb-4">
                 {result.score >= 80 ? "Excellent work!" : result.score >= 60 ? "Good effort!" : "Keep practicing!"}
               </p>
-              <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl p-6 mb-4">
+              <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card p-6 mb-4">
                 <p className="text-violet-700 dark:text-violet-300 font-bold text-lg">+{result.xpEarned} XP earned!</p>
-                {result.combo >= 3 && <p className="text-orange-500 text-sm font-semibold mt-1 flex items-center gap-2"><Flame className="w-4 h-4" /> {result.combo}x Combo!</p>}
+                {result.combo >= 3 && <p className="text-orange-500 text-base font-semibold mt-1 flex items-center gap-2"><Flame className="w-4 h-4" /> {result.combo}x Combo!</p>}
               </div>
               {/* Daily challenge streak indicator */}
               {(result.dailyChallengeStreak ?? 0) > 0 && (
-                <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl p-3 mb-4 flex items-center justify-center gap-2">
+                <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card p-5 mb-4 flex items-center justify-center gap-2">
                   <Flame className="w-5 h-5 text-orange-500" />
-                  <p className="text-amber-700 dark:text-amber-400 font-semibold text-sm">
+                  <p className="text-amber-700 dark:text-amber-400 font-semibold text-base">
                     {result.dailyChallengeStreak}-day Daily Challenge streak!
                   </p>
                 </div>
               )}
               {/* Badge earned notification */}
               {result.badgeEarned === "daily-devotion" && (
-                <div className="bg-violet-100 dark:bg-violet-900/30 border-2 border-violet-400 rounded-xl p-6 mb-4 text-center">
+                <div className="bg-violet-100 dark:bg-violet-900/30 border-2 border-violet-400 rounded-xl medola-card p-6 mb-4 text-center">
                   <Trophy className="w-7 h-7 text-violet-600 dark:text-violet-400 mx-auto mb-1" />
-                  <p className="text-violet-800 dark:text-violet-300 font-bold text-sm">Badge Unlocked: Daily Devotion!</p>
-                  <p className="text-violet-600 dark:text-violet-400 text-xs mt-0.5">7-day Daily Challenge streak achieved</p>
+                  <p className="text-violet-800 dark:text-violet-300 font-bold text-base">Badge Unlocked: Daily Devotion!</p>
+                  <p className="text-violet-600 dark:text-violet-400 text-sm mt-0.5">7-day Daily Challenge streak achieved</p>
                 </div>
               )}
               <Button onClick={onClose} className="w-full">Done</Button>
@@ -285,7 +285,7 @@ function WeakAreaDrillModal({ onClose }: { onClose: () => void }) {
         <div className="bg-gradient-to-r from-orange-500 to-red-500 px-5 py-4 flex items-center justify-between">
           <div>
             <p className="text-xs text-white/80 font-semibold uppercase tracking-wide">Weak-Area Drill</p>
-            <p className="text-white font-bold text-sm">{current + 1} / {questions.length}</p>
+            <p className="text-white font-bold text-base">{current + 1} / {questions.length}</p>
           </div>
           <button onClick={onClose} className="text-white/70 hover:text-white transition-colors">
             <X className="w-5 h-5" />
@@ -306,7 +306,7 @@ function WeakAreaDrillModal({ onClose }: { onClose: () => void }) {
                   key={opt.key}
                   onClick={() => handleSelect(opt.key)}
                   className={cn(
-                    "w-full text-left px-4 py-3 rounded-xl border text-sm transition-all",
+                    "w-full text-left px-4 py-3 rounded-xl medola-card border text-sm transition-all",
                     !revealed && "hover:border-orange-300 dark:border-orange-700 hover:bg-orange-50 dark:bg-orange-900/20 border-border bg-card",
                     revealed && isCorrect && "border-violet-400 bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 font-semibold",
                     revealed && isSelected && !isCorrect && "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400",
@@ -319,8 +319,8 @@ function WeakAreaDrillModal({ onClose }: { onClose: () => void }) {
             })}
           </div>
           {revealed && q.explanation && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl p-5 mb-4">
-              <p className="text-sm text-blue-700 dark:text-blue-400 leading-relaxed">{q.explanation}</p>
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl medola-card p-5 mb-4">
+              <p className="text-base text-blue-700 dark:text-blue-400 leading-relaxed">{q.explanation}</p>
             </div>
           )}
           {revealed && (
@@ -393,7 +393,7 @@ function SectionDrillModal({ section, accuracy, onClose }: { section: string; ac
             <TrendingUp className="w-8 h-8 text-blue-600 dark:text-blue-400" />
           </div>
           <h3 className="text-2xl font-display font-700 tracking-tight text-foreground mb-1">Drill Complete!</h3>
-          <p className="text-xs text-muted-foreground mb-1">{label}</p>
+          <p className="text-sm text-muted-foreground mb-1">{label}</p>
           <p className="text-3xl font-black text-blue-600 dark:text-blue-400 mb-1">{pct}%</p>
           <p className="text-base text-muted-foreground mb-6">{totalCorrect} / {questions.length} correct</p>
           <Button onClick={onClose} className={cn("w-full text-white", colors.btn)}>Done</Button>
@@ -435,8 +435,8 @@ function SectionDrillModal({ section, accuracy, onClose }: { section: string; ac
         <div className={cn("bg-gradient-to-r px-5 py-4 flex items-center justify-between", colors.header)}>
           <div>
             <p className="text-xs text-white/80 font-semibold uppercase tracking-wide">{label} Drill</p>
-            {accuracy != null && <p className="text-white/70 text-xs">Current accuracy: {accuracy}%</p>}
-            <p className="text-white font-bold text-sm">{current + 1} / {questions.length}</p>
+            {accuracy != null && <p className="text-white/70 text-sm">Current accuracy: {accuracy}%</p>}
+            <p className="text-white font-bold text-base">{current + 1} / {questions.length}</p>
           </div>
           <button onClick={onClose} className="text-white/70 hover:text-white transition-colors">
             <X className="w-5 h-5" />
@@ -456,7 +456,7 @@ function SectionDrillModal({ section, accuracy, onClose }: { section: string; ac
                   key={opt.key}
                   onClick={() => handleSelect(opt.key)}
                   className={cn(
-                    "w-full text-left px-4 py-3 rounded-xl border text-sm transition-all",
+                    "w-full text-left px-4 py-3 rounded-xl medola-card border text-sm transition-all",
                     !revealed && "hover:border-blue-300 dark:border-blue-700 hover:bg-blue-50 dark:bg-blue-900/20 border-border bg-card",
                     revealed && isCorrect && "border-violet-400 bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 font-semibold",
                     revealed && isSelected && !isCorrect && "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400",
@@ -469,8 +469,8 @@ function SectionDrillModal({ section, accuracy, onClose }: { section: string; ac
             })}
           </div>
           {revealed && q.explanation && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl p-5 mb-4">
-              <p className="text-sm text-blue-700 dark:text-blue-400 leading-relaxed">{q.explanation}</p>
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl medola-card p-5 mb-4">
+              <p className="text-base text-blue-700 dark:text-blue-400 leading-relaxed">{q.explanation}</p>
             </div>
           )}
           {revealed && (
@@ -508,8 +508,8 @@ function TodayTasksWidget() {
             <CalendarDays className="w-4 h-4 text-violet-600 dark:text-violet-400" />
           </div>
           <div>
-            <p className="font-bold text-sm text-foreground">Today's Study Plan</p>
-            <p className="text-xs text-muted-foreground">{done.length}/{todayTasks.length} sessions complete</p>
+            <p className="font-bold text-base text-foreground">Today's Study Plan</p>
+            <p className="text-sm text-muted-foreground">{done.length}/{todayTasks.length} sessions complete</p>
           </div>
         </div>
         <button
@@ -524,7 +524,7 @@ function TodayTasksWidget() {
         {todayTasks.map((task: any) => (
           <div
             key={task.id}
-            className={`flex items-center gap-3 px-3 py-2 rounded-xl border transition-all ${
+            className={`flex items-center gap-3 px-3 py-2 rounded-xl medola-card border transition-all ${
               task.status === "completed"
                 ? "bg-gray-50 dark:bg-gray-800/40 border-gray-200 dark:border-gray-700 opacity-60"
                 : task.taskType === "practice_exam"
@@ -564,7 +564,7 @@ function TodayTasksWidget() {
       </div>
 
       {pending.length === 0 && (
-        <p className="text-center text-xs text-violet-600 dark:text-violet-400 font-semibold mt-2 flex items-center justify-center gap-1"><Sparkles className="w-3 h-3" /> All done for today!</p>
+        <p className="text-center text-sm text-violet-600 dark:text-violet-400 font-semibold mt-2 flex items-center justify-center gap-1"><Sparkles className="w-3 h-3" /> All done for today!</p>
       )}
     </div>
   );
@@ -588,8 +588,8 @@ function WeeklyStudyHoursWidget() {
             <BarChart3 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
           </div>
           <div>
-            <p className="font-bold text-sm text-foreground">Study Hours This Week</p>
-            <p className="text-xs text-muted-foreground">{totalHours.toFixed(1)}h total · {(totalHours / 7).toFixed(1)}h/day avg</p>
+            <p className="font-bold text-base text-foreground">Study Hours This Week</p>
+            <p className="text-sm text-muted-foreground">{totalHours.toFixed(1)}h total · {(totalHours / 7).toFixed(1)}h/day avg</p>
           </div>
         </div>
       </div>
@@ -656,14 +656,14 @@ function ClassStudyingDashboard() {
               Hey, <span className="gradient-text">{user?.name?.split(" ")[0] || "Student"}</span>
             </h1>
             {myWhyData?.myWhy ? (
-              <p className="text-muted-foreground mt-1 text-sm">"<span className="text-violet-600 dark:text-violet-400 font-medium">{myWhyData.myWhy}</span>"</p>
+              <p className="text-muted-foreground mt-1 text-base">"<span className="text-violet-600 dark:text-violet-400 font-medium">{myWhyData.myWhy}</span>"</p>
             ) : (
-              <p className="text-muted-foreground mt-1 text-sm">Upload your notes and let the AI do the heavy lifting.</p>
+              <p className="text-muted-foreground mt-1 text-base">Upload your notes and let the AI do the heavy lifting.</p>
             )}
           </div>
           <button
             onClick={() => navigate("/profile")}
-            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors mt-1 flex-shrink-0"
+            className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mt-1 flex-shrink-0"
           >
             <Settings className="w-3.5 h-3.5" /> Switch track
           </button>
@@ -673,11 +673,11 @@ function ClassStudyingDashboard() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
           <div className="glass-card p-5 text-center">
             <div className="text-3xl font-display font-800 tracking-tight text-foreground">{streakDays}</div>
-            <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-2">Day Streak <Flame className="w-3 h-3 text-orange-500" /></div>
+            <div className="text-sm text-muted-foreground mt-0.5 flex items-center gap-2">Day Streak <Flame className="w-3 h-3 text-orange-500" /></div>
           </div>
           <div className="glass-card p-5 text-center">
             <div className="text-3xl font-display font-800 tracking-tight text-foreground">{xp.toLocaleString()}</div>
-            <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-2">Total XP <Zap className="w-3 h-3 text-amber-500" /></div>
+            <div className="text-sm text-muted-foreground mt-0.5 flex items-center gap-2">Total XP <Zap className="w-3 h-3 text-amber-500" /></div>
           </div>
           <div
             className={`glass-card p-5 text-center cursor-pointer hover:bg-muted/50 transition-colors ${nextDeckExam && nextDeckExam.daysLeft <= 7 ? "border-orange-500/30" : ""}`}
@@ -686,7 +686,7 @@ function ClassStudyingDashboard() {
             {nextDeckExam ? (
               <>
                 <div className={`text-2xl font-bold ${nextDeckExam.daysLeft <= 7 ? "text-orange-400" : "text-foreground"}`}>{nextDeckExam.daysLeft}</div>
-                <div className="text-xs text-muted-foreground mt-0.5 flex items-center justify-center gap-1 truncate">
+                <div className="text-sm text-muted-foreground mt-0.5 flex items-center justify-center gap-1 truncate">
                   <CalendarDays className="w-3 h-3 text-blue-500 shrink-0" />
                   <span className="truncate">d to {nextDeckExam.title}</span>
                 </div>
@@ -694,12 +694,12 @@ function ClassStudyingDashboard() {
             ) : daysToExam !== null && daysToExam > 0 ? (
               <>
                 <div className="text-3xl font-display font-800 tracking-tight text-foreground">{daysToExam}</div>
-                <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-2">Days to Exam <CalendarDays className="w-3 h-3 text-blue-500" /></div>
+                <div className="text-sm text-muted-foreground mt-0.5 flex items-center gap-2">Days to Exam <CalendarDays className="w-3 h-3 text-blue-500" /></div>
               </>
             ) : (
               <>
                 <div className="text-3xl font-display font-800 tracking-tight text-foreground">{customDecks?.length ?? 0}</div>
-                <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-2">My Decks <BookOpen className="w-3 h-3 text-violet-500" /></div>
+                <div className="text-sm text-muted-foreground mt-0.5 flex items-center gap-2">My Decks <BookOpen className="w-3 h-3 text-violet-500" /></div>
               </>
             )}
           </div>
@@ -708,13 +708,13 @@ function ClassStudyingDashboard() {
         {/* Exam date nudge — only shown when no exam date set */}
         {!examDate && (
           <div
-            className="flex items-center gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl px-5 py-3.5 mb-5 cursor-pointer hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/30 transition-colors"
+            className="flex items-center gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card px-5 py-3.5 mb-5 cursor-pointer hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/30 transition-colors"
             onClick={() => navigate("/profile")}
           >
             <CalendarDays className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">Set an upcoming deadline</p>
-              <p className="text-xs text-amber-600 dark:text-amber-400">Add a midterm, final, or board exam date to get a countdown and stay on track.</p>
+              <p className="text-base font-semibold text-amber-800 dark:text-amber-300">Set an upcoming deadline</p>
+              <p className="text-sm text-amber-600 dark:text-amber-400">Add a midterm, final, or board exam date to get a countdown and stay on track.</p>
             </div>
             <ChevronRight className="w-4 h-4 text-amber-500 flex-shrink-0" />
           </div>
@@ -722,7 +722,7 @@ function ClassStudyingDashboard() {
 
         {/* Hero: AI Study Hub CTA */}
         <div
-          className="relative rounded-xl overflow-hidden mb-6 cursor-pointer group bg-gradient-to-br from-violet-600 via-violet-500 to-violet-400"
+          className="relative rounded-xl medola-card overflow-hidden mb-6 cursor-pointer group bg-gradient-to-br from-violet-600 via-violet-500 to-violet-400"
           onClick={() => navigate("/ai-study-hub")}
         >
           <div className="px-6 py-8 sm:px-8 sm:py-10">
@@ -737,7 +737,7 @@ function ClassStudyingDashboard() {
                 <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-white leading-tight mb-2">
                   Upload notes.<br />Get flashcards, quizzes & summaries.
                 </h2>
-                <p className="text-white/70 text-sm mb-5">
+                <p className="text-white/70 text-base mb-5">
                   Drop a PDF, DOCX, image, or paste text — the AI turns it into a full study set in seconds.
                 </p>
                 <div className="flex items-center gap-2">
@@ -765,8 +765,8 @@ function ClassStudyingDashboard() {
               <Zap className="w-5 h-5 text-amber-500" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="font-semibold text-sm text-foreground">Daily Challenge</div>
-              <div className="text-xs text-muted-foreground">{challenge?.alreadyCompleted ? "Completed today" : "5 questions · Earn XP"}</div>
+              <div className="font-semibold text-base text-foreground">Daily Challenge</div>
+              <div className="text-sm text-muted-foreground">{challenge?.alreadyCompleted ? "Completed today" : "5 questions · Earn XP"}</div>
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
           </button>
@@ -775,8 +775,8 @@ function ClassStudyingDashboard() {
               <Sparkles className="w-5 h-5 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="font-semibold text-sm text-foreground">AI Assistant</div>
-              <div className="text-xs text-muted-foreground">Ask anything about your notes</div>
+              <div className="font-semibold text-base text-foreground">AI Assistant</div>
+              <div className="text-sm text-muted-foreground">Ask anything about your notes</div>
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
           </button>
@@ -785,8 +785,8 @@ function ClassStudyingDashboard() {
               <BookOpen className="w-5 h-5 text-violet-600 dark:text-violet-400" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="font-semibold text-sm text-foreground">My Decks</div>
-              <div className="text-xs text-muted-foreground">Study your uploaded materials</div>
+              <div className="font-semibold text-base text-foreground">My Decks</div>
+              <div className="text-sm text-muted-foreground">Study your uploaded materials</div>
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
           </button>
@@ -795,8 +795,8 @@ function ClassStudyingDashboard() {
               <ShoppingBag className="w-5 h-5 text-purple-600" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="font-semibold text-sm text-foreground">Deck Marketplace</div>
-              <div className="text-xs text-muted-foreground">Browse community-shared decks</div>
+              <div className="font-semibold text-base text-foreground">Deck Marketplace</div>
+              <div className="text-sm text-muted-foreground">Browse community-shared decks</div>
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
           </button>
@@ -814,14 +814,14 @@ function ClassStudyingDashboard() {
         {!breakStatus?.active && (
           <button
             onClick={() => setShowBreakDialog(true)}
-            className="w-full flex items-center gap-3 p-5 rounded-xl border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:bg-amber-900/30 transition-colors text-left mb-4"
+            className="w-full flex items-center gap-3 p-5 rounded-xl medola-card border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:bg-amber-900/30 transition-colors text-left mb-4"
           >
             <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
               <Palmtree className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">Going on vacation?</p>
-              <p className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">Pause your SRS review queue while you're away</p>
+              <p className="text-base font-semibold text-amber-800 dark:text-amber-300">Going on vacation?</p>
+              <p className="text-sm text-amber-600 dark:text-amber-400 mt-0.5">Pause your SRS review queue while you're away</p>
             </div>
           </button>
         )}
@@ -844,15 +844,15 @@ function ClassStudyingDashboard() {
                   <button
                     key={deck.id}
                     onClick={() => navigate(`/my-decks?deckId=${deck.id}`)}
-                    className="w-full flex items-center gap-3 p-4 rounded-xl hover:bg-muted transition-colors text-left"
+                    className="w-full flex items-center gap-3 p-4 rounded-xl medola-card hover:bg-muted transition-colors text-left"
                   >
                     <div className="w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0">
                       <BookOpen className="w-4 h-4 text-violet-600 dark:text-violet-400" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium text-foreground truncate">{deck.examName || deck.title}</div>
+                      <div className="text-base font-medium text-foreground truncate">{deck.examName || deck.title}</div>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-xs text-muted-foreground">{deck.cardCount ?? 0} cards</span>
+                        <span className="text-sm text-muted-foreground">{deck.cardCount ?? 0} cards</span>
                         {daysLeft !== null && daysLeft > 0 && (
                           <span className={`text-xs font-semibold ${daysLeft <= 7 ? "text-orange-400" : "text-violet-400"}`}>{daysLeft}d to exam</span>
                         )}
@@ -882,7 +882,7 @@ function ClassStudyingDashboard() {
             <p className="text-base text-muted-foreground mb-4">Upload your first set of notes and the AI will generate a full study deck in seconds.</p>
             <button
               onClick={() => navigate("/ai-study-hub")}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl font-semibold text-sm transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl medola-card font-semibold text-sm transition-colors"
             >
               <Upload className="w-4 h-4" /> Upload Notes
             </button>
@@ -1098,7 +1098,7 @@ function ExamPrepDashboard() {
               Welcome back, <span className="text-primary">{user?.name?.split(" ")[0] || "Student"}</span>
             </h1>
             {countdown !== null && countdown.total > 0 && (
-              <span className="text-xs font-semibold text-muted-foreground px-2.5 py-1 rounded-full bg-card border border-border">
+              <span className="text-sm font-semibold text-muted-foreground px-2.5 py-1 rounded-full bg-card border border-border">
                 {examLabel} · {countdown.days}d
               </span>
             )}
@@ -1143,12 +1143,12 @@ function ExamPrepDashboard() {
                       <div className="min-w-0">
                         <p className="section-label mb-1">Up Next</p>
                         <h2 className="text-base sm:text-lg font-semibold text-foreground leading-tight">{nextAction.label}</h2>
-                        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{nextAction.sublabel}</p>
+                        <p className="text-sm text-muted-foreground mt-0.5 line-clamp-2">{nextAction.sublabel}</p>
                       </div>
                     </div>
                     <button
                       onClick={() => navigate(nextAction.url)}
-                      className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all hover:opacity-90"
+                      className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl medola-card text-sm font-semibold transition-all hover:opacity-90"
                       className="bg-primary text-primary-foreground shadow-lg shadow-primary/25"
                     >
                       Start <ArrowRight className="w-4 h-4" />
@@ -1176,8 +1176,8 @@ function ExamPrepDashboard() {
                       <Target className="w-4 h-4 text-primary" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-foreground">Getting Started</h3>
-                      <p className="text-xs text-muted-foreground">3 steps to unlock your full experience</p>
+                      <h3 className="text-base font-bold text-foreground">Getting Started</h3>
+                      <p className="text-sm text-muted-foreground">3 steps to unlock your full experience</p>
                     </div>
                   </div>
                   <div className="space-y-3">
@@ -1195,7 +1195,7 @@ function ExamPrepDashboard() {
                           }`}>
                             {item.done ? "✓" : i + 1}
                           </div>
-                          <span className={`text-sm ${item.done ? "line-through text-muted-foreground" : "text-foreground font-medium"}`}>{item.label}</span>
+                          <span className={`text-base ${item.done ? "line-through text-muted-foreground" : "text-foreground font-medium"}`}>{item.label}</span>
                         </div>
                         {!item.done && (
                           <button onClick={item.action} className="text-xs font-semibold text-primary hover:text-primary/80 bg-primary/10 hover:bg-primary/15 px-2.5 py-1 rounded-lg transition-colors flex-shrink-0">{item.cta}</button>
@@ -1221,7 +1221,7 @@ function ExamPrepDashboard() {
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-0.5">Continue where you left off</p>
                       <h3 className="text-base sm:text-lg font-display font-semibold text-foreground leading-tight truncate max-w-[200px] sm:max-w-none">{lastStudied.topicName}</h3>
-                      <p className="text-sm text-muted-foreground mt-0.5">
+                      <p className="text-base text-muted-foreground mt-0.5">
                         {lastStudied.subjectName} · {lastStudied.examName}
                         {lastStudied.lastCardIndex > 0 && <span className="ml-2 text-foreground font-semibold">· Card {lastStudied.lastCardIndex + 1}</span>}
                       </p>
@@ -1243,7 +1243,14 @@ function ExamPrepDashboard() {
               <div className="flex-1 h-px bg-border" />
             </div>
 
-            {/* Unified Stat Card — 4 columns */}
+            {/* ── Unified Gamification Widget ── */}
+            <div className="glass-card p-5 space-y-5 border border-violet-500/10 dark:border-violet-500/20">
+            <div className="flex items-center gap-2 mb-1">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500/20 to-fuchsia-500/10 flex items-center justify-center">
+                <Sparkles className="w-3.5 h-3.5 text-violet-400" />
+              </div>
+              <span className="text-sm font-display font-bold text-foreground tracking-tight">Your Progress</span>
+            </div>
             <motion.div
               id="tour-stat-row"
               className="grid grid-cols-2 sm:grid-cols-4 gap-4"
@@ -1302,8 +1309,8 @@ function ExamPrepDashboard() {
               </motion.div>
             </motion.div>
 
-            {/* XP Progress bar — Premium */}
-            <div className="glass-card p-5 relative overflow-hidden group">
+            {/* XP Progress bar — inside unified widget */}
+            <div className="p-5 relative overflow-hidden group rounded-xl bg-muted/30 border border-border/50">
               <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-violet-500/50 to-transparent" />
               <div className="absolute inset-0 bg-gradient-to-br from-violet-500/3 to-transparent" />
               <div className="relative">
@@ -1313,7 +1320,7 @@ function ExamPrepDashboard() {
                       <Sparkles className="w-4 h-4 text-violet-400" />
                     </div>
                     <div>
-                      <span className="text-sm font-bold text-foreground">Level {level}</span>
+                      <span className="text-base font-bold text-foreground">Level {level}</span>
                       <span className="text-muted-foreground mx-1.5">→</span>
                       <span className="text-sm font-bold text-primary">{level + 1}</span>
                     </div>
@@ -1322,7 +1329,7 @@ function ExamPrepDashboard() {
                     {comboCount >= 3 && (
                       <span className="text-xs font-bold text-orange-400 bg-orange-500/10 border border-orange-500/20 px-2.5 py-1 rounded-full flex items-center gap-1.5 animate-pulse"><Flame className="w-3 h-3" /> {comboCount}x Combo</span>
                     )}
-                    <span className="text-xs font-semibold text-muted-foreground bg-muted/50 px-2.5 py-1 rounded-full">{xpToNextLevel} XP left</span>
+                    <span className="text-sm font-semibold text-muted-foreground bg-muted/50 px-2.5 py-1 rounded-full">{xpToNextLevel} XP left</span>
                   </div>
                 </div>
                 <div className="relative h-3 rounded-full bg-muted/50 overflow-hidden mb-4">
@@ -1339,6 +1346,8 @@ function ExamPrepDashboard() {
                 </div>
               </div>
             </div>
+            </div>
+            {/* ── End Unified Gamification Widget ── */}
 
             {/* Daily Study Goal Ring */}
             {(() => {
@@ -1374,10 +1383,10 @@ function ExamPrepDashboard() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <Target className="w-4 h-4 text-primary" />
-                        <span className="text-sm font-semibold text-foreground">Daily Goal</span>
-                        {completed && <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">Complete!</span>}
+                        <span className="text-base font-semibold text-foreground">Daily Goal</span>
+                        {completed && <span className="text-sm font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">Complete!</span>}
                       </div>
-                      <p className="text-xs text-muted-foreground mb-2">
+                      <p className="text-sm text-muted-foreground mb-2">
                         {completed ? `You studied ${cardsToday} cards today — goal reached!` : `${cardsToday} of ${goal} cards studied today`}
                       </p>
                       <div className="flex items-center gap-2">
@@ -1404,14 +1413,14 @@ function ExamPrepDashboard() {
 
             {/* Streak Recovery Banner */}
             {streakRecovery && (
-              <div className="w-full bg-gradient-to-r from-orange-500 to-red-500 rounded-xl p-5 shadow-md">
+              <div className="w-full bg-gradient-to-r from-orange-500 to-red-500 rounded-xl medola-card p-5 shadow-md">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-xl bg-card/20 flex items-center justify-center flex-shrink-0">
                       <Flame className="w-6 h-6 text-white" />
                     </div>
                     <div>                      <p className="text-xs font-bold text-white uppercase tracking-[0.18em] mb-0.5 opacity-90">Streak Recovery</p>                      <h3 className="text-lg font-display font-bold text-white leading-tight">Recover your {streakRecovery.streakBeforeBreak}-day streak!</h3>
-                      <p className="text-sm text-white/80 mt-0.5">Review {streakRecovery.cardsRequired - streakRecovery.cardsReviewed} more cards • expires in {Math.ceil(streakRecovery.msRemaining / (1000 * 60 * 60))}h</p>
+                      <p className="text-base text-white/80 mt-0.5">Review {streakRecovery.cardsRequired - streakRecovery.cardsReviewed} more cards • expires in {Math.ceil(streakRecovery.msRemaining / (1000 * 60 * 60))}h</p>
                     </div>
                   </div>
                   <button onClick={() => navigate("/review")} className="medola-card flex items-center gap-1.5 bg-white/20 hover:bg-card/30 text-white text-sm font-bold px-4 py-2 rounded-xl transition-all flex-shrink-0">
@@ -1421,7 +1430,7 @@ function ExamPrepDashboard() {
                 <div className="w-full h-2.5 bg-card/20 rounded-full overflow-hidden">
                   <div className="h-full bg-card rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (streakRecovery.cardsReviewed / streakRecovery.cardsRequired) * 100)}%` }} />
                 </div>
-                <p className="text-xs text-white/70 mt-1.5 text-right">{streakRecovery.cardsReviewed} / {streakRecovery.cardsRequired} cards reviewed</p>
+                <p className="text-sm text-white/70 mt-1.5 text-right">{streakRecovery.cardsReviewed} / {streakRecovery.cardsRequired} cards reviewed</p>
               </div>
             )}
 
@@ -1436,14 +1445,14 @@ function ExamPrepDashboard() {
             {!breakStatus?.active && dueCount === 0 && (
               <button
                 onClick={() => setShowBreakDialog(true)}
-                className="w-full flex items-center gap-3 p-5 rounded-xl border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:bg-amber-900/30 transition-colors text-left"
+                className="w-full flex items-center gap-3 p-5 rounded-xl medola-card border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:bg-amber-900/30 transition-colors text-left"
               >
                 <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
                   <Palmtree className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">Going on vacation?</p>
-                  <p className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">Pause your review queue while you're away</p>
+                  <p className="text-base font-semibold text-amber-800 dark:text-amber-300">Going on vacation?</p>
+                  <p className="text-sm text-amber-600 dark:text-amber-400 mt-0.5">Pause your review queue while you're away</p>
                 </div>
               </button>
             )}
@@ -1459,7 +1468,7 @@ function ExamPrepDashboard() {
                       <Brain className="w-6 h-6 text-white" />
                     </div>
                     <div>                      <p className="text-xs font-bold text-white uppercase tracking-widest mb-0.5 opacity-90">Spaced Repetition</p>                      <h3 className="text-lg font-display font-700 text-white leading-tight">{dueCount} card{dueCount !== 1 ? "s" : ""} due for review</h3>
-                      <p className="text-sm text-white/80 mt-0.5">Review now to lock in your memory</p>
+                      <p className="text-base text-white/80 mt-0.5">Review now to lock in your memory</p>
                     </div>
                   </div>
                   <ArrowRight className="w-6 h-6 text-white/80 group-hover:text-white group-hover:translate-x-1 transition-all flex-shrink-0" />
@@ -1478,7 +1487,7 @@ function ExamPrepDashboard() {
                     <div>
                       <p className="text-xs font-bold text-white uppercase tracking-widest mb-1 opacity-90">My Decks</p>
                       <h3 className="text-lg font-display font-700 text-white leading-tight">{customDeckDueCount} custom card{customDeckDueCount !== 1 ? "s" : ""} due for review</h3>
-                      <p className="text-sm text-white/80 mt-0.5">Study your custom decks now</p>
+                      <p className="text-base text-white/80 mt-0.5">Study your custom decks now</p>
                     </div>
                   </div>
                   <ArrowRight className="w-6 h-6 text-white/80 group-hover:text-white group-hover:translate-x-1 transition-all flex-shrink-0" />
@@ -1492,7 +1501,7 @@ function ExamPrepDashboard() {
                 <div className="w-14 h-14 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0"><GraduationCap className="w-7 h-7 text-violet-600 dark:text-violet-400" /></div>
                 <div className="flex-1 min-w-0">
                   <h2 className="text-lg font-display font-700 text-violet-900 dark:text-violet-100 mb-1">Welcome to Medola!</h2>
-                  <p className="text-sm text-violet-700 dark:text-violet-300 mb-3">Pick a subject below to start your first study session and earn your first XP.</p>
+                  <p className="text-base text-violet-700 dark:text-violet-300 mb-3">Pick a subject below to start your first study session and earn your first XP.</p>
                   <div className="flex flex-wrap gap-2">
                     <button onClick={() => navigate(`/exam/${examSlug}`)} className="px-4 py-2 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition-colors">Start Studying {examLabel}</button>
                     <button onClick={() => navigate("/practice-exams")} className="medola-card px-4 py-2 rounded-xl bg-card border border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 text-sm font-semibold hover:bg-violet-50 dark:bg-violet-900/20 transition-colors">Take a Practice Exam</button>
@@ -1518,8 +1527,8 @@ function ExamPrepDashboard() {
                       <AlertTriangle className="w-4 h-4 text-orange-400" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-sm text-foreground">Weak-Area Diagnostic</h3>
-                      <p className="text-xs text-muted-foreground">Your lowest-scoring topics</p>
+                      <h3 className="font-bold text-base text-foreground">Weak-Area Diagnostic</h3>
+                      <p className="text-sm text-muted-foreground">Your lowest-scoring topics</p>
                     </div>
                   </div>
                   <button onClick={() => setShowDrill(true)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition-colors">
@@ -1530,8 +1539,8 @@ function ExamPrepDashboard() {
                   {(focusZone ?? weakAreaStats).slice(0, 3).map((topic) => (
                     <div key={topic.topicId}>
                       <div className="flex items-center justify-between mb-1">
-                        <p className="text-xs font-semibold text-foreground truncate max-w-[60%]">{topic.topicName}</p>
-                        <p className={cn("text-xs font-bold", topic.avgScore < 50 ? "text-red-500" : topic.avgScore < 70 ? "text-orange-500" : "text-amber-500")}>{topic.avgScore}%</p>
+                        <p className="text-sm font-semibold text-foreground truncate max-w-[60%]">{topic.topicName}</p>
+                        <p className={cn("text-sm font-bold", topic.avgScore < 50 ? "text-red-500" : topic.avgScore < 70 ? "text-orange-500" : "text-amber-500")}>{topic.avgScore}%</p>
                       </div>
                       <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
                         <div className={cn("h-full rounded-full transition-all", topic.avgScore < 50 ? "bg-red-400" : topic.avgScore < 70 ? "bg-orange-400" : "bg-amber-400")} style={{ width: `${topic.avgScore}%` }} />
@@ -1540,7 +1549,7 @@ function ExamPrepDashboard() {
                   ))}
                 </div>
                 {weakAreaStats.length > 3 && (
-                  <p className="text-xs text-muted-foreground mt-3 text-center">+{weakAreaStats.length - 3} more weak topics</p>
+                  <p className="text-sm text-muted-foreground mt-3 text-center">+{weakAreaStats.length - 3} more weak topics</p>
                 )}
               </div>
             )}
@@ -1554,13 +1563,13 @@ function ExamPrepDashboard() {
                       <TrendingUp className="w-4 h-4 text-primary" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-sm text-foreground">{examLabel} Score Predictor</h3>
-                      <p className="text-xs text-muted-foreground">Last 30 days</p>
+                      <h3 className="font-bold text-base text-foreground">{examLabel} Score Predictor</h3>
+                      <p className="text-sm text-muted-foreground">Last 30 days</p>
                     </div>
                   </div>
                   <div className="text-right">
                     <p className="text-2xl font-black text-primary">{scorePrediction.bandLow}–{scorePrediction.bandHigh}</p>
-                    <p className="text-xs text-muted-foreground font-semibold">Projected Range</p>
+                    <p className="text-sm text-muted-foreground font-semibold">Projected Range</p>
                   </div>
                 </div>
                 {scoreHistory && scoreHistory.length >= 3 ? (
@@ -1600,7 +1609,7 @@ function ExamPrepDashboard() {
                       {s.sectionScore != null ? (
                         <p className="text-base font-black text-primary">{s.sectionScore}</p>
                       ) : (
-                        <p className="text-xs text-muted-foreground">No data</p>
+                        <p className="text-sm text-muted-foreground">No data</p>
                       )}
                     </button>
                   ))}
@@ -1621,13 +1630,13 @@ function ExamPrepDashboard() {
                 </div>
                 <div className="space-y-2">
                   {myBadges.slice(0, 4).map(({ badge }) => (
-                    <div key={badge.id} className="glass-card flex items-center gap-3 p-3">
+                    <div key={badge.id} className="glass-card flex items-center gap-3 p-5">
                       <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${badge.color || "#7c3aed"}20` }}>
                         <Trophy className="w-4 h-4" style={{ color: badge.color || "#7c3aed" }} />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="font-semibold text-sm text-foreground">{badge.name}</div>
-                        <div className="text-xs text-muted-foreground truncate">{badge.description}</div>
+                        <div className="font-semibold text-base text-foreground">{badge.name}</div>
+                        <div className="text-sm text-muted-foreground truncate">{badge.description}</div>
                       </div>
                     </div>
                   ))}
@@ -1642,22 +1651,22 @@ function ExamPrepDashboard() {
                   <h2 className="text-base font-display font-700 text-foreground flex items-center gap-2">
                     <Bookmark className="w-4 h-4 text-violet-500" /> Bookmarks
                   </h2>
-                  <span className="text-xs text-muted-foreground">{bookmarks.flashcards.length + bookmarks.questions.length} saved</span>
+                  <span className="text-sm text-muted-foreground">{bookmarks.flashcards.length + bookmarks.questions.length} saved</span>
                 </div>
                 <div className="space-y-2">
                   {bookmarks.flashcards.slice(0, 3).map((fc) => (
-                    <div key={`fc-${fc.id}`} className="glass-card p-3 flex items-start gap-2">
+                    <div key={`fc-${fc.id}`} className="glass-card p-5 flex items-start gap-2">
                       <BookOpen className="w-4 h-4 text-violet-500 flex-shrink-0 mt-0.5" />
-                      <p className="text-sm text-foreground line-clamp-2 flex-1">{fc.front}</p>
+                      <p className="text-base text-foreground line-clamp-2 flex-1">{fc.front}</p>
                       <button onClick={() => toggleBookmark.mutate({ type: "flashcard", itemId: fc.id })} className="flex-shrink-0 p-1 rounded text-muted-foreground hover:text-red-500 transition-colors">
                         <X className="w-3 h-3" />
                       </button>
                     </div>
                   ))}
                   {bookmarks.questions.slice(0, 3).map((q) => (
-                    <div key={`q-${q.id}`} className="glass-card p-3 flex items-start gap-2">
+                    <div key={`q-${q.id}`} className="glass-card p-5 flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-violet-500 flex-shrink-0 mt-0.5" />
-                      <p className="text-sm text-foreground line-clamp-2 flex-1">{q.question}</p>
+                      <p className="text-base text-foreground line-clamp-2 flex-1">{q.question}</p>
                       <button onClick={() => toggleBookmark.mutate({ type: "question", itemId: q.id })} className="flex-shrink-0 p-1 rounded text-muted-foreground hover:text-red-500 transition-colors">
                         <X className="w-3 h-3" />
                       </button>
@@ -1694,8 +1703,8 @@ function ExamPrepDashboard() {
                   )}
                 </div>
                 <div>
-                  <div className="font-semibold text-sm text-foreground mb-0.5">Daily Challenge</div>
-                  <div className="text-xs text-muted-foreground">{challenge?.alreadyCompleted ? `Score: ${challenge.score}%` : "10 questions · 1.5× XP"}</div>
+                  <div className="font-semibold text-base text-foreground mb-0.5">Daily Challenge</div>
+                  <div className="text-sm text-muted-foreground">{challenge?.alreadyCompleted ? `Score: ${challenge.score}%` : "10 questions · 1.5× XP"}</div>
                 </div>
               </button>
               {/* AI Assistant */}
@@ -1704,8 +1713,8 @@ function ExamPrepDashboard() {
                   <Sparkles className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <div className="font-semibold text-sm text-foreground mb-0.5">AI Assistant</div>
-                  <div className="text-xs text-muted-foreground">Ask any {examLabel} question</div>
+                  <div className="font-semibold text-base text-foreground mb-0.5">AI Assistant</div>
+                  <div className="text-sm text-muted-foreground">Ask any {examLabel} question</div>
                 </div>
               </button>
               {/* Practice Exam */}
@@ -1717,8 +1726,8 @@ function ExamPrepDashboard() {
                   <ClipboardList className="w-5 h-5 text-violet-500" />
                 </div>
                 <div>
-                  <div className="font-semibold text-sm text-foreground mb-0.5">Practice Exam</div>
-                  <div className="text-xs text-muted-foreground">Full-length · Timed &amp; scored</div>
+                  <div className="font-semibold text-base text-foreground mb-0.5">Practice Exam</div>
+                  <div className="text-sm text-muted-foreground">Full-length · Timed &amp; scored</div>
                 </div>
               </button>
               {/* Deck Marketplace */}
@@ -1727,8 +1736,8 @@ function ExamPrepDashboard() {
                   <ShoppingBag className="w-5 h-5 text-purple-500" />
                 </div>
                 <div>
-                  <div className="font-semibold text-sm text-foreground mb-0.5">Deck Marketplace</div>
-                  <div className="text-xs text-muted-foreground">Browse community decks</div>
+                  <div className="font-semibold text-base text-foreground mb-0.5">Deck Marketplace</div>
+                  <div className="text-sm text-muted-foreground">Browse community decks</div>
                 </div>
               </button>
             </div>
@@ -1746,7 +1755,7 @@ function ExamPrepDashboard() {
                       key={exam.id}
                       onClick={() => { if (!isComingSoon) navigate(`/exam/${exam.slug}`); }}
                       disabled={isComingSoon}
-                      className={`rounded-xl p-6 text-left group border transition-colors ${cfg.bg} ${cfg.border} ${isComingSoon ? "opacity-60 cursor-not-allowed" : ""}`}
+                      className={`rounded-xl medola-card p-6 text-left group border transition-colors ${cfg.bg} ${cfg.border} ${isComingSoon ? "opacity-60 cursor-not-allowed" : ""}`}
                     >
                       <div className="flex items-center justify-between mb-4">
                         <div className={`w-11 h-11 rounded-xl ${cfg.iconBg} flex items-center justify-center`}>
@@ -1759,7 +1768,7 @@ function ExamPrepDashboard() {
                         )}
                       </div>
                       <h3 className="font-display font-700 text-foreground mb-1">{exam.name}</h3>
-                      <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{exam.description}</p>
+                      <p className="text-base text-muted-foreground line-clamp-2 mb-4">{exam.description}</p>
                       {(() => {
                         const prog = examProgressMap[exam.slug];
                         if (!prog || prog.total === 0) return null;
@@ -1767,13 +1776,13 @@ function ExamPrepDashboard() {
                         return (
                           <div>
                             <div className="flex items-center justify-between mb-1.5">
-                              <span className="text-xs text-muted-foreground font-medium">Progress</span>
-                              <span className="text-xs font-bold text-foreground">{prog.passed} / {prog.total} topics</span>
+                              <span className="text-sm text-muted-foreground font-medium">Progress</span>
+                              <span className="text-sm font-bold text-foreground">{prog.passed} / {prog.total} topics</span>
                             </div>
                             <div className="w-full h-2.5 bg-card/60 rounded-full overflow-hidden">
                               <div className={`h-full rounded-full transition-all ${cfg.progressColor}`} style={{ width: `${pct}%` }} />
                             </div>
-                            <p className="text-xs text-muted-foreground mt-1">{pct}% complete</p>
+                            <p className="text-sm text-muted-foreground mt-1">{pct}% complete</p>
                           </div>
                         );
                       })()}

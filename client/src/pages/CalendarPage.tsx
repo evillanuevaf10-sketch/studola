@@ -144,7 +144,7 @@ export default function CalendarPage() {
               <CalendarDays className="w-6 h-6 text-violet-400" />
               Study Calendar
             </h1>
-            <p className="text-sm text-muted-foreground mt-0.5">Your study plan, SRS reviews, and activity — all in one place</p>
+            <p className="text-base text-muted-foreground mt-0.5">Your study plan, SRS reviews, and activity — all in one place</p>
           </div>
           <div className="flex items-center gap-3">
             <Button variant="outline" size="sm" onClick={() => navigate("/study-plan")} className="text-xs gap-1.5">
@@ -153,18 +153,18 @@ export default function CalendarPage() {
             </Button>
             {examDate && daysToExam !== null && (
               <div className={cn(
-                "rounded-xl border px-4 py-2 text-center",
+                "rounded-xl medola-card border px-4 py-2 text-center",
                 daysToExam <= 7 ? "border-red-500/40 bg-red-500/10" :
                 daysToExam <= 30 ? "border-amber-500/40 bg-amber-500/10" :
                 "border-violet-500/40 bg-violet-500/10"
               )}>
-                <p className="text-xs text-muted-foreground">Exam in</p>
+                <p className="text-sm text-muted-foreground">Exam in</p>
                 <p className={cn(
                   "text-2xl font-black",
                   daysToExam <= 7 ? "text-red-400" :
                   daysToExam <= 30 ? "text-amber-400" : "text-violet-400"
                 )}>{daysToExam}</p>
-                <p className="text-xs text-muted-foreground">days</p>
+                <p className="text-sm text-muted-foreground">days</p>
               </div>
             )}
           </div>
@@ -173,7 +173,7 @@ export default function CalendarPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Calendar */}
           <div className="lg:col-span-2">
-            <div className="medola-card rounded-xl border border-border/50 bg-card/50 overflow-hidden">
+            <div className="medola-card rounded-xl border border-border/50 bg-card/50 overflow-hidden overflow-x-auto">
               {/* Month nav */}
               <div className="flex items-center justify-between px-5 py-4 border-b border-border/30">
                 <Button variant="ghost" size="icon" onClick={prevMonth}>
@@ -188,13 +188,13 @@ export default function CalendarPage() {
               {/* Day headers */}
               <div className="grid grid-cols-7 border-b border-border/20">
                 {DAYS.map(d => (
-                  <div key={d} className="py-2 text-center text-xs font-medium text-muted-foreground">{d}</div>
+                  <div key={d} className="py-2 text-center text-sm font-medium text-muted-foreground">{d}</div>
                 ))}
               </div>
 
               {/* Grid */}
               {isLoading ? (
-                <div className="h-64 flex items-center justify-center text-muted-foreground text-sm">Loading...</div>
+                <div className="h-64 flex items-center justify-center text-muted-foreground text-base">Loading...</div>
               ) : (
                 <div className="grid grid-cols-7">
                   {cells.map((day, idx) => {
@@ -273,20 +273,20 @@ export default function CalendarPage() {
             {/* Legend */}
             <div className="flex flex-wrap gap-4 mt-3 px-1">
               {Object.entries(EVENT_CONFIG).map(([type, cfg]) => (
-                <div key={type} className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <div key={type} className="flex items-center gap-1.5 text-sm text-muted-foreground">
                   <span className={cn("w-2 h-2 rounded-full", cfg.bg)} />
                   {cfg.label}
                 </div>
               ))}
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <span className="w-2 h-2 rounded-full bg-orange-400" />
                 Overdue Task
               </div>
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <span className="w-2 h-2 rounded-full bg-violet-400" />
                 Completed Task
               </div>
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <span className="w-2 h-2 rounded-full bg-purple-400 opacity-60" />
                 SRS Due (upcoming)
               </div>
@@ -343,7 +343,7 @@ export default function CalendarPage() {
                           return (
                             <div key={i} className="flex items-center gap-2 rounded-lg bg-muted/20 px-3 py-2">
                               {planTaskStatusIcon(status)}
-                              <span className="text-sm text-foreground flex-1 leading-snug">{ev.label}</span>
+                              <span className="text-base text-foreground flex-1 leading-snug">{ev.label}</span>
                               {planTaskStatusBadge(status)}
                               {!isDone && taskId && (
                                 <Button
@@ -382,9 +382,9 @@ export default function CalendarPage() {
                                 <Icon className={cn("w-3.5 h-3.5", cfg.color)} />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className="text-sm text-foreground leading-snug">{ev.label}</p>
+                                <p className="text-base text-foreground leading-snug">{ev.label}</p>
                                 {ev.meta && typeof ev.meta === "object" && "xpEarned" in ev.meta && (
-                                  <p className="text-xs text-amber-400 flex items-center gap-1 mt-0.5">
+                                  <p className="text-sm text-amber-400 flex items-center gap-1 mt-0.5">
                                     <Zap className="w-3 h-3" />+{ev.meta.xpEarned as number} XP
                                   </p>
                                 )}
@@ -397,7 +397,7 @@ export default function CalendarPage() {
                   )}
 
                   {selectedEvents.length === 0 && selectedSrsDue === 0 && (
-                    <p className="text-sm text-muted-foreground">No activity on this day.</p>
+                    <p className="text-base text-muted-foreground">No activity on this day.</p>
                   )}
                 </>
               )}
@@ -405,10 +405,10 @@ export default function CalendarPage() {
               {/* Exam reminder */}
               {examDate && (
                 <div className="pt-3 border-t border-border/30">
-                  <p className="text-xs text-muted-foreground mb-1">Your exam</p>
+                  <p className="text-sm text-muted-foreground mb-1">Your exam</p>
                   <div className="flex items-center gap-2">
                     <CalendarDays className="w-4 h-4 text-red-400" />
-                    <span className="text-sm font-medium text-foreground">
+                    <span className="text-base font-medium text-foreground">
                       {new Date(examDate + "T00:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}
                     </span>
                   </div>

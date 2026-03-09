@@ -56,7 +56,7 @@ function StarRating({ rating, count, size = "sm" }: { rating: number | null; cou
           />
         ))}
       </div>
-      <span className="text-xs text-muted-foreground">
+      <span className="text-sm text-muted-foreground">
         {rating ? rating.toFixed(1) : "—"} ({count})
       </span>
     </div>
@@ -143,7 +143,7 @@ function DeckCard({
           <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">
             {deck.title}
           </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-sm text-muted-foreground mt-0.5">
             by {deck.creatorName ?? "Anonymous"}
           </p>
         </div>
@@ -152,7 +152,7 @@ function DeckCard({
 
       {/* Description */}
       {deck.description && (
-        <p className="text-sm text-muted-foreground line-clamp-2">{deck.description}</p>
+        <p className="text-base text-muted-foreground line-clamp-2">{deck.description}</p>
       )}
 
       {/* Subject tag */}
@@ -163,7 +163,7 @@ function DeckCard({
       )}
 
       {/* Stats row */}
-      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+      <div className="flex items-center gap-4 text-sm text-muted-foreground">
         <span className="flex items-center gap-2">
           <BookOpen className="w-3.5 h-3.5" />
           {deck.cardCount} cards
@@ -262,7 +262,7 @@ function DeckDetailDrawer({
       <SheetContent side="right" className="w-full sm:max-w-lg overflow-y-auto">
         <SheetHeader className="mb-4">
           <SheetTitle className="text-xl">{deck.title}</SheetTitle>
-          <SheetDescription className="text-sm text-muted-foreground">
+          <SheetDescription className="text-base text-muted-foreground">
             by {deck.creatorName ?? "Anonymous"}
           </SheetDescription>
         </SheetHeader>
@@ -292,18 +292,18 @@ function DeckDetailDrawer({
 
         {/* Description */}
         {deck.description && (
-          <p className="mt-4 text-sm text-foreground/80 leading-relaxed">{deck.description}</p>
+          <p className="mt-4 text-base text-foreground/80 leading-relaxed">{deck.description}</p>
         )}
 
         {/* Sample cards */}
         <div className="mt-6">
-          <h4 className="text-sm font-semibold text-foreground mb-3">Sample Cards</h4>
+          <h4 className="text-base font-semibold text-foreground mb-3">Sample Cards</h4>
           {sampleCards.isLoading ? (
-            <p className="text-xs text-muted-foreground">Loading…</p>
+            <p className="text-sm text-muted-foreground">Loading…</p>
           ) : sampleCards.data && sampleCards.data.length > 0 ? (
             <div className="space-y-2">
               {sampleCards.data.map((card, i) => (
-                <div key={i} className="rounded-lg border border-border bg-muted/30 p-3 text-sm">
+                <div key={i} className="rounded-lg border border-border bg-muted/30 p-3 text-base">
                   <p className="font-medium text-foreground">{card.front}</p>
                   <p className="text-muted-foreground mt-1">{card.back}</p>
                   {card.cardType && card.cardType !== "basic" && (
@@ -313,7 +313,7 @@ function DeckDetailDrawer({
               ))}
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">No preview available.</p>
+            <p className="text-sm text-muted-foreground">No preview available.</p>
           )}
         </div>
 
@@ -337,7 +337,7 @@ function DeckDetailDrawer({
         {/* Rate this deck */}
         {isLoggedIn && !hasRated && (
           <div className="mt-8 border-t border-border pt-6">
-            <h4 className="text-sm font-semibold text-foreground mb-3">Rate this Deck</h4>
+            <h4 className="text-base font-semibold text-foreground mb-3">Rate this Deck</h4>
             <StarPicker value={ratingValue} onChange={setRatingValue} />
             <Textarea
               className="mt-3"
@@ -361,7 +361,7 @@ function DeckDetailDrawer({
         {/* Recent reviews */}
         {deckRatings.data && deckRatings.data.length > 0 && (
           <div className="mt-8 border-t border-border pt-6">
-            <h4 className="text-sm font-semibold text-foreground mb-3">Reviews</h4>
+            <h4 className="text-base font-semibold text-foreground mb-3">Reviews</h4>
             <div className="space-y-3">
               {deckRatings.data.map((r) => (
                 <div key={r.id} className="text-sm">
@@ -374,7 +374,7 @@ function DeckDetailDrawer({
                         />
                       ))}
                     </div>
-                    <span className="text-xs text-muted-foreground font-medium">
+                    <span className="text-sm text-muted-foreground font-medium">
                       {r.reviewerName ?? "Anonymous"}
                     </span>
                   </div>
@@ -516,7 +516,7 @@ export default function MarketplacePage() {
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <BookOpen className="w-12 h-12 text-muted-foreground/40 mb-4" />
             <h3 className="text-lg font-display font-semibold text-foreground mb-1">No decks found</h3>
-            <p className="text-muted-foreground text-sm max-w-sm">
+            <p className="text-muted-foreground text-base max-w-sm">
               {examTag !== "all" || searchInput
                 ? "Try adjusting your filters."
                 : "Be the first to share one! Go to My Decks and publish a deck to the marketplace."}

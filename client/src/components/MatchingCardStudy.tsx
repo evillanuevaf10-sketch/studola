@@ -137,7 +137,7 @@ export function MatchingCardStudy({ prompt, back, onComplete, onSkip }: Matching
   if (pairs.length < 4) {
     return (
       <div className="medola-card rounded-xl border p-6 bg-card text-center space-y-3">
-        <p className="text-muted-foreground text-sm">This matching card has fewer than 4 pairs and cannot be played.</p>
+        <p className="text-muted-foreground text-base">This matching card has fewer than 4 pairs and cannot be played.</p>
         {onSkip && <Button variant="outline" size="sm" onClick={onSkip}>Skip</Button>}
       </div>
     );
@@ -154,7 +154,7 @@ export function MatchingCardStudy({ prompt, back, onComplete, onSkip }: Matching
         </div>
         <div>
           <p className="text-lg font-bold">{accuracy === 100 ? "Perfect Match!" : "Round Complete"}</p>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-base text-muted-foreground mt-1">
             {correctCount}/{pairs.length} pairs matched · {attempts} attempt{attempts !== 1 ? "s" : ""}
           </p>
         </div>
@@ -176,7 +176,7 @@ export function MatchingCardStudy({ prompt, back, onComplete, onSkip }: Matching
       <div className="text-center">
         <p className="text-xs font-semibold text-purple-600 uppercase tracking-wide mb-1">Matching</p>
         <p className="text-base font-semibold">{prompt}</p>
-        <p className="text-xs text-muted-foreground mt-1">Click a term, then click its matching definition</p>
+        <p className="text-sm text-muted-foreground mt-1">Click a term, then click its matching definition</p>
       </div>
 
       {/* Progress */}
@@ -202,7 +202,7 @@ export function MatchingCardStudy({ prompt, back, onComplete, onSkip }: Matching
                 onClick={() => handleTermClick(displayPos)}
                 disabled={isMatched}
                 className={cn(
-                  "w-full text-left px-3 py-2.5 rounded-xl border-2 text-sm font-medium transition-all duration-150 select-none",
+                  "w-full text-left px-3 py-2.5 rounded-xl medola-card border-2 text-sm font-medium transition-all duration-150 select-none",
                   isMatched && "border-violet-400 bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 opacity-60 cursor-default",
                   isWrong && "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 animate-pulse",
                   isSelected && !isWrong && "border-purple-500 bg-purple-50 dark:bg-purple-900/20 text-purple-800 shadow-md",
@@ -228,7 +228,7 @@ export function MatchingCardStudy({ prompt, back, onComplete, onSkip }: Matching
                 onClick={() => handleDefClick(displayPos)}
                 disabled={isMatched}
                 className={cn(
-                  "w-full text-left px-3 py-2.5 rounded-xl border-2 text-sm transition-all duration-150 select-none",
+                  "w-full text-left px-3 py-2.5 rounded-xl medola-card border-2 text-sm transition-all duration-150 select-none",
                   isMatched && "border-violet-400 bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 opacity-60 cursor-default",
                   isWrong && "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 animate-pulse",
                   isSelected && !isWrong && "border-purple-500 bg-purple-50 dark:bg-purple-900/20 text-purple-800 shadow-md",

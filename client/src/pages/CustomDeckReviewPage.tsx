@@ -141,7 +141,7 @@ export default function CustomDeckReviewPage() {
           <p className="text-muted-foreground mb-6">
             No cards are due for review in <strong>{deckInfo?.title ?? "this deck"}</strong> right now. Come back later or study all cards from the deck page.
           </p>
-          <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl p-6 mb-6 text-sm text-violet-700 dark:text-violet-300">
+          <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card p-6 mb-6 text-base text-violet-700 dark:text-violet-300">
             <p className="font-semibold mb-1">How spaced repetition works</p>
             <p className="text-violet-600 dark:text-violet-400">Cards you rate "Easy" or "Good" won't reappear for days or weeks. Cards you find hard come back sooner — optimizing your memory automatically.</p>
           </div>
@@ -166,18 +166,18 @@ export default function CustomDeckReviewPage() {
           <p className="text-muted-foreground mb-6">
             You reviewed {totalReviewed} card{totalReviewed !== 1 ? "s" : ""} from <strong>{deckInfo?.title ?? "your deck"}</strong> with {pct}% accuracy.
           </p>
-          <div className="grid grid-cols-3 gap-3 mb-6">
-            <div className="rounded-xl border bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700 p-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+            <div className="rounded-xl medola-card border bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700 p-5">
               <div className="text-xl font-bold text-violet-700 dark:text-violet-300">{totalReviewed}</div>
-              <div className="text-xs text-muted-foreground">Reviewed</div>
+              <div className="text-sm text-muted-foreground">Reviewed</div>
             </div>
-            <div className="rounded-xl border bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700 p-5">
+            <div className="rounded-xl medola-card border bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700 p-5">
               <div className="text-xl font-bold text-green-700 dark:text-green-400">{correctCount}</div>
-              <div className="text-xs text-muted-foreground">Correct</div>
+              <div className="text-sm text-muted-foreground">Correct</div>
             </div>
-            <div className="rounded-xl border bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 p-5">
+            <div className="rounded-xl medola-card border bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 p-5">
               <div className="text-xl font-bold text-amber-700 dark:text-amber-400">{pct}%</div>
-              <div className="text-xs text-muted-foreground">Accuracy</div>
+              <div className="text-sm text-muted-foreground">Accuracy</div>
             </div>
           </div>
           <Button className="btn-gradient w-full mb-3" onClick={() => navigate("/decks")}>
@@ -211,11 +211,11 @@ export default function CustomDeckReviewPage() {
           </Button>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+              <span className="text-base font-semibold text-foreground flex items-center gap-1.5">
                 <Brain className="w-4 h-4 text-violet-500" />
                 {deckInfo?.title ?? "Deck Review"}
               </span>
-              <span className="text-sm text-muted-foreground shrink-0 ml-2">
+              <span className="text-base text-muted-foreground shrink-0 ml-2">
                 {currentIndex + 1} / {totalCards}
               </span>
             </div>
@@ -226,7 +226,7 @@ export default function CustomDeckReviewPage() {
           {!breakStatus?.active && (
             <button
               onClick={() => setShowBreakDialog(true)}
-              className="shrink-0 flex items-center gap-1 text-xs text-muted-foreground hover:text-amber-600 dark:text-amber-400 transition-colors px-2 py-1 rounded-lg hover:bg-amber-50 dark:bg-amber-900/20"
+              className="shrink-0 flex items-center gap-1 text-sm text-muted-foreground hover:text-amber-600 dark:text-amber-400 transition-colors px-2 py-1 rounded-lg hover:bg-amber-50 dark:bg-amber-900/20"
               title="Take a vacation break"
             >
               <Palmtree className="w-3.5 h-3.5" />
@@ -249,7 +249,7 @@ export default function CustomDeckReviewPage() {
         )}
 
         {/* SRS info banner */}
-        <div className="flex items-center gap-2 mb-4 text-xs text-muted-foreground bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2">
+        <div className="flex items-center gap-2 mb-4 text-sm text-muted-foreground bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2">
           <Clock className="w-3.5 h-3.5 shrink-0" />
           <span>Rate each card honestly — the algorithm adjusts review intervals based on your confidence.</span>
         </div>
@@ -300,8 +300,8 @@ export default function CustomDeckReviewPage() {
               />
             ) : (
               <div className="medola-card rounded-2xl border bg-card p-6 text-center">
-                <p className="text-sm font-semibold text-foreground mb-1">Matching complete!</p>
-                <p className="text-xs text-muted-foreground">Rate how well you knew these pairs:</p>
+                <p className="text-base font-semibold text-foreground mb-1">Matching complete!</p>
+                <p className="text-sm text-muted-foreground">Rate how well you knew these pairs:</p>
               </div>
             )}
           </div>
@@ -309,7 +309,7 @@ export default function CustomDeckReviewPage() {
           <div className="mb-6">
             {matchingCompleted === null ? (
               <div className="flex flex-col gap-3">
-                <p className="text-sm font-medium text-center text-foreground">{currentCard.front}</p>
+                <p className="text-base font-medium text-center text-foreground">{currentCard.front}</p>
                 {(() => {
                   const od = parseOcclusionData(currentCard.occlusionData ?? null);
                   if (!od) return <div className="text-center text-muted-foreground py-8">No occlusion data found for this card.</div>;
@@ -326,8 +326,8 @@ export default function CustomDeckReviewPage() {
               </div>
             ) : (
               <div className="medola-card rounded-2xl border bg-card p-6 text-center">
-                <p className="text-sm font-semibold text-foreground mb-1">Occlusion complete!</p>
-                <p className="text-xs text-muted-foreground">Rate how well you knew these labels:</p>
+                <p className="text-base font-semibold text-foreground mb-1">Occlusion complete!</p>
+                <p className="text-sm text-muted-foreground">Rate how well you knew these labels:</p>
               </div>
             )}
           </div>
@@ -345,10 +345,10 @@ export default function CustomDeckReviewPage() {
                 {currentCard?.frontImageUrl && (
                   <img src={currentCard.frontImageUrl} alt="" className="max-h-40 rounded-xl object-contain mb-4" />
                 )}
-                <p className="text-sm sm:text-lg font-semibold text-foreground text-center leading-relaxed">
+                <p className="text-base sm:text-lg font-semibold text-foreground text-center leading-relaxed">
                   {currentCard?.front}
                 </p>
-                <p className="mt-6 text-xs text-muted-foreground">Tap or press Space to reveal</p>
+                <p className="mt-6 text-sm text-muted-foreground">Tap or press Space to reveal</p>
               </div>
               {/* Back */}
               <div
@@ -361,7 +361,7 @@ export default function CustomDeckReviewPage() {
                 {currentCard?.backImageUrl && (
                   <img src={currentCard.backImageUrl} alt="" className="max-h-40 rounded-xl object-contain mb-4" />
                 )}
-                <p className="text-sm sm:text-base text-foreground text-center leading-relaxed">
+                <p className="text-base sm:text-base text-foreground text-center leading-relaxed">
                   {currentCard?.back}
                 </p>
               </div>
@@ -375,7 +375,7 @@ export default function CustomDeckReviewPage() {
             {/* Confidence slider */}
             <div className="mb-3 px-1">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs text-muted-foreground flex items-center gap-2">
+                <span className="text-sm text-muted-foreground flex items-center gap-2">
                   <Star className="w-3 h-3 text-yellow-400" />
                   Confidence before revealing
                 </span>
@@ -398,17 +398,17 @@ export default function CustomDeckReviewPage() {
                 <span className="text-[10px] text-muted-foreground">5</span>
               </div>
             </div>
-            <p className="text-xs text-center text-muted-foreground mb-3">
+            <p className="text-sm text-center text-muted-foreground mb-3">
               How well did you know this? <span className="opacity-60">(keys 1–4)</span>
             </p>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {QUALITY_BUTTONS.map((btn) => (
                 <button
                   key={btn.quality}
                   onClick={() => handleRate(btn.quality)}
                   disabled={reviewCard.isPending}
                   className={cn(
-                    "flex flex-col items-center py-3 px-2 rounded-xl border-2 font-bold transition-all active:scale-95 disabled:opacity-50",
+                    "flex flex-col items-center py-3 px-2 rounded-xl medola-card border-2 font-bold transition-all active:scale-95 disabled:opacity-50",
                     btn.color
                   )}
                 >
@@ -434,7 +434,7 @@ export default function CustomDeckReviewPage() {
         )}
 
         {/* Session stats footer */}
-        <div className="mt-8 flex items-center justify-center gap-6 text-xs text-muted-foreground">
+        <div className="mt-8 flex items-center justify-center gap-6 text-sm text-muted-foreground">
           <span className="flex items-center gap-2">
             <CheckCircle className="w-3.5 h-3.5 text-green-500" />
             {correctCount} correct

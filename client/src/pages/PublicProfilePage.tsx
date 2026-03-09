@@ -202,12 +202,12 @@ export default function PublicProfilePage() {
             )}
           </div>
           {profile.username && (
-            <p className="text-sm font-semibold text-violet-500 mb-1">@{profile.username}</p>
+            <p className="text-base font-semibold text-violet-500 mb-1">@{profile.username}</p>
           )}
           {profile.bio && (
-            <p className="text-sm text-muted-foreground italic mb-1">&ldquo;{profile.bio}&rdquo;</p>
+            <p className="text-base text-muted-foreground italic mb-1">&ldquo;{profile.bio}&rdquo;</p>
           )}
-          <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground mb-2">
+          <div className="flex items-center justify-center gap-3 text-sm text-muted-foreground mb-2">
             <span>Member since {memberSince}</span>
             {(profile.profileViews ?? 0) > 0 && (
               <span className="flex items-center gap-2"><Eye className="w-3 h-3" /> {profile.profileViews} view{profile.profileViews !== 1 ? "s" : ""}</span>
@@ -217,8 +217,8 @@ export default function PublicProfilePage() {
           {/* Follower counts */}
           {(profile.following !== undefined || profile.followers !== undefined) && (
             <div className="flex items-center justify-center gap-4 mb-5">
-              <span className="text-xs text-muted-foreground"><span className="font-bold text-foreground">{profile.following ?? 0}</span> Following</span>
-              <span className="text-xs text-muted-foreground"><span className="font-bold text-foreground">{profile.followers ?? 0}</span> Followers</span>
+              <span className="text-sm text-muted-foreground"><span className="font-bold text-foreground">{profile.following ?? 0}</span> Following</span>
+              <span className="text-sm text-muted-foreground"><span className="font-bold text-foreground">{profile.followers ?? 0}</span> Followers</span>
             </div>
           )}
 
@@ -280,7 +280,7 @@ export default function PublicProfilePage() {
                 <h2 className="font-bold text-foreground flex items-center gap-2">
                   <Heart className="w-4 h-4 text-rose-500" /> Endorsements
                 </h2>
-                <p className="text-xs text-muted-foreground mt-0.5">
+                <p className="text-sm text-muted-foreground mt-0.5">
                   {endorsementCount ?? 0} &ldquo;Great study partner&rdquo; endorsement{(endorsementCount ?? 0) !== 1 ? "s" : ""}
                 </p>
               </div>
@@ -301,7 +301,7 @@ export default function PublicProfilePage() {
           </div>
         )}
         {isOwnProfile && (endorsementCount ?? 0) > 0 && (
-          <div className="bg-rose-50 dark:bg-rose-900/20 border border-rose-200 rounded-xl p-5 mb-6 text-center">
+          <div className="bg-rose-50 dark:bg-rose-900/20 border border-rose-200 rounded-xl medola-card p-5 mb-6 text-center">
             <Heart className="w-6 h-6 text-rose-500 mx-auto mb-1" />
             <p className="font-bold text-rose-700 dark:text-rose-300">{endorsementCount} &ldquo;Great study partner&rdquo; endorsement{(endorsementCount ?? 0) !== 1 ? "s" : ""}</p>
           </div>
@@ -313,13 +313,13 @@ export default function PublicProfilePage() {
             <h2 className="font-bold text-foreground mb-4 flex items-center gap-2">
               <Trophy className="w-4 h-4 text-amber-500" />
               Badges Earned
-              <span className="text-xs font-normal text-muted-foreground ml-1">({profile.badges.length})</span>
+              <span className="text-sm font-normal text-muted-foreground ml-1">({profile.badges.length})</span>
             </h2>
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
               {profile.badges.map((b) => (
-                <div key={b.badge.id} className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl p-3 text-center">
+                <div key={b.badge.id} className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card p-3 text-center">
                   {(() => { const BadgeIcon = getBadgeIcon(b.badge.slug); return <BadgeIcon className="w-6 h-6 text-amber-500 mx-auto mb-1" />; })()}
-                  <p className="text-xs font-semibold text-foreground leading-tight">{b.badge.name}</p>
+                  <p className="text-sm font-semibold text-foreground leading-tight">{b.badge.name}</p>
                   <p className="text-[10px] text-muted-foreground mt-0.5">
                     {new Date(b.earnedAt).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
                   </p>
@@ -352,12 +352,12 @@ export default function PublicProfilePage() {
                 else if (entry.type === "topic_passed") { label = `Passed: ${payload?.topic ?? ""}`; }
                 else if (entry.type === "daily_challenge") { label = `Completed Daily Challenge`; }
                 return (
-                  <div key={entry.id} className="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl px-4 py-2.5">
+                  <div key={entry.id} className="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl medola-card px-4 py-2.5">
                     <span className="text-base flex items-center justify-center">{iconEl}</span>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm text-foreground">{label}</p>
+                      <p className="text-base text-foreground">{label}</p>
                     </div>
-                    <p className="text-xs text-muted-foreground flex-shrink-0">
+                    <p className="text-sm text-muted-foreground flex-shrink-0">
                       {new Date(entry.createdAt).toLocaleDateString()}
                     </p>
                   </div>
@@ -368,11 +368,11 @@ export default function PublicProfilePage() {
         )}
 
         {/* CTA */}
-        <div className="bg-gradient-to-r from-violet-500 to-violet-400 rounded-xl p-6 text-center text-white shadow-md">
+        <div className="bg-gradient-to-r from-violet-500 to-violet-400 rounded-xl medola-card p-6 text-center text-white shadow-md">
           <h3 className="font-display font-bold text-lg mb-1">Study smarter with Medola</h3>
-          <p className="text-violet-100 text-sm mb-4">MCAT & USMLE Step 2 CK prep with spaced repetition, AI tutoring, and live battles.</p>
+          <p className="text-violet-100 text-base mb-4">MCAT & USMLE Step 2 CK prep with spaced repetition, AI tutoring, and live battles.</p>
           <button onClick={() => navigate("/")}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-card text-violet-700 dark:text-violet-300 font-bold text-sm hover:bg-violet-50 dark:bg-violet-900/20 transition-colors shadow">
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-card text-violet-700 dark:text-violet-300 font-bold text-base hover:bg-violet-50 dark:bg-violet-900/20 transition-colors shadow">
             Get started free
           </button>
         </div>

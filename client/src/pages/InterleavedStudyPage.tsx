@@ -176,9 +176,9 @@ export default function InterleavedStudyPage() {
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5">
                 <Shuffle className="w-3.5 h-3.5 text-violet-500" />
-                <span className="text-sm font-semibold text-foreground">Mixed Review</span>
+                <span className="text-base font-semibold text-foreground">Mixed Review</span>
               </div>
-              <span className="text-sm text-muted-foreground shrink-0 ml-2">{currentIndex + 1} / {totalCards}</span>
+              <span className="text-base text-muted-foreground shrink-0 ml-2">{currentIndex + 1} / {totalCards}</span>
             </div>
             <div className="progress-bar">
               <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
@@ -192,7 +192,7 @@ export default function InterleavedStudyPage() {
             <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-700">
               {currentCard.topicName}
             </span>
-            <span className="text-xs text-muted-foreground">✓ {knownCount} known</span>
+            <span className="text-sm text-muted-foreground">✓ {knownCount} known</span>
           </div>
         )}
 
@@ -219,10 +219,10 @@ export default function InterleavedStudyPage() {
               {currentCard?.frontImageUrl && (
                 <img src={currentCard.frontImageUrl} alt="Card image" className="max-h-40 rounded-xl object-contain mb-3 border border-border" />
               )}
-              <p className="text-sm sm:text-lg font-semibold text-foreground text-center leading-relaxed">
+              <p className="text-base sm:text-lg font-semibold text-foreground text-center leading-relaxed">
                 {currentCard?.front}
               </p>
-              <p className="mt-6 text-xs text-muted-foreground">Tap to reveal answer</p>
+              <p className="mt-6 text-sm text-muted-foreground">Tap to reveal answer</p>
             </div>
             {/* Back */}
             <div
@@ -235,7 +235,7 @@ export default function InterleavedStudyPage() {
               {currentCard?.backImageUrl && (
                 <img src={currentCard.backImageUrl} alt="Card image" className="max-h-40 rounded-xl object-contain mb-3 border border-violet-200 dark:border-violet-700" />
               )}
-              <p className="text-sm sm:text-base text-foreground text-center leading-relaxed">
+              <p className="text-base sm:text-base text-foreground text-center leading-relaxed">
                 {currentCard?.back}
               </p>
             </div>
@@ -253,14 +253,14 @@ export default function InterleavedStudyPage() {
           <div className="flex items-center justify-center gap-3">
             <button
               onClick={() => handleAnswer(false)}
-              className="flex flex-col items-center justify-center rounded-xl border-2 border-red-300 dark:border-red-700 text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:bg-red-900/30 px-6 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[140px]"
+              className="flex flex-col items-center justify-center rounded-xl medola-card border-2 border-red-300 dark:border-red-700 text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:bg-red-900/30 px-6 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[140px]"
             >
               <span className="text-sm font-bold">Struggled</span>
               <span className="text-[10px] mt-1 opacity-70">Review soon</span>
             </button>
             <button
               onClick={() => handleAnswer(true)}
-              className="flex flex-col items-center justify-center rounded-xl border-2 border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-900/20 hover:bg-violet-100 dark:bg-violet-900/30 px-6 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[140px]"
+              className="flex flex-col items-center justify-center rounded-xl medola-card border-2 border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-900/20 hover:bg-violet-100 dark:bg-violet-900/30 px-6 py-3 transition-all active:scale-95 hover:shadow-md flex-1 max-w-[140px]"
             >
               <span className="text-sm font-bold">Got It</span>
               <span className="text-[10px] mt-1 opacity-70">Good interval</span>

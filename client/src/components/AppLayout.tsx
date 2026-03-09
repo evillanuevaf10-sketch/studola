@@ -293,7 +293,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center shadow-lg animate-pulse">
             <Brain className="w-5 h-5 text-white" />
           </div>
-          <p className="text-sm text-muted-foreground">Loading...</p>
+          <p className="text-base text-muted-foreground">Loading...</p>
         </div>
       </div>
     );
@@ -308,7 +308,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center shadow-lg">
             <Brain className="w-5 h-5 text-white" />
           </div>
-          <p className="text-sm text-muted-foreground">Redirecting...</p>
+          <p className="text-base text-muted-foreground">Redirecting...</p>
         </div>
       </div>
     );
@@ -352,7 +352,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   id={(item as any).tourId}
                   onClick={() => navigate(item.href)}
                   className={cn(
-                    "relative flex items-center gap-1.5 px-4 py-2 rounded-xl text-[13px] font-semibold transition-all duration-200",
+                    "relative flex items-center gap-1.5 px-4 py-2 rounded-xl medola-card text-[13px] font-semibold transition-all duration-200",
                     active
                       ? "text-primary bg-primary/8 font-semibold"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
@@ -361,7 +361,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   {active && (
                     <motion.span
                       layoutId="nav-pill"
-                      className="absolute inset-0 rounded-xl bg-primary/10 dark:bg-primary/15"
+                      className="absolute inset-0 rounded-xl medola-card bg-primary/10 dark:bg-primary/15"
                       transition={{ type: "spring", stiffness: 380, damping: 30 }}
                     />
                   )}
@@ -380,7 +380,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <button
                 onClick={() => navigate("/admin")}
                 className={cn(
-                  "relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13px] font-semibold transition-all duration-150",
+                  "relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl medola-card text-[13px] font-semibold transition-all duration-150",
                   location === "/admin"
                     ? "text-primary font-semibold"
                     : "text-muted-foreground hover:text-foreground hover:bg-white/5"
@@ -397,7 +397,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             {/* XP chip */}
             <button
               onClick={() => navigate("/profile")}
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/15 transition-colors"
+              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl medola-card bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/15 transition-colors"
             >
               <Star className="w-3.5 h-3.5 text-amber-400" />
               <span className="text-xs font-bold text-amber-400">{xp.toLocaleString()}</span>
@@ -405,7 +405,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </button>
             {/* Streak chip */}
             {streak > 0 && (
-              <div className="hidden sm:flex items-center gap-1 px-2 py-1.5 rounded-xl bg-orange-500/10 border border-orange-500/20">
+              <div className="hidden sm:flex items-center gap-1 px-2 py-1.5 rounded-xl medola-card bg-orange-500/10 border border-orange-500/20">
                 <Flame className="w-3.5 h-3.5 text-orange-400" />
                 <span className="text-xs font-bold text-orange-400">{streak}</span>
               </div>
@@ -415,7 +415,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             {/* Theme toggle */}
             <button
               onClick={() => toggleTheme?.()}
-              className="hidden md:flex p-2 rounded-xl hover:bg-muted transition-colors text-muted-foreground"
+              className="hidden md:flex p-2 rounded-xl medola-card hover:bg-muted transition-colors text-muted-foreground"
               aria-label="Toggle theme"
             >
               {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -424,7 +424,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
-                  className="hidden md:flex items-center gap-1.5 px-2 py-1.5 rounded-xl hover:bg-muted transition-colors"
+                  className="hidden md:flex items-center gap-1.5 px-2 py-1.5 rounded-xl medola-card hover:bg-muted transition-colors"
                   title="Account"
                 >
                   <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center text-white font-bold text-[11px]">
@@ -434,8 +434,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48 medola-card">
                 <div className="px-3 py-2">
-                  <p className="text-sm font-medium truncate">{user?.name ?? "User"}</p>
-                  <p className="text-xs text-muted-foreground truncate">{user?.email ?? ""}</p>
+                  <p className="text-base font-medium truncate">{user?.name ?? "User"}</p>
+                  <p className="text-sm text-muted-foreground truncate">{user?.email ?? ""}</p>
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => navigate("/profile")}>

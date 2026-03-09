@@ -73,7 +73,7 @@ export function FeedbackWidget() {
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-semibold text-foreground">Share your feedback</h2>
-                <p className="text-sm text-muted-foreground">Help us make Medola better for everyone.</p>
+                <p className="text-base text-muted-foreground">Help us make Medola better for everyone.</p>
               </div>
               <button
                 onClick={() => setOpen(false)}
@@ -85,7 +85,7 @@ export function FeedbackWidget() {
 
             {/* Star rating */}
             <div className="mb-4">
-              <p className="mb-2 text-sm font-medium text-foreground">How would you rate your experience?</p>
+              <p className="mb-2 text-base font-medium text-foreground">How would you rate your experience?</p>
               <div className="flex gap-1">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
@@ -109,7 +109,7 @@ export function FeedbackWidget() {
 
             {/* Category */}
             <div className="mb-4">
-              <p className="mb-2 text-sm font-medium text-foreground">Category</p>
+              <p className="mb-2 text-base font-medium text-foreground">Category</p>
               <Select value={category} onValueChange={setCategory}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
@@ -124,7 +124,7 @@ export function FeedbackWidget() {
 
             {/* Message */}
             <div className="mb-5">
-              <p className="mb-2 text-sm font-medium text-foreground">Tell us more</p>
+              <p className="mb-2 text-base font-medium text-foreground">Tell us more</p>
               <Textarea
                 placeholder="What's working well? What could be better? Any bugs?"
                 value={message}
@@ -133,7 +133,7 @@ export function FeedbackWidget() {
                 maxLength={2000}
                 className="resize-none"
               />
-              <p className="mt-1 text-right text-xs text-muted-foreground">{message.length}/2000</p>
+              <p className="mt-1 text-right text-sm text-muted-foreground">{message.length}/2000</p>
             </div>
 
             <Button

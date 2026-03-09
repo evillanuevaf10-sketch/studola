@@ -63,7 +63,7 @@ export function ChangelogModal() {
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <div>
                 <h2 className="text-base font-semibold text-foreground">What's New</h2>
-                <p className="text-xs text-muted-foreground">Latest Medola updates</p>
+                <p className="text-sm text-muted-foreground">Latest Medola updates</p>
               </div>
               <button
                 onClick={() => setOpen(false)}
@@ -77,7 +77,7 @@ export function ChangelogModal() {
               {entries.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center px-6">
                   <Bell className="h-10 w-10 text-muted-foreground/40 mb-3" />
-                  <p className="text-sm text-muted-foreground">No updates yet. Check back soon!</p>
+                  <p className="text-base text-muted-foreground">No updates yet. Check back soon!</p>
                 </div>
               ) : (
                 <div className="divide-y divide-border">
@@ -95,10 +95,10 @@ export function ChangelogModal() {
                               <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${cfg.color}`}>
                                 {cfg.label}
                               </span>
-                              <span className="text-xs text-muted-foreground">{formatDate(entry.publishedAt)}</span>
+                              <span className="text-sm text-muted-foreground">{formatDate(entry.publishedAt)}</span>
                             </div>
-                            <p className="text-sm font-semibold text-foreground mb-1">{entry.title}</p>
-                            <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-line">{entry.body}</p>
+                            <p className="text-base font-semibold text-foreground mb-1">{entry.title}</p>
+                            <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{entry.body}</p>
                           </div>
                         </div>
                       </div>

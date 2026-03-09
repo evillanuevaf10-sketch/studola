@@ -47,8 +47,8 @@ export default function TestDayModePage() {
               <div key={i} className="flex items-start gap-3">
                 <div className="mt-0.5 flex-shrink-0">{rule.icon}</div>
                 <div>
-                  <p className="text-white font-semibold text-sm">{rule.title}</p>
-                  <p className="text-slate-400 text-sm">{rule.desc}</p>
+                  <p className="text-white font-semibold text-base">{rule.title}</p>
+                  <p className="text-slate-400 text-base">{rule.desc}</p>
                 </div>
               </div>
             ))}
@@ -58,8 +58,8 @@ export default function TestDayModePage() {
         {/* Tips */}
         <Card className="bg-amber-950/40 border-amber-700/30 backdrop-blur">
           <CardContent className="p-4">
-            <p className="text-amber-300 text-sm font-semibold mb-2">Pro tips for test day conditions:</p>
-            <ul className="text-amber-200/80 text-sm space-y-1 list-disc list-inside">
+            <p className="text-amber-300 text-base font-semibold mb-2">Pro tips for test day conditions:</p>
+            <ul className="text-amber-200/80 text-base space-y-1 list-disc list-inside">
               <li>Put your phone in another room</li>
               <li>Use scratch paper — no digital notes</li>
               <li>Take the optional 10-minute break between sections</li>
@@ -86,7 +86,7 @@ export default function TestDayModePage() {
           </Button>
         </div>
 
-        <p className="text-center text-slate-600 dark:text-slate-400 text-xs">
+        <p className="text-center text-slate-600 dark:text-slate-400 text-sm">
           Test Day Mode results are tracked separately from regular practice attempts.
         </p>
       </div>

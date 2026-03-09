@@ -118,7 +118,7 @@ export default function CohortPage() {
                 Create a Cohort
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-sm text-muted-foreground">
+            <CardContent className="text-base text-muted-foreground">
               For instructors and study group leaders. Generate a join code and track all your students' progress in one dashboard.
             </CardContent>
           </Card>
@@ -131,7 +131,7 @@ export default function CohortPage() {
                 Join a Cohort
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-sm text-muted-foreground">
+            <CardContent className="text-base text-muted-foreground">
               Have a join code from your instructor? Enter it here to connect your progress to their dashboard.
             </CardContent>
           </Card>
@@ -224,9 +224,9 @@ export default function CohortPage() {
             {isAdmin && <Badge className="bg-violet-500 text-white text-xs">Admin</Badge>}
           </div>
           {myCohort.institution && (
-            <p className="text-muted-foreground text-sm">{myCohort.institution}</p>
+            <p className="text-muted-foreground text-base">{myCohort.institution}</p>
           )}
-          <p className="text-muted-foreground text-sm mt-1">
+          <p className="text-muted-foreground text-base mt-1">
             {sortedMembers.length} member{sortedMembers.length !== 1 ? "s" : ""}
           </p>
         </div>
@@ -234,7 +234,7 @@ export default function CohortPage() {
         <div className="flex items-center gap-2">
           {/* Join code badge */}
           <div className="flex items-center gap-2 bg-muted rounded-lg px-3 py-2">
-            <span className="text-xs text-muted-foreground">Join code</span>
+            <span className="text-sm text-muted-foreground">Join code</span>
             <span className="font-mono font-bold tracking-widest text-sm">{myCohort.code}</span>
             <Button variant="ghost" size="icon" className="h-6 w-6" onClick={copyCode}>
               <Copy className="h-3.5 w-3.5" />
@@ -256,7 +256,7 @@ export default function CohortPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
         <Card>
           <CardContent className="pt-4 pb-3">
-            <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+            <div className="flex items-center gap-2 text-muted-foreground text-sm mb-1">
               <Users className="h-3.5 w-3.5" /> Members
             </div>
             <p className="text-2xl font-bold">{sortedMembers.length}</p>
@@ -264,7 +264,7 @@ export default function CohortPage() {
         </Card>
         <Card>
           <CardContent className="pt-4 pb-3">
-            <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+            <div className="flex items-center gap-2 text-muted-foreground text-sm mb-1">
               <Zap className="h-3.5 w-3.5 text-yellow-500" /> Avg XP
             </div>
             <p className="text-2xl font-bold">
@@ -276,20 +276,20 @@ export default function CohortPage() {
         </Card>
         <Card>
           <CardContent className="pt-4 pb-3">
-            <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+            <div className="flex items-center gap-2 text-muted-foreground text-sm mb-1">
               <Flame className="h-3.5 w-3.5 text-orange-500" /> Avg Streak
             </div>
             <p className="text-2xl font-bold">
               {sortedMembers.length > 0
                 ? Math.round(sortedMembers.reduce((s, m) => s + (m.streakDays ?? 0), 0) / sortedMembers.length)
                 : "—"}
-              <span className="text-sm font-normal text-muted-foreground"> days</span>
+              <span className="text-base font-normal text-muted-foreground"> days</span>
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-4 pb-3">
-            <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+            <div className="flex items-center gap-2 text-muted-foreground text-sm mb-1">
               <Clock className="h-3.5 w-3.5 text-blue-500" /> Active Today
             </div>
             <p className="text-2xl font-bold">
@@ -325,7 +325,7 @@ export default function CohortPage() {
                   className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors"
                 >
                   {/* Rank */}
-                  <span className={`w-6 text-center text-sm font-bold ${idx === 0 ? "text-yellow-500" : idx === 1 ? "text-slate-400" : idx === 2 ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"}`}>
+                  <span className={`w-6 text-center text-base font-bold ${idx === 0 ? "text-yellow-500" : idx === 1 ? "text-slate-400" : idx === 2 ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"}`}>
                     {idx + 1}
                   </span>
 
@@ -339,8 +339,8 @@ export default function CohortPage() {
 
                   {/* Name + last active */}
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-sm truncate">{member.name ?? "Anonymous"}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="font-medium text-base truncate">{member.name ?? "Anonymous"}</p>
+                    <p className="text-sm text-muted-foreground">
                       Active {formatLastActive(member.lastActiveAt)}
                     </p>
                   </div>

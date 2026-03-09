@@ -89,7 +89,7 @@ function DeckRecallQuiz() {
               <Sliders className="w-6 h-6 text-violet-500" />
               Build a Practice Quiz
             </h1>
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="text-base text-muted-foreground mt-1">
               Select decks from your materials and quiz yourself in recall mode.
             </p>
           </div>
@@ -107,7 +107,7 @@ function DeckRecallQuiz() {
               {decks.length === 0 ? (
                 <div className="text-center py-8">
                   <Layers className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
-                  <p className="text-sm text-muted-foreground">No decks yet. Create one in the Review Builder.</p>
+                  <p className="text-base text-muted-foreground">No decks yet. Create one in the Review Builder.</p>
                   <Button variant="outline" className="mt-3" onClick={() => window.location.href = "/ai-study-hub"}>
                     Open Review Builder
                   </Button>
@@ -163,7 +163,7 @@ function DeckRecallQuiz() {
       <AppLayout>
         <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-muted-foreground">Card {currentIdx + 1} / {cards.length}</span>
+            <span className="text-base font-semibold text-muted-foreground">Card {currentIdx + 1} / {cards.length}</span>
             <Progress value={((currentIdx) / cards.length) * 100} className="w-32 h-1.5" />
           </div>
           <div
@@ -176,7 +176,7 @@ function DeckRecallQuiz() {
             {!flipped ? (
               <>
                 <p className="text-base font-semibold text-foreground leading-relaxed mb-3">{card.front}</p>
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                   <Eye className="w-3.5 h-3.5" /> Tap to reveal
                 </div>
               </>
@@ -216,7 +216,7 @@ function DeckRecallQuiz() {
           <CardContent className="p-6 text-center space-y-2">
             <Trophy className={cn("w-12 h-12 mx-auto", scoreColor)} />
             <h2 className="text-3xl font-display font-bold tracking-tight text-foreground">{score}%</h2>
-            <p className="text-sm text-muted-foreground">{correctCount} of {results.length} cards recalled</p>
+            <p className="text-base text-muted-foreground">{correctCount} of {results.length} cards recalled</p>
             <div className="flex gap-2 justify-center mt-3">
               <Button variant="outline" onClick={() => { setQuizState("builder"); setCards([]); setResults([]); }}>
                 <RotateCcw className="w-4 h-4 mr-1" /> New Quiz
@@ -347,7 +347,7 @@ export default function CustomPracticeTestPage() {
               <Sliders className="w-6 h-6 text-violet-500" />
               Build a Practice Test
             </h1>
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="text-base text-muted-foreground mt-1">
               Pull questions from the community question bank. Select topics, set a count, and go.
             </p>
           </div>
@@ -365,14 +365,14 @@ export default function CustomPracticeTestPage() {
             </CardHeader>
             <CardContent className="space-y-3">
               <input
-                className="w-full border rounded-lg px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-violet-400"
+                className="w-full border rounded-lg px-3 py-2 text-base bg-background focus:outline-none focus:ring-2 focus:ring-violet-400"
                 placeholder="Search topics..."
                 value={topicSearch}
                 onChange={e => setTopicSearch(e.target.value)}
               />
               <div className="max-h-48 overflow-y-auto space-y-1 pr-1">
                 {filteredTopics.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-4">No topics found</p>
+                  <p className="text-base text-muted-foreground text-center py-4">No topics found</p>
                 ) : filteredTopics.map(t => {
                   const isSelected = selectedTopicIds.includes(t.id);
                   return (
@@ -419,15 +419,15 @@ export default function CustomPracticeTestPage() {
                   onChange={e => setQuestionCount(Number(e.target.value))}
                   className="w-full accent-violet-600"
                 />
-                <div className="flex justify-between text-xs text-muted-foreground mt-1">
+                <div className="flex justify-between text-sm text-muted-foreground mt-1">
                   <span>5</span><span>60</span>
                 </div>
               </div>
 
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-foreground">Timed Mode</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-base font-medium text-foreground">Timed Mode</p>
+                  <p className="text-sm text-muted-foreground">
                     {timed ? `${Math.round(questionCount * minsPerQ)} min total (${minsPerQ} min/question)` : "No time limit"}
                   </p>
                 </div>
@@ -453,7 +453,7 @@ export default function CustomPracticeTestPage() {
                     onChange={e => setMinsPerQ(Number(e.target.value))}
                     className="w-full accent-violet-600"
                   />
-                  <div className="flex justify-between text-xs text-muted-foreground mt-1">
+                  <div className="flex justify-between text-sm text-muted-foreground mt-1">
                     <span>0.5 min</span><span>5 min</span>
                   </div>
                 </div>
@@ -490,7 +490,7 @@ export default function CustomPracticeTestPage() {
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <span className="text-sm font-semibold text-foreground">Q{currentIdx + 1}/{questions.length}</span>
+              <span className="text-base font-semibold text-foreground">Q{currentIdx + 1}/{questions.length}</span>
               {q.topicName && <Badge variant="outline" className="text-xs">{q.topicName}</Badge>}
               {flagged.has(currentIdx) && <Badge className="bg-yellow-500 text-white text-xs">Flagged</Badge>}
             </div>
@@ -525,7 +525,7 @@ export default function CustomPracticeTestPage() {
                       key={letter}
                       onClick={() => handleAnswer(letter)}
                       className={cn(
-                        "w-full text-left flex items-start gap-3 px-4 py-3 rounded-xl border-2 text-sm transition-all",
+                        "w-full text-left flex items-start gap-3 px-4 py-3 rounded-xl medola-card border-2 text-sm transition-all",
                         isSelected
                           ? "border-violet-500 bg-violet-50 dark:bg-violet-900/20 text-violet-900 dark:text-violet-100 font-medium"
                           : "border-border hover:border-violet-300 dark:border-violet-700 hover:bg-violet-50 dark:bg-violet-900/30 text-foreground"
@@ -594,7 +594,7 @@ export default function CustomPracticeTestPage() {
             <CardContent className="p-6 text-center space-y-2">
               <Trophy className={cn("w-12 h-12 mx-auto", scoreColor)} />
               <h2 className="text-3xl font-display font-bold tracking-tight text-foreground">{score}%</h2>
-              <p className="text-sm text-muted-foreground">{correctCount} of {questions.length} correct</p>
+              <p className="text-base text-muted-foreground">{correctCount} of {questions.length} correct</p>
               <div className="flex gap-2 justify-center mt-3">
                 <Button
                   onClick={() => { setTestState("builder"); setQuestions([]); }}
@@ -632,8 +632,8 @@ export default function CustomPracticeTestPage() {
                     <div className="flex items-start gap-2">
                       {isCorrect ? <CheckCircle className="w-4 h-4 text-green-500 shrink-0 mt-0.5" /> : <XCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />}
                       <div className="flex-1">
-                        <p className="text-sm font-medium text-foreground">{i + 1}. {q.question}</p>
-                        {q.topicName && <span className="text-xs text-muted-foreground">{q.topicName}</span>}
+                        <p className="text-base font-medium text-foreground">{i + 1}. {q.question}</p>
+                        {q.topicName && <span className="text-sm text-muted-foreground">{q.topicName}</span>}
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-1.5 ml-6">
@@ -654,7 +654,7 @@ export default function CustomPracticeTestPage() {
                     </div>
                     {q.explanation && (
                       <div className="ml-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-2">
-                        <p className="text-xs text-blue-800 dark:text-blue-300">{q.explanation}</p>
+                        <p className="text-sm text-blue-800 dark:text-blue-300">{q.explanation}</p>
                       </div>
                     )}
                   </CardContent>

@@ -78,24 +78,24 @@ export default function MyWhyPage() {
             <Heart className="w-6 h-6 text-pink-400" />
             My Why
           </h1>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-base">
             Your personal motivation anchor. Read it when you feel like giving up.
           </p>
         </div>
 
         {/* Retake Prediction Alert */}
         {retake && retake.hasData && retake.atRisk && (
-          <div className="rounded-xl border border-red-500/30 bg-red-950/20 p-5 mb-6">
+          <div className="rounded-xl medola-card border border-red-500/30 bg-red-950/20 p-5 mb-6">
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
               <div>
                 <h3 className="font-semibold text-red-300 mb-1">Retake Risk Alert</h3>
-                <p className="text-sm text-red-200/70 mb-3">
+                <p className="text-base text-red-200/70 mb-3">
                   Your predicted score ({retake.currentComposite}) is {retake.gap} points below your goal ({retake.goalScore}).
                   With {retake.daysToExam} days until your exam, you may need to consider a retake or intensify your prep.
                 </p>
                 {retake.weakestSection && (
-                  <p className="text-sm text-red-200/70 mb-3">
+                  <p className="text-base text-red-200/70 mb-3">
                     Weakest section: <span className="font-semibold text-red-300">{retake.weakestSection.name}</span> ({retake.weakestSection.sectionScore}/132)
                   </p>
                 )}
@@ -115,7 +115,7 @@ export default function MyWhyPage() {
 
         {/* Score prediction summary (non-critical) */}
         {retake && retake.hasData && !retake.atRisk && (
-          <div className={`rounded-xl border p-5 mb-6 ${
+          <div className={`rounded-xl medola-card border p-5 mb-6 ${
             retake.needsRetake
               ? "border-amber-500/30 bg-amber-950/20"
               : "border-green-500/30 bg-green-950/20"
@@ -131,10 +131,10 @@ export default function MyWhyPage() {
                   }
                 </div>
                 <div>
-                  <p className="font-semibold text-foreground text-sm">
+                  <p className="font-semibold text-foreground text-base">
                     {retake.needsRetake ? "Keep pushing — you're close" : "On track for your goal!"}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     Predicted: {retake.currentComposite} · Goal: {retake.goalScore}
                     {daysToExam !== null && ` · ${daysToExam} days to exam`}
                   </p>
@@ -159,12 +159,12 @@ export default function MyWhyPage() {
               <span className="text-[9px] text-violet-400/70 uppercase tracking-wide">days</span>
             </div>
             <div>
-              <p className="font-semibold text-foreground text-sm">Until Your Exam</p>
-              <p className="text-xs text-muted-foreground">
+              <p className="font-semibold text-foreground text-base">Until Your Exam</p>
+              <p className="text-sm text-muted-foreground">
                 {examDate} · Goal: {goalScore}
               </p>
             </div>
-            <div className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
+            <div className="ml-auto flex items-center gap-1 text-sm text-muted-foreground">
               <Calendar className="w-3.5 h-3.5" />
               {daysToExam > 60 ? "Plenty of time" : daysToExam > 30 ? "Final stretch" : "Crunch time!"}
             </div>
@@ -172,7 +172,7 @@ export default function MyWhyPage() {
         )}
 
         {/* My Why card */}
-        <div className="rounded-xl border border-pink-500/20 bg-gradient-to-br from-pink-950/20 to-purple-950/20 p-6 mb-6">
+        <div className="rounded-xl medola-card border border-pink-500/20 bg-gradient-to-br from-pink-950/20 to-purple-950/20 p-6 mb-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-semibold text-foreground flex items-center gap-2">
               <Heart className="w-4 h-4 text-pink-400" />
@@ -181,7 +181,7 @@ export default function MyWhyPage() {
             {hasWhy && !editing && (
               <button
                 onClick={handleEdit}
-                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground border border-border/50 px-2.5 py-1 rounded-lg transition-colors"
+                className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground border border-border/50 px-2.5 py-1 rounded-lg transition-colors"
               >
                 <Edit2 className="w-3 h-3" />
                 Edit
@@ -195,10 +195,10 @@ export default function MyWhyPage() {
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Write your personal 'why' here. Be specific and personal — this is for you."
-                className="w-full h-32 rounded-xl border border-pink-500/20 bg-pink-950/20 p-5 text-sm text-foreground placeholder:text-muted-foreground/50 resize-none focus:outline-none focus:ring-2 focus:ring-pink-500/30 transition-all"
+                className="w-full h-32 rounded-xl medola-card border border-pink-500/20 bg-pink-950/20 p-5 text-sm text-foreground placeholder:text-muted-foreground/50 resize-none focus:outline-none focus:ring-2 focus:ring-pink-500/30 transition-all"
                 maxLength={500}
               />
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
                 <span>{draft.length}/500</span>
               </div>
               <div className="flex gap-2">
@@ -253,7 +253,7 @@ export default function MyWhyPage() {
                 <button
                   key={i}
                   onClick={() => { handlePrompt(prompt); if (!editing) setEditing(true); }}
-                  className="w-full text-left text-sm text-muted-foreground hover:text-foreground border border-border/30 hover:border-pink-500/30 rounded-lg p-3 transition-all hover:bg-pink-950/10"
+                  className="w-full text-left text-base text-muted-foreground hover:text-foreground border border-border/30 hover:border-pink-500/30 rounded-lg p-3 transition-all hover:bg-pink-950/10"
                 >
                   "{prompt}"
                 </button>
@@ -269,16 +269,16 @@ export default function MyWhyPage() {
             className="medola-card rounded-xl border border-border/50 bg-card/50 p-6 text-left hover:bg-card/80 transition-all"
           >
             <Target className="w-5 h-5 text-violet-400 mb-2" />
-            <p className="text-sm font-semibold text-foreground">Study Plan</p>
-            <p className="text-xs text-muted-foreground">Review your roadmap</p>
+            <p className="text-base font-semibold text-foreground">Study Plan</p>
+            <p className="text-sm text-muted-foreground">Review your roadmap</p>
           </button>
           <button
             onClick={() => navigate("/score-predictor")}
             className="medola-card rounded-xl border border-border/50 bg-card/50 p-6 text-left hover:bg-card/80 transition-all"
           >
             <Zap className="w-5 h-5 text-amber-400 mb-2" />
-            <p className="text-sm font-semibold text-foreground">Score Predictor</p>
-            <p className="text-xs text-muted-foreground">Track your progress</p>
+            <p className="text-base font-semibold text-foreground">Score Predictor</p>
+            <p className="text-sm text-muted-foreground">Track your progress</p>
           </button>
         </div>
       </div>

@@ -111,7 +111,7 @@ export default function SpinWheelPage() {
       <div className="max-w-lg mx-auto px-4 py-8">
         <div className="mb-6 text-center">
           <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Spin the Wheel</h1>
-          <p className="text-muted-foreground text-sm mt-1">Spin once per day for a random topic challenge</p>
+          <p className="text-muted-foreground text-base mt-1">Spin once per day for a random topic challenge</p>
         </div>
 
         {phase === "idle" && (
@@ -150,7 +150,7 @@ export default function SpinWheelPage() {
                   <Zap className="w-5 h-5 mr-2" />
                   Spin Now
                 </Button>
-                <p className="text-muted-foreground text-xs mt-2">Random topic — 5 questions — earn XP</p>
+                <p className="text-muted-foreground text-sm mt-2">Random topic — 5 questions — earn XP</p>
               </div>
             ) : (
               <Card>
@@ -158,11 +158,11 @@ export default function SpinWheelPage() {
                   <CheckCircle className="w-10 h-10 text-green-500 mx-auto mb-3" />
                   <p className="text-foreground font-semibold">Already spun today!</p>
                   {todayAttempt && (
-                    <p className="text-muted-foreground text-sm mt-1">
+                    <p className="text-muted-foreground text-base mt-1">
                       Score: {todayAttempt.score}/{todayAttempt.total} · +{todayAttempt.xpEarned} XP
                     </p>
                   )}
-                  <p className="text-muted-foreground text-xs mt-2">Come back tomorrow for another spin</p>
+                  <p className="text-muted-foreground text-sm mt-2">Come back tomorrow for another spin</p>
                 </CardContent>
               </Card>
             )}
@@ -198,7 +198,7 @@ export default function SpinWheelPage() {
               <Badge variant="outline" className="border-purple-400 text-purple-700 dark:text-purple-300">
                 {selectedTopic?.name}
               </Badge>
-              <span className="text-muted-foreground text-sm">{currentQ + 1} / {questions.length}</span>
+              <span className="text-muted-foreground text-base">{currentQ + 1} / {questions.length}</span>
             </div>
             {/* Progress dots */}
             <div className="flex gap-1.5 mb-4">
@@ -227,7 +227,7 @@ export default function SpinWheelPage() {
                   <button
                     key={opt}
                     className={cn(
-                      "w-full text-left p-5.5 rounded-xl border text-sm font-medium transition-all",
+                      "w-full text-left p-5.5 rounded-xl medola-card border text-sm font-medium transition-all",
                       !selected
                         ? "bg-card border-border text-foreground hover:bg-slate-50 dark:bg-slate-800/30 hover:border-purple-400"
                         : isCorrect
@@ -295,12 +295,12 @@ export default function SpinWheelPage() {
                       <Zap className="w-4 h-4 text-purple-600" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm text-foreground truncate">{s.topicName}</p>
-                      <p className="text-xs text-muted-foreground">{new Date(s.completedAt).toLocaleDateString()}</p>
+                      <p className="font-medium text-base text-foreground truncate">{s.topicName}</p>
+                      <p className="text-sm text-muted-foreground">{new Date(s.completedAt).toLocaleDateString()}</p>
                     </div>
                     <div className="text-right flex-shrink-0">
-                      <p className="text-sm font-bold text-foreground">{s.score}/{s.total}</p>
-                      <p className="text-xs text-amber-500 font-medium">+{s.xpEarned} XP</p>
+                      <p className="text-base font-bold text-foreground">{s.score}/{s.total}</p>
+                      <p className="text-sm text-amber-500 font-medium">+{s.xpEarned} XP</p>
                     </div>
                   </div>
                 ))}

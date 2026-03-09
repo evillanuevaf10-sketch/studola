@@ -180,7 +180,7 @@ export default function SpotlightTour({ onDone }: { onDone: () => void }) {
             <span className="text-xs font-bold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-900/20 px-2 py-0.5 rounded-full border border-violet-200 dark:border-violet-700">
               {step + 1} / {TOUR_STEPS.length}
             </span>
-            <h3 className="text-sm font-bold text-foreground">{current.title}</h3>
+            <h3 className="text-base font-bold text-foreground">{current.title}</h3>
           </div>
           <button
             onClick={finish}
@@ -190,7 +190,7 @@ export default function SpotlightTour({ onDone }: { onDone: () => void }) {
             <X className="w-4 h-4" />
           </button>
         </div>
-        <p className="text-sm text-muted-foreground leading-relaxed mb-4">{current.description}</p>
+        <p className="text-base text-muted-foreground leading-relaxed mb-4">{current.description}</p>
         {/* Step dots */}
         <div className="flex items-center justify-between">
           <div className="flex gap-1.5">
@@ -206,7 +206,7 @@ export default function SpotlightTour({ onDone }: { onDone: () => void }) {
           </div>
           <button
             onClick={next}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl medola-card bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition-colors"
           >
             {step < TOUR_STEPS.length - 1 ? (
               <>Next <ArrowRight className="w-3.5 h-3.5" /></>

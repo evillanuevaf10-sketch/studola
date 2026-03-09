@@ -75,7 +75,7 @@ function TopicDeckView({ token }: { token: string }) {
               <div>
                 <Badge className="bg-white/20 text-white border-white/30 mb-3 text-xs">Shared Deck</Badge>
                 <h1 className="text-3xl font-display font-bold tracking-tight mb-1">{deck.title}</h1>
-                {deck.description && <p className="text-white/80 text-sm">{deck.description}</p>}
+                {deck.description && <p className="text-white/80 text-base">{deck.description}</p>}
               </div>
               <div className="w-14 h-14 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
                 <BookOpen className="w-7 h-7 text-white" />
@@ -93,9 +93,9 @@ function TopicDeckView({ token }: { token: string }) {
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Preview ({deck.previewCards.length} of {deck.cardCount})</h2>
               <div className="space-y-3">
                 {deck.previewCards.map((card, i) => (
-                  <div key={i} className="bg-muted/50 rounded-xl p-6">
-                    <p className="text-sm font-medium text-foreground mb-1.5 line-clamp-2">{card.front}</p>
-                    <p className="text-xs text-muted-foreground line-clamp-2">{card.back}</p>
+                  <div key={i} className="bg-muted/50 rounded-xl medola-card p-6">
+                    <p className="text-base font-medium text-foreground mb-1.5 line-clamp-2">{card.front}</p>
+                    <p className="text-sm text-muted-foreground line-clamp-2">{card.back}</p>
                   </div>
                 ))}
               </div>
@@ -118,8 +118,8 @@ function TopicDeckView({ token }: { token: string }) {
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="font-semibold text-foreground">Add to Your Study Queue</h3>
-                  <p className="text-sm text-muted-foreground mt-0.5">Import all {deck.cardCount} cards into your spaced repetition queue.</p>
-                  {importError && <p className="text-xs text-red-500 mt-1">{importError}</p>}
+                  <p className="text-base text-muted-foreground mt-0.5">Import all {deck.cardCount} cards into your spaced repetition queue.</p>
+                  {importError && <p className="text-sm text-red-500 mt-1">{importError}</p>}
                 </div>
                 <Button onClick={handleImport} disabled={importDeck.isPending} className="shrink-0 bg-violet-600 hover:bg-violet-700 text-white">
                   {!user ? <><Lock className="w-4 h-4 mr-2" /> Sign in to Import</> : importDeck.isPending ? "Importing..." : <><Download className="w-4 h-4 mr-2" /> Import Deck</>}
@@ -200,7 +200,7 @@ function CustomDeckView({ token }: { token: string }) {
               <div>
                 <Badge className="bg-white/20 text-white border-white/30 mb-3 text-xs"><Layers className="w-3 h-3 mr-1" />Custom Deck</Badge>
                 <h1 className="text-3xl font-display font-bold tracking-tight mb-1">{deck.title}</h1>
-                {deck.description && <p className="text-white/80 text-sm">{deck.description}</p>}
+                {deck.description && <p className="text-white/80 text-base">{deck.description}</p>}
               </div>
               <div className="w-14 h-14 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
                 <Layers className="w-7 h-7 text-white" />
@@ -218,9 +218,9 @@ function CustomDeckView({ token }: { token: string }) {
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Preview ({deck.previewCards.length} of {deck.cardCount})</h2>
               <div className="space-y-3">
                 {deck.previewCards.map((card, i) => (
-                  <div key={i} className="bg-muted/50 rounded-xl p-6">
-                    <p className="text-sm font-medium text-foreground mb-1.5 line-clamp-2">{card.front}</p>
-                    <p className="text-xs text-muted-foreground line-clamp-2">{card.back}</p>
+                  <div key={i} className="bg-muted/50 rounded-xl medola-card p-6">
+                    <p className="text-base font-medium text-foreground mb-1.5 line-clamp-2">{card.front}</p>
+                    <p className="text-sm text-muted-foreground line-clamp-2">{card.back}</p>
                   </div>
                 ))}
               </div>
@@ -243,8 +243,8 @@ function CustomDeckView({ token }: { token: string }) {
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="font-semibold text-foreground">Add to My Decks</h3>
-                  <p className="text-sm text-muted-foreground mt-0.5">Import all {deck.cardCount} cards into your custom deck library with spaced repetition.</p>
-                  {importError && <p className="text-xs text-red-500 mt-1">{importError}</p>}
+                  <p className="text-base text-muted-foreground mt-0.5">Import all {deck.cardCount} cards into your custom deck library with spaced repetition.</p>
+                  {importError && <p className="text-sm text-red-500 mt-1">{importError}</p>}
                 </div>
                 <Button onClick={handleImport} disabled={importDeck.isPending} className="shrink-0 bg-blue-600 hover:bg-blue-700 text-white">
                   {!user ? <><Lock className="w-4 h-4 mr-2" /> Sign in to Import</> : importDeck.isPending ? "Importing..." : <><Download className="w-4 h-4 mr-2" /> Import Deck</>}

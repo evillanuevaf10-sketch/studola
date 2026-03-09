@@ -139,7 +139,7 @@ const ACCEPTED_TYPES = [
 // ─── Markdown renderer ────────────────────────────────────────────────────────
 function SimpleMarkdown({ text }: { text: string }) {
   return (
-    <Streamdown className="prose prose-sm max-w-none dark:prose-invert text-sm leading-relaxed">
+    <Streamdown className="prose prose-sm max-w-none dark:prose-invert text-base leading-relaxed">
       {text}
     </Streamdown>
   );
@@ -166,7 +166,7 @@ function GeneratingOverlay({ msgIndex }: { msgIndex: number }) {
       </div>
       <div className="text-center space-y-2">
         <p className="text-base font-semibold text-foreground">{GENERATING_MSGS[msgIndex % GENERATING_MSGS.length]}</p>
-        <p className="text-sm text-muted-foreground">Generating notes, flashcards, and quiz — this takes 30–90 seconds</p>
+        <p className="text-base text-muted-foreground">Generating notes, flashcards, and quiz — this takes 30–90 seconds</p>
         <div className="flex justify-center gap-1.5 mt-3">
           {GENERATING_MSGS.map((_, i) => (
             <div
@@ -331,11 +331,11 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
   return (
     <div className="space-y-5">
       {showExplainer && (
-        <div className="rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 p-4 flex gap-3">
+        <div className="rounded-xl medola-card border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 p-4 flex gap-3">
           <Brain className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-blue-800 dark:text-blue-200 mb-1">How Learn mode works</p>
-            <p className="text-xs text-blue-700 dark:text-blue-300 leading-relaxed">
+            <p className="text-base font-semibold text-blue-800 dark:text-blue-200 mb-1">How Learn mode works</p>
+            <p className="text-sm text-blue-700 dark:text-blue-300 leading-relaxed">
               Every card starts as <strong>multiple choice</strong>. Get it right → it upgrades to <strong>written recall</strong>.
               Get the written answer right → the card is <strong>mastered</strong> and removed from the queue.
               Get anything wrong → the card comes back in a few cards so you can try again.
@@ -357,7 +357,7 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
           <span className="text-muted-foreground font-medium">
             {masteredCount} / {flashcards.length} mastered
           </span>
-          <span className="text-muted-foreground text-xs">
+          <span className="text-muted-foreground text-sm">
             {cards.filter((c) => c.state === "learning").length} in progress ·{" "}
             {cards.filter((c) => c.state === "unseen").length} unseen ·{" "}
             {remainingInQueue} left in queue
@@ -409,7 +409,7 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
         <div className="grid grid-cols-1 gap-2">
           {mcOpts.map((opt, i) => {
             let cls =
-              "w-full text-left px-4 py-3 rounded-xl border-2 text-sm font-medium transition-all duration-150 ";
+              "w-full text-left px-4 py-3 rounded-xl medola-card border-2 text-sm font-medium transition-all duration-150 ";
             if (!showResult) {
               cls +=
                 answer === opt
@@ -458,7 +458,7 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
           />
           {showResult && (
             <div
-              className={`rounded-xl p-6 border-2 text-sm ${
+              className={`rounded-xl medola-card p-6 border-2 text-sm ${
                 isCorrectAnswer
                   ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20"
                   : "border-rose-400 bg-rose-50 dark:bg-rose-900/20"
@@ -882,7 +882,7 @@ export default function AIStudyHubPage() {
             <Brain className="w-6 h-6 text-white" />
           </div>
           <h1 className="text-3xl font-display font-800 tracking-tight text-foreground tracking-tight">Review Builder</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-base text-muted-foreground mt-1">
             Upload your notes, slides, or videos — get a complete review set instantly.
           </p>
         </div>
@@ -967,7 +967,7 @@ export default function AIStudyHubPage() {
                       <X className="w-4 h-4" />
                     </button>
                   </div>
-                  {videoUrlStatus === "error" && <p className="text-xs text-rose-500 mt-1">{videoUrlError}</p>}
+                  {videoUrlStatus === "error" && <p className="text-sm text-rose-500 mt-1">{videoUrlError}</p>}
                 </div>
               )}
 
@@ -987,18 +987,18 @@ export default function AIStudyHubPage() {
                     <DropdownMenuItem onClick={() => fileInputRef.current?.click()}>
                       <Paperclip className="w-4 h-4 mr-2" />
                       Upload file
-                      <span className="ml-auto text-xs text-muted-foreground">PDF, DOCX…</span>
+                      <span className="ml-auto text-sm text-muted-foreground">PDF, DOCX…</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => setShowVideoInput(true)}>
                       <Youtube className="w-4 h-4 mr-2" />
                       Video link
-                      <span className="ml-auto text-xs text-muted-foreground">YouTube</span>
+                      <span className="ml-auto text-sm text-muted-foreground">YouTube</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
 
                 {/* Status text */}
-                <span className="text-xs text-muted-foreground flex-1">
+                <span className="text-sm text-muted-foreground flex-1">
                   {extractingCount > 0 && (
                     <span className="inline-flex items-center gap-1 text-blue-500">
                       <Loader2 className="w-3 h-3 animate-spin" /> Extracting…
@@ -1082,7 +1082,7 @@ export default function AIStudyHubPage() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-muted-foreground hover:text-foreground gap-1.5 text-xs"
+                  className="text-muted-foreground hover:text-foreground gap-1.5 text-sm"
                   onClick={() => setHasGenerated(false)}
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
@@ -1097,7 +1097,7 @@ export default function AIStudyHubPage() {
                 <CardContent className="p-6 space-y-3">
                   <div className="flex items-center gap-2 mb-4">
                     <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
-                    <span className="text-sm text-muted-foreground">Writing your study notes…</span>
+                    <span className="text-base text-muted-foreground">Writing your study notes…</span>
                   </div>
                   {[100, 80, 90, 60, 85, 70, 95, 55].map((w, i) => (
                     <div key={i} className={`h-3 rounded-full bg-muted animate-pulse`} style={{ width: `${w}%`, animationDelay: `${i * 0.1}s` }} />
@@ -1138,8 +1138,8 @@ export default function AIStudyHubPage() {
                   <div className="w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
                     <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">{flashcardsCountdown}</span>
                   </div>
-                  <p className="text-sm text-muted-foreground">Flashcards starting in {flashcardsCountdown}s…</p>
-                  <p className="text-xs text-muted-foreground/60">Spacing requests to stay within rate limits</p>
+                  <p className="text-base text-muted-foreground">Flashcards starting in {flashcardsCountdown}s…</p>
+                  <p className="text-sm text-muted-foreground/60">Spacing requests to stay within rate limits</p>
                 </CardContent>
               </Card>
             )}
@@ -1148,7 +1148,7 @@ export default function AIStudyHubPage() {
                 <CardContent className="p-6 space-y-3">
                   <div className="flex items-center gap-2 mb-4">
                     <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
-                    <span className="text-sm text-muted-foreground">Generating flashcards…</span>
+                    <span className="text-base text-muted-foreground">Generating flashcards…</span>
                   </div>
                   {[100, 80, 90, 60, 85, 70, 95, 55].map((w, i) => (
                     <div key={i} className="h-3 rounded-full bg-muted animate-pulse" style={{ width: `${w}%`, animationDelay: `${i * 0.1}s` }} />
@@ -1160,8 +1160,8 @@ export default function AIStudyHubPage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div>
-                    <p className="text-sm font-semibold text-foreground">{flashcards.length} flashcards</p>
-                    <p className="text-xs text-muted-foreground">{flippedCards.size} flipped · Click any card to reveal the answer</p>
+                    <p className="text-base font-semibold text-foreground">{flashcards.length} flashcards</p>
+                    <p className="text-sm text-muted-foreground">{flippedCards.size} flipped · Click any card to reveal the answer</p>
                   </div>
                   <div className="flex gap-2">
                     <Button size="sm" variant="outline" onClick={() => setFlippedCards(new Set())}>
@@ -1193,7 +1193,7 @@ export default function AIStudyHubPage() {
                     return (
                       <div key={i} onClick={() => toggleCard(i)} className="cursor-pointer select-none group">
                         <div
-                          className={`min-h-[140px] rounded-xl border-2 p-6 transition-all duration-200 flex flex-col justify-between ${
+                          className={`min-h-[140px] rounded-xl medola-card border-2 p-6 transition-all duration-200 flex flex-col justify-between ${
                             flipped
                               ? "border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/20"
                               : "border-border bg-card hover:border-blue-200 dark:border-blue-700 dark:hover:border-blue-800 hover:shadow-sm"
@@ -1203,11 +1203,11 @@ export default function AIStudyHubPage() {
                             <span className={`text-xs font-semibold uppercase tracking-wide ${flipped ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground"}`}>
                               {flipped ? "Answer" : "Question"}
                             </span>
-                            <span className="text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span className="text-sm text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
                               {flipped ? "Click to hide" : "Click to reveal"}
                             </span>
                           </div>
-                          <p className="text-sm leading-relaxed text-foreground flex-1">
+                          <p className="text-base leading-relaxed text-foreground flex-1">
                             {flipped ? card.back : card.front}
                           </p>
                           <div className="mt-3 flex items-center gap-2">
@@ -1235,8 +1235,8 @@ export default function AIStudyHubPage() {
                   <div className="w-16 h-16 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
                     <span className="text-2xl font-bold text-violet-600 dark:text-violet-400">{quizCountdown}</span>
                   </div>
-                  <p className="text-sm text-muted-foreground">Quiz starting in {quizCountdown}s…</p>
-                  <p className="text-xs text-muted-foreground/60">Spacing requests to stay within rate limits</p>
+                  <p className="text-base text-muted-foreground">Quiz starting in {quizCountdown}s…</p>
+                  <p className="text-sm text-muted-foreground/60">Spacing requests to stay within rate limits</p>
                 </CardContent>
               </Card>
             )}
@@ -1245,7 +1245,7 @@ export default function AIStudyHubPage() {
                 <CardContent className="p-6 space-y-3">
                   <div className="flex items-center gap-2 mb-4">
                     <Loader2 className="w-4 h-4 animate-spin text-violet-500" />
-                    <span className="text-sm text-muted-foreground">Generating quiz questions…</span>
+                    <span className="text-base text-muted-foreground">Generating quiz questions…</span>
                   </div>
                   {[100, 80, 90, 60, 85, 70, 95, 55].map((w, i) => (
                     <div key={i} className="h-3 rounded-full bg-muted animate-pulse" style={{ width: `${w}%`, animationDelay: `${i * 0.1}s` }} />
@@ -1257,11 +1257,11 @@ export default function AIStudyHubPage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between flex-wrap gap-3">
                   <div>
-                    <p className="text-sm font-semibold text-foreground">
+                    <p className="text-base font-semibold text-foreground">
                       {quizAnswered} / {quizQuestions.length} answered
                     </p>
                     {quizAnswered > 0 && (
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-sm text-muted-foreground">
                         {quizCorrect} correct · {quizScore}% score
                       </p>
                     )}
@@ -1294,10 +1294,10 @@ export default function AIStudyHubPage() {
                       <Card key={qi} className={`border-2 transition-colors ${revealed ? (quizQuestions[qi]?.correct_answer === selected?.[0] ? "border-emerald-200 dark:border-emerald-800" : "border-rose-200 dark:border-rose-800") : "border-border"}`}>
                         <CardContent className="p-5">
                           <div className="flex items-start gap-3 mb-4">
-                            <span className="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                            <span className="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">
                               {qi + 1}
                             </span>
-                            <p className="text-sm font-medium text-foreground leading-relaxed">{q.question}</p>
+                            <p className="text-base font-medium text-foreground leading-relaxed">{q.question}</p>
                           </div>
                           <div className="space-y-2 ml-10">
                             {q.options.map((opt, oi) => {
@@ -1329,8 +1329,8 @@ export default function AIStudyHubPage() {
                           </div>
                           {revealed && (
                             <div className="mt-3 ml-10 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 px-3 py-2.5">
-                              <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-1">Explanation</p>
-                              <p className="text-xs text-blue-600 dark:text-blue-400 leading-relaxed">{q.explanation}</p>
+                              <p className="text-sm font-semibold text-blue-700 dark:text-blue-300 mb-1">Explanation</p>
+                              <p className="text-sm text-blue-600 dark:text-blue-400 leading-relaxed">{q.explanation}</p>
                             </div>
                           )}
                         </CardContent>
@@ -1350,7 +1350,7 @@ export default function AIStudyHubPage() {
                           <p className={`font-bold text-lg ${quizScore >= 80 ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300"}`}>
                             {quizScore}% — {quizScore >= 80 ? "Great work!" : "Keep studying"}
                           </p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-sm text-muted-foreground">
                             {quizCorrect} correct out of {quizQuestions.length} questions
                           </p>
                         </div>
@@ -1391,7 +1391,7 @@ export default function AIStudyHubPage() {
                   <CardTitle className="text-base font-semibold flex items-center gap-2">
                     <MessageCircle className="w-4 h-4 text-blue-500" />
                     AI Assistant
-                    <span className="text-xs font-normal text-muted-foreground ml-1">
+                    <span className="text-sm font-normal text-muted-foreground ml-1">
                       Ask anything about your material
                     </span>
                   </CardTitle>
@@ -1404,8 +1404,8 @@ export default function AIStudyHubPage() {
                           <MessageCircle className="w-6 h-6 text-blue-500" />
                         </div>
                         <div>
-                          <p className="text-sm font-semibold text-foreground">Ask about your material</p>
-                          <p className="text-xs text-muted-foreground mt-1">
+                          <p className="text-base font-semibold text-foreground">Ask about your material</p>
+                          <p className="text-sm text-muted-foreground mt-1">
                             Your AI assistant has read everything you uploaded
                           </p>
                         </div>
@@ -1414,7 +1414,7 @@ export default function AIStudyHubPage() {
                             <button
                               key={q}
                               onClick={() => { setChatInput(q); }}
-                              className="text-xs px-3 py-1.5 rounded-full border border-border hover:border-blue-300 dark:border-blue-700 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 text-muted-foreground hover:text-blue-600 dark:text-blue-400 transition-colors"
+                              className="text-sm px-3 py-1.5 rounded-full border border-border hover:border-blue-300 dark:border-blue-700 hover:bg-blue-50 dark:bg-blue-900/20 dark:hover:bg-blue-900/20 text-muted-foreground hover:text-blue-600 dark:text-blue-400 transition-colors"
                             >
                               {q}
                             </button>
@@ -1545,7 +1545,7 @@ export default function AIStudyHubPage() {
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-2">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 Questions will be submitted for admin review before appearing in the question bank.
               </p>
               <div className="space-y-2">

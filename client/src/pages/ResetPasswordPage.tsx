@@ -50,7 +50,7 @@ export default function ResetPasswordPage() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors">
+        <Link href="/" className="inline-flex items-center gap-2 text-base text-muted-foreground hover:text-foreground mb-6 transition-colors">
           <ArrowLeft className="h-4 w-4" />
           Back to sign in
         </Link>
@@ -114,7 +114,7 @@ export default function ResetPasswordPage() {
                 </div>
 
                 {error && (
-                  <p className="text-sm text-destructive">{error}</p>
+                  <p className="text-base text-destructive">{error}</p>
                 )}
 
                 <Button type="submit" className="w-full" disabled={loading}>

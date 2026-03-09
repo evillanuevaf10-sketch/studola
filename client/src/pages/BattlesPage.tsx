@@ -209,7 +209,7 @@ export default function BattlesPage() {
             </div>
             <div>
               <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Study Battles</h1>
-              <p className="text-sm text-muted-foreground">Challenge other students head-to-head. Winner takes XP.</p>
+              <p className="text-base text-muted-foreground">Challenge other students head-to-head. Winner takes XP.</p>
             </div>
           </div>
 
@@ -222,7 +222,7 @@ export default function BattlesPage() {
                 </div>
                 <div>
                   <p className="font-semibold text-foreground">Live Battle</p>
-                  <p className="text-xs text-muted-foreground">Both players online at the same time</p>
+                  <p className="text-sm text-muted-foreground">Both players online at the same time</p>
                 </div>
                 <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
               </CardContent>
@@ -235,7 +235,7 @@ export default function BattlesPage() {
                 </div>
                 <div>
                   <p className="font-semibold text-foreground">Async Challenge</p>
-                  <p className="text-xs text-muted-foreground">Send a challenge — opponent has 24h to respond</p>
+                  <p className="text-sm text-muted-foreground">Send a challenge — opponent has 24h to respond</p>
                 </div>
                 <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
               </CardContent>
@@ -272,12 +272,12 @@ export default function BattlesPage() {
                 {openBattles.map((b) => (
                   <Card key={b.id} className="border hover:shadow-sm transition-shadow">
                     <CardContent className="p-4 flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-orange-600 dark:text-orange-400 font-bold text-sm">
+                      <div className="w-8 h-8 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-orange-600 dark:text-orange-400 font-bold text-base">
                         {(b.challengerName ?? "?")[0]}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm text-foreground truncate">{b.challengerName} challenges you</p>
-                        <p className="text-xs text-muted-foreground">{b.topicName} · {b.xpWager} XP wager</p>
+                        <p className="font-medium text-base text-foreground truncate">{b.challengerName} challenges you</p>
+                        <p className="text-sm text-muted-foreground">{b.topicName} · {b.xpWager} XP wager</p>
                       </div>
                       <Button
                         size="sm"
@@ -303,7 +303,7 @@ export default function BattlesPage() {
                   <Card key={b.id} className="border">
                     <CardContent className="p-4 flex items-center gap-3">
                       <div className={cn(
-                        "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold",
+                        "w-8 h-8 rounded-full flex items-center justify-center text-base font-bold",
                         b.status === "finished"
                           ? b.tied ? "bg-gray-100 dark:bg-gray-800/50 text-gray-600 dark:text-gray-400" : b.won ? "bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400" : "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400"
                           : "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600"
@@ -311,14 +311,14 @@ export default function BattlesPage() {
                         {b.status === "finished" ? (b.tied ? "=" : b.won ? "W" : "L") : "⏳"}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm text-foreground truncate">vs {b.opponentName}</p>
-                        <p className="text-xs text-muted-foreground">{b.topicName}</p>
+                        <p className="font-medium text-base text-foreground truncate">vs {b.opponentName}</p>
+                        <p className="text-sm text-muted-foreground">{b.topicName}</p>
                       </div>
                       <div className="text-right">
                         {b.status === "finished" ? (
                           <>
-                            <p className="text-sm font-bold text-foreground">{b.myScore ?? 0}% vs {b.oppScore ?? 0}%</p>
-                            <p className={cn("text-xs font-medium", b.won ? "text-green-600 dark:text-green-400" : b.tied ? "text-gray-500" : "text-red-500")}>
+                            <p className="text-base font-bold text-foreground">{b.myScore ?? 0}% vs {b.oppScore ?? 0}%</p>
+                            <p className={cn("text-sm font-medium", b.won ? "text-green-600 dark:text-green-400" : b.tied ? "text-gray-500" : "text-red-500")}>
                               {b.won ? `+${b.xpTransferred} XP` : b.tied ? "Tie" : `-${b.xpTransferred} XP`}
                             </p>
                           </>
@@ -359,10 +359,10 @@ export default function BattlesPage() {
                           <Timer className="w-4 h-4 text-purple-600" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm text-foreground truncate">
+                          <p className="font-medium text-base text-foreground truncate">
                             {b.challengerName} sent a challenge
                           </p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-sm text-muted-foreground">
                             {hoursLeft !== null ? `${hoursLeft}h remaining` : "Expired"} · {b.xpWager} XP wager
                           </p>
                         </div>
@@ -406,12 +406,12 @@ export default function BattlesPage() {
                         {b.passed ? "✓" : "✗"}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm text-foreground truncate">{b.subjectName}</p>
-                        <p className="text-xs text-muted-foreground">{new Date(b.completedAt).toLocaleDateString()}</p>
+                        <p className="font-medium text-base text-foreground truncate">{b.subjectName}</p>
+                        <p className="text-sm text-muted-foreground">{new Date(b.completedAt).toLocaleDateString()}</p>
                       </div>
                       <div className="text-right flex-shrink-0">
-                        <p className="text-sm font-bold text-foreground">{Math.round(b.score)}%</p>
-                        <p className={cn("text-xs font-medium", b.xpEarned > 0 ? "text-amber-400" : "text-muted-foreground")}>
+                        <p className="text-base font-bold text-foreground">{Math.round(b.score)}%</p>
+                        <p className={cn("text-sm font-medium", b.xpEarned > 0 ? "text-amber-400" : "text-muted-foreground")}>
                           {b.xpEarned > 0 ? `+${b.xpEarned} XP` : "No XP"}
                         </p>
                       </div>
@@ -422,16 +422,16 @@ export default function BattlesPage() {
             </div>
           )}
           {(!myBattles || myBattles.length === 0) && (!openBattles || openBattles.length === 0) && (
-            <div className="rounded-xl border border-red-200 dark:border-red-700 bg-gradient-to-br from-red-50 to-orange-50 p-8 text-center">
+            <div className="rounded-xl medola-card border border-red-200 dark:border-red-700 bg-gradient-to-br from-red-50 to-orange-50 p-8 text-center">
               <div className="w-16 h-16 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center mx-auto mb-4">
               <Swords className="w-8 h-8 text-red-500" />
             </div>
               <h3 className="text-lg font-display font-bold text-red-900 dark:text-red-100 mb-2">No battles yet — challenge someone!</h3>
-              <p className="text-sm text-red-700 dark:text-red-400 mb-5 max-w-sm mx-auto">Go head-to-head with classmates in live or async battles. Win streaks earn you the Battle Blaze badge.</p>
+              <p className="text-base text-red-700 dark:text-red-400 mb-5 max-w-sm mx-auto">Go head-to-head with classmates in live or async battles. Win streaks earn you the Battle Blaze badge.</p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <button
                   onClick={() => setView("create")}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-semibold transition-colors"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl medola-card bg-red-500 hover:bg-red-600 text-white text-sm font-semibold transition-colors"
                 >
                   <Swords className="w-4 h-4" /> Start a Live Battle
                 </button>
@@ -455,14 +455,14 @@ export default function BattlesPage() {
                       <Share2 className="w-8 h-8 text-purple-600" />
                     </div>
                     <h3 className="text-2xl font-display font-700 tracking-tight text-foreground">Challenge Created!</h3>
-                    <p className="text-sm text-muted-foreground">Share this code with your opponent. They have 24 hours to complete it.</p>
-                    <div className="bg-muted/40 rounded-xl p-6 flex items-center justify-between">
+                    <p className="text-base text-muted-foreground">Share this code with your opponent. They have 24 hours to complete it.</p>
+                    <div className="bg-muted/40 rounded-xl medola-card p-6 flex items-center justify-between">
                       <span className="text-2xl font-mono font-bold tracking-widest text-foreground">{asyncResult.code}</span>
                       <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(asyncResult.code); toast.success("Code copied!"); }}>
                         <Copy className="w-4 h-4" />
                       </Button>
                     </div>
-                    <p className="text-xs text-muted-foreground">Expires: {new Date(asyncResult.expiresAt).toLocaleString()}</p>
+                    <p className="text-sm text-muted-foreground">Expires: {new Date(asyncResult.expiresAt).toLocaleString()}</p>
                     <Button className="w-full" onClick={() => { setAsyncView(false); setAsyncResult(null); }}>Done</Button>
                   </div>
                 ) : (
@@ -471,7 +471,7 @@ export default function BattlesPage() {
                       <h3 className="text-xl font-display font-700 text-foreground">Send Async Challenge</h3>
                       <button onClick={() => setAsyncView(false)} className="text-muted-foreground hover:text-foreground">×</button>
                     </div>
-                    <p className="text-sm text-muted-foreground">Pick a topic and XP wager. Your opponent has 24h to complete their side.</p>
+                    <p className="text-base text-muted-foreground">Pick a topic and XP wager. Your opponent has 24h to complete their side.</p>
                     <div className="space-y-3">
                       <div>
                         <label className="text-sm font-medium text-foreground mb-1 block">Topic</label>
@@ -522,7 +522,7 @@ export default function BattlesPage() {
             {challengeOpponent ? `Challenge ${challengeOpponent}` : "Create a Challenge"}
           </h1>
           {challengeOpponent && (
-            <p className="text-sm text-muted-foreground -mt-2">
+            <p className="text-base text-muted-foreground -mt-2">
               Share the code with <span className="font-semibold text-foreground">{challengeOpponent}</span> after creating
             </p>
           )}
@@ -537,7 +537,7 @@ export default function BattlesPage() {
           <Card>
             <CardHeader><CardTitle className="text-base">Set XP Wager</CardTitle></CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-sm text-muted-foreground">Winner takes this XP from the loser. Both players must have enough XP to join.</p>
+              <p className="text-base text-muted-foreground">Winner takes this XP from the loser. Both players must have enough XP to join.</p>
               <div className="flex gap-2 flex-wrap">
                 {[25, 50, 100, 200].map((v) => (
                   <button
@@ -561,7 +561,7 @@ export default function BattlesPage() {
                   onChange={(e) => setXpWager(Number(e.target.value))}
                   className="w-28"
                 />
-                <span className="text-sm text-muted-foreground">XP (10–500)</span>
+                <span className="text-base text-muted-foreground">XP (10–500)</span>
               </div>
             </CardContent>
           </Card>
@@ -588,15 +588,15 @@ export default function BattlesPage() {
           </div>
           <div>
             <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Waiting for opponent…</h1>
-            <p className="text-muted-foreground mt-1 text-sm">Share this code with your opponent to start the battle</p>
+            <p className="text-muted-foreground mt-1 text-base">Share this code with your opponent to start the battle</p>
           </div>
-          <div className="bg-muted/30 border-2 border-dashed border-border rounded-xl p-6">
+          <div className="bg-muted/30 border-2 border-dashed border-border rounded-xl medola-card p-6">
             <p className="text-4xl font-mono font-bold tracking-widest text-foreground">{battleCode}</p>
             <Button variant="outline" size="sm" className="mt-3 gap-2" onClick={copyCode}>
               <Copy className="w-3.5 h-3.5" /> Copy Code
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">
+          <p className="text-sm text-muted-foreground flex items-center justify-center gap-1">
             <Clock className="w-3.5 h-3.5" /> Code expires in 30 minutes
           </p>
           <Button variant="ghost" size="sm" onClick={() => setView("lobby")}>Cancel</Button>
@@ -647,7 +647,7 @@ export default function BattlesPage() {
               <Swords className="w-5 h-5 text-red-500" />
               <span className="font-bold text-foreground">{battleState?.topicName ?? "Battle"}</span>
             </div>
-            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <div className="flex items-center gap-3 text-sm text-muted-foreground">
               <span className="flex items-center gap-2"><Zap className="w-3.5 h-3.5 text-violet-500" /> You: {myDone}/{totalQ}</span>
               <span className="flex items-center gap-2"><Users className="w-3.5 h-3.5 text-orange-400" /> Opp: {oppDone}/{totalQ}</span>
             </div>
@@ -666,7 +666,7 @@ export default function BattlesPage() {
               )}>
                 {timeLeft}
               </div>
-              <span className="text-xs text-muted-foreground">seconds left</span>
+              <span className="text-sm text-muted-foreground">seconds left</span>
             </div>
           )}
 
@@ -675,7 +675,7 @@ export default function BattlesPage() {
             <Card className="border-2">
               <CardContent className="p-5 space-y-4">
                 <div className="flex items-start gap-2">
-                  <span className="text-xs font-bold text-muted-foreground bg-slate-100 dark:bg-slate-800/50 px-2 py-0.5 rounded mt-0.5">Q{currentQuestionIdx + 1}</span>
+                  <span className="text-sm font-bold text-muted-foreground bg-slate-100 dark:bg-slate-800/50 px-2 py-0.5 rounded mt-0.5">Q{currentQuestionIdx + 1}</span>
                   <p className="text-base font-medium text-foreground leading-relaxed">{currentQuestion.question}</p>
                 </div>
                 <div className="grid grid-cols-1 gap-2">
@@ -689,7 +689,7 @@ export default function BattlesPage() {
                         onClick={() => !selectedAnswer && handleAnswer(key)}
                         disabled={!!selectedAnswer || submitAnswer.isPending}
                         className={cn(
-                          "w-full text-left px-4 py-3 rounded-xl border-2 text-sm font-medium transition-all",
+                          "w-full text-left px-4 py-3 rounded-xl medola-card border-2 text-sm font-medium transition-all",
                           selectedAnswer === null
                             ? "border-border hover:border-violet-400 hover:bg-violet-50 dark:bg-violet-900/20 text-foreground"
                             : isCorrect
@@ -752,12 +752,12 @@ export default function BattlesPage() {
               <div className="flex items-center justify-around">
                 <div className="text-center">
                   <p className="text-3xl font-bold text-foreground">{myScore}%</p>
-                  <p className="text-xs text-muted-foreground mt-1">Your Score</p>
+                  <p className="text-sm text-muted-foreground mt-1">Your Score</p>
                 </div>
                 <div className="text-2xl font-bold text-muted-foreground">vs</div>
                 <div className="text-center">
                   <p className="text-3xl font-bold text-foreground">{oppScore ?? 0}%</p>
-                  <p className="text-xs text-muted-foreground mt-1">Opponent</p>
+                  <p className="text-sm text-muted-foreground mt-1">Opponent</p>
                 </div>
               </div>
             </CardContent>
@@ -857,7 +857,7 @@ function TopicPicker({ selectedTopicId, onSelect }: { selectedTopicId: number | 
           ))}
         </div>
       )}
-      {!selectedSubjectSlug && <p className="text-xs text-muted-foreground">Select an exam and subject to see topics</p>}
+      {!selectedSubjectSlug && <p className="text-sm text-muted-foreground">Select an exam and subject to see topics</p>}
     </div>
   );
 }

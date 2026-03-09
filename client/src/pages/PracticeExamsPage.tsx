@@ -78,12 +78,12 @@ function DeckPracticeView() {
               </div>
               <div>
                 <h1 className="text-lg font-display font-semibold tracking-tight text-foreground">Practice Exams</h1>
-                <p className="text-xs text-muted-foreground">Quiz yourself on your own study material</p>
+                <p className="text-sm text-muted-foreground">Quiz yourself on your own study material</p>
               </div>
             </div>
             <button
               onClick={() => navigate("/ai-study-hub")}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-500 text-white text-sm font-semibold hover:bg-violet-400 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl medola-card bg-violet-500 text-white text-sm font-semibold hover:bg-violet-400 transition-colors"
             >
               <BookOpen className="w-4 h-4" />
               Add Exam Material
@@ -103,7 +103,7 @@ function DeckPracticeView() {
               </p>
               <button
                 onClick={() => navigate("/ai-study-hub")}
-                className="px-6 py-3 rounded-xl bg-violet-500 text-white font-semibold hover:bg-violet-400 transition-colors"
+                className="px-6 py-3 rounded-xl medola-card bg-violet-500 text-white font-semibold hover:bg-violet-400 transition-colors"
               >
                 Go to Review Builder
               </button>
@@ -122,7 +122,7 @@ function DeckPracticeView() {
                         <div className="flex-1 min-w-0">
                           <CardTitle className="text-base font-semibold text-foreground truncate">{deck.examName || deck.title}</CardTitle>
                           {deck.examName && deck.title !== deck.examName && (
-                            <p className="text-xs text-muted-foreground mt-0.5 truncate">{deck.title}</p>
+                            <p className="text-sm text-muted-foreground mt-0.5 truncate">{deck.title}</p>
                           )}
                         </div>
                         {daysLeft !== null && daysLeft > 0 && (
@@ -136,7 +136,7 @@ function DeckPracticeView() {
                       </div>
                     </CardHeader>
                     <CardContent className="pt-0">
-                      <div className="flex items-center gap-4 text-xs text-muted-foreground mb-4">
+                      <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
                         <span className="flex items-center gap-2">
                           <BookOpen className="w-3.5 h-3.5" />
                           {cardCount} cards
@@ -157,7 +157,7 @@ function DeckPracticeView() {
                         </button>
                         <button
                           onClick={(e) => { e.stopPropagation(); navigate(`/my-decks?deckId=${deck.id}&mode=learn`); }}
-                          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-card border border-border/50 text-muted-foreground text-xs font-semibold hover:bg-card/80 transition-colors"
+                          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-card border border-border/50 text-muted-foreground text-sm font-semibold hover:bg-card/80 transition-colors"
                         >
                           <BookOpen className="w-3.5 h-3.5" /> Learn
                         </button>
@@ -260,7 +260,7 @@ export default function PracticeExamsPage() {
             </div>
             <div>
               <h1 className="text-lg font-display font-semibold tracking-tight text-foreground">Full-Length Practice Exams</h1>
-              <p className="text-xs text-muted-foreground">15 MCAT-style exams · 290–320 questions each</p>
+              <p className="text-sm text-muted-foreground">15 MCAT-style exams · 290–320 questions each</p>
             </div>
           </div>
           {user && (
@@ -290,7 +290,7 @@ export default function PracticeExamsPage() {
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-2">
                 <BarChart3 className="w-4 h-4" /> Score Progression
               </h2>
-              <span className="text-xs text-muted-foreground">{trendChartData.length} completed attempts</span>
+              <span className="text-sm text-muted-foreground">{trendChartData.length} completed attempts</span>
             </div>
             <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
@@ -311,7 +311,7 @@ export default function PracticeExamsPage() {
                 </LineChart>
               </ResponsiveContainer>
             </div>
-            <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground flex-wrap">
+            <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground flex-wrap">
               <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 rounded bg-violet-500 inline-block" /> Composite</span>
               <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 rounded bg-blue-400 inline-block" /> CP</span>
               <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 rounded bg-purple-400 inline-block" /> CARS</span>
@@ -323,18 +323,18 @@ export default function PracticeExamsPage() {
 
         {/* First-attempt encouragement banner for new users */}
         {user && completedCount === 0 && inProgressCount === 0 && (
-          <div className="mb-8 rounded-xl border border-violet-500/30 bg-gradient-to-br from-violet-950/40 to-violet-950/30 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+          <div className="mb-8 rounded-xl medola-card border border-violet-500/30 bg-gradient-to-br from-violet-950/40 to-violet-950/30 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <div className="w-14 h-14 rounded-xl bg-violet-500/20 flex items-center justify-center flex-shrink-0">
               <FileText className="w-7 h-7 text-violet-400" />
             </div>
             <div className="flex-1 min-w-0">
               <h2 className="text-base font-bold text-foreground mb-1">No attempts yet — start with Exam 1</h2>
-              <p className="text-sm text-muted-foreground mb-3">
+              <p className="text-base text-muted-foreground mb-3">
                 Each full-length exam is 291 questions across 4 sections, timed to match the real MCAT. You can pause and resume anytime.
               </p>
               <button
                 onClick={() => handleStartExam((exams as any[])?.[0]?.examId ?? "exam_1")}
-                className="px-5 py-2.5 rounded-xl bg-violet-500 text-white text-sm font-semibold hover:bg-violet-400 transition-colors"
+                className="px-5 py-2.5 rounded-xl medola-card bg-violet-500 text-white text-sm font-semibold hover:bg-violet-400 transition-colors"
               >
                 Start Practice Exam 1
               </button>
@@ -347,8 +347,8 @@ export default function PracticeExamsPage() {
           <div className="medola-card mb-8 p-5 rounded-xl bg-card/50 border border-border/50 flex items-center gap-6">
             <div className="flex items-center gap-2">
               <Trophy className="w-5 h-5 text-amber-400" />
-              <span className="text-sm text-muted-foreground">Progress:</span>
-              <span className="text-sm font-semibold text-foreground">{completedCount} / 15 exams</span>
+              <span className="text-base text-muted-foreground">Progress:</span>
+              <span className="text-base font-semibold text-foreground">{completedCount} / 15 exams</span>
             </div>
             <div className="flex-1">
               <Progress value={(completedCount / 15) * 100} className="h-2" />
@@ -397,7 +397,7 @@ export default function PracticeExamsPage() {
                           </Badge>
                         )}
                       </div>
-                      <CardTitle className="text-sm font-semibold text-foreground leading-tight">
+                      <CardTitle className="text-base font-semibold text-foreground leading-tight">
                         {exam.examName}
                       </CardTitle>
                     </div>
@@ -423,7 +423,7 @@ export default function PracticeExamsPage() {
                   </div>
 
                   {/* Meta */}
-                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-3 text-sm text-muted-foreground">
                     <span className="flex items-center gap-2">
                       <BookOpen className="w-3 h-3" />
                       {exam.totalQuestions} questions

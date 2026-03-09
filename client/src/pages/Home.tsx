@@ -166,7 +166,7 @@ export default function Home() {
           <div className="flex items-center gap-3">
             <a
               href="/login"
-              className="hidden sm:inline-flex text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-2"
+              className="hidden sm:inline-flex text-base font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-2"
             >
               Log in
             </a>
@@ -226,13 +226,13 @@ export default function Home() {
           >
             <a
               href="/login"
-              className="btn-gradient px-8 py-3.5 text-base font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all hover:scale-105 active:scale-95 shadow-lg shadow-violet-500/25"
+              className="btn-gradient px-8 py-3.5 text-base font-semibold rounded-xl medola-card inline-flex items-center justify-center gap-2 transition-all hover:scale-105 active:scale-95 shadow-lg shadow-violet-500/25"
             >
               Start Studying Free <ArrowRight className="w-4 h-4" />
             </a>
             <a
               href="#how-it-works"
-              className="px-8 py-3.5 text-base font-semibold rounded-xl border border-border text-foreground hover:border-violet-400/50 hover:bg-violet-500/5 transition-all inline-flex items-center justify-center gap-2"
+              className="px-8 py-3.5 text-base font-semibold rounded-xl medola-card border border-border text-foreground hover:border-violet-400/50 hover:bg-violet-500/5 transition-all inline-flex items-center justify-center gap-2"
             >
               See How It Works
             </a>
@@ -266,7 +266,7 @@ export default function Home() {
                   <span className="text-violet-500">{s.icon}</span>
                   <span className="text-3xl sm:text-4xl font-display font-800 gradient-text">{s.value}</span>
                 </div>
-                <div className="text-sm text-muted-foreground font-medium">{s.label}</div>
+                <div className="text-base text-muted-foreground font-medium">{s.label}</div>
               </motion.div>
             ))}
           </motion.div>
@@ -308,8 +308,8 @@ export default function Home() {
                       <BookOpen className="w-6 h-6 text-white" />
                     </div>
                     <h3 className="text-xl font-display font-800 text-foreground mb-2">{exam.name}</h3>
-                    <p className="text-sm text-muted-foreground mb-5 leading-relaxed">{exam.desc}</p>
-                    <div className="flex items-center gap-2 text-xs font-bold text-violet-600 dark:text-violet-400">
+                    <p className="text-base text-muted-foreground mb-5 leading-relaxed">{exam.desc}</p>
+                    <div className="flex items-center gap-2 text-sm font-bold text-violet-600 dark:text-violet-400">
                       <CheckCircle className="w-3.5 h-3.5" />
                       {exam.subjects} subjects available
                     </div>
@@ -342,7 +342,7 @@ export default function Home() {
                   </div>
                   <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3">Step {item.step}</div>
                   <h3 className="font-display font-700 text-foreground mb-3 text-lg">{item.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+                  <p className="text-base text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
               </AnimatedSection>
             ))}
@@ -385,8 +385,8 @@ export default function Home() {
                   <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl ${f.bg} ${f.color} mb-4`}>
                     {f.icon}
                   </div>
-                  <h3 className="font-display font-700 text-foreground mb-2 text-sm">{f.title}</h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
+                  <h3 className="font-display font-700 text-foreground mb-2 text-base">{f.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
                 </div>
               </motion.div>
             ))}
@@ -407,7 +407,7 @@ export default function Home() {
           <p className="text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">
             Medola is built for students who want to understand the material deeply — not just memorize it for a day.
           </p>
-          <div className="grid grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {[
               { icon: <Star className="w-5 h-5 text-amber-500" />, label: "Active recall", sub: "Evidence-based" },
               { icon: <Shield className="w-5 h-5 text-emerald-500" />, label: "Free to start", sub: "No credit card" },
@@ -417,8 +417,8 @@ export default function Home() {
                 <div className="w-12 h-12 rounded-2xl bg-card border border-border flex items-center justify-center mx-auto mb-3 shadow-sm">
                   {item.icon}
                 </div>
-                <div className="text-sm font-bold text-foreground">{item.label}</div>
-                <div className="text-xs text-muted-foreground mt-0.5">{item.sub}</div>
+                <div className="text-base font-bold text-foreground">{item.label}</div>
+                <div className="text-sm text-muted-foreground mt-0.5">{item.sub}</div>
               </div>
             ))}
           </div>
@@ -439,7 +439,7 @@ export default function Home() {
           </p>
           <a
             href="/login"
-            className="inline-flex items-center gap-2.5 bg-white text-violet-700 font-display font-700 px-8 py-4 rounded-xl hover:bg-violet-50 transition-all hover:scale-105 active:scale-95 shadow-xl shadow-violet-900/20 text-base"
+            className="inline-flex items-center gap-2.5 bg-white text-violet-700 font-display font-700 px-8 py-4 rounded-xl medola-card hover:bg-violet-50 transition-all hover:scale-105 active:scale-95 shadow-xl shadow-violet-900/20 text-base"
           >
             Get Started Free <ArrowRight className="w-4 h-4" />
           </a>
@@ -453,9 +453,9 @@ export default function Home() {
             <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center shadow-sm">
               <Brain className="w-3.5 h-3.5 text-white" />
             </div>
-            <span className="font-display font-700 text-sm text-foreground">Medola</span>
+            <span className="font-display font-700 text-base text-foreground">Medola</span>
           </div>
-          <p className="text-xs text-muted-foreground">&copy; 2026 Medola. Built for medical students, by medical students.</p>
+          <p className="text-sm text-muted-foreground">&copy; 2026 Medola. Built for medical students, by medical students.</p>
         </div>
       </footer>
     </div>

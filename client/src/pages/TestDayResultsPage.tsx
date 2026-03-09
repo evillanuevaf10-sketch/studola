@@ -68,9 +68,9 @@ export default function TestDayResultsPage() {
         {scoreReport && (
           <Card className="bg-slate-900/80 border-slate-700/50">
             <CardContent className="p-6 text-center">
-              <p className="text-slate-400 text-sm mb-1">Composite Score</p>
+              <p className="text-slate-400 text-base mb-1">Composite Score</p>
               <p className="text-6xl font-black text-white">{scoreReport.composite ?? "—"}</p>
-              <p className="text-slate-500 text-sm mt-1">out of 528</p>
+              <p className="text-slate-500 text-base mt-1">out of 528</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
                 {scoreReport.sections?.map((s: any) => (
                   <div key={s.section} className="text-center">
@@ -94,25 +94,25 @@ export default function TestDayResultsPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-slate-800/60 rounded-xl p-6 text-center">
-                  <p className="text-slate-400 text-xs mb-1">First 20 min accuracy</p>
+                <div className="bg-slate-800/60 rounded-xl medola-card p-6 text-center">
+                  <p className="text-slate-400 text-sm mb-1">First 20 min accuracy</p>
                   <p className="text-3xl font-black text-green-400">{Math.round(firstHalf)}%</p>
-                  <p className="text-slate-500 text-xs mt-1">Fresh & focused</p>
+                  <p className="text-slate-500 text-sm mt-1">Fresh & focused</p>
                 </div>
-                <div className="bg-slate-800/60 rounded-xl p-6 text-center">
-                  <p className="text-slate-400 text-xs mb-1">Last 20 min accuracy</p>
+                <div className="bg-slate-800/60 rounded-xl medola-card p-6 text-center">
+                  <p className="text-slate-400 text-sm mb-1">Last 20 min accuracy</p>
                   <p className={`text-3xl font-black ${fatigueDropPct > 8 ? "text-red-400" : fatigueDropPct > 2 ? "text-amber-400" : "text-green-400"}`}>
                     {Math.round(secondHalf)}%
                   </p>
-                  <p className="text-slate-500 text-xs mt-1">Under pressure</p>
+                  <p className="text-slate-500 text-sm mt-1">Under pressure</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 bg-slate-800/40 rounded-xl p-4">
+              <div className="flex items-center gap-3 bg-slate-800/40 rounded-xl medola-card p-4">
                 {fatigue.icon}
                 <div>
                   <p className={`font-semibold ${fatigue.color}`}>{fatigue.label}</p>
-                  <p className="text-slate-400 text-sm">
+                  <p className="text-slate-400 text-base">
                     {fatigueDropPct <= 2
                       ? "Your accuracy barely dropped under pressure. Excellent mental endurance."
                       : fatigueDropPct <= 8
@@ -123,11 +123,11 @@ export default function TestDayResultsPage() {
               </div>
 
               {fatigueDropPct > 5 && (
-                <div className="flex items-start gap-3 bg-amber-950/40 border border-amber-700/30 rounded-xl p-4">
+                <div className="flex items-start gap-3 bg-amber-950/40 border border-amber-700/30 rounded-xl medola-card p-4">
                   <AlertTriangle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-amber-300 font-semibold text-sm">Recommendation</p>
-                    <p className="text-amber-200/70 text-sm">
+                    <p className="text-amber-300 font-semibold text-base">Recommendation</p>
+                    <p className="text-amber-200/70 text-base">
                       Practice the last 20 questions of each section under a strict timer. Fatigue drops are trainable — your brain adapts to sustained focus with repeated exposure.
                     </p>
                   </div>

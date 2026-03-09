@@ -81,7 +81,7 @@ export default function ChatPage() {
             </div>
             <div>
               <h1 className="font-display font-bold tracking-tight text-foreground">Medola AI Assistant</h1>
-              <p className="text-xs text-muted-foreground">Personalized for your weak spots · +5 XP per question</p>
+              <p className="text-sm text-muted-foreground">Personalized for your weak spots · +5 XP per question</p>
             </div>
           </div>
           {/* XP counter */}
@@ -103,7 +103,7 @@ export default function ChatPage() {
             <div className="flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold text-amber-800 dark:text-amber-300 mb-1">Your weak topics — I'll focus on these:</p>
+                <p className="text-sm font-bold text-amber-800 dark:text-amber-300 mb-1">Your weak topics — I'll focus on these:</p>
                 <div className="flex flex-wrap gap-1.5">
                   {weakTopics.slice(0, 4).map((t) => (
                     <button
@@ -133,7 +133,7 @@ export default function ChatPage() {
               </div>
               <div>
                 <h2 className="text-xl font-display font-bold tracking-tight text-foreground mb-2">Your AI Assistant is ready</h2>
-                <p className="text-muted-foreground text-sm max-w-sm">
+                <p className="text-muted-foreground text-base max-w-sm">
                   Get clear, high-yield explanations for any medical concept. Optimized for MCAT, USMLE Step 1, Step 2, and shelf exams.
                   <br /><span className="text-amber-600 dark:text-amber-400 font-semibold">Earn +5 XP per question!</span>
                 </p>
@@ -143,7 +143,7 @@ export default function ChatPage() {
                   <button
                     key={q.label}
                     onClick={() => handleSend(q.label)}
-                    className="medola-card text-left rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground hover:text-foreground hover:border-primary/30 hover:bg-primary/5 transition-all shadow-sm"
+                    className="medola-card text-left rounded-xl border border-border bg-card p-5 text-base text-muted-foreground hover:text-foreground hover:border-primary/30 hover:bg-primary/5 transition-all shadow-sm"
                   >
                     <q.Icon className="w-4 h-4 mr-1.5 text-primary inline" />{q.label}
                   </button>
@@ -160,7 +160,7 @@ export default function ChatPage() {
                     </div>
                   )}
                   <div className={cn(
-                    "max-w-[85%] rounded-xl px-4 py-3 text-sm",
+                    "max-w-[85%] rounded-xl medola-card px-4 py-3 text-sm",
                     msg.role === "user"
                       ? "bg-primary text-primary-foreground rounded-tr-sm"
                       : "bg-card border border-border text-foreground rounded-tl-sm shadow-sm"
@@ -204,7 +204,7 @@ export default function ChatPage() {
               <button
                 key={q.label}
                 onClick={() => handleSend(q.label)}
-                className="flex-shrink-0 text-xs bg-muted hover:bg-primary/10 hover:text-primary border border-border hover:border-primary/30 text-muted-foreground px-3 py-1.5 rounded-full transition-colors"
+                className="flex-shrink-0 text-sm bg-muted hover:bg-primary/10 hover:text-primary border border-border hover:border-primary/30 text-muted-foreground px-3 py-1.5 rounded-full transition-colors"
               >
                 <q.Icon className="w-3 h-3 mr-1 inline" />{q.label}
               </button>
@@ -239,7 +239,7 @@ export default function ChatPage() {
               {isThinking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </Button>
           </div>
-          <p className="text-center text-xs text-muted-foreground mt-2">
+          <p className="text-center text-sm text-muted-foreground mt-2">
             <Sparkles className="w-3 h-3 inline mr-1 text-amber-500" />
             Earn +5 XP per question · Press Enter to send · Shift+Enter for new line
           </p>

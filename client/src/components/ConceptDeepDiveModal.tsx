@@ -67,25 +67,25 @@ export default function ConceptDeepDiveModal({
         </DialogHeader>
 
         {/* Question recap */}
-        <div className="rounded-xl bg-muted/30 border border-border/30 p-6 text-sm text-muted-foreground">
+        <div className="rounded-xl medola-card bg-muted/30 border border-border/30 p-6 text-base text-muted-foreground">
           <p className="font-medium text-foreground mb-1 text-xs uppercase tracking-wide">Question</p>
           <p className="line-clamp-3">{question}</p>
           {topic && (
-            <p className="mt-2 text-xs text-violet-400">Topic: {topic}</p>
+            <p className="mt-2 text-sm text-violet-400">Topic: {topic}</p>
           )}
         </div>
 
         {/* AI Explanation */}
-        <div className="rounded-xl bg-purple-950/20 border border-purple-500/20 p-5 min-h-[200px]">
+        <div className="rounded-xl medola-card bg-purple-950/20 border border-purple-500/20 p-5 min-h-[200px]">
           {explainMutation.isPending ? (
             <div className="flex flex-col items-center justify-center gap-3 py-8 text-purple-300">
               <Loader2 className="w-8 h-8 animate-spin" />
-              <p className="text-sm">Generating deep explanation...</p>
-              <p className="text-xs text-purple-400/60">Analyzing question, finding analogies, building context...</p>
+              <p className="text-base">Generating deep explanation...</p>
+              <p className="text-sm text-purple-400/60">Analyzing question, finding analogies, building context...</p>
             </div>
           ) : explainMutation.isError ? (
             <div className="text-center py-8">
-              <p className="text-red-400 text-sm mb-3">Failed to generate explanation.</p>
+              <p className="text-red-400 text-base mb-3">Failed to generate explanation.</p>
               <Button
                 size="sm"
                 variant="outline"

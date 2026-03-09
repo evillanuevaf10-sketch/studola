@@ -186,14 +186,14 @@ export default function ImageOcclusionEditor({ value, onChange, readOnly = false
             <MousePointer className="w-3.5 h-3.5" />
             Select
           </Button>
-          <span className="text-xs text-muted-foreground ml-2">
+          <span className="text-sm text-muted-foreground ml-2">
             {boxes.length} box{boxes.length !== 1 ? "es" : ""}
           </span>
           <Button
             type="button"
             size="sm"
             variant="ghost"
-            className="ml-auto text-xs text-muted-foreground"
+            className="ml-auto text-sm text-muted-foreground"
             onClick={() => fileInputRef.current?.click()}
           >
             Change Image
@@ -205,7 +205,7 @@ export default function ImageOcclusionEditor({ value, onChange, readOnly = false
       <div
         ref={imageContainerRef}
         className={[
-          "relative w-full rounded-xl overflow-hidden border border-border select-none",
+          "relative w-full rounded-xl medola-card overflow-hidden border border-border select-none",
           !hasImage ? "min-h-[200px] flex items-center justify-center bg-muted/30 cursor-pointer hover:bg-muted/50 transition-colors" : "",
           hasImage && mode === "draw" && !readOnly ? "cursor-crosshair" : "",
           hasImage && mode === "select" && !readOnly ? "cursor-default" : "",
@@ -227,7 +227,7 @@ export default function ImageOcclusionEditor({ value, onChange, readOnly = false
                 <ImageIcon className="w-10 h-10 text-muted-foreground" />
                 <div>
                   <p className="font-medium text-foreground">Click or drag an image here</p>
-                  <p className="text-xs text-muted-foreground mt-1">PNG, JPG, WebP — max 10 MB</p>
+                  <p className="text-sm text-muted-foreground mt-1">PNG, JPG, WebP — max 10 MB</p>
                 </div>
               </>
             )}
@@ -274,7 +274,7 @@ export default function ImageOcclusionEditor({ value, onChange, readOnly = false
 
       {/* Upload error */}
       {uploadError && (
-        <p className="text-xs text-destructive">{uploadError}</p>
+        <p className="text-sm text-destructive">{uploadError}</p>
       )}
 
       {/* Hidden file input */}
@@ -299,7 +299,7 @@ export default function ImageOcclusionEditor({ value, onChange, readOnly = false
             <div
               className="w-4 h-4 rounded-sm shrink-0 bg-amber-400/80 border border-amber-500"
             />
-            <span className="text-xs text-muted-foreground shrink-0">Label:</span>
+            <span className="text-sm text-muted-foreground shrink-0">Label:</span>
             <Input
               autoFocus
               value={box.label}
@@ -324,7 +324,7 @@ export default function ImageOcclusionEditor({ value, onChange, readOnly = false
       {/* Box list (when no box selected) */}
       {!selectedBoxId && boxes.length > 0 && !readOnly && (
         <div className="flex flex-col gap-1.5">
-          <p className="text-xs text-muted-foreground font-medium">Boxes — click a box on the image to edit its label</p>
+          <p className="text-sm text-muted-foreground font-medium">Boxes — click a box on the image to edit its label</p>
           <div className="flex flex-col gap-1">
             {boxes.map((box, i) => (
               <div
@@ -332,7 +332,7 @@ export default function ImageOcclusionEditor({ value, onChange, readOnly = false
                 className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-card text-sm cursor-pointer hover:bg-muted/30 transition-colors"
                 onClick={() => { setMode("select"); setSelectedBoxId(box.id); }}
               >
-                <span className="text-muted-foreground text-xs w-5 shrink-0">{i + 1}.</span>
+                <span className="text-muted-foreground text-sm w-5 shrink-0">{i + 1}.</span>
                 <span className={box.label ? "text-foreground" : "text-muted-foreground italic"}>
                   {box.label || "Unlabelled"}
                 </span>

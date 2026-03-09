@@ -41,7 +41,7 @@ export default function TopicPage() {
     <AppLayout>
       <div className="container py-8">
         {/* Breadcrumb */}
-        <nav className="mb-5 flex items-center gap-1.5 text-sm text-muted-foreground flex-wrap">
+        <nav className="mb-5 flex items-center gap-1.5 text-base text-muted-foreground flex-wrap">
           <button onClick={() => navigate("/dashboard")} className="hover:text-foreground transition-colors font-medium">Dashboard</button>
           <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
           <button onClick={() => navigate(`/exam/${params.examSlug}`)} className="hover:text-foreground transition-colors font-medium">{params.examSlug.toUpperCase()}</button>
@@ -57,15 +57,15 @@ export default function TopicPage() {
             <button
               onClick={() => prevTopic && navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${prevTopic.id}`)}
               disabled={!prevTopic}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:bg-slate-800/50 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl medola-card text-base font-semibold text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:bg-slate-800/50 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="w-4 h-4" /> {prevTopic?.name ?? "Previous"}
             </button>
-            <span className="text-xs text-muted-foreground">{topicIndex + 1} of {allTopics.length}</span>
+            <span className="text-sm text-muted-foreground">{topicIndex + 1} of {allTopics.length}</span>
             <button
               onClick={() => nextTopic && navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${nextTopic.id}`)}
               disabled={!nextTopic}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:bg-slate-800/50 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl medola-card text-base font-semibold text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:bg-slate-800/50 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               {nextTopic?.name ?? "Next"} <ChevronRight className="w-4 h-4" />
             </button>
@@ -85,7 +85,7 @@ export default function TopicPage() {
                 {isPassed && <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">Passed ✓</Badge>}
               </div>
               <p className="text-muted-foreground mb-4">{topic?.description}</p>
-              <div className="flex items-center gap-1.5 text-yellow-400 text-sm">
+              <div className="flex items-center gap-1.5 text-yellow-400 text-base">
                 <Star className="w-4 h-4" />
                 <span className="font-medium">{topic?.xpReward} XP reward</span>
               </div>
@@ -93,18 +93,18 @@ export default function TopicPage() {
 
             {/* Stats */}
             {hasAttempted && (
-              <div className="grid grid-cols-3 gap-4 mb-8">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
                 <div className="medola-card rounded-xl border border-border bg-card p-6 text-center">
                   <div className="text-2xl font-display font-bold text-foreground">{Math.round(progress?.bestScore || 0)}%</div>
-                  <div className="text-xs text-muted-foreground mt-1">Best Score</div>
+                  <div className="text-sm text-muted-foreground mt-1">Best Score</div>
                 </div>
                 <div className="medola-card rounded-xl border border-border bg-card p-6 text-center">
                   <div className="text-2xl font-display font-bold text-foreground">{progress?.quizAttempts || 0}</div>
-                  <div className="text-xs text-muted-foreground mt-1">Attempts</div>
+                  <div className="text-sm text-muted-foreground mt-1">Attempts</div>
                 </div>
                 <div className="medola-card rounded-xl border border-border bg-card p-6 text-center">
                   <div className="text-2xl font-display font-bold text-foreground">{Math.round(classAvg || 0)}%</div>
-                  <div className="text-xs text-muted-foreground mt-1">Class Avg</div>
+                  <div className="text-sm text-muted-foreground mt-1">Class Avg</div>
                 </div>
               </div>
             )}
@@ -122,9 +122,9 @@ export default function TopicPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="font-display font-bold text-foreground text-lg">Study Mode</h3>
-                      <span className="text-xs font-semibold bg-primary text-primary-foreground rounded-full px-2.5 py-0.5">Recommended</span>
+                      <span className="text-sm font-semibold bg-primary text-primary-foreground rounded-full px-2.5 py-0.5">Recommended</span>
                     </div>
-                    <p className="text-sm text-muted-foreground">{flashcards?.length || 0} cards · Adaptive algorithm</p>
+                    <p className="text-base text-muted-foreground">{flashcards?.length || 0} cards · Adaptive algorithm</p>
                   </div>
                 </div>
               </div>
@@ -151,8 +151,8 @@ export default function TopicPage() {
                     <BookOpen className="w-5 h-5 text-violet-400" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground text-sm">Flashcards</h3>
-                    <p className="text-xs text-muted-foreground">{flashcards?.length || 0} cards</p>
+                    <h3 className="font-semibold text-foreground text-base">Flashcards</h3>
+                    <p className="text-sm text-muted-foreground">{flashcards?.length || 0} cards</p>
                   </div>
                 </div>
                 <Button size="sm" variant="outline" className="w-full" onClick={() => navigate(`${basePath}/flashcards`)}>
@@ -162,14 +162,14 @@ export default function TopicPage() {
               </div>
 
               {/* Quiz */}
-              <div className={cn("rounded-xl border bg-card p-5", isPassed ? "border-emerald-500/30" : "border-border")}>
+              <div className={cn("rounded-xl medola-card border bg-card p-5", isPassed ? "border-emerald-500/30" : "border-border")}>
                 <div className="flex items-center gap-3 mb-3">
                   <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", isPassed ? "bg-emerald-500/15" : "bg-blue-500/15")}>
                     <Brain className={cn("w-5 h-5", isPassed ? "text-emerald-400" : "text-blue-400")} />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground text-sm">Quiz</h3>
-                    <p className="text-xs text-muted-foreground">{questions?.length || 0} questions · 80% to pass</p>
+                    <h3 className="font-semibold text-foreground text-base">Quiz</h3>
+                    <p className="text-sm text-muted-foreground">{questions?.length || 0} questions · 80% to pass</p>
                   </div>
                 </div>
                 <Button
@@ -187,7 +187,7 @@ export default function TopicPage() {
 
             {/* Step 3: Passages */}
             <div className={cn(
-                "rounded-xl border bg-card p-6 transition-all",
+                "rounded-xl medola-card border bg-card p-6 transition-all",
                 passagesUnlocked && passageCount > 0
                   ? "border-amber-500/30"
                   : "border-border opacity-70"
@@ -205,9 +205,9 @@ export default function TopicPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="font-display font-semibold text-foreground">Passages</h3>
-                      <span className="text-xs text-muted-foreground bg-muted rounded-full px-2 py-0.5">Step 3</span>
+                      <span className="text-sm text-muted-foreground bg-muted rounded-full px-2 py-0.5">Step 3</span>
                     </div>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-base text-muted-foreground">
                       {passageCount > 0
                         ? `${passageCount} MCAT-style passages · Easy / Medium / Hard`
                         : "MCAT-style passages · Easy / Medium / Hard"}
@@ -216,7 +216,7 @@ export default function TopicPage() {
                 </div>
                 {passagesUnlocked && passageCount > 0 && (
                   <div className="mb-3">
-                    <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                    <div className="flex justify-between text-sm text-muted-foreground mb-1">
                       <span>{completedPassages} of {passageCount} passages completed</span>
                       <span>{passageCount > 0 ? Math.round((completedPassages / passageCount) * 100) : 0}%</span>
                     </div>
@@ -254,14 +254,14 @@ export default function TopicPage() {
               </div>
 
             {/* Feynman Mode CTA */}
-            <div className="rounded-xl border border-purple-500/20 bg-purple-950/10 p-5 mb-8 flex items-center justify-between gap-4">
+            <div className="rounded-xl medola-card border border-purple-500/20 bg-purple-950/10 p-5 mb-8 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center flex-shrink-0">
                   <Sparkles className="w-5 h-5 text-purple-400" />
                 </div>
                 <div>
-                  <p className="font-semibold text-foreground text-sm">Feynman Mode</p>
-                  <p className="text-xs text-muted-foreground">Teach it back to an AI — earn up to +40 XP</p>
+                  <p className="font-semibold text-foreground text-base">Feynman Mode</p>
+                  <p className="text-sm text-muted-foreground">Teach it back to an AI — earn up to +40 XP</p>
                 </div>
               </div>
               <Button
@@ -283,15 +283,15 @@ export default function TopicPage() {
                 <div className="space-y-2">
                   {segmentLb.slice(0, 5).map((entry, idx) => (
                     <div key={entry.userId} className={cn(
-                      "flex items-center gap-3 p-4 rounded-xl border",
+                      "flex items-center gap-3 p-4 rounded-xl medola-card border",
                       idx === 0 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700" : idx === 1 ? "bg-slate-100 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700" : idx === 2 ? "bg-orange-50 dark:bg-orange-900/20 border-orange-300 dark:border-orange-700" : "bg-card border-border"
                     )}>
                       <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
                         idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-400 text-white" : idx === 2 ? "bg-orange-500 text-white" : "bg-slate-100 dark:bg-slate-800/50 text-muted-foreground"
                       )}>{idx + 1}</div>
-                      <p className="flex-1 text-sm font-semibold text-foreground truncate">{entry.userName ?? "Unknown"}</p>
-                      <p className="text-sm font-bold text-violet-600 dark:text-violet-400">{Math.round(entry.accuracy)}%</p>
-                      <p className="text-xs text-muted-foreground">{entry.totalQuestions} Qs</p>
+                      <p className="flex-1 text-base font-semibold text-foreground truncate">{entry.userName ?? "Unknown"}</p>
+                      <p className="text-base font-bold text-violet-600 dark:text-violet-400">{Math.round(entry.accuracy)}%</p>
+                      <p className="text-sm text-muted-foreground">{entry.totalQuestions} Qs</p>
                     </div>
                   ))}
                 </div>
@@ -310,9 +310,9 @@ export default function TopicPage() {
                       </div>
                       <div className="flex-1">
                         <span className="font-medium text-foreground">{Math.round(attempt.score)}%</span>
-                        <span className="text-muted-foreground text-sm ml-2">{attempt.passed ? "Passed" : "Not passed"}</span>
+                        <span className="text-muted-foreground text-base ml-2">{attempt.passed ? "Passed" : "Not passed"}</span>
                       </div>
-                      <div className="text-xs text-muted-foreground">
+                      <div className="text-sm text-muted-foreground">
                         {new Date(attempt.completedAt).toLocaleDateString()}
                       </div>
                     </div>

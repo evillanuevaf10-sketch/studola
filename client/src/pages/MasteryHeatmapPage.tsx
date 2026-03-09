@@ -105,14 +105,14 @@ function AddToPlanModal({ topic, examSlug, onClose }: AddToPlanModalProps) {
           </div>
           <div>
             <h2 className="text-base font-bold text-foreground">Add to Study Plan</h2>
-            <p className="text-xs text-muted-foreground">Schedule this topic for review</p>
+            <p className="text-sm text-muted-foreground">Schedule this topic for review</p>
           </div>
         </div>
 
         {/* Topic info */}
-        <div className="bg-muted/50 rounded-xl p-5 mb-4">
-          <p className="text-sm font-semibold text-foreground">{topic.name}</p>
-          <p className={cn("text-xs mt-0.5 font-medium", scoreColor)}>
+        <div className="bg-muted/50 rounded-xl medola-card p-5 mb-4">
+          <p className="text-base font-semibold text-foreground">{topic.name}</p>
+          <p className={cn("text-sm mt-0.5 font-medium", scoreColor)}>
             {masteryLabel(topic.bestScore, topic.status)}
             {topic.bestScore > 0 && ` — Best score: ${topic.bestScore}%`}
           </p>
@@ -128,7 +128,7 @@ function AddToPlanModal({ topic, examSlug, onClose }: AddToPlanModalProps) {
             <button
               onClick={() => setSelectedDate(today)}
               className={cn(
-                "flex-1 py-2 px-3 rounded-xl text-sm font-medium border transition-all",
+                "flex-1 py-2 px-3 rounded-xl medola-card text-sm font-medium border transition-all",
                 selectedDate === today
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-muted/50 text-foreground border-border hover:border-primary/50"
@@ -139,7 +139,7 @@ function AddToPlanModal({ topic, examSlug, onClose }: AddToPlanModalProps) {
             <button
               onClick={() => setSelectedDate(tomorrow)}
               className={cn(
-                "flex-1 py-2 px-3 rounded-xl text-sm font-medium border transition-all",
+                "flex-1 py-2 px-3 rounded-xl medola-card text-sm font-medium border transition-all",
                 selectedDate === tomorrow
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-muted/50 text-foreground border-border hover:border-primary/50"
@@ -153,7 +153,7 @@ function AddToPlanModal({ topic, examSlug, onClose }: AddToPlanModalProps) {
             value={selectedDate}
             min={today}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="mt-2 w-full px-3 py-2 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+            className="mt-2 w-full px-3 py-2 rounded-xl medola-card border border-border bg-background text-base text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
           />
         </div>
 
@@ -256,13 +256,13 @@ export default function MasteryHeatmapPage() {
         <div className="flex items-center gap-3 mb-6">
           <button
             onClick={() => navigate(`/exam/${params.examSlug}`)}
-            className="p-2 rounded-xl hover:bg-muted transition-colors"
+            className="p-2 rounded-xl medola-card hover:bg-muted transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
             <h1 className="text-3xl font-display font-bold tracking-tight text-foreground">Mastery Heatmap</h1>
-            <p className="text-sm text-muted-foreground">Every topic colored by your best quiz score</p>
+            <p className="text-base text-muted-foreground">Every topic colored by your best quiz score</p>
           </div>
           <button
             onClick={() => setShowCalibration((v) => !v)}
@@ -284,34 +284,34 @@ export default function MasteryHeatmapPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
             <div className="medola-card bg-card border border-border rounded-xl p-6 text-center">
               <p className="text-3xl font-display font-800 tracking-tight text-foreground">{masteredTopics}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Mastered (≥80%)</p>
+              <p className="text-sm text-muted-foreground mt-0.5">Mastered (≥80%)</p>
             </div>
             <div className="medola-card bg-card border border-border rounded-xl p-6 text-center">
               <p className="text-3xl font-display font-800 tracking-tight text-foreground">{totalTopics}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Total Topics</p>
+              <p className="text-sm text-muted-foreground mt-0.5">Total Topics</p>
             </div>
             <div className="medola-card bg-card border border-border rounded-xl p-6 text-center">
               <p className="text-3xl font-display font-800 tracking-tight text-foreground">{avgScore}%</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Average Score</p>
+              <p className="text-sm text-muted-foreground mt-0.5">Average Score</p>
             </div>
             <div className="medola-card bg-card border border-border rounded-xl p-6 text-center">
               <p className="text-2xl font-bold text-red-500">{weakTopicsCount}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Weak / Struggling</p>
+              <p className="text-sm text-muted-foreground mt-0.5">Weak / Struggling</p>
             </div>
           </div>
         )}
 
         {/* Weak topics callout */}
         {!isLoading && weakTopicsCount > 0 && (
-          <div className="flex items-start gap-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-xl p-4 mb-6">
+          <div className="flex items-start gap-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-xl medola-card p-4 mb-6">
             <div className="w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-900/30 dark:bg-orange-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
               <Info className="w-4 h-4 text-orange-500" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-orange-700 dark:text-orange-400">
+              <p className="text-base font-semibold text-orange-700 dark:text-orange-400">
                 {weakTopicsCount} topic{weakTopicsCount !== 1 ? "s" : ""} need{weakTopicsCount === 1 ? "s" : ""} attention
               </p>
-              <p className="text-xs text-orange-600 dark:text-orange-400 dark:text-orange-500 mt-0.5">
+              <p className="text-sm text-orange-600 dark:text-orange-400 dark:text-orange-500 mt-0.5">
                 Click any <span className="font-semibold">orange or red</span> topic to add it to your study plan for targeted review.
               </p>
             </div>
@@ -319,7 +319,7 @@ export default function MasteryHeatmapPage() {
         )}
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center gap-2 mb-6 p-3 bg-muted/50 rounded-xl">
+        <div className="flex flex-wrap items-center gap-2 mb-6 p-3 bg-muted/50 rounded-xl medola-card">
           <Info className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
           {[
             { label: "Mastered (90%+)", cls: "bg-emerald-500" },
@@ -333,7 +333,7 @@ export default function MasteryHeatmapPage() {
           ].map((item) => (
             <div key={item.label} className="flex items-center gap-1.5">
               <div className={cn("w-3 h-3 rounded-sm", item.cls)} />
-              <span className="text-xs text-muted-foreground">{item.label}</span>
+              <span className="text-sm text-muted-foreground">{item.label}</span>
             </div>
           ))}
         </div>
@@ -403,13 +403,13 @@ export default function MasteryHeatmapPage() {
         {/* Hover tooltip */}
         {hoveredTopic && (
           <div className="medola-card fixed bottom-6 left-1/2 -translate-x-1/2 bg-popover border border-border rounded-xl shadow-xl px-4 py-3 z-40 pointer-events-none">
-            <p className="text-sm font-bold text-popover-foreground">{hoveredTopic.name}</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-base font-bold text-popover-foreground">{hoveredTopic.name}</p>
+            <p className="text-sm text-muted-foreground">
               {masteryLabel(hoveredTopic.bestScore, hoveredTopic.status)}
               {hoveredTopic.bestScore > 0 && ` — Best score: ${hoveredTopic.bestScore}%`}
             </p>
             {isWeakTopic(hoveredTopic.bestScore, hoveredTopic.status) && (
-              <p className="text-xs text-orange-500 font-medium mt-0.5 flex items-center gap-2">
+              <p className="text-sm text-orange-500 font-medium mt-0.5 flex items-center gap-2">
                 <Plus className="w-3 h-3" /> Click to add to study plan
               </p>
             )}

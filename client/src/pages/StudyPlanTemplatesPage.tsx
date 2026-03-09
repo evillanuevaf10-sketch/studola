@@ -84,7 +84,7 @@ export default function StudyPlanTemplatesPage() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-3xl font-display font-black tracking-tight text-foreground">Study Plan Templates</h1>
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="text-base text-muted-foreground mt-1">
               Start from a pre-built plan and customise it to your schedule
             </p>
           </div>
@@ -106,14 +106,14 @@ export default function StudyPlanTemplatesPage() {
                 placeholder="Template name (e.g. 8-Week MCAT Sprint)"
                 value={newName}
                 onChange={e => setNewName(e.target.value)}
-                className="w-full border border-border rounded-lg px-3 py-2 text-sm text-foreground bg-background"
+                className="w-full border border-border rounded-lg px-3 py-2 text-base text-foreground bg-background"
               />
               <textarea
                 placeholder="Description (optional)"
                 value={newDesc}
                 onChange={e => setNewDesc(e.target.value)}
                 rows={2}
-                className="w-full border border-border rounded-lg px-3 py-2 text-sm text-foreground bg-background resize-none"
+                className="w-full border border-border rounded-lg px-3 py-2 text-base text-foreground bg-background resize-none"
               />
               <div className="flex items-center gap-3">
                 <label className="text-sm text-muted-foreground">Duration (weeks):</label>
@@ -121,7 +121,7 @@ export default function StudyPlanTemplatesPage() {
                   type="number" min={1} max={52}
                   value={newWeeks}
                   onChange={e => setNewWeeks(Number(e.target.value))}
-                  className="w-20 border border-border rounded-lg px-2 py-1 text-sm text-foreground bg-background"
+                  className="w-20 border border-border rounded-lg px-2 py-1 text-base text-foreground bg-background"
                 />
               </div>
               <div className="flex gap-2">
@@ -151,7 +151,7 @@ export default function StudyPlanTemplatesPage() {
           <div className="text-center py-16 text-muted-foreground">
             <BookOpen className="w-12 h-12 mx-auto mb-3 opacity-30" />
             <p className="font-semibold">No templates published yet</p>
-            {isAdmin && <p className="text-sm mt-1">Create one above and publish it for students to use.</p>}
+            {isAdmin && <p className="text-base mt-1">Create one above and publish it for students to use.</p>}
           </div>
         )}
 
@@ -180,10 +180,10 @@ export default function StudyPlanTemplatesPage() {
                         )}
                       </div>
                       {t.description && (
-                        <p className="text-sm text-muted-foreground mt-0.5 line-clamp-2">{t.description}</p>
+                        <p className="text-base text-muted-foreground mt-0.5 line-clamp-2">{t.description}</p>
                       )}
                       <div className="flex items-center gap-3 mt-2">
-                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1 text-sm text-muted-foreground">
                           <Clock className="w-3.5 h-3.5" />
                           {t.durationWeeks} week{t.durationWeeks !== 1 ? "s" : ""}
                         </span>
@@ -234,7 +234,7 @@ export default function StudyPlanTemplatesPage() {
                           type="date"
                           value={startDate}
                           onChange={e => setStartDate(e.target.value)}
-                          className="border border-border rounded-lg px-2 py-1 text-sm text-foreground bg-background"
+                          className="border border-border rounded-lg px-2 py-1 text-base text-foreground bg-background"
                         />
                       </div>
                       <div className="flex gap-2 mt-4">
@@ -259,12 +259,12 @@ export default function StudyPlanTemplatesPage() {
                     {!expandedTemplate ? (
                       <div className="h-8 rounded bg-muted animate-pulse" />
                     ) : expandedTemplate.tasks.length === 0 ? (
-                      <p className="text-sm text-muted-foreground italic">No tasks added yet.</p>
+                      <p className="text-base text-muted-foreground italic">No tasks added yet.</p>
                     ) : (
                       <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
                         {expandedTemplate.tasks.map((task) => (
                           <div key={task.id} className="flex items-center gap-3 text-sm">
-                            <span className="text-xs text-muted-foreground w-14 flex-shrink-0">Day {task.dayOffset + 1}</span>
+                            <span className="text-sm text-muted-foreground w-14 flex-shrink-0">Day {task.dayOffset + 1}</span>
                             <span className={cn("text-xs px-2 py-0.5 rounded-full font-medium capitalize flex-shrink-0", TASK_TYPE_COLORS[task.taskType] ?? "bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400")}>
                               {task.taskType.replace("_", " ")}
                             </span>
