@@ -1908,3 +1908,8 @@
 - [x] Show recording state (mic pulsing, timer, stop button)
 - [x] Handle mobile browser mic permissions gracefully
 - [x] Write vitest test for feynman.transcribeVoice procedure
+
+## YouTube Transcript 429 Fix (Mar 2026)
+- [x] Add retry with exponential backoff for YouTube transcript extraction (429 rate limit)
+- [x] Show user-friendly error message with a "Try again in a moment" suggestion
+- [ ] Cache successful transcripts to avoid re-fetching the same video

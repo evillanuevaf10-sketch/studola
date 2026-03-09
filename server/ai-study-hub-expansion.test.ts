@@ -104,6 +104,7 @@ describe("ai.extractVideoLink", () => {
     // This test only validates that the input schema accepts a YouTube URL.
     // The actual extraction would fail in a test environment without network access,
     // so we just verify the Zod validation passes (no schema error thrown).
+    // Timeout is 30s to allow for up to 3 retry attempts (2s + 4s + 8s backoff).
     const caller = appRouter.createCaller(makeCtx());
     // We expect either a successful result or a runtime error (not a Zod validation error)
     try {
@@ -113,7 +114,7 @@ describe("ai.extractVideoLink", () => {
       const msg = err instanceof Error ? err.message : String(err);
       expect(msg).not.toContain("Invalid url");
     }
-  });
+  }, 30_000);
 });
 
 // ─── ai.saveFlashcardsToDeck ──────────────────────────────────────────────────

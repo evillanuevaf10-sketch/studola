@@ -89,12 +89,42 @@ export async function extractYouTubeTranscript(url: string): Promise<string> {
   if (!supadataKey) throw new Error("SUPADATA_API_KEY not configured. Contact support.");
 
   const apiUrl = `https://api.supadata.ai/v1/youtube/transcript?videoId=${videoId}&text=true`;
-  const response = await fetch(apiUrl, {
-    headers: { "x-api-key": supadataKey },
-  });
 
-  if (!response.ok) {
+  // Retry up to 3 times with exponential backoff for 429 rate-limit responses
+  const MAX_RETRIES = 3;
+  let lastError: Error | null = null;
+
+  for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+    if (attempt > 0) {
+      // Exponential backoff: 2s, 4s, 8s
+      const delayMs = Math.pow(2, attempt) * 1000;
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+
+    const response = await fetch(apiUrl, {
+      headers: { "x-api-key": supadataKey },
+    });
+
+    if (response.ok) {
+      const data = await response.json() as { content?: string; lang?: string };
+      const text = data.content;
+      if (!text || text.trim().length === 0) {
+        throw new Error("No transcript available for this video. Try a video with captions enabled.");
+      }
+      return text.trim();
+    }
+
     const body = await response.text().catch(() => "");
+
+    if (response.status === 429) {
+      // Rate limited — retry after backoff
+      lastError = new Error(
+        "The transcript service is busy right now. Please wait a few seconds and try again."
+      );
+      continue;
+    }
+
+    // Non-retryable errors — throw immediately
     if (response.status === 404 || /not found/i.test(body)) {
       throw new Error("Video not found. Please check the URL and try again.");
     }
@@ -109,12 +139,8 @@ export async function extractYouTubeTranscript(url: string): Promise<string> {
     throw new Error(`Transcript service error (${response.status}). Please try again.`);
   }
 
-  const data = await response.json() as { content?: string; lang?: string };
-  const text = data.content;
-  if (!text || text.trim().length === 0) {
-    throw new Error("No transcript available for this video. Try a video with captions enabled.");
-  }
-  return text.trim();
+  // All retries exhausted for 429
+  throw lastError ?? new Error("Transcript service unavailable. Please try again in a moment.");
 }
 
 // ─── Generic video URL (non-YouTube) — upload to S3 then transcribe ───────────
