@@ -31,7 +31,7 @@ export default function TestDayModePage() {
             <AlertTriangle className="w-4 h-4 text-red-400" />
             <span className="text-red-300 text-sm font-semibold tracking-wide uppercase">Test Day Simulation</span>
           </div>
-          <h1 className="text-4xl font-black text-white">
+          <h1 className="text-4xl font-display font-black tracking-tight text-white">
             This is the real thing.
           </h1>
           <p className="text-slate-400 text-lg max-w-lg mx-auto">

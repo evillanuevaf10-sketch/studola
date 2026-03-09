@@ -22,7 +22,7 @@ export default function FlashcardSearchPage() {
     <AppLayout>
       <div className="container py-6 max-w-3xl">
         <div className="mb-6">
-          <h1 className="text-3xl font-display font-bold mb-1">Flashcard Search</h1>
+          <h1 className="text-3xl font-display font-bold tracking-tight mb-1">Flashcard Search</h1>
           <p className="text-muted-foreground text-sm">Search across all flashcards by keyword</p>
         </div>
 
@@ -54,7 +54,7 @@ export default function FlashcardSearchPage() {
             {results.map((card) => (
               <div
                 key={card.id}
-                className="border rounded-xl p-4 bg-card hover:shadow-md transition-shadow cursor-pointer"
+                className="medola-card border rounded-xl p-6 bg-card hover:shadow-md transition-shadow cursor-pointer"
                 onClick={() => setFlippedId(flippedId === card.id ? null : card.id)}
               >
                 <div className="flex items-start gap-3">

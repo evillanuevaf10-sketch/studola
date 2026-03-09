@@ -83,7 +83,7 @@ export default function StudyPlanTemplatesPage() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-3xl font-display font-display font-black text-foreground">Study Plan Templates</h1>
+            <h1 className="text-3xl font-display font-black tracking-tight text-foreground">Study Plan Templates</h1>
             <p className="text-sm text-muted-foreground mt-1">
               Start from a pre-built plan and customise it to your schedule
             </p>
@@ -98,7 +98,7 @@ export default function StudyPlanTemplatesPage() {
 
         {/* Admin: Create form */}
         {isAdmin && showCreate && (
-          <div className="mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
+          <div className="medola-card mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
             <h2 className="font-bold text-foreground mb-4">Create Template</h2>
             <div className="space-y-3">
               <input
@@ -160,7 +160,7 @@ export default function StudyPlanTemplatesPage() {
             const isExpanded = expandedId === t.id;
             const isCloning = cloningId === t.id;
             return (
-              <div key={t.id} className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+              <div key={t.id} className="medola-card bg-card border border-border rounded-xl shadow-sm overflow-hidden">
                 {/* Template card header */}
                 <div className="p-5">
                   <div className="flex items-start gap-4">

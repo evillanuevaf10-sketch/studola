@@ -80,7 +80,7 @@ export default function ChatPage() {
               <Brain className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h1 className="font-display font-bold text-foreground">Medola AI Assistant</h1>
+              <h1 className="font-display font-bold tracking-tight text-foreground">Medola AI Assistant</h1>
               <p className="text-xs text-muted-foreground">Personalized for your weak spots · +5 XP per question</p>
             </div>
           </div>
@@ -132,7 +132,7 @@ export default function ChatPage() {
                 <MessageSquare className="w-8 h-8 text-primary" />
               </div>
               <div>
-                <h2 className="text-xl font-display font-bold text-foreground mb-2">Your AI Assistant is ready</h2>
+                <h2 className="text-xl font-display font-bold tracking-tight text-foreground mb-2">Your AI Assistant is ready</h2>
                 <p className="text-muted-foreground text-sm max-w-sm">
                   Get clear, high-yield explanations for any medical concept. Optimized for MCAT, USMLE Step 1, Step 2, and shelf exams.
                   <br /><span className="text-amber-600 dark:text-amber-400 font-semibold">Earn +5 XP per question!</span>
@@ -143,7 +143,7 @@ export default function ChatPage() {
                   <button
                     key={q.label}
                     onClick={() => handleSend(q.label)}
-                    className="text-left rounded-xl border border-border bg-card p-3 text-sm text-muted-foreground hover:text-foreground hover:border-primary/30 hover:bg-primary/5 transition-all shadow-sm"
+                    className="medola-card text-left rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground hover:text-foreground hover:border-primary/30 hover:bg-primary/5 transition-all shadow-sm"
                   >
                     <q.Icon className="w-4 h-4 mr-1.5 text-primary inline" />{q.label}
                   </button>
@@ -183,7 +183,7 @@ export default function ChatPage() {
                   <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
                     <Brain className="w-4 h-4 text-primary" />
                   </div>
-                  <div className="bg-card border border-border rounded-xl rounded-tl-sm px-4 py-3 shadow-sm">
+                  <div className="medola-card bg-card border border-border rounded-xl rounded-tl-sm px-4 py-3 shadow-sm">
                     <div className="flex gap-1 items-center h-5">
                       <div className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "0ms" }} />
                       <div className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "150ms" }} />
@@ -213,7 +213,7 @@ export default function ChatPage() {
         )}
 
         {/* Input */}
-        <div className="border-t border-border p-4 bg-card">
+        <div className="border-t border-border p-6 bg-card">
           <div className="flex gap-3 items-end max-w-3xl mx-auto">
             <textarea
               ref={inputRef}
@@ -222,7 +222,7 @@ export default function ChatPage() {
               onKeyDown={handleKeyDown}
               placeholder="Ask about any medical concept..."
               rows={1}
-              className="flex-1 resize-none rounded-xl border border-border bg-card text-foreground placeholder:text-muted-foreground px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all min-h-[44px] max-h-32"
+              className="medola-card flex-1 resize-none rounded-xl border border-border bg-card text-foreground placeholder:text-muted-foreground px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all min-h-[44px] max-h-32"
               style={{ height: "auto" }}
               onInput={(e) => {
                 const target = e.target as HTMLTextAreaElement;

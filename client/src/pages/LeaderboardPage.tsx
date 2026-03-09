@@ -88,7 +88,7 @@ export default function LeaderboardPage() {
           <div className="glass-card shadow-2xl w-full max-w-sm overflow-hidden">
             <div className="bg-gradient-to-br from-amber-400 to-orange-500 p-8 text-center">
               <PartyPopper className="w-16 h-16 text-white mx-auto mb-3" />
-              <h2 className="text-2xl font-display font-black text-white mb-1">Season Ending Soon!</h2>
+              <h2 className="text-2xl font-display font-black tracking-tight text-white mb-1">Season Ending Soon!</h2>
               <p className="text-white/80 text-sm">
                 {(seasonEnd as any).daysLeft === 0 ? "Today is the last day!" : `${(seasonEnd as any).daysLeft} day${(seasonEnd as any).daysLeft !== 1 ? "s" : ""} left`}
               </p>
@@ -121,7 +121,7 @@ export default function LeaderboardPage() {
           <div className="w-16 h-16 rounded-full bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-300 dark:border-amber-700 flex items-center justify-center mx-auto mb-4">
             <Trophy className="w-8 h-8 text-amber-500" />
           </div>
-          <h1 className="text-3xl font-display font-800 text-foreground">Leaderboard</h1>
+          <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Leaderboard</h1>
           <p className="text-muted-foreground mt-1 text-sm">Compete with fellow students. Resets every Monday.</p>
         </div>
 
@@ -133,7 +133,7 @@ export default function LeaderboardPage() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by name or @username…"
-            className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition-all"
+            className="medola-card w-full pl-10 pr-9 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition-all"
           />
           {searchInput && (
             <button
@@ -247,7 +247,7 @@ export default function LeaderboardPage() {
                     <button
                       key={s.id}
                       onClick={() => navigate(`/u/${s.username ?? s.id}`)}
-                      className="w-full flex items-center gap-3 bg-card border border-border rounded-xl p-3 hover:border-primary/30 hover:shadow-sm transition-all text-left"
+                      className="medola-card w-full flex items-center gap-3 bg-card border border-border rounded-xl p-3 hover:border-primary/30 hover:shadow-sm transition-all text-left"
                     >
                       <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800/50 border border-border flex items-center justify-center text-sm font-semibold flex-shrink-0">
                         {(s.name ?? "?").charAt(0).toUpperCase()}
@@ -443,7 +443,7 @@ export default function LeaderboardPage() {
               const total = Number(p.totalRatings);
               const hardPct = total > 0 ? Math.round((Number(p.hardCount) / total) * 100) : 0;
               return (
-                <div key={p.passageId} className="flex items-center gap-3 p-5 rounded-xl border bg-card border-border">
+                <div key={p.passageId} className="medola-card flex items-center gap-3 p-5 rounded-xl border bg-card border-border">
                   <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black flex-shrink-0",
                     idx === 0 ? "bg-red-500 text-white" : idx === 1 ? "bg-orange-500 text-white" : idx === 2 ? "bg-amber-500 text-white" : "bg-muted/50 dark:bg-muted/30 text-muted-foreground"
                   )}>{idx + 1}</div>

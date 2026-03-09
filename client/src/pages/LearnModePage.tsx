@@ -93,25 +93,25 @@ function IntroScreen({
           <Brain className="w-10 h-10 text-primary" />
         </div>
 
-        <h1 className="text-3xl font-black text-foreground mb-2 text-center">Learn Mode</h1>
+        <h1 className="text-3xl font-display font-black tracking-tight text-foreground mb-2 text-center">Learn Mode</h1>
         <p className="text-muted-foreground text-center mb-10 leading-relaxed">
           Cards are introduced one by one. Answer correctly to master them — miss one and it comes back until you get it right.
         </p>
 
         {/* Session breakdown */}
         <div className="w-full grid grid-cols-2 gap-3 mb-6">
-          <div className="glass-card rounded-xl p-4 text-center">
+          <div className="glass-card rounded-xl p-6 text-center">
             <div className="text-3xl font-black text-primary mb-1">{newCards.length}</div>
             <div className="text-xs text-muted-foreground uppercase tracking-wider font-medium">New Cards</div>
           </div>
-          <div className="glass-card rounded-xl p-4 text-center">
+          <div className="glass-card rounded-xl p-6 text-center">
             <div className="text-3xl font-black text-amber-400 mb-1">{reviewCards.length}</div>
             <div className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Review Cards</div>
           </div>
         </div>
 
         {/* Timed Mode Toggle */}
-        <div className="w-full glass-card rounded-xl p-4 mb-6">
+        <div className="w-full glass-card rounded-xl p-6 mb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-amber-500/15 flex items-center justify-center">
@@ -484,7 +484,7 @@ function QuizCard({
               onKeyDown={(e) => e.key === "Enter" && handleTypedSubmit()}
               placeholder="Type your answer..."
               disabled={!!showResult}
-              className="w-full h-14 px-5 rounded-xl border-2 border-border/40 bg-card/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:bg-primary/5 transition-all text-base"
+              className="medola-card w-full h-14 px-5 rounded-xl border-2 border-border/40 bg-card/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:bg-primary/5 transition-all text-base"
               autoFocus
             />
             {!showResult && (
@@ -627,7 +627,7 @@ function CompleteScreen({
         </div>
 
         <h1
-          className="text-4xl font-black mb-2"
+          className="text-4xl font-display font-black tracking-tight mb-2"
           style={{
             background: isAllMastered
               ? "linear-gradient(135deg, #f59e0b 0%, #fb923c 100%)"
@@ -646,15 +646,15 @@ function CompleteScreen({
 
         {/* Stats row */}
         <div className="grid grid-cols-3 gap-3 mb-6">
-          <div className="glass-card rounded-2xl p-4 text-center">
+          <div className="glass-card rounded-2xl p-6 text-center">
             <div className="text-3xl font-black text-emerald-400 mb-1">{masteredCount}</div>
             <div className="text-xs text-muted-foreground uppercase tracking-wider">Mastered</div>
           </div>
-          <div className="glass-card rounded-2xl p-4 text-center">
+          <div className="glass-card rounded-2xl p-6 text-center">
             <div className="text-3xl font-black text-red-400 mb-1">{missedCount}</div>
             <div className="text-xs text-muted-foreground uppercase tracking-wider">Missed</div>
           </div>
-          <div className="glass-card rounded-2xl p-4 text-center">
+          <div className="glass-card rounded-2xl p-6 text-center">
             <div
               className={cn("text-3xl font-black mb-1", pct === 100 ? "text-amber-500" : pct >= 70 ? "text-emerald-400" : "text-orange-400")}
             >
@@ -702,7 +702,7 @@ function CompleteScreen({
         </div>
 
         {/* Mastery progress bar */}
-        <div className="glass-card rounded-2xl p-4 mb-8">
+        <div className="glass-card rounded-2xl p-6 mb-8">
           <div className="flex justify-between text-xs text-muted-foreground mb-2">
             <span>Session Mastery</span>
             <span className={cn("font-semibold", pct === 100 && "text-amber-500")}>{pct}%</span>
@@ -886,7 +886,7 @@ export default function LearnModePage() {
           <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-6">
             <CheckCircle2 className="w-8 h-8 text-emerald-400" />
           </div>
-          <h2 className="text-2xl font-black text-foreground mb-2">All Caught Up!</h2>
+          <h2 className="text-2xl font-display font-black tracking-tight text-foreground mb-2">All Caught Up!</h2>
           <p className="text-muted-foreground mb-8">
             No cards are due for review right now. Come back later or add more cards to your deck.
           </p>

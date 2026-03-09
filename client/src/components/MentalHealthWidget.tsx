@@ -93,7 +93,7 @@ export default function MentalHealthWidget() {
   return (
     <>
       <div
-        className={`rounded-2xl border p-4 cursor-pointer transition-all hover:shadow-md ${
+        className={`rounded-2xl border p-6 cursor-pointer transition-all hover:shadow-md ${
           hasTodayCheckin
             ? "border-violet-500/30 bg-violet-950/20"
             : "border-border/50 bg-card/50 hover:border-violet-500/30"
@@ -200,7 +200,7 @@ export default function MentalHealthWidget() {
 
           {/* Low energy / high anxiety suggestions */}
           {(energy <= 2 || anxiety >= 4) && (
-            <div className="rounded-xl bg-amber-950/30 border border-amber-700/30 p-3 text-sm text-amber-200/80">
+            <div className="rounded-xl bg-amber-950/30 border border-amber-700/30 p-5 text-sm text-amber-200/80">
               <p className="font-semibold text-amber-300 mb-1 flex items-center"><Lightbulb className="w-4 h-4 mr-1.5" />Gentle reminder</p>
               {energy <= 2 && <p>Low energy is normal during intense study periods. Consider a rest day or shorter sessions today.</p>}
               {anxiety >= 4 && <p>High anxiety can hurt retention. Try 5 minutes of box breathing before studying.</p>}

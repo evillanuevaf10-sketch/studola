@@ -281,7 +281,7 @@ export default function Home() {
               <GraduationCap className="w-3.5 h-3.5" />
               Exam Coverage
             </div>
-            <h2 className="text-3xl sm:text-4xl font-display font-800 text-foreground mb-3">Two exams. One platform.</h2>
+            <h2 className="text-3xl sm:text-4xl font-display font-800 tracking-tight text-foreground mb-3">Two exams. One platform.</h2>
             <p className="text-muted-foreground max-w-lg mx-auto">Structured content for the most critical pre-clinical milestones.</p>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
@@ -329,7 +329,7 @@ export default function Home() {
               <Target className="w-3.5 h-3.5" />
               Method
             </div>
-            <h2 className="text-3xl sm:text-4xl font-display font-800 text-foreground mb-3">Three steps. One loop.</h2>
+            <h2 className="text-3xl sm:text-4xl font-display font-800 tracking-tight text-foreground mb-3">Three steps. One loop.</h2>
             <p className="text-muted-foreground max-w-lg mx-auto">Designed around how memory actually works — not how textbooks are organized.</p>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
@@ -358,7 +358,7 @@ export default function Home() {
               <Sparkles className="w-3.5 h-3.5" />
               Features
             </div>
-            <h2 className="text-3xl sm:text-4xl font-display font-800 text-foreground mb-3">Everything you need to pass</h2>
+            <h2 className="text-3xl sm:text-4xl font-display font-800 tracking-tight text-foreground mb-3">Everything you need to pass</h2>
             <p className="text-muted-foreground max-w-lg mx-auto">Built around the study techniques that actually work — not gimmicks.</p>
           </div>
           <motion.div
@@ -401,7 +401,7 @@ export default function Home() {
             <Users className="w-3.5 h-3.5" />
             Community
           </div>
-          <h2 className="text-2xl sm:text-3xl font-display font-800 text-foreground mb-4">
+          <h2 className="text-2xl sm:text-3xl font-display font-800 tracking-tight text-foreground mb-4">
             Join students who study with intention
           </h2>
           <p className="text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">
@@ -433,7 +433,7 @@ export default function Home() {
           <div className="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center mx-auto mb-6 shadow-lg">
             <Brain className="w-8 h-8 text-white" />
           </div>
-          <h2 className="text-3xl sm:text-4xl font-display font-800 text-white mb-4">Ready to start?</h2>
+          <h2 className="text-3xl sm:text-4xl font-display font-800 tracking-tight text-white mb-4">Ready to start?</h2>
           <p className="text-violet-100 mb-10 leading-relaxed text-lg">
             Create a free account and begin your first topic today. No credit card required.
           </p>

@@ -112,7 +112,7 @@ export default function FeedPage() {
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900">
       <div className="max-w-xl mx-auto px-4 py-8">
         <div className="mb-6">
-          <h1 className="text-3xl font-display font-bold text-white">Study Feed</h1>
+          <h1 className="text-3xl font-display font-bold tracking-tight text-white">Study Feed</h1>
           <p className="text-white/50 text-sm mt-1">Activity from people you follow</p>
         </div>
 

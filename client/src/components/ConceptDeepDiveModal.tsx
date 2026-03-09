@@ -67,7 +67,7 @@ export default function ConceptDeepDiveModal({
         </DialogHeader>
 
         {/* Question recap */}
-        <div className="rounded-xl bg-muted/30 border border-border/30 p-4 text-sm text-muted-foreground">
+        <div className="rounded-xl bg-muted/30 border border-border/30 p-6 text-sm text-muted-foreground">
           <p className="font-medium text-foreground mb-1 text-xs uppercase tracking-wide">Question</p>
           <p className="line-clamp-3">{question}</p>
           {topic && (

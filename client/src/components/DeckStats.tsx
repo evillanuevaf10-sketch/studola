@@ -344,7 +344,7 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
 
         {/* Retention + Velocity */}
         <div className="grid grid-cols-2 gap-3 pt-3 border-t border-white/6">
-          <div className="rounded-xl bg-white/3 border border-white/6 p-3">
+          <div className="rounded-xl bg-white/3 border border-white/6 p-5">
             <div className="flex items-center gap-1.5 mb-1">
               <Zap className="w-3.5 h-3.5 text-amber-400" />
               <span className="text-[10px] text-muted-foreground">Retention Rate</span>
@@ -354,7 +354,7 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
             </p>
             <p className="text-[10px] text-muted-foreground mt-0.5">of mastered cards held</p>
           </div>
-          <div className="rounded-xl bg-white/3 border border-white/6 p-3">
+          <div className="rounded-xl bg-white/3 border border-white/6 p-5">
             <div className="flex items-center gap-1.5 mb-1">
               <TrendingUp className="w-3.5 h-3.5 text-blue-400" />
               <span className="text-[10px] text-muted-foreground">Study Velocity</span>
@@ -381,15 +381,15 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
         </div>
 
         <div className="grid grid-cols-3 gap-3 mb-4">
-          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-3">
+          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-5">
             <p className="text-2xl font-black text-foreground">{lastScore !== null ? `${lastScore}%` : "—"}</p>
             <p className="text-[10px] text-muted-foreground mt-0.5">Last score</p>
           </div>
-          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-3">
+          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-5">
             <p className="text-2xl font-black text-emerald-400">{bestScore !== null ? `${bestScore}%` : "—"}</p>
             <p className="text-[10px] text-muted-foreground mt-0.5">Best score</p>
           </div>
-          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-3">
+          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-5">
             <p className="text-2xl font-black text-blue-400">
               {predictedScore !== null ? `${predictedScore}%` : "—"}
             </p>
@@ -486,15 +486,15 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
           <h3 className="text-sm font-semibold text-foreground">Session Summary</h3>
         </div>
         <div className="grid grid-cols-3 gap-3">
-          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-3">
+          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-5">
             <p className="text-2xl font-black text-foreground">{totalSessions}</p>
             <p className="text-[10px] text-muted-foreground mt-0.5">Sessions</p>
           </div>
-          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-3">
+          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-5">
             <p className="text-2xl font-black text-foreground">{totalTimeMinutes}</p>
             <p className="text-[10px] text-muted-foreground mt-0.5">Minutes</p>
           </div>
-          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-3">
+          <div className="text-center rounded-xl bg-white/3 border border-white/6 p-5">
             <p className="text-2xl font-black text-foreground">{avgMastery}%</p>
             <p className="text-[10px] text-muted-foreground mt-0.5">Avg mastery</p>
           </div>
@@ -576,7 +576,7 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
           </>
         ) : (
           <>
-            <div className="rounded-xl bg-white/3 border border-white/8 p-3 max-h-64 overflow-y-auto">
+            <div className="rounded-xl bg-white/3 border border-white/8 p-5 max-h-64 overflow-y-auto">
               <pre className="text-xs text-foreground whitespace-pre-wrap font-sans leading-relaxed">{studyPlan}</pre>
             </div>
             <button

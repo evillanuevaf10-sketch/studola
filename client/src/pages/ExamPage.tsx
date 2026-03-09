@@ -91,7 +91,7 @@ export default function ExamPage() {
             </p>
             {/* Overall exam progress — only show if user has started */}
             {totalTopics > 0 && totalPassed > 0 && (
-              <div className="bg-card border border-border rounded-xl p-5 shadow-sm mb-2">
+              <div className="medola-card bg-card border border-border rounded-xl p-5 shadow-sm mb-2">
                 <div className="flex items-center justify-between mb-3">
                   <div>
                     <span className="text-base font-semibold text-foreground">Overall Progress</span>
@@ -117,7 +117,7 @@ export default function ExamPage() {
         )}
 
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold text-foreground">Subjects</h2>
+          <h2 className="text-xl font-display font-semibold tracking-tight text-foreground">Subjects</h2>
           <button
             onClick={() => navigate(`/exam/${params.examSlug}/heatmap`)}
             className="flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
@@ -144,7 +144,7 @@ export default function ExamPage() {
                 <button
                   key={subject.id}
                   onClick={() => navigate(`/exam/${params.examSlug}/subject/${subject.slug}`)}
-                  className="bg-card border border-border rounded-xl p-5 text-left group hover:shadow-md hover:-translate-y-0.5 transition-all relative"
+                  className="medola-card bg-card border border-border rounded-xl p-5 text-left group hover:shadow-md hover:-translate-y-0.5 transition-all relative"
                 >
                   {isFirstUnstarted && (
                     <div className="absolute -top-2 -right-2 z-10">

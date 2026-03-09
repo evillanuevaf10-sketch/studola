@@ -500,7 +500,7 @@ export default function LiveArenaPage() {
           {/* Result banner */}
           {answerResult && (
             <div className={cn(
-              "rounded-xl p-4 text-center border-2",
+              "rounded-xl p-6 text-center border-2",
               answerResult.correct ? "bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700" : "bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700"
             )}>
               {answerResult.correct ? (

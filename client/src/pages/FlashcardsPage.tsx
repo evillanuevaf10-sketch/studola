@@ -369,7 +369,7 @@ export default function FlashcardsPage() {
           <div className="w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-800/50 flex items-center justify-center mb-6">
             <BookOpen className="w-10 h-10 text-slate-400" />
           </div>
-          <h2 className="text-xl font-semibold text-foreground mb-2">No flashcards yet</h2>
+          <h2 className="text-xl font-display font-semibold tracking-tight text-foreground mb-2">No flashcards yet</h2>
           <p className="text-muted-foreground mb-6">This topic doesn't have any flashcards loaded yet. Check back soon or try another topic.</p>
           <Button onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}`)}>
             Browse other topics
@@ -395,7 +395,7 @@ export default function FlashcardsPage() {
             <CheckCircle className="w-12 h-12 text-white" />
           </div>
 
-          <h2 className="text-3xl font-display font-800 mb-2 gradient-text animate-fade-in-up">Deck Complete!</h2>
+          <h2 className="text-3xl font-display font-800 tracking-tight mb-2 gradient-text animate-fade-in-up">Deck Complete!</h2>
           <p className="text-muted-foreground mb-2 animate-fade-in-up">You reviewed all {totalCards} cards.</p>
           <p className="text-2xl font-display font-700 text-violet-600 dark:text-violet-400 mb-1 animate-fade-in-up">{pct}% mastered</p>
           <p className="text-sm text-muted-foreground mb-5 animate-fade-in-up">{knownCount} of {totalCards} cards marked as known</p>
@@ -579,7 +579,7 @@ export default function FlashcardsPage() {
 
         {/* Note panel */}
         {noteOpen && currentCard && (
-          <div className="mb-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl space-y-2">
+          <div className="mb-3 p-5 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl space-y-2">
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">My Note</p>
               <button onClick={() => setNoteOpen(false)} className="text-muted-foreground hover:text-foreground"><X className="w-3.5 h-3.5" /></button>
@@ -601,7 +601,7 @@ export default function FlashcardsPage() {
         )}
         {/* Mnemonic panel */}
         {mnemonic && (
-          <div className="mb-3 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl">
+          <div className="mb-3 p-5 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl">
             <div className="flex items-center justify-between mb-1">
               <p className="text-xs font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-2"><Lightbulb className="w-3.5 h-3.5" /> Memory Trick</p>
               <button onClick={() => setMnemonic(null)} className="text-muted-foreground hover:text-foreground"><X className="w-3.5 h-3.5" /></button>
@@ -612,7 +612,7 @@ export default function FlashcardsPage() {
 
         {/* Voice result panel */}
         {voiceResult && (
-          <div className={cn("mb-3 p-4 rounded-xl border", voiceResult.correct ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700" : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700")}>
+          <div className={cn("mb-3 p-6 rounded-xl border", voiceResult.correct ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700" : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700")}>
             <div className="flex items-center justify-between mb-1">
               <p className={cn("text-xs font-semibold flex items-center gap-2", voiceResult.correct ? "text-green-700 dark:text-green-400" : "text-red-700 dark:text-red-400")}>
                 {voiceResult.correct ? <CheckCircle className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}

@@ -91,7 +91,7 @@ function AddToPlanModal({ topic, examSlug, onClose }: AddToPlanModalProps) {
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
       {/* Modal */}
-      <div className="relative bg-card border border-border rounded-xl shadow-2xl w-full max-w-sm p-6 z-10">
+      <div className="medola-card relative bg-card border border-border rounded-xl shadow-2xl w-full max-w-sm p-6 z-10">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-1.5 rounded-lg hover:bg-muted transition-colors"
@@ -110,7 +110,7 @@ function AddToPlanModal({ topic, examSlug, onClose }: AddToPlanModalProps) {
         </div>
 
         {/* Topic info */}
-        <div className="bg-muted/50 rounded-xl p-3 mb-4">
+        <div className="bg-muted/50 rounded-xl p-5 mb-4">
           <p className="text-sm font-semibold text-foreground">{topic.name}</p>
           <p className={cn("text-xs mt-0.5 font-medium", scoreColor)}>
             {masteryLabel(topic.bestScore, topic.status)}
@@ -261,7 +261,7 @@ export default function MasteryHeatmapPage() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <h1 className="text-3xl font-display font-display font-bold text-foreground">Mastery Heatmap</h1>
+            <h1 className="text-3xl font-display font-bold tracking-tight text-foreground">Mastery Heatmap</h1>
             <p className="text-sm text-muted-foreground">Every topic colored by your best quiz score</p>
           </div>
           <button
@@ -282,19 +282,19 @@ export default function MasteryHeatmapPage() {
         {/* Summary stats */}
         {!isLoading && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-            <div className="bg-card border border-border rounded-xl p-4 text-center">
+            <div className="medola-card bg-card border border-border rounded-xl p-6 text-center">
               <p className="text-3xl font-display font-800 tracking-tight text-foreground">{masteredTopics}</p>
               <p className="text-xs text-muted-foreground mt-0.5">Mastered (≥80%)</p>
             </div>
-            <div className="bg-card border border-border rounded-xl p-4 text-center">
+            <div className="medola-card bg-card border border-border rounded-xl p-6 text-center">
               <p className="text-3xl font-display font-800 tracking-tight text-foreground">{totalTopics}</p>
               <p className="text-xs text-muted-foreground mt-0.5">Total Topics</p>
             </div>
-            <div className="bg-card border border-border rounded-xl p-4 text-center">
+            <div className="medola-card bg-card border border-border rounded-xl p-6 text-center">
               <p className="text-3xl font-display font-800 tracking-tight text-foreground">{avgScore}%</p>
               <p className="text-xs text-muted-foreground mt-0.5">Average Score</p>
             </div>
-            <div className="bg-card border border-border rounded-xl p-4 text-center">
+            <div className="medola-card bg-card border border-border rounded-xl p-6 text-center">
               <p className="text-2xl font-bold text-red-500">{weakTopicsCount}</p>
               <p className="text-xs text-muted-foreground mt-0.5">Weak / Struggling</p>
             </div>
@@ -402,7 +402,7 @@ export default function MasteryHeatmapPage() {
 
         {/* Hover tooltip */}
         {hoveredTopic && (
-          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-popover border border-border rounded-xl shadow-xl px-4 py-3 z-40 pointer-events-none">
+          <div className="medola-card fixed bottom-6 left-1/2 -translate-x-1/2 bg-popover border border-border rounded-xl shadow-xl px-4 py-3 z-40 pointer-events-none">
             <p className="text-sm font-bold text-popover-foreground">{hoveredTopic.name}</p>
             <p className="text-xs text-muted-foreground">
               {masteryLabel(hoveredTopic.bestScore, hoveredTopic.status)}

@@ -134,7 +134,7 @@ function DeckCard({
 }) {
   return (
     <div
-      className="bg-card border border-border rounded-xl p-5 flex flex-col gap-3 hover:border-primary/40 transition-colors cursor-pointer group"
+      className="medola-card bg-card border border-border rounded-xl p-5 flex flex-col gap-3 hover:border-primary/40 transition-colors cursor-pointer group"
       onClick={onOpen}
     >
       {/* Header */}
@@ -509,13 +509,13 @@ export default function MarketplacePage() {
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="bg-card border border-border rounded-xl p-5 h-52 animate-pulse" />
+              <div key={i} className="medola-card bg-card border border-border rounded-xl p-5 h-52 animate-pulse" />
             ))}
           </div>
         ) : !decks || decks.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <BookOpen className="w-12 h-12 text-muted-foreground/40 mb-4" />
-            <h3 className="text-lg font-semibold text-foreground mb-1">No decks found</h3>
+            <h3 className="text-lg font-display font-semibold text-foreground mb-1">No decks found</h3>
             <p className="text-muted-foreground text-sm max-w-sm">
               {examTag !== "all" || searchInput
                 ? "Try adjusting your filters."

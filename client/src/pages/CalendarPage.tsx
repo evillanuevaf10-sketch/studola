@@ -173,7 +173,7 @@ export default function CalendarPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Calendar */}
           <div className="lg:col-span-2">
-            <div className="rounded-xl border border-border/50 bg-card/50 overflow-hidden">
+            <div className="medola-card rounded-xl border border-border/50 bg-card/50 overflow-hidden">
               {/* Month nav */}
               <div className="flex items-center justify-between px-5 py-4 border-b border-border/30">
                 <Button variant="ghost" size="icon" onClick={prevMonth}>
@@ -295,7 +295,7 @@ export default function CalendarPage() {
 
           {/* Day detail panel */}
           <div className="lg:col-span-1">
-            <div className="rounded-xl border border-border/50 bg-card/50 p-5 sticky top-4 space-y-4">
+            <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-5 sticky top-4 space-y-4">
               <h3 className="font-semibold text-foreground flex items-center gap-2">
                 <Clock className="w-4 h-4 text-violet-400" />
                 {selectedDate

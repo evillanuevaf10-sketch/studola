@@ -398,7 +398,7 @@ export default function BattlesPage() {
               {showBossHistory && (
                 <div className="space-y-2">
                   {bossBattleHistory.map((b) => (
-                    <div key={b.id} className="flex items-center gap-4 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
+                    <div key={b.id} className="medola-card flex items-center gap-4 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
                       <div className={cn(
                         "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0",
                         b.passed ? "bg-amber-500/20 text-amber-400" : "bg-red-500/20 text-red-400"
@@ -426,7 +426,7 @@ export default function BattlesPage() {
               <div className="w-16 h-16 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center mx-auto mb-4">
               <Swords className="w-8 h-8 text-red-500" />
             </div>
-              <h3 className="text-lg font-bold text-red-900 dark:text-red-100 mb-2">No battles yet — challenge someone!</h3>
+              <h3 className="text-lg font-display font-bold text-red-900 dark:text-red-100 mb-2">No battles yet — challenge someone!</h3>
               <p className="text-sm text-red-700 dark:text-red-400 mb-5 max-w-sm mx-auto">Go head-to-head with classmates in live or async battles. Win streaks earn you the Battle Blaze badge.</p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <button
@@ -437,7 +437,7 @@ export default function BattlesPage() {
                 </button>
                 <button
                   onClick={() => navigate("/leaderboard")}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-red-300 dark:border-red-700 bg-card hover:bg-red-50 dark:bg-red-900/20 text-sm font-semibold text-red-700 dark:text-red-400 transition-colors"
+                  className="medola-card flex items-center gap-2 px-5 py-2.5 rounded-xl border border-red-300 dark:border-red-700 bg-card hover:bg-red-50 dark:bg-red-900/20 text-sm font-semibold text-red-700 dark:text-red-400 transition-colors"
                 >
                   <Trophy className="w-4 h-4 text-amber-500" /> Challenge from Leaderboard
                 </button>
@@ -456,7 +456,7 @@ export default function BattlesPage() {
                     </div>
                     <h3 className="text-2xl font-display font-700 tracking-tight text-foreground">Challenge Created!</h3>
                     <p className="text-sm text-muted-foreground">Share this code with your opponent. They have 24 hours to complete it.</p>
-                    <div className="bg-muted/40 rounded-xl p-4 flex items-center justify-between">
+                    <div className="bg-muted/40 rounded-xl p-6 flex items-center justify-between">
                       <span className="text-2xl font-mono font-bold tracking-widest text-foreground">{asyncResult.code}</span>
                       <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(asyncResult.code); toast.success("Code copied!"); }}>
                         <Copy className="w-4 h-4" />
@@ -735,7 +735,7 @@ export default function BattlesPage() {
             {tied ? <Handshake className="w-12 h-12 text-gray-500" /> : won ? <Trophy className="w-12 h-12 text-yellow-500" /> : <Frown className="w-12 h-12 text-red-500" />}
           </div>
           <div>
-            <h1 className={cn("text-3xl font-bold", tied ? "text-gray-700 dark:text-gray-300" : won ? "text-yellow-600" : "text-red-600 dark:text-red-400")}>
+            <h1 className={cn("text-3xl font-display font-bold tracking-tight", tied ? "text-gray-700 dark:text-gray-300" : won ? "text-yellow-600" : "text-red-600 dark:text-red-400")}>
               {tied ? "It's a Tie!" : won ? "You Won!" : "You Lost!"}
             </h1>
             <p className="text-muted-foreground mt-1">

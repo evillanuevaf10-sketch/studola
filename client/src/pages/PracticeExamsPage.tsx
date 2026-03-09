@@ -77,7 +77,7 @@ function DeckPracticeView() {
                 <ClipboardList className="w-5 h-5 text-violet-400" />
               </div>
               <div>
-                <h1 className="text-lg font-semibold text-foreground">Practice Exams</h1>
+                <h1 className="text-lg font-display font-semibold tracking-tight text-foreground">Practice Exams</h1>
                 <p className="text-xs text-muted-foreground">Quiz yourself on your own study material</p>
               </div>
             </div>
@@ -259,7 +259,7 @@ export default function PracticeExamsPage() {
               <ClipboardList className="w-5 h-5 text-violet-400" />
             </div>
             <div>
-              <h1 className="text-lg font-semibold text-foreground">Full-Length Practice Exams</h1>
+              <h1 className="text-lg font-display font-semibold tracking-tight text-foreground">Full-Length Practice Exams</h1>
               <p className="text-xs text-muted-foreground">15 MCAT-style exams · 290–320 questions each</p>
             </div>
           </div>
@@ -285,7 +285,7 @@ export default function PracticeExamsPage() {
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Score trend chart */}
         {user && trendChartData.length >= 2 && (
-          <div className="mb-8 rounded-xl bg-card/50 border border-border/50 p-5">
+          <div className="medola-card mb-8 rounded-xl bg-card/50 border border-border/50 p-5">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-2">
                 <BarChart3 className="w-4 h-4" /> Score Progression
@@ -344,7 +344,7 @@ export default function PracticeExamsPage() {
 
         {/* Stats bar */}
         {user && completedCount > 0 && (
-          <div className="mb-8 p-5 rounded-xl bg-card/50 border border-border/50 flex items-center gap-6">
+          <div className="medola-card mb-8 p-5 rounded-xl bg-card/50 border border-border/50 flex items-center gap-6">
             <div className="flex items-center gap-2">
               <Trophy className="w-5 h-5 text-amber-400" />
               <span className="text-sm text-muted-foreground">Progress:</span>

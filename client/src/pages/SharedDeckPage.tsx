@@ -47,7 +47,7 @@ function TopicDeckView({ token }: { token: string }) {
           <div className="w-20 h-20 rounded-full bg-red-50 dark:bg-red-900/20 flex items-center justify-center mb-6">
             <BookOpen className="w-10 h-10 text-red-300" />
           </div>
-          <h2 className="text-xl font-semibold text-foreground mb-2">Deck Not Found</h2>
+          <h2 className="text-xl font-display font-semibold tracking-tight text-foreground mb-2">Deck Not Found</h2>
           <p className="text-muted-foreground mb-6">This share link may have expired or the deck was removed.</p>
           <Button variant="outline" onClick={() => navigate("/dashboard")}>
             <ArrowLeft className="w-4 h-4 mr-2" /> Go to Dashboard
@@ -69,12 +69,12 @@ function TopicDeckView({ token }: { token: string }) {
         <button onClick={() => navigate("/dashboard")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6">
           <ArrowLeft className="w-4 h-4" /> Back to Dashboard
         </button>
-        <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+        <div className="medola-card bg-card border border-border rounded-xl shadow-sm overflow-hidden">
           <div className="bg-gradient-to-r from-violet-500 to-blue-500 px-6 py-8 text-white">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <Badge className="bg-white/20 text-white border-white/30 mb-3 text-xs">Shared Deck</Badge>
-                <h1 className="text-3xl font-display font-bold mb-1">{deck.title}</h1>
+                <h1 className="text-3xl font-display font-bold tracking-tight mb-1">{deck.title}</h1>
                 {deck.description && <p className="text-white/80 text-sm">{deck.description}</p>}
               </div>
               <div className="w-14 h-14 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
@@ -93,7 +93,7 @@ function TopicDeckView({ token }: { token: string }) {
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Preview ({deck.previewCards.length} of {deck.cardCount})</h2>
               <div className="space-y-3">
                 {deck.previewCards.map((card, i) => (
-                  <div key={i} className="bg-muted/50 rounded-xl p-4">
+                  <div key={i} className="bg-muted/50 rounded-xl p-6">
                     <p className="text-sm font-medium text-foreground mb-1.5 line-clamp-2">{card.front}</p>
                     <p className="text-xs text-muted-foreground line-clamp-2">{card.back}</p>
                   </div>
@@ -172,7 +172,7 @@ function CustomDeckView({ token }: { token: string }) {
           <div className="w-20 h-20 rounded-full bg-red-50 dark:bg-red-900/20 flex items-center justify-center mb-6">
             <BookOpen className="w-10 h-10 text-red-300" />
           </div>
-          <h2 className="text-xl font-semibold text-foreground mb-2">Deck Not Found</h2>
+          <h2 className="text-xl font-display font-semibold tracking-tight text-foreground mb-2">Deck Not Found</h2>
           <p className="text-muted-foreground mb-6">This share link may have expired or the deck was removed.</p>
           <Button variant="outline" onClick={() => navigate("/dashboard")}>
             <ArrowLeft className="w-4 h-4 mr-2" /> Go to Dashboard
@@ -194,12 +194,12 @@ function CustomDeckView({ token }: { token: string }) {
         <button onClick={() => navigate("/my-decks")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6">
           <ArrowLeft className="w-4 h-4" /> Back to My Decks
         </button>
-        <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+        <div className="medola-card bg-card border border-border rounded-xl shadow-sm overflow-hidden">
           <div className="bg-gradient-to-r from-blue-500 to-purple-500 px-6 py-8 text-white">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <Badge className="bg-white/20 text-white border-white/30 mb-3 text-xs"><Layers className="w-3 h-3 mr-1" />Custom Deck</Badge>
-                <h1 className="text-3xl font-display font-bold mb-1">{deck.title}</h1>
+                <h1 className="text-3xl font-display font-bold tracking-tight mb-1">{deck.title}</h1>
                 {deck.description && <p className="text-white/80 text-sm">{deck.description}</p>}
               </div>
               <div className="w-14 h-14 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
@@ -218,7 +218,7 @@ function CustomDeckView({ token }: { token: string }) {
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Preview ({deck.previewCards.length} of {deck.cardCount})</h2>
               <div className="space-y-3">
                 {deck.previewCards.map((card, i) => (
-                  <div key={i} className="bg-muted/50 rounded-xl p-4">
+                  <div key={i} className="bg-muted/50 rounded-xl p-6">
                     <p className="text-sm font-medium text-foreground mb-1.5 line-clamp-2">{card.front}</p>
                     <p className="text-xs text-muted-foreground line-clamp-2">{card.back}</p>
                   </div>

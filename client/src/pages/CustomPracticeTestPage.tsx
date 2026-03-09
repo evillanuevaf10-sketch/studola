@@ -215,7 +215,7 @@ function DeckRecallQuiz() {
         <Card className={cn("border-2", scoreBg)}>
           <CardContent className="p-6 text-center space-y-2">
             <Trophy className={cn("w-12 h-12 mx-auto", scoreColor)} />
-            <h2 className="text-3xl font-bold text-foreground">{score}%</h2>
+            <h2 className="text-3xl font-display font-bold tracking-tight text-foreground">{score}%</h2>
             <p className="text-sm text-muted-foreground">{correctCount} of {results.length} cards recalled</p>
             <div className="flex gap-2 justify-center mt-3">
               <Button variant="outline" onClick={() => { setQuizState("builder"); setCards([]); setResults([]); }}>
@@ -593,7 +593,7 @@ export default function CustomPracticeTestPage() {
           <Card className={cn("border-2", scoreBg)}>
             <CardContent className="p-6 text-center space-y-2">
               <Trophy className={cn("w-12 h-12 mx-auto", scoreColor)} />
-              <h2 className="text-3xl font-bold text-foreground">{score}%</h2>
+              <h2 className="text-3xl font-display font-bold tracking-tight text-foreground">{score}%</h2>
               <p className="text-sm text-muted-foreground">{correctCount} of {questions.length} correct</p>
               <div className="flex gap-2 justify-center mt-3">
                 <Button

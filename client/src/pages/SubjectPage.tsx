@@ -61,7 +61,7 @@ export default function SubjectPage() {
           </div>
           <p className="text-muted-foreground mb-5 text-sm">{subject?.description}</p>
           {totalCount > 0 && (
-            <div className="bg-card border border-border rounded-xl p-4 shadow-sm">
+            <div className="medola-card bg-card border border-border rounded-xl p-6 shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-semibold text-foreground">Subject Progress</span>
                 <span className="text-sm font-semibold text-primary">{passedCount} / {totalCount} topics passed</span>
@@ -282,7 +282,7 @@ export default function SubjectPage() {
             {/* Mixed Review (Interleaved Study) */}
             <button
               onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/interleaved`)}
-              className="w-full bg-card border border-border rounded-xl p-4 text-left hover:shadow-md hover:-translate-y-0.5 transition-all shadow-sm flex items-center gap-4"
+              className="medola-card w-full bg-card border border-border rounded-xl p-4 text-left hover:shadow-md hover:-translate-y-0.5 transition-all shadow-sm flex items-center gap-4"
             >
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
                 <Shuffle className="w-5 h-5 text-primary" />

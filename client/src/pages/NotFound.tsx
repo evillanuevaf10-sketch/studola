@@ -23,9 +23,9 @@ export default function NotFound() {
             </div>
           </div>
 
-          <h1 className="text-4xl font-bold text-foreground mb-2">404</h1>
+          <h1 className="text-4xl font-display font-bold tracking-tight text-foreground mb-2">404</h1>
 
-          <h2 className="text-xl font-semibold text-foreground/80 mb-4">
+          <h2 className="text-xl font-display font-semibold tracking-tight text-foreground/80 mb-4">
             Page Not Found
           </h2>
 

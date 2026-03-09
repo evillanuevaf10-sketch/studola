@@ -137,11 +137,11 @@ export default function CustomDeckReviewPage() {
           <div className="w-20 h-20 rounded-full bg-violet-50 dark:bg-violet-900/20 border-2 border-violet-200 dark:border-violet-700 flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-10 h-10 text-violet-500" />
           </div>
-          <h1 className="text-3xl font-display font-display font-bold text-foreground mb-2">All caught up!</h1>
+          <h1 className="text-3xl font-display font-bold tracking-tight text-foreground mb-2">All caught up!</h1>
           <p className="text-muted-foreground mb-6">
             No cards are due for review in <strong>{deckInfo?.title ?? "this deck"}</strong> right now. Come back later or study all cards from the deck page.
           </p>
-          <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl p-4 mb-6 text-sm text-violet-700 dark:text-violet-300">
+          <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl p-6 mb-6 text-sm text-violet-700 dark:text-violet-300">
             <p className="font-semibold mb-1">How spaced repetition works</p>
             <p className="text-violet-600 dark:text-violet-400">Cards you rate "Easy" or "Good" won't reappear for days or weeks. Cards you find hard come back sooner — optimizing your memory automatically.</p>
           </div>
@@ -162,20 +162,20 @@ export default function CustomDeckReviewPage() {
           <div className="w-20 h-20 rounded-full bg-violet-50 dark:bg-violet-900/20 border-2 border-violet-200 dark:border-violet-700 flex items-center justify-center mx-auto mb-6">
             <Star className="w-10 h-10 text-violet-500" />
           </div>
-          <h1 className="text-3xl font-display font-display font-bold text-foreground mb-2">Session Complete!</h1>
+          <h1 className="text-3xl font-display font-bold tracking-tight text-foreground mb-2">Session Complete!</h1>
           <p className="text-muted-foreground mb-6">
             You reviewed {totalReviewed} card{totalReviewed !== 1 ? "s" : ""} from <strong>{deckInfo?.title ?? "your deck"}</strong> with {pct}% accuracy.
           </p>
           <div className="grid grid-cols-3 gap-3 mb-6">
-            <div className="rounded-xl border bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700 p-3">
+            <div className="rounded-xl border bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700 p-5">
               <div className="text-xl font-bold text-violet-700 dark:text-violet-300">{totalReviewed}</div>
               <div className="text-xs text-muted-foreground">Reviewed</div>
             </div>
-            <div className="rounded-xl border bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700 p-3">
+            <div className="rounded-xl border bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700 p-5">
               <div className="text-xl font-bold text-green-700 dark:text-green-400">{correctCount}</div>
               <div className="text-xs text-muted-foreground">Correct</div>
             </div>
-            <div className="rounded-xl border bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 p-3">
+            <div className="rounded-xl border bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 p-5">
               <div className="text-xl font-bold text-amber-700 dark:text-amber-400">{pct}%</div>
               <div className="text-xs text-muted-foreground">Accuracy</div>
             </div>
@@ -299,7 +299,7 @@ export default function CustomDeckReviewPage() {
                 onSkip={() => setMatchingCompleted(3)}
               />
             ) : (
-              <div className="rounded-2xl border bg-card p-4 text-center">
+              <div className="medola-card rounded-2xl border bg-card p-6 text-center">
                 <p className="text-sm font-semibold text-foreground mb-1">Matching complete!</p>
                 <p className="text-xs text-muted-foreground">Rate how well you knew these pairs:</p>
               </div>
@@ -325,7 +325,7 @@ export default function CustomDeckReviewPage() {
                 })()}
               </div>
             ) : (
-              <div className="rounded-2xl border bg-card p-4 text-center">
+              <div className="medola-card rounded-2xl border bg-card p-6 text-center">
                 <p className="text-sm font-semibold text-foreground mb-1">Occlusion complete!</p>
                 <p className="text-xs text-muted-foreground">Rate how well you knew these labels:</p>
               </div>

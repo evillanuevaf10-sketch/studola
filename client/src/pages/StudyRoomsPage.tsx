@@ -429,7 +429,7 @@ export default function StudyRoomsPage() {
         ) : (
           <div className="text-center py-16 rounded-xl border border-dashed border-border/50">
             <div className="text-4xl mb-4"><Timer className="w-10 h-10 mx-auto text-muted-foreground" /></div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">No active study rooms</h3>
+            <h3 className="text-lg font-display font-semibold text-foreground mb-2">No active study rooms</h3>
             <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
               Be the first to create a study room. Invite friends to join and study together with Pomodoro timers.
             </p>

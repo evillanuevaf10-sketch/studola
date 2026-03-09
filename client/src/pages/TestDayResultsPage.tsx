@@ -53,14 +53,14 @@ export default function TestDayResultsPage() {
 
   return (
     <AppLayout>
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-4 md:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-6 md:p-8">
       <div className="max-w-3xl mx-auto space-y-6 animate-fade-in-up">
         {/* Header */}
         <div className="text-center space-y-2">
           <Badge className="bg-red-500/20 text-red-300 border-red-500/40 text-xs uppercase tracking-wide">
             Test Day Mode Complete
           </Badge>
-          <h1 className="text-3xl font-black text-white">Pressure Performance Report</h1>
+          <h1 className="text-3xl font-display font-black tracking-tight text-white">Pressure Performance Report</h1>
           <p className="text-slate-400">How did you perform under real test conditions?</p>
         </div>
 
@@ -94,12 +94,12 @@ export default function TestDayResultsPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-slate-800/60 rounded-xl p-4 text-center">
+                <div className="bg-slate-800/60 rounded-xl p-6 text-center">
                   <p className="text-slate-400 text-xs mb-1">First 20 min accuracy</p>
                   <p className="text-3xl font-black text-green-400">{Math.round(firstHalf)}%</p>
                   <p className="text-slate-500 text-xs mt-1">Fresh & focused</p>
                 </div>
-                <div className="bg-slate-800/60 rounded-xl p-4 text-center">
+                <div className="bg-slate-800/60 rounded-xl p-6 text-center">
                   <p className="text-slate-400 text-xs mb-1">Last 20 min accuracy</p>
                   <p className={`text-3xl font-black ${fatigueDropPct > 8 ? "text-red-400" : fatigueDropPct > 2 ? "text-amber-400" : "text-green-400"}`}>
                     {Math.round(secondHalf)}%

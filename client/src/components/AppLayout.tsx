@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/contexts/ThemeContext";
 import { FeedbackWidget } from "@/components/FeedbackWidget";
@@ -169,7 +170,11 @@ function SubNav({ activeTab, location, navigate, subNavMap, examSlug }: {
               {item.icon && <item.icon className="w-3.5 h-3.5 shrink-0" />}
               {item.label}
               {active && (
-                <span className="absolute bottom-0 left-3.5 right-3.5 h-[2px] rounded-full bg-primary" />
+                <motion.span
+                  layoutId="subnav-pill"
+                  className="absolute bottom-0 left-3.5 right-3.5 h-[2px] rounded-full bg-primary"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                />
               )}
             </button>
           );
@@ -202,7 +207,11 @@ function MobileTabBar({ location, navigate, activeTab, dueCount, primaryNav }: {
               )}
             >
               {active && (
-                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-primary" />
+                <motion.span
+                  layoutId="mobile-tab-pill"
+                  className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-primary"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                />
               )}
               <div className="relative">
                 <tab.icon className={cn("w-[20px] h-[20px] transition-transform duration-150", active && "scale-110")} />
@@ -349,10 +358,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                   )}
                 >
-                  <item.icon className="w-4 h-4 shrink-0" />
-                  {item.label}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      className="absolute inset-0 rounded-xl bg-primary/10 dark:bg-primary/15"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                  <item.icon className="w-4 h-4 shrink-0 relative z-10" />
+                  <span className="relative z-10">{item.label}</span>
                   {showBadge && (
-                    <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center z-20">
                       {dueCount > 99 ? "99+" : dueCount}
                     </span>
                   )}
@@ -416,7 +432,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   </div>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuContent align="end" className="w-48 medola-card">
                 <div className="px-3 py-2">
                   <p className="text-sm font-medium truncate">{user?.name ?? "User"}</p>
                   <p className="text-xs text-muted-foreground truncate">{user?.email ?? ""}</p>

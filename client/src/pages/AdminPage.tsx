@@ -201,7 +201,7 @@ export default function AdminPage() {
           <div className="w-16 h-16 rounded-full bg-red-50 dark:bg-red-900/20 flex items-center justify-center mx-auto">
             <ShieldOff className="w-8 h-8 text-red-400" />
           </div>
-          <h1 className="text-3xl font-display font-display font-bold text-foreground">Access Denied</h1>
+          <h1 className="text-3xl font-display font-bold tracking-tight text-foreground">Access Denied</h1>
           <p className="text-muted-foreground">You need admin privileges to view this page.</p>
           <Button onClick={() => navigate("/dashboard")} variant="outline">Back to Dashboard</Button>
         </div>
@@ -214,7 +214,7 @@ export default function AdminPage() {
       <div className="container py-8 max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-display font-bold text-foreground">Admin Panel</h1>
+          <h1 className="text-3xl font-display font-bold tracking-tight text-foreground">Admin Panel</h1>
           <p className="text-muted-foreground mt-1">Manage content, jobs, and imports</p>
         </div>
 
@@ -299,7 +299,7 @@ export default function AdminPage() {
                 <CardContent>
                   <div className="space-y-2">
                     {seedHistory.map((s) => (
-                      <div key={s.id} className="flex items-center justify-between bg-card border border-border rounded-xl px-4 py-3">
+                      <div key={s.id} className="medola-card flex items-center justify-between bg-card border border-border rounded-xl px-4 py-3">
                         <div className="flex items-center gap-3">
                           <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", s.challengeDate === today ? "bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300" : "bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400")}>
                             {s.challengeDate === today ? "TODAY" : s.challengeDate}
@@ -335,7 +335,7 @@ export default function AdminPage() {
                 {decayLogs && decayLogs.length > 0 ? (
                   <div className="space-y-2">
                     {decayLogs.map((log) => (
-                      <div key={log.id} className="flex items-center justify-between bg-card border border-border rounded-xl px-4 py-3">
+                      <div key={log.id} className="medola-card flex items-center justify-between bg-card border border-border rounded-xl px-4 py-3">
                         <div className="flex items-center gap-3">
                           <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", log.runDate === today ? "bg-orange-100 dark:bg-orange-900/30 text-orange-700" : "bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400")}>
                             {log.runDate === today ? "TODAY" : log.runDate}
@@ -363,7 +363,7 @@ export default function AdminPage() {
               <input type="text" value={qTopicFilter} onChange={(e) => setQTopicFilter(e.target.value)}
                 placeholder="e.g. Biochemistry" className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300" />
               {allTopics && qTopicFilter && (
-                <div className="mt-1 max-h-40 overflow-y-auto border border-border rounded-xl bg-card shadow-sm">
+                <div className="medola-card mt-1 max-h-40 overflow-y-auto border border-border rounded-xl bg-card shadow-sm">
                   {allTopics.filter((t: { id: number; name: string }) => t.name.toLowerCase().includes(qTopicFilter.toLowerCase())).slice(0, 10).map((t: { id: number; name: string }) => (
                     <button key={t.id} onClick={() => setQTopicFilter(t.name)} className="w-full text-left px-3 py-2 text-sm hover:bg-muted/50 transition-colors">{t.name}</button>
                   ))}
@@ -433,7 +433,7 @@ export default function AdminPage() {
                   </button>
                 </div>
                 {topicQuestions.map((q: { id: number; question: string; optionA: string; optionB: string; optionC: string; optionD: string; correctOption: "A"|"B"|"C"|"D"; explanation: string | null }) => (
-                  <div key={q.id} className="border border-border rounded-xl p-4 bg-muted/30">
+                  <div key={q.id} className="border border-border rounded-xl p-6 bg-muted/30">
                     {editingQuestion?.id === q.id ? (
                       <div className="space-y-3">
                         <textarea value={editForm.question} onChange={(e) => setEditForm({ ...editForm, question: e.target.value })}
@@ -501,7 +501,7 @@ export default function AdminPage() {
               <input type="text" value={fcTopicFilter} onChange={(e) => setFcTopicFilter(e.target.value)}
                 placeholder="e.g. Biochemistry" className="w-full px-3 py-2 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300" />
               {allTopics && fcTopicFilter && (
-                <div className="mt-1 max-h-40 overflow-y-auto border border-border rounded-xl bg-card shadow-sm">
+                <div className="medola-card mt-1 max-h-40 overflow-y-auto border border-border rounded-xl bg-card shadow-sm">
                   {allTopics.filter((t: { id: number; name: string }) => t.name.toLowerCase().includes(fcTopicFilter.toLowerCase())).slice(0, 10).map((t: { id: number; name: string }) => (
                     <button key={t.id} onClick={() => setFcTopicFilter(t.name)} className="w-full text-left px-3 py-2 text-sm hover:bg-muted/50 transition-colors">{t.name}</button>
                   ))}
@@ -549,7 +549,7 @@ export default function AdminPage() {
               <div className="space-y-3">
                 <p className="text-xs text-muted-foreground">{topicFlashcards.length} flashcards</p>
                 {topicFlashcards.map((fc: { id: number; topicId: number; front: string; back: string; hint: string | null; frontImageUrl: string | null; backImageUrl: string | null; topicName: string | null }) => (
-                  <div key={fc.id} className="border border-border rounded-xl p-4 bg-muted/30">
+                  <div key={fc.id} className="border border-border rounded-xl p-6 bg-muted/30">
                     {editingFc?.id === fc.id ? (
                       <div className="space-y-3">
                         <textarea value={fcEditForm.front} onChange={(e) => setFcEditForm({ ...fcEditForm, front: e.target.value })}
@@ -809,7 +809,7 @@ function FeedbackAdminTab({ isAdmin }: { isAdmin: boolean }) {
                     {expandedId === fb.id ? <ChevronUp className="w-4 h-4 text-muted-foreground flex-shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground flex-shrink-0" />}
                   </div>
                   {expandedId === fb.id && (
-                    <div className="border-t border-border p-4 bg-muted/30 space-y-3">
+                    <div className="border-t border-border p-6 bg-muted/30 space-y-3">
                       <p className="text-sm text-foreground whitespace-pre-wrap">{fb.message}</p>
                       {fb.userName && <p className="text-xs text-muted-foreground">From: {fb.userName}</p>}
                       <div>
@@ -889,7 +889,7 @@ function ChangelogAdminTab({ isAdmin }: { isAdmin: boolean }) {
         <CardContent className="space-y-4">
           {/* Create form */}
           {showForm && (
-            <div className="border border-border rounded-xl p-4 bg-muted/30 space-y-3">
+            <div className="border border-border rounded-xl p-6 bg-muted/30 space-y-3">
               <h3 className="text-sm font-bold text-foreground">New Changelog Entry</h3>
               <div>
                 <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Type</label>
@@ -952,7 +952,7 @@ function ChangelogAdminTab({ isAdmin }: { isAdmin: boolean }) {
           ) : (
             <div className="space-y-3">
               {(entries as Array<{ id: number; title: string; body: string; type: string; publishedAt: Date | number }>).map((entry) => (
-                <div key={entry.id} className="border border-border rounded-xl p-4">
+                <div key={entry.id} className="border border-border rounded-xl p-6">
                   <div className="flex items-start gap-3">
                     <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full border capitalize flex-shrink-0 mt-0.5", typeColor(entry.type))}>{entry.type}</span>
                     <div className="flex-1 min-w-0">
@@ -1108,7 +1108,7 @@ function CommunityQuestionsAdminTab({ isAdmin }: { isAdmin: boolean }) {
 
                     {/* Expanded detail */}
                     {isExpanded && (
-                      <div className="border-t bg-muted/30 p-4 space-y-3">
+                      <div className="border-t bg-muted/30 p-6 space-y-3">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {(["A", "B", "C", "D"] as const).map((letter) => {
                             const optKey = `option${letter}` as "optionA" | "optionB" | "optionC" | "optionD";

@@ -306,13 +306,13 @@ export default function ProfilePage() {
     <AppLayout>
       <div className="container py-8 max-w-3xl mx-auto">
         {/* Profile Header */}
-        <div className="bg-card border border-border rounded-xl p-8 mb-6 text-center shadow-sm">
+        <div className="medola-card bg-card border border-border rounded-xl p-8 mb-6 text-center shadow-sm">
           <div className="w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-800/50 border-2 border-border flex items-center justify-center mx-auto mb-4">
             <span className="text-3xl font-semibold text-foreground">
               {(user?.name || "?")[0].toUpperCase()}
             </span>
           </div>
-          <h1 className="text-3xl font-display font-display font-bold text-foreground mb-1">{user?.name || "Student"}</h1>
+          <h1 className="text-3xl font-display font-bold tracking-tight text-foreground mb-1">{user?.name || "Student"}</h1>
           <p className="text-muted-foreground text-base mb-4">{user?.email}</p>
           <div className="flex items-center justify-center gap-3 flex-wrap">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-bold">
@@ -437,7 +437,7 @@ export default function ProfilePage() {
         </div>
 
         {/* ── Bio / Tagline Card ── */}
-        <div className="glass-card shadow-sm p-4 mb-4">
+        <div className="glass-card shadow-sm p-6 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-400 to-purple-500 flex items-center justify-center flex-shrink-0">
@@ -484,7 +484,7 @@ export default function ProfilePage() {
           {/* Twitter/X Card */}
           <div className="relative rounded-xl overflow-hidden shadow-sm">
             <div className="absolute inset-0 rounded-xl p-[2px] bg-black" />
-            <div className="relative bg-card rounded-[14px] p-4">
+            <div className="relative bg-card rounded-[14px] p-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center flex-shrink-0">
@@ -540,7 +540,7 @@ export default function ProfilePage() {
           {/* LinkedIn Card */}
           <div className="relative rounded-xl overflow-hidden shadow-sm">
             <div className="absolute inset-0 rounded-xl p-[2px] bg-[#0A66C2]" />
-            <div className="relative bg-card rounded-[14px] p-4">
+            <div className="relative bg-card rounded-[14px] p-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-[#0A66C2] flex items-center justify-center flex-shrink-0">
@@ -592,7 +592,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Username Card */}
-        <div className="glass-card shadow-sm p-4 mb-4">
+        <div className="glass-card shadow-sm p-6 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-400 to-violet-400 flex items-center justify-center flex-shrink-0">
@@ -669,7 +669,7 @@ export default function ProfilePage() {
           const pct = Math.round((done / steps.length) * 100);
           if (pct === 100) return null;
           return (
-            <div className="glass-card shadow-sm p-4 mb-4">
+            <div className="glass-card shadow-sm p-6 mb-4">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-sm font-bold text-foreground">Profile completion</p>
                 <span className="text-sm font-bold text-violet-600 dark:text-violet-400">{pct}%</span>
@@ -744,7 +744,7 @@ export default function ProfilePage() {
         )}
 
         {/* Exam Date Picker */}
-        <div className="glass-card shadow-sm p-4 mb-4">
+        <div className="glass-card shadow-sm p-6 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 flex-1 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
@@ -809,7 +809,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Study Track Switcher */}
-        <div className="glass-card shadow-sm p-4 mb-4">
+        <div className="glass-card shadow-sm p-6 mb-4">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0">
               <GraduationCap className="w-4 h-4 text-violet-600 dark:text-violet-400" />
@@ -847,7 +847,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Replay Tour */}
-        <div className="glass-card shadow-sm p-4 mb-4">
+        <div className="glass-card shadow-sm p-6 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0">
@@ -868,7 +868,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Email Notification Preferences */}
-        <div className="glass-card shadow-sm p-4 mb-4">
+        <div className="glass-card shadow-sm p-6 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center flex-shrink-0">
@@ -897,7 +897,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Push Notification Preferences */}
-        <div className="glass-card shadow-sm p-4 mb-4">
+        <div className="glass-card shadow-sm p-6 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0">
@@ -960,7 +960,7 @@ export default function ProfilePage() {
             { label: "Topics Passed", value: `${totalPassed}`, icon: CheckCircle, iconCls: "text-violet-500", bg: "bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700" },
             { label: "Badges Earned", value: `${myBadges?.length || 0}`, icon: Trophy, iconCls: "text-violet-500", bg: "bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700" },
           ].map((stat) => (
-            <div key={stat.label} className={`rounded-xl border p-4 text-center ${stat.bg}`}>
+            <div key={stat.label} className={`rounded-xl border p-6 text-center ${stat.bg}`}>
               <div className="w-10 h-10 rounded-lg bg-card/60 flex items-center justify-center mx-auto mb-2">
                 <stat.icon className={cn("w-5 h-5", stat.iconCls)} />
               </div>
@@ -972,7 +972,7 @@ export default function ProfilePage() {
 
         {/* XP Progress */}
         {stats && (
-          <div className="bg-card border border-border rounded-xl p-5 mb-6 shadow-sm">
+          <div className="medola-card bg-card border border-border rounded-xl p-5 mb-6 shadow-sm">
             <div className="flex items-center justify-between mb-3">
               <span className="font-semibold text-foreground">Level {stats.level} Progress</span>
               <span className="text-sm text-muted-foreground">{stats.xpToNextLevel} XP to Level {stats.level + 1}</span>
@@ -1018,7 +1018,7 @@ export default function ProfilePage() {
         {passageStats && passageStats.totalCompleted > 0 && (
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-display font-bold text-foreground flex items-center gap-2">
+              <h2 className="text-xl font-display font-bold tracking-tight text-foreground flex items-center gap-2">
                 <FileText className="w-5 h-5 text-amber-500" /> Passages
               </h2>
               <span className="text-sm text-muted-foreground">{passageStats.totalCompleted} completed</span>
@@ -1028,11 +1028,11 @@ export default function ProfilePage() {
                 <p className="text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400">{passageStats.totalCompleted}</p>
                 <p className="text-xs text-amber-700 dark:text-amber-400 font-medium mt-0.5">Completed</p>
               </div>
-              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl p-3 text-center">
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl p-5 text-center">
                 <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{passageStats.avgScore}%</p>
                 <p className="text-xs text-blue-700 dark:text-blue-400 font-medium mt-0.5">Avg Score</p>
               </div>
-              <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-700 rounded-xl p-3 text-center">
+              <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-700 rounded-xl p-5 text-center">
                 <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{passageStats.perfectCount}</p>
                 <p className="text-xs text-emerald-700 dark:text-emerald-300 font-medium mt-0.5">Perfect 100%</p>
               </div>
@@ -1047,7 +1047,7 @@ export default function ProfilePage() {
         {(myBattles && myBattles.length > 0) && (
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-display font-bold text-foreground flex items-center gap-2">
+              <h2 className="text-xl font-display font-bold tracking-tight text-foreground flex items-center gap-2">
                 <Swords className="w-5 h-5 text-red-500" /> Battle Record
               </h2>
               <span className="text-sm text-muted-foreground">{finishedBattles.length} battles</span>
@@ -1058,11 +1058,11 @@ export default function ProfilePage() {
                 <p className="text-xl sm:text-2xl font-bold text-green-600 dark:text-green-400">{wins}</p>
                 <p className="text-xs text-green-700 dark:text-green-400 font-medium mt-0.5">Wins</p>
               </div>
-              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl p-3 text-center">
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl p-5 text-center">
                 <p className="text-2xl font-bold text-red-600 dark:text-red-400">{losses}</p>
                 <p className="text-xs text-red-700 dark:text-red-400 font-medium mt-0.5">Losses</p>
               </div>
-              <div className="bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-center">
+              <div className="bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-slate-700 rounded-xl p-5 text-center">
                 <p className="text-2xl font-bold text-slate-600 dark:text-slate-400">{ties}</p>
                 <p className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-0.5">Ties</p>
               </div>
@@ -1080,7 +1080,7 @@ export default function ProfilePage() {
             {/* Recent battles list */}
             <div className="space-y-2">
               {myBattles.slice(0, 5).map((b) => (
-                <div key={b.id} className="flex items-center gap-3 bg-card border border-border rounded-xl px-4 py-3">
+                <div key={b.id} className="medola-card flex items-center gap-3 bg-card border border-border rounded-xl px-4 py-3">
                   <div className={cn(
                     "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0",
                     b.status !== "finished" ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600"
@@ -1114,7 +1114,7 @@ export default function ProfilePage() {
         {/* Badges */}
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-display font-bold text-foreground">Badges</h2>
+            <h2 className="text-xl font-display font-bold tracking-tight text-foreground">Badges</h2>
             <span className="text-sm text-muted-foreground">{myBadges?.length || 0} / {allBadges?.length || 0} earned</span>
           </div>
 
@@ -1196,7 +1196,7 @@ export default function ProfilePage() {
                   else if (entry.type === "practice_exam") { label = `Took a Practice Exam (${payload?.score ?? ""}%)`; }
                   else { label = entry.type.replace(/_/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase()); }
                   return (
-                    <div key={entry.id} className="flex items-center gap-3 bg-card border border-border rounded-xl px-4 py-2.5">
+                    <div key={entry.id} className="medola-card flex items-center gap-3 bg-card border border-border rounded-xl px-4 py-2.5">
                       <span className="text-base flex items-center justify-center">{iconEl}</span>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm text-foreground">{label}</p>
@@ -1220,13 +1220,13 @@ export default function ProfilePage() {
         {/* XP Shop */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-display font-bold text-foreground flex items-center gap-2">
+            <h2 className="text-xl font-display font-bold tracking-tight text-foreground flex items-center gap-2">
               <ShoppingBag className="w-5 h-5 text-violet-500" /> XP Shop
             </h2>
             <span className="text-sm text-muted-foreground">{stats?.xp ?? 0} XP available</span>
           </div>
           {!shopItems || shopItems.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground bg-card border border-dashed border-border rounded-xl">
+            <div className="medola-card text-center py-8 text-muted-foreground bg-card border border-dashed border-border rounded-xl">
               <ShoppingBag className="w-10 h-10 mx-auto mb-2 text-slate-300" />
               <p className="text-sm">Shop items coming soon!</p>
             </div>
@@ -1238,7 +1238,7 @@ export default function ProfilePage() {
                 const canAfford = (stats?.xp ?? 0) >= (item.cost ?? 0);
                 return (
                   <div key={item.id} className={cn(
-                    "glass-card p-4 text-center shadow-sm transition-all",
+                    "glass-card p-6 text-center shadow-sm transition-all",
                     equipped ? "border-violet-400 ring-2 ring-violet-200" : owned ? "border-violet-200 dark:border-violet-700" : "border-border"
                   )}>
                     <div className="text-3xl mb-2">{(item as any).icon ? <span>{(item as any).icon}</span> : <Palette className="w-7 h-7 text-muted-foreground mx-auto" />}</div>
@@ -1264,7 +1264,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Referral Program */}
-        <div className="mb-6 bg-card border border-green-200 dark:border-green-700 rounded-xl p-6 shadow-sm">
+        <div className="medola-card mb-6 bg-card border border-green-200 dark:border-green-700 rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
               <Gift className="w-5 h-5 text-green-600 dark:text-green-400" />
@@ -1302,7 +1302,7 @@ export default function ProfilePage() {
 
         {/* Topic Weakness Radar Chart */}
         {radarData && radarData.length > 0 && (
-          <div className="mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
+          <div className="medola-card mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
                 <BrainCircuit className="w-5 h-5 text-primary" />
@@ -1324,7 +1324,7 @@ export default function ProfilePage() {
         )}
         {/* Feynman History */}
         {feynmanHistory && feynmanHistory.length > 0 && (
-          <div className="mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
+          <div className="medola-card mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
             <button
               className="flex items-center gap-3 w-full mb-3"
               onClick={() => setShowFeynmanHistory(v => !v)}
@@ -1343,7 +1343,7 @@ export default function ProfilePage() {
                 {feynmanHistory.map((f) => {
                   const score = f.aiScore ?? 0;
                   return (
-                  <div key={f.id} className="flex items-center gap-4 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
+                  <div key={f.id} className="medola-card flex items-center gap-4 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-sm text-foreground truncate">{f.topicName}</p>
                       <p className="text-xs text-muted-foreground">{new Date(f.createdAt).toLocaleDateString()}</p>
@@ -1360,7 +1360,7 @@ export default function ProfilePage() {
           </div>
         )}
         {/* SRS & Exam Notification Preferences */}
-        <div className="mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
+        <div className="medola-card mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
               <Bell className="w-5 h-5 text-indigo-600" />
@@ -1440,7 +1440,7 @@ export default function ProfilePage() {
           </div>
         </div>
         {/* Streak Freeze */}
-        <div className="mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
+        <div className="medola-card mb-6 bg-card border border-border rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
               <Snowflake className="w-5 h-5 text-blue-500" />

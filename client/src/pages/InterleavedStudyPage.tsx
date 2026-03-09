@@ -125,7 +125,7 @@ export default function InterleavedStudyPage() {
           <div className="w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-800/50 flex items-center justify-center mb-6">
             <Shuffle className="w-10 h-10 text-slate-400" />
           </div>
-          <h2 className="text-xl font-semibold text-foreground mb-2">No cards available</h2>
+          <h2 className="text-xl font-display font-semibold tracking-tight text-foreground mb-2">No cards available</h2>
           <p className="text-muted-foreground mb-6">Unlock at least one topic in this subject to use Mixed Review mode.</p>
           <Button onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}`)}>
             Browse topics
@@ -143,7 +143,7 @@ export default function InterleavedStudyPage() {
           <div className="w-24 h-24 rounded-full bg-gradient-to-br from-violet-400 to-blue-500 flex items-center justify-center mb-6 shadow-xl">
             <CheckCircle className="w-12 h-12 text-white" />
           </div>
-          <h2 className="text-3xl font-display font-800 mb-2 gradient-text">Session Complete!</h2>
+          <h2 className="text-3xl font-display font-800 tracking-tight mb-2 gradient-text">Session Complete!</h2>
           <p className="text-muted-foreground mb-2">You reviewed {totalCards} cards across {unlockedTopicIds.length} topics.</p>
           <p className="text-2xl font-display font-700 text-violet-600 dark:text-violet-400 mb-6">{pct}% mastered</p>
           <div className="flex gap-3 w-full">

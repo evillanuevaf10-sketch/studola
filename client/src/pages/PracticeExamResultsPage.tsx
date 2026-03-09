@@ -79,7 +79,7 @@ function QuestionReviewItem({ q, idx }: { q: any; idx: number }) {
       {open && (
         <div className="px-4 pb-4 space-y-3 border-t border-border/30 pt-3">
           {q.passageText && (
-            <div className="text-xs text-muted-foreground bg-muted/30 rounded p-3 max-h-40 overflow-y-auto whitespace-pre-wrap">
+            <div className="text-xs text-muted-foreground bg-muted/30 rounded p-5 max-h-40 overflow-y-auto whitespace-pre-wrap">
               {q.passageText}
             </div>
           )}
@@ -109,7 +109,7 @@ function QuestionReviewItem({ q, idx }: { q: any; idx: number }) {
             })}
           </div>
           {q.explanation && (
-            <div className="text-xs text-muted-foreground bg-muted/20 rounded p-3">
+            <div className="text-xs text-muted-foreground bg-muted/20 rounded p-5">
               <span className="font-semibold text-foreground">Explanation: </span>
               {q.explanation}
             </div>
@@ -190,7 +190,7 @@ export default function PracticeExamResultsPage() {
 
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
         {/* ── Composite score hero ── */}
-        <div className="rounded-xl border border-border/50 bg-card/50 p-6 text-center space-y-4">
+        <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-6 text-center space-y-4">
           <div className="flex items-center justify-center gap-2 text-muted-foreground text-sm">
             <Trophy className="w-4 h-4 text-amber-400" />
             Exam Complete
@@ -221,7 +221,7 @@ export default function PracticeExamResultsPage() {
             {sections.map((s: any) => (
               <button
                 key={s.sectionCode}
-                className={`rounded-xl border p-4 text-left transition-all hover:scale-[1.02] ${
+                className={`rounded-xl border p-6 text-left transition-all hover:scale-[1.02] ${
                   activeSection === s.sectionCode
                     ? SECTION_BG[s.sectionCode] ?? "bg-violet-500/10 border-violet-500/20"
                     : "bg-card/30 border-border/50 hover:border-border"
@@ -240,7 +240,7 @@ export default function PracticeExamResultsPage() {
         </div>
 
         {/* ── Section radar chart ── */}
-        <div className="rounded-xl border border-border/50 bg-card/50 p-6">
+        <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-6">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4 flex items-center gap-2">
             <Target className="w-4 h-4" /> Section Performance vs. National Average
           </h2>

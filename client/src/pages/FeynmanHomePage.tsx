@@ -29,7 +29,7 @@ function ClassFeynmanHome() {
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-display font-bold flex items-center gap-2">
+            <h1 className="text-3xl font-display font-bold tracking-tight flex items-center gap-2">
               <Lightbulb className="w-6 h-6 text-amber-400" />
               Feynman Mode
             </h1>
@@ -69,7 +69,7 @@ function ClassFeynmanHome() {
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
           </div>
         ) : !decks || decks.length === 0 ? (
-          <div className="rounded-xl border border-border bg-card p-8 text-center">
+          <div className="medola-card rounded-xl border border-border bg-card p-8 text-center">
             <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
               <Brain className="w-8 h-8 text-primary" />
             </div>
@@ -197,7 +197,7 @@ function ExamFeynmanHome() {
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-display font-bold flex items-center gap-2">
+            <h1 className="text-3xl font-display font-bold tracking-tight flex items-center gap-2">
               <Lightbulb className="w-6 h-6 text-amber-400" />
               Feynman Mode
             </h1>
@@ -243,7 +243,7 @@ function ExamFeynmanHome() {
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
           </div>
         ) : allTopics.length === 0 ? (
-          <div className="rounded-xl border border-border bg-card p-8 text-center">
+          <div className="medola-card rounded-xl border border-border bg-card p-8 text-center">
             <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
               <Brain className="w-8 h-8 text-primary" />
             </div>

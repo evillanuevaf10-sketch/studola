@@ -232,7 +232,7 @@ export default function QuizPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
             </svg>
           </div>
-          <h2 className="text-xl font-semibold text-foreground mb-2">No questions yet</h2>
+          <h2 className="text-xl font-display font-semibold tracking-tight text-foreground mb-2">No questions yet</h2>
           <p className="text-muted-foreground mb-6">This topic doesn't have quiz questions loaded yet.</p>
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}`)}>
@@ -255,7 +255,7 @@ export default function QuizPage() {
           <Button variant="ghost" size="sm" className="mb-6" onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${params.topicId}`)}>
             <ArrowLeft className="w-4 h-4 mr-1" />Back
           </Button>
-          <h1 className="text-3xl font-display font-bold mb-1">{topic?.name}</h1>
+          <h1 className="text-3xl font-display font-bold tracking-tight mb-1">{topic?.name}</h1>
           <div className="flex items-center justify-between mb-8">
             <p className="text-muted-foreground text-sm">{questions.length} questions · Choose your mode</p>
             <button
@@ -273,7 +273,7 @@ export default function QuizPage() {
           <div className="space-y-3">
             <button
               onClick={() => setMode("normal")}
-              className="w-full rounded-2xl border-2 border-border bg-card hover:border-violet-400 hover:bg-violet-50 dark:bg-violet-900/20 p-5 text-left transition-all group"
+              className="medola-card w-full rounded-2xl border-2 border-border bg-card hover:border-violet-400 hover:bg-violet-50 dark:bg-violet-900/20 p-5 text-left transition-all group"
             >
               <div className="flex items-center gap-3 mb-1">
                 <div className="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
@@ -285,7 +285,7 @@ export default function QuizPage() {
             </button>
             <button
               onClick={() => setMode("timed")}
-              className="w-full rounded-2xl border-2 border-border bg-card hover:border-amber-400 hover:bg-amber-50 dark:bg-amber-900/20 p-5 text-left transition-all group"
+              className="medola-card w-full rounded-2xl border-2 border-border bg-card hover:border-amber-400 hover:bg-amber-50 dark:bg-amber-900/20 p-5 text-left transition-all group"
             >
               <div className="flex items-center gap-3 mb-1">
                 <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
@@ -298,7 +298,7 @@ export default function QuizPage() {
             </button>
             <button
               onClick={() => { setMode("normal"); }}
-              className="w-full rounded-2xl border-2 border-border bg-card hover:border-blue-400 hover:bg-blue-50 dark:bg-blue-900/20 p-5 text-left transition-all group"
+              className="medola-card w-full rounded-2xl border-2 border-border bg-card hover:border-blue-400 hover:bg-blue-50 dark:bg-blue-900/20 p-5 text-left transition-all group"
               title="Adaptive mode adjusts difficulty based on your answers"
             >
               <div className="flex items-center gap-3 mb-1">
@@ -329,7 +329,7 @@ export default function QuizPage() {
           )}>
             {passed ? <Trophy className="w-12 h-12 text-violet-500" /> : <XCircle className="w-12 h-12 text-red-500" />}
           </div>
-          <h2 className={cn("text-4xl font-display font-800 mb-2", passed ? "text-violet-600 dark:text-violet-400" : "text-red-500")}>
+          <h2 className={cn("text-4xl font-display font-800 tracking-tight mb-2", passed ? "text-violet-600 dark:text-violet-400" : "text-red-500")}>
             {passed ? "You Passed!" : "Not Quite Yet"}
           </h2>
           <p className="text-muted-foreground mb-8">
@@ -337,17 +337,17 @@ export default function QuizPage() {
           </p>
 
           <div className="grid grid-cols-3 gap-4 mb-8">
-            <div className="bg-card dark:bg-card border border-border rounded-2xl p-4 text-center shadow-sm">
+            <div className="medola-card bg-card dark:bg-card border border-border rounded-2xl p-6 text-center shadow-sm">
               <div className={cn("text-3xl font-display font-800", passed ? "text-violet-600 dark:text-violet-400" : "text-red-500")}>
                 {Math.round(result.score)}%
               </div>
               <div className="text-xs text-muted-foreground mt-1">Your Score</div>
             </div>
-            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-2xl p-4 text-center">
+            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-2xl p-6 text-center">
               <div className="text-3xl font-display font-800 text-amber-600 dark:text-amber-400">+{result.xpGain}</div>
               <div className="text-xs text-muted-foreground mt-1">XP Earned</div>
             </div>
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-2xl p-4 text-center">
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-2xl p-6 text-center">
               <div className="text-3xl font-display font-800 text-blue-600 dark:text-blue-400">
                 {answers.filter((a) => a.correct).length}/{totalQuestions}
               </div>
@@ -448,7 +448,7 @@ export default function QuizPage() {
         </div>
 
         {/* Question card */}
-        <div className="bg-card dark:bg-card border border-border rounded-2xl p-6 mb-5 shadow-sm">
+        <div className="medola-card bg-card dark:bg-card border border-border rounded-2xl p-6 mb-5 shadow-sm">
           <p className="text-foreground leading-relaxed text-base font-medium">{currentQuestion?.question}</p>
         </div>
 

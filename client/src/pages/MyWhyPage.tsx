@@ -153,7 +153,7 @@ export default function MyWhyPage() {
 
         {/* Exam countdown */}
         {daysToExam !== null && (
-          <div className="rounded-xl border border-border/50 bg-card/50 p-4 mb-6 flex items-center gap-4">
+          <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-4 mb-6 flex items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-violet-500/20 border border-violet-500/30 flex flex-col items-center justify-center">
               <span className="text-lg font-black text-violet-400 leading-none">{daysToExam}</span>
               <span className="text-[9px] text-violet-400/70 uppercase tracking-wide">days</span>
@@ -195,7 +195,7 @@ export default function MyWhyPage() {
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Write your personal 'why' here. Be specific and personal — this is for you."
-                className="w-full h-32 rounded-xl border border-pink-500/20 bg-pink-950/20 p-3 text-sm text-foreground placeholder:text-muted-foreground/50 resize-none focus:outline-none focus:ring-2 focus:ring-pink-500/30 transition-all"
+                className="w-full h-32 rounded-xl border border-pink-500/20 bg-pink-950/20 p-5 text-sm text-foreground placeholder:text-muted-foreground/50 resize-none focus:outline-none focus:ring-2 focus:ring-pink-500/30 transition-all"
                 maxLength={500}
               />
               <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -244,7 +244,7 @@ export default function MyWhyPage() {
 
         {/* Prompt suggestions */}
         {(editing || !hasWhy) && (
-          <div className="rounded-xl border border-border/50 bg-card/30 p-4">
+          <div className="medola-card rounded-xl border border-border/50 bg-card/30 p-6">
             <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">
               Need inspiration? Click a prompt:
             </h3>
@@ -266,7 +266,7 @@ export default function MyWhyPage() {
         <div className="mt-6 grid grid-cols-2 gap-3">
           <button
             onClick={() => navigate("/study-plan")}
-            className="rounded-xl border border-border/50 bg-card/50 p-4 text-left hover:bg-card/80 transition-all"
+            className="medola-card rounded-xl border border-border/50 bg-card/50 p-6 text-left hover:bg-card/80 transition-all"
           >
             <Target className="w-5 h-5 text-violet-400 mb-2" />
             <p className="text-sm font-semibold text-foreground">Study Plan</p>
@@ -274,7 +274,7 @@ export default function MyWhyPage() {
           </button>
           <button
             onClick={() => navigate("/score-predictor")}
-            className="rounded-xl border border-border/50 bg-card/50 p-4 text-left hover:bg-card/80 transition-all"
+            className="medola-card rounded-xl border border-border/50 bg-card/50 p-6 text-left hover:bg-card/80 transition-all"
           >
             <Zap className="w-5 h-5 text-amber-400 mb-2" />
             <p className="text-sm font-semibold text-foreground">Score Predictor</p>

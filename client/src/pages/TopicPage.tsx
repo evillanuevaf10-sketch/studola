@@ -81,7 +81,7 @@ export default function TopicPage() {
           <>
             <div className="mb-8">
               <div className="flex items-center gap-3 mb-2">
-                <h1 className="text-3xl font-display font-bold text-foreground">{topic?.name}</h1>
+                <h1 className="text-3xl font-display font-bold tracking-tight text-foreground">{topic?.name}</h1>
                 {isPassed && <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">Passed ✓</Badge>}
               </div>
               <p className="text-muted-foreground mb-4">{topic?.description}</p>
@@ -94,15 +94,15 @@ export default function TopicPage() {
             {/* Stats */}
             {hasAttempted && (
               <div className="grid grid-cols-3 gap-4 mb-8">
-                <div className="rounded-xl border border-border bg-card p-4 text-center">
+                <div className="medola-card rounded-xl border border-border bg-card p-6 text-center">
                   <div className="text-2xl font-display font-bold text-foreground">{Math.round(progress?.bestScore || 0)}%</div>
                   <div className="text-xs text-muted-foreground mt-1">Best Score</div>
                 </div>
-                <div className="rounded-xl border border-border bg-card p-4 text-center">
+                <div className="medola-card rounded-xl border border-border bg-card p-6 text-center">
                   <div className="text-2xl font-display font-bold text-foreground">{progress?.quizAttempts || 0}</div>
                   <div className="text-xs text-muted-foreground mt-1">Attempts</div>
                 </div>
-                <div className="rounded-xl border border-border bg-card p-4 text-center">
+                <div className="medola-card rounded-xl border border-border bg-card p-6 text-center">
                   <div className="text-2xl font-display font-bold text-foreground">{Math.round(classAvg || 0)}%</div>
                   <div className="text-xs text-muted-foreground mt-1">Class Avg</div>
                 </div>
@@ -110,7 +110,7 @@ export default function TopicPage() {
             )}
 
             {/* Study Path */}
-            <h2 className="text-xl font-display font-semibold text-foreground mb-4">Study Path</h2>
+            <h2 className="text-xl font-display font-semibold tracking-tight text-foreground mb-4">Study Path</h2>
 
             {/* PRIMARY: Study Mode */}
             <div className="rounded-2xl border-2 border-primary/30 bg-primary/5 p-6 mb-4">
@@ -145,7 +145,7 @@ export default function TopicPage() {
             {/* SECONDARY: Flashcards + Quiz */}
             <div className="grid sm:grid-cols-2 gap-4 mb-8">
               {/* Flashcards */}
-              <div className="rounded-xl border border-border bg-card p-5">
+              <div className="medola-card rounded-xl border border-border bg-card p-5">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-10 h-10 rounded-xl bg-violet-500/15 flex items-center justify-center">
                     <BookOpen className="w-5 h-5 text-violet-400" />
@@ -277,7 +277,7 @@ export default function TopicPage() {
             {/* Topic Segment Leaderboard */}
             {segmentLb && segmentLb.length > 0 && (
               <div className="mb-8">
-                <h2 className="text-xl font-display font-semibold text-foreground mb-4 flex items-center gap-2">
+                <h2 className="text-xl font-display font-semibold tracking-tight text-foreground mb-4 flex items-center gap-2">
                   <Trophy className="w-5 h-5 text-amber-500" /> Topic Leaderboard
                 </h2>
                 <div className="space-y-2">
@@ -301,10 +301,10 @@ export default function TopicPage() {
             {/* Quiz History */}
             {history && history.length > 0 && (
               <div>
-                <h2 className="text-xl font-display font-semibold text-foreground mb-4">Quiz History</h2>
+                <h2 className="text-xl font-display font-semibold tracking-tight text-foreground mb-4">Quiz History</h2>
                 <div className="space-y-2">
                   {history.slice(0, 5).map((attempt) => (
-                    <div key={attempt.id} className="flex items-center gap-5 rounded-xl border border-border bg-card px-5 py-3">
+                    <div key={attempt.id} className="medola-card flex items-center gap-5 rounded-xl border border-border bg-card px-5 py-3">
                       <div className={cn("w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0", attempt.passed ? "bg-emerald-500/20" : "bg-red-500/20")}>
                         {attempt.passed ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <BarChart2 className="w-4 h-4 text-red-400" />}
                       </div>

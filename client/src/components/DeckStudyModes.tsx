@@ -75,7 +75,7 @@ export function DeckModeSelector({ deckTitle, cardCount, onSelect, onClose }: Mo
         {/* Learn Mode */}
         <button
           onClick={() => onSelect("learn")}
-          className="group flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-transparent bg-card hover:border-violet-400 hover:bg-violet-50 dark:bg-violet-900/30 transition-all text-left"
+          className="medola-card group flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-transparent bg-card hover:border-violet-400 hover:bg-violet-50 dark:bg-violet-900/30 transition-all text-left"
         >
           <div className="w-12 h-12 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center group-hover:bg-violet-200 transition-colors">
             <Brain className="w-6 h-6 text-violet-600 dark:text-violet-400" />
@@ -90,7 +90,7 @@ export function DeckModeSelector({ deckTitle, cardCount, onSelect, onClose }: Mo
         {/* Flashcard Mode */}
         <button
           onClick={() => onSelect("flashcards")}
-          className="group flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-transparent bg-card hover:border-blue-400 hover:bg-blue-50 dark:bg-blue-900/30 transition-all text-left"
+          className="medola-card group flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-transparent bg-card hover:border-blue-400 hover:bg-blue-50 dark:bg-blue-900/30 transition-all text-left"
         >
           <div className="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center group-hover:bg-blue-200 transition-colors">
             <BookOpen className="w-6 h-6 text-blue-600 dark:text-blue-400" />
@@ -104,7 +104,7 @@ export function DeckModeSelector({ deckTitle, cardCount, onSelect, onClose }: Mo
         {/* Quiz Mode */}
         <button
           onClick={() => onSelect("quiz")}
-          className="group flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-transparent bg-card hover:border-purple-400 hover:bg-purple-50 dark:bg-purple-900/30 transition-all text-left"
+          className="medola-card group flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-transparent bg-card hover:border-purple-400 hover:bg-purple-50 dark:bg-purple-900/30 transition-all text-left"
         >
           <div className="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center group-hover:bg-purple-200 transition-colors">
             <ClipboardList className="w-6 h-6 text-purple-600" />
@@ -484,7 +484,7 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
       {/* MC item */}
       {current.type === "mc" && (
         <div className="w-full max-w-2xl flex flex-col gap-4">
-          <div className="rounded-2xl border bg-card p-6">
+          <div className="medola-card rounded-2xl border bg-card p-6">
             <p className="text-xs font-medium text-purple-600 mb-2 uppercase tracking-wide">Multiple Choice</p>
             <p className="text-lg font-semibold leading-relaxed">{current.question.question}</p>
           </div>
@@ -515,7 +515,7 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
           </div>
 
           {showExplanation && (
-            <div className="rounded-xl border bg-muted/40 p-4 text-sm">
+            <div className="rounded-xl border bg-muted/40 p-6 text-sm">
               <p className="font-medium mb-1">Explanation</p>
               <p className="text-muted-foreground">{current.question.explanation}</p>
             </div>
@@ -675,7 +675,7 @@ export function QuizMode({ cards, deckId, onClose }: QuizModeProps) {
             const correct = userAns === q.correctOption;
             if (correct) return null;
             return (
-              <div key={i} className="rounded-xl border border-red-200 dark:border-red-700 bg-red-50 dark:bg-red-900/20 dark:bg-red-950/20 p-4 text-sm">
+              <div key={i} className="rounded-xl border border-red-200 dark:border-red-700 bg-red-50 dark:bg-red-900/20 dark:bg-red-950/20 p-6 text-sm">
                 <p className="font-medium text-red-800 dark:text-red-200">{q.question}</p>
                 <p className="text-red-600 dark:text-red-400 mt-1">Your answer: {userAns ? q[`option${userAns}` as keyof typeof q] : "—"}</p>
                 <p className="text-violet-700 dark:text-violet-300">Correct: {q[`option${q.correctOption}` as keyof typeof q] as string}</p>
@@ -724,7 +724,7 @@ export function QuizMode({ cards, deckId, onClose }: QuizModeProps) {
       <Progress value={progress} className="w-full max-w-2xl h-1.5" />
 
       <div className="w-full max-w-2xl flex flex-col gap-4">
-        <div className="rounded-2xl border bg-card p-6">
+        <div className="medola-card rounded-2xl border bg-card p-6">
           <p className="text-lg font-semibold leading-relaxed">{q.question}</p>
         </div>
 
@@ -756,7 +756,7 @@ export function QuizMode({ cards, deckId, onClose }: QuizModeProps) {
         </div>
 
         {!examMode && showExplanation && (
-          <div className="rounded-xl border bg-muted/40 p-4 text-sm">
+          <div className="rounded-xl border bg-muted/40 p-6 text-sm">
             <p className="font-medium mb-1">Explanation</p>
             <p className="text-muted-foreground">{q.explanation}</p>
           </div>

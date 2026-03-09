@@ -375,22 +375,22 @@ function CompletePhase({
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4 w-full">
-        <div className="bg-card border border-border rounded-xl p-4">
+        <div className="medola-card bg-card border border-border rounded-xl p-6">
           <div className="text-2xl font-bold text-green-600 dark:text-green-400">{correct}</div>
           <div className="text-xs text-muted-foreground mt-1">Mastered</div>
         </div>
-        <div className="bg-card border border-border rounded-xl p-4">
+        <div className="medola-card bg-card border border-border rounded-xl p-6">
           <div className="text-3xl font-display font-800 tracking-tight text-foreground">{pct}%</div>
           <div className="text-xs text-muted-foreground mt-1">Score</div>
         </div>
-        <div className="bg-card border border-border rounded-xl p-4">
+        <div className="medola-card bg-card border border-border rounded-xl p-6">
           <div className="text-2xl font-bold text-amber-500">{multiAttempt}</div>
           <div className="text-xs text-muted-foreground mt-1">Retried</div>
         </div>
       </div>
 
       {/* SM-2 info */}
-      <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 w-full text-left">
+      <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 w-full text-left">
         <div className="flex items-center gap-2 mb-2">
           <Zap className="w-4 h-4 text-primary" />
           <span className="text-sm font-semibold text-foreground">Adaptive Scheduling Active</span>

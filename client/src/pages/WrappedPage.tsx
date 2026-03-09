@@ -113,7 +113,7 @@ export default function WrappedPage() {
                 <p className="text-sm font-medium opacity-80 mb-1">
                   {months.find((m) => m.value === selectedMonth)?.label ?? selectedMonth}
                 </p>
-                <h2 className="text-4xl font-black mb-2">+{wrapped.totalXpEarned ?? 0} XP</h2>
+                <h2 className="text-4xl font-display font-black tracking-tight mb-2">+{wrapped.totalXpEarned ?? 0} XP</h2>
                 <p className="text-lg opacity-90">earned this month</p>
                 {wrapped.topSubject && (
                   <div className="mt-4 inline-flex items-center gap-2 bg-white/20 rounded-full px-4 py-1.5">

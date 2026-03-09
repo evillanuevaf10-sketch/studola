@@ -144,7 +144,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
                       onClick={() => handleSelect(label)}
                       disabled={!!selected}
                       className={cn(
-                        "w-full text-left rounded-xl border p-3 text-sm transition-all",
+                        "w-full text-left rounded-xl border p-5 text-sm transition-all",
                         !selected ? "border-border hover:border-violet-300 dark:border-violet-700 hover:bg-violet-50 dark:bg-violet-900/20" : "",
                         isCorrect ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20 text-violet-800 dark:text-violet-300" : "",
                         isWrong ? "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300" : "",
@@ -171,7 +171,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
               <p className="text-muted-foreground text-base mb-4">
                 {result.score >= 80 ? "Excellent work!" : result.score >= 60 ? "Good effort!" : "Keep practicing!"}
               </p>
-              <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl p-4 mb-4">
+              <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl p-6 mb-4">
                 <p className="text-violet-700 dark:text-violet-300 font-bold text-lg">+{result.xpEarned} XP earned!</p>
                 {result.combo >= 3 && <p className="text-orange-500 text-sm font-semibold mt-1 flex items-center gap-2"><Flame className="w-4 h-4" /> {result.combo}x Combo!</p>}
               </div>
@@ -186,7 +186,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
               )}
               {/* Badge earned notification */}
               {result.badgeEarned === "daily-devotion" && (
-                <div className="bg-violet-100 dark:bg-violet-900/30 border-2 border-violet-400 rounded-xl p-4 mb-4 text-center">
+                <div className="bg-violet-100 dark:bg-violet-900/30 border-2 border-violet-400 rounded-xl p-6 mb-4 text-center">
                   <Trophy className="w-7 h-7 text-violet-600 dark:text-violet-400 mx-auto mb-1" />
                   <p className="text-violet-800 dark:text-violet-300 font-bold text-sm">Badge Unlocked: Daily Devotion!</p>
                   <p className="text-violet-600 dark:text-violet-400 text-xs mt-0.5">7-day Daily Challenge streak achieved</p>
@@ -319,7 +319,7 @@ function WeakAreaDrillModal({ onClose }: { onClose: () => void }) {
             })}
           </div>
           {revealed && q.explanation && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl p-3 mb-4">
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl p-5 mb-4">
               <p className="text-sm text-blue-700 dark:text-blue-400 leading-relaxed">{q.explanation}</p>
             </div>
           )}
@@ -469,7 +469,7 @@ function SectionDrillModal({ section, accuracy, onClose }: { section: string; ac
             })}
           </div>
           {revealed && q.explanation && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl p-3 mb-4">
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl p-5 mb-4">
               <p className="text-sm text-blue-700 dark:text-blue-400 leading-relaxed">{q.explanation}</p>
             </div>
           )}
@@ -501,7 +501,7 @@ function TodayTasksWidget() {
   const done = todayTasks.filter((t: any) => t.status === "completed");
 
   return (
-    <div className="mb-6 bg-card border border-violet-200 dark:border-violet-700 rounded-xl p-5 shadow-sm">
+    <div className="medola-card mb-6 bg-card border border-violet-200 dark:border-violet-700 rounded-xl p-5 shadow-sm">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
@@ -581,7 +581,7 @@ function WeeklyStudyHoursWidget() {
   const totalHours = (weeklyHours as any[]).reduce((sum: number, d: any) => sum + d.hours, 0);
   if (totalHours === 0) return null;
   return (
-    <div className="mb-6 bg-card border border-blue-100 rounded-xl p-5 shadow-sm">
+    <div className="medola-card mb-6 bg-card border border-blue-100 rounded-xl p-5 shadow-sm">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
@@ -652,7 +652,7 @@ function ClassStudyingDashboard() {
               <TrackIcon className="w-4 h-4 text-muted-foreground" />
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{trackLabel} Track</span>
             </div>
-            <h1 className="text-3xl font-display sm:text-3xl font-display font-800 text-foreground">
+            <h1 className="text-3xl font-display sm:text-3xl font-display font-800 tracking-tight text-foreground">
               Hey, <span className="gradient-text">{user?.name?.split(" ")[0] || "Student"}</span>
             </h1>
             {myWhyData?.myWhy ? (
@@ -734,17 +734,17 @@ function ClassStudyingDashboard() {
                   </div>
                   <span className="text-white/70 text-sm font-semibold">Review Builder</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-display font-bold text-white leading-tight mb-2">
+                <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-white leading-tight mb-2">
                   Upload notes.<br />Get flashcards, quizzes & summaries.
                 </h2>
                 <p className="text-white/70 text-sm mb-5">
                   Drop a PDF, DOCX, image, or paste text — the AI turns it into a full study set in seconds.
                 </p>
                 <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-2 px-4 py-2.5 bg-card rounded-xl text-violet-700 dark:text-violet-300 font-bold text-sm group-hover:bg-violet-50 dark:bg-violet-900/20 transition-colors">
+                  <div className="medola-card flex items-center gap-2 px-4 py-2.5 bg-card rounded-xl text-violet-700 dark:text-violet-300 font-bold text-sm group-hover:bg-violet-50 dark:bg-violet-900/20 transition-colors">
                     <Upload className="w-4 h-4" /> Upload & Study
                   </div>
-                  <div className="flex items-center gap-2 px-4 py-2.5 bg-white/10 rounded-xl text-white font-semibold text-sm hover:bg-card/20 transition-colors">
+                  <div className="medola-card flex items-center gap-2 px-4 py-2.5 bg-white/10 rounded-xl text-white font-semibold text-sm hover:bg-card/20 transition-colors">
                     <FileText className="w-4 h-4" /> Paste text
                   </div>
                 </div>
@@ -1060,7 +1060,7 @@ function ExamPrepDashboard() {
                 {[0,1,2,3].map(i => (<div key={i} className="p-4 flex flex-col items-center gap-2"><Skeleton className="w-5 h-5 rounded-full" /><Skeleton className="h-6 w-12" /><Skeleton className="h-3 w-20" /></div>))}
               </div>
             </div>
-            <div className="glass-card shadow-sm p-4 space-y-2">
+            <div className="glass-card shadow-sm p-6 space-y-2">
               <Skeleton className="h-4 w-32" /><Skeleton className="h-2 w-full rounded-full" />
             </div>
           </div>
@@ -1094,7 +1094,7 @@ function ExamPrepDashboard() {
         {/* Welcome row */}
         <div>
           <div className="flex items-center gap-3 mb-2">
-            <h1 className="text-[32px] sm:text-[38px] font-black text-foreground leading-none tracking-tight">
+            <h1 className="text-[32px] sm:text-[38px] font-display font-black text-foreground leading-none tracking-tight">
               Welcome back, <span className="text-primary">{user?.name?.split(" ")[0] || "Student"}</span>
             </h1>
             {countdown !== null && countdown.total > 0 && (
@@ -1110,11 +1110,11 @@ function ExamPrepDashboard() {
           )}
         </div>
 
-        {/* ── Two-column layout: left = primary actions, right = analytics ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8">
+        {/* ── Bento Grid Layout ── */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
 
-          {/* ══ LEFT COLUMN ══════════════════════════════════════════════════ */}
-          <div className="space-y-8">
+          {/* ══ TODAY'S FOCUS — spans full width ══════════════════════════ */}
+          <div className="col-span-full space-y-5">
 
             {/* ── Zone 1: Today's Focus ── */}
             <div className="flex items-center gap-3">
@@ -1169,7 +1169,7 @@ function ExamPrepDashboard() {
               const allDone = hasExamDate && hasStudied && hasDoneChallenge;
               if (!isNewUser || allDone) return null;
               return (
-                <div className="rounded-xl border border-border bg-card p-5 shadow-sm relative overflow-hidden">
+                <div className="medola-card rounded-xl border border-border bg-card p-5 shadow-sm relative overflow-hidden">
                   <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
                   <div className="flex items-center gap-2.5 mb-4">
                     <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -1211,7 +1211,7 @@ function ExamPrepDashboard() {
             {lastStudied && (
               <button
                 onClick={() => navigate(`/exam/${lastStudied.examSlug}/subject/${lastStudied.subjectSlug}/topic/${lastStudied.topicId}/flashcards`)}
-                className="w-full glass-card p-4 sm:p-5 text-left group"
+                className="w-full glass-card p-6 sm:p-5 text-left group"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
@@ -1220,7 +1220,7 @@ function ExamPrepDashboard() {
                     </div>
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-0.5">Continue where you left off</p>
-                      <h3 className="text-base sm:text-lg font-semibold text-foreground leading-tight truncate max-w-[200px] sm:max-w-none">{lastStudied.topicName}</h3>
+                      <h3 className="text-base sm:text-lg font-display font-semibold text-foreground leading-tight truncate max-w-[200px] sm:max-w-none">{lastStudied.topicName}</h3>
                       <p className="text-sm text-muted-foreground mt-0.5">
                         {lastStudied.subjectName} · {lastStudied.examName}
                         {lastStudied.lastCardIndex > 0 && <span className="ml-2 text-foreground font-semibold">· Card {lastStudied.lastCardIndex + 1}</span>}
@@ -1231,6 +1231,11 @@ function ExamPrepDashboard() {
                 </div>
               </button>
             )}
+
+          </div>{/* end TODAY'S FOCUS full-width section */}
+
+          {/* ══ PROGRESS SECTION — spans 8 cols on lg ══════════════════ */}
+          <div className="col-span-full lg:col-span-8 space-y-5">
 
             {/* ── Zone 2: Progress Snapshot ── */}
             <div className="flex items-center gap-3">
@@ -1249,7 +1254,7 @@ function ExamPrepDashboard() {
                 visible: { transition: { staggerChildren: 0.08 } },
               }}
             >
-              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="relative rounded-2xl p-5 overflow-hidden cursor-default bg-card border border-border group hover:border-amber-500/30 transition-all duration-300">
+              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="medola-card relative rounded-2xl p-5 overflow-hidden cursor-default bg-card border border-border group hover:border-amber-500/30 transition-all duration-300">
                 <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-amber-500/50 to-transparent" />
                 <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="relative">
@@ -1260,7 +1265,7 @@ function ExamPrepDashboard() {
                   <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{animatedXp === 0 ? "First XP" : "Total XP"}</div>
                 </div>
               </motion.div>
-              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="relative rounded-2xl p-5 overflow-hidden cursor-default bg-card border border-border group hover:border-violet-500/30 transition-all duration-300 level-shine">
+              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="medola-card relative rounded-2xl p-5 overflow-hidden cursor-default bg-card border border-border group hover:border-violet-500/30 transition-all duration-300 level-shine">
                 <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-violet-500/50 to-transparent" />
                 <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="relative">
@@ -1271,7 +1276,7 @@ function ExamPrepDashboard() {
                   <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Level</div>
                 </div>
               </motion.div>
-              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="relative rounded-2xl p-5 overflow-hidden cursor-default bg-card border border-border group hover:border-orange-500/30 transition-all duration-300">
+              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="medola-card relative rounded-2xl p-5 overflow-hidden cursor-default bg-card border border-border group hover:border-orange-500/30 transition-all duration-300">
                 <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-orange-500/50 to-transparent" />
                 <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="relative">
@@ -1284,7 +1289,7 @@ function ExamPrepDashboard() {
                   <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{animatedStreak === 0 ? "Start streak" : "Day Streak"}</div>
                 </div>
               </motion.div>
-              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="relative rounded-2xl p-5 overflow-hidden cursor-default bg-card border border-border group hover:border-emerald-500/30 transition-all duration-300">
+              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="medola-card relative rounded-2xl p-5 overflow-hidden cursor-default bg-card border border-border group hover:border-emerald-500/30 transition-all duration-300">
                 <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent" />
                 <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="relative">
@@ -1344,7 +1349,7 @@ function ExamPrepDashboard() {
               const r = 28; const circ = 2 * Math.PI * r;
               const dash = pct * circ;
               return (
-                <div className="glass-card p-4 relative overflow-hidden">
+                <div className="glass-card p-6 relative overflow-hidden">
                   <div className={`absolute top-0 left-0 right-0 h-px ${completed ? 'bg-gradient-to-r from-transparent via-green-500/50 to-transparent' : 'bg-gradient-to-r from-transparent via-primary/25 to-transparent'}`} />
                   <div className="flex items-center gap-4">
                     {/* SVG ring */}
@@ -1409,7 +1414,7 @@ function ExamPrepDashboard() {
                       <p className="text-sm text-white/80 mt-0.5">Review {streakRecovery.cardsRequired - streakRecovery.cardsReviewed} more cards • expires in {Math.ceil(streakRecovery.msRemaining / (1000 * 60 * 60))}h</p>
                     </div>
                   </div>
-                  <button onClick={() => navigate("/review")} className="flex items-center gap-1.5 bg-white/20 hover:bg-card/30 text-white text-sm font-bold px-4 py-2 rounded-xl transition-all flex-shrink-0">
+                  <button onClick={() => navigate("/review")} className="medola-card flex items-center gap-1.5 bg-white/20 hover:bg-card/30 text-white text-sm font-bold px-4 py-2 rounded-xl transition-all flex-shrink-0">
                     Review now <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -1483,14 +1488,14 @@ function ExamPrepDashboard() {
 
             {/* New user welcome card */}
             {xp === 0 && (!allProgress || allProgress.length === 0) && (
-              <div className="rounded-xl border border-violet-200 dark:border-violet-700 bg-gradient-to-br from-violet-50 to-violet-100 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5 shadow-sm">
+              <div className="medola-card rounded-xl border border-violet-200 dark:border-violet-700 bg-gradient-to-br from-violet-50 to-violet-100 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5 shadow-sm">
                 <div className="w-14 h-14 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0"><GraduationCap className="w-7 h-7 text-violet-600 dark:text-violet-400" /></div>
                 <div className="flex-1 min-w-0">
                   <h2 className="text-lg font-display font-700 text-violet-900 dark:text-violet-100 mb-1">Welcome to Medola!</h2>
                   <p className="text-sm text-violet-700 dark:text-violet-300 mb-3">Pick a subject below to start your first study session and earn your first XP.</p>
                   <div className="flex flex-wrap gap-2">
                     <button onClick={() => navigate(`/exam/${examSlug}`)} className="px-4 py-2 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition-colors">Start Studying {examLabel}</button>
-                    <button onClick={() => navigate("/practice-exams")} className="px-4 py-2 rounded-xl bg-card border border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 text-sm font-semibold hover:bg-violet-50 dark:bg-violet-900/20 transition-colors">Take a Practice Exam</button>
+                    <button onClick={() => navigate("/practice-exams")} className="medola-card px-4 py-2 rounded-xl bg-card border border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 text-sm font-semibold hover:bg-violet-50 dark:bg-violet-900/20 transition-colors">Take a Practice Exam</button>
                   </div>
                 </div>
               </div>
@@ -1498,6 +1503,174 @@ function ExamPrepDashboard() {
 
             {/* Today's Study Plan Tasks */}
             <TodayTasksWidget />
+
+          </div>{/* end PROGRESS 8-col section */}
+
+          {/* ══ RIGHT SIDEBAR — spans 4 cols on lg ══════════════════════ */}
+          <div className="col-span-full lg:col-span-4 space-y-5 lg:row-start-2">
+
+            {/* Weak-Area Diagnostic */}
+            {weakAreaStats && weakAreaStats.length > 0 && (
+              <div id="tour-weak-area" className="glass-card p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <div className="w-9 h-9 rounded-xl bg-orange-500/10 flex items-center justify-center">
+                      <AlertTriangle className="w-4 h-4 text-orange-400" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-sm text-foreground">Weak-Area Diagnostic</h3>
+                      <p className="text-xs text-muted-foreground">Your lowest-scoring topics</p>
+                    </div>
+                  </div>
+                  <button onClick={() => setShowDrill(true)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition-colors">
+                    <Target className="w-3.5 h-3.5" /> Fix Weak Areas
+                  </button>
+                </div>
+                <div className="space-y-3">
+                  {(focusZone ?? weakAreaStats).slice(0, 3).map((topic) => (
+                    <div key={topic.topicId}>
+                      <div className="flex items-center justify-between mb-1">
+                        <p className="text-xs font-semibold text-foreground truncate max-w-[60%]">{topic.topicName}</p>
+                        <p className={cn("text-xs font-bold", topic.avgScore < 50 ? "text-red-500" : topic.avgScore < 70 ? "text-orange-500" : "text-amber-500")}>{topic.avgScore}%</p>
+                      </div>
+                      <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+                        <div className={cn("h-full rounded-full transition-all", topic.avgScore < 50 ? "bg-red-400" : topic.avgScore < 70 ? "bg-orange-400" : "bg-amber-400")} style={{ width: `${topic.avgScore}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {weakAreaStats.length > 3 && (
+                  <p className="text-xs text-muted-foreground mt-3 text-center">+{weakAreaStats.length - 3} more weak topics</p>
+                )}
+              </div>
+            )}
+
+            {/* Score Predictor */}
+            {scorePrediction && scorePrediction.hasEnoughData && (
+              <div className="glass-card p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+                      <TrendingUp className="w-4 h-4 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-sm text-foreground">{examLabel} Score Predictor</h3>
+                      <p className="text-xs text-muted-foreground">Last 30 days</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-2xl font-black text-primary">{scorePrediction.bandLow}–{scorePrediction.bandHigh}</p>
+                    <p className="text-xs text-muted-foreground font-semibold">Projected Range</p>
+                  </div>
+                </div>
+                {scoreHistory && scoreHistory.length >= 3 ? (
+                  <>
+                    <p className="text-[10px] text-muted-foreground mb-1 font-semibold uppercase tracking-wide">30-Day Trajectory</p>
+                    <ResponsiveContainer width="100%" height={80}>
+                      <AreaChart data={scoreHistory.map((s) => ({ date: s.snapshotDate.slice(5), score: s.composite }))} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
+                        <defs>
+                          <linearGradient id="scoreGrad2" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.25} />
+                            <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                          </linearGradient>
+                        </defs>
+                        <XAxis dataKey="date" tick={{ fontSize: 9, fill: "#94a3b8" }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
+                        <YAxis domain={isStep2 ? [1, 300] : [472, 528]} tick={{ fontSize: 9, fill: "#94a3b8" }} tickLine={false} axisLine={false} />
+                        <Tooltip contentStyle={{ fontSize: 11, borderRadius: 8, border: "1px solid #e2e8f0", padding: "4px 8px" }} formatter={(v: number) => [v, "Score"]} />
+                        <Area type="monotone" dataKey="score" stroke="#3b82f6" strokeWidth={2} fill="url(#scoreGrad2)" dot={{ r: 2, fill: "#3b82f6" }} />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </>
+                ) : (
+                  <div className="relative mb-4">
+                    <div className="w-full h-3 bg-blue-100 dark:bg-blue-900/30 rounded-full overflow-hidden">
+                      <div className="h-full bg-gradient-to-r from-blue-400 to-indigo-500 rounded-full transition-all" style={{ width: isStep2 ? `${(scorePrediction.composite / 300) * 100}%` : `${((scorePrediction.composite - 472) / 56) * 100}%` }} />
+                    </div>
+                    <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+                      <span>{isStep2 ? "1" : "472"}</span>
+                      <span className="font-semibold text-blue-600 dark:text-blue-400">You: {scorePrediction.composite}</span>
+                      <span>{isStep2 ? "300" : "528"}</span>
+                    </div>
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-2">
+                  {scorePrediction.sections.map((s) => (
+                    <button key={s.name} onClick={() => setActiveSectionDrill({ section: s.name, accuracy: s.accuracy ?? null })} className="glass-card p-2.5 text-center border border-border hover:border-primary/30 hover:bg-primary/5 transition-all cursor-pointer" title={`Drill ${s.label}`}>
+                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide mb-0.5">{s.label}</p>
+                      {s.sectionScore != null ? (
+                        <p className="text-base font-black text-primary">{s.sectionScore}</p>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">No data</p>
+                      )}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[10px] text-muted-foreground mt-2 text-center">{scorePrediction.totalQuestions} questions answered</p>
+              </div>
+            )}
+
+            {/* Weekly Study Hours (only shown when data exists) */}
+            <WeeklyStudyHoursWidget />
+
+            {/* Recent Badges — only shown when user has earned at least one */}
+            {myBadges && myBadges.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-base font-semibold text-foreground">Recent Badges</h2>
+                  <button onClick={() => navigate("/profile")} className="text-sm text-primary hover:text-primary/80 font-semibold transition-colors">View all</button>
+                </div>
+                <div className="space-y-2">
+                  {myBadges.slice(0, 4).map(({ badge }) => (
+                    <div key={badge.id} className="glass-card flex items-center gap-3 p-3">
+                      <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${badge.color || "#7c3aed"}20` }}>
+                        <Trophy className="w-4 h-4" style={{ color: badge.color || "#7c3aed" }} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-semibold text-sm text-foreground">{badge.name}</div>
+                        <div className="text-xs text-muted-foreground truncate">{badge.description}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Bookmarks */}
+            {bookmarks && (bookmarks.flashcards.length > 0 || bookmarks.questions.length > 0) && (
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-base font-display font-700 text-foreground flex items-center gap-2">
+                    <Bookmark className="w-4 h-4 text-violet-500" /> Bookmarks
+                  </h2>
+                  <span className="text-xs text-muted-foreground">{bookmarks.flashcards.length + bookmarks.questions.length} saved</span>
+                </div>
+                <div className="space-y-2">
+                  {bookmarks.flashcards.slice(0, 3).map((fc) => (
+                    <div key={`fc-${fc.id}`} className="glass-card p-3 flex items-start gap-2">
+                      <BookOpen className="w-4 h-4 text-violet-500 flex-shrink-0 mt-0.5" />
+                      <p className="text-sm text-foreground line-clamp-2 flex-1">{fc.front}</p>
+                      <button onClick={() => toggleBookmark.mutate({ type: "flashcard", itemId: fc.id })} className="flex-shrink-0 p-1 rounded text-muted-foreground hover:text-red-500 transition-colors">
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                  {bookmarks.questions.slice(0, 3).map((q) => (
+                    <div key={`q-${q.id}`} className="glass-card p-3 flex items-start gap-2">
+                      <CheckCircle className="w-4 h-4 text-violet-500 flex-shrink-0 mt-0.5" />
+                      <p className="text-sm text-foreground line-clamp-2 flex-1">{q.question}</p>
+                      <button onClick={() => toggleBookmark.mutate({ type: "question", itemId: q.id })} className="flex-shrink-0 p-1 rounded text-muted-foreground hover:text-red-500 transition-colors">
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+          </div>{/* end RIGHT SIDEBAR 4-col section */}
+
+          {/* ══ QUICK ACCESS — spans full width below ══════════════════════ */}
+          <div className="col-span-full space-y-5">
 
             {/* ── Zone 3: Quick Access — 3 uniform white cards ── */}
             <div className="flex items-center gap-3">
@@ -1610,172 +1783,10 @@ function ExamPrepDashboard() {
               </div>
             </div>}
 
-          </div>{/* end LEFT COLUMN */}
+          </div>{/* end QUICK ACCESS full-width section */}
 
-          {/* ══ RIGHT COLUMN ══════════════════════════════════════════════════ */}
-          <div className="space-y-6">
 
-            {/* Weak-Area Diagnostic */}
-            {weakAreaStats && weakAreaStats.length > 0 && (
-              <div id="tour-weak-area" className="glass-card p-5">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <div className="w-9 h-9 rounded-xl bg-orange-500/10 flex items-center justify-center">
-                      <AlertTriangle className="w-4 h-4 text-orange-400" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-sm text-foreground">Weak-Area Diagnostic</h3>
-                      <p className="text-xs text-muted-foreground">Your lowest-scoring topics</p>
-                    </div>
-                  </div>
-                  <button onClick={() => setShowDrill(true)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition-colors">
-                    <Target className="w-3.5 h-3.5" /> Fix Weak Areas
-                  </button>
-                </div>
-                <div className="space-y-3">
-                  {(focusZone ?? weakAreaStats).slice(0, 3).map((topic) => (
-                    <div key={topic.topicId}>
-                      <div className="flex items-center justify-between mb-1">
-                        <p className="text-xs font-semibold text-foreground truncate max-w-[60%]">{topic.topicName}</p>
-                        <p className={cn("text-xs font-bold", topic.avgScore < 50 ? "text-red-500" : topic.avgScore < 70 ? "text-orange-500" : "text-amber-500")}>{topic.avgScore}%</p>
-                      </div>
-                      <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
-                        <div className={cn("h-full rounded-full transition-all", topic.avgScore < 50 ? "bg-red-400" : topic.avgScore < 70 ? "bg-orange-400" : "bg-amber-400")} style={{ width: `${topic.avgScore}%` }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                {weakAreaStats.length > 3 && (
-                  <p className="text-xs text-muted-foreground mt-3 text-center">+{weakAreaStats.length - 3} more weak topics</p>
-                )}
-              </div>
-            )}
-
-            {/* Score Predictor */}
-            {scorePrediction && scorePrediction.hasEnoughData && (
-              <div className="glass-card p-5">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
-                      <TrendingUp className="w-4 h-4 text-primary" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-sm text-foreground">{examLabel} Score Predictor</h3>
-                      <p className="text-xs text-muted-foreground">Last 30 days</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-2xl font-black text-primary">{scorePrediction.bandLow}–{scorePrediction.bandHigh}</p>
-                    <p className="text-xs text-muted-foreground font-semibold">Projected Range</p>
-                  </div>
-                </div>
-                {scoreHistory && scoreHistory.length >= 3 ? (
-                  <>
-                    <p className="text-[10px] text-muted-foreground mb-1 font-semibold uppercase tracking-wide">30-Day Trajectory</p>
-                    <ResponsiveContainer width="100%" height={80}>
-                      <AreaChart data={scoreHistory.map((s) => ({ date: s.snapshotDate.slice(5), score: s.composite }))} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-                        <defs>
-                          <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.25} />
-                            <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
-                          </linearGradient>
-                        </defs>
-                        <XAxis dataKey="date" tick={{ fontSize: 9, fill: "#94a3b8" }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
-                        <YAxis domain={isStep2 ? [1, 300] : [472, 528]} tick={{ fontSize: 9, fill: "#94a3b8" }} tickLine={false} axisLine={false} />
-                        <Tooltip contentStyle={{ fontSize: 11, borderRadius: 8, border: "1px solid #e2e8f0", padding: "4px 8px" }} formatter={(v: number) => [v, "Score"]} />
-                        <Area type="monotone" dataKey="score" stroke="#3b82f6" strokeWidth={2} fill="url(#scoreGrad)" dot={{ r: 2, fill: "#3b82f6" }} />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </>
-                ) : (
-                  <div className="relative mb-4">
-                    <div className="w-full h-3 bg-blue-100 dark:bg-blue-900/30 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-blue-400 to-indigo-500 rounded-full transition-all" style={{ width: isStep2 ? `${(scorePrediction.composite / 300) * 100}%` : `${((scorePrediction.composite - 472) / 56) * 100}%` }} />
-                    </div>
-                    <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
-                      <span>{isStep2 ? "1" : "472"}</span>
-                      <span className="font-semibold text-blue-600 dark:text-blue-400">You: {scorePrediction.composite}</span>
-                      <span>{isStep2 ? "300" : "528"}</span>
-                    </div>
-                  </div>
-                )}
-                <div className="grid grid-cols-2 gap-2">
-                  {scorePrediction.sections.map((s) => (
-                    <button key={s.name} onClick={() => setActiveSectionDrill({ section: s.name, accuracy: s.accuracy ?? null })} className="glass-card p-2.5 text-center border border-border hover:border-primary/30 hover:bg-primary/5 transition-all cursor-pointer" title={`Drill ${s.label}`}>
-                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide mb-0.5">{s.label}</p>
-                      {s.sectionScore != null ? (
-                        <p className="text-base font-black text-primary">{s.sectionScore}</p>
-                      ) : (
-                        <p className="text-xs text-muted-foreground">No data</p>
-                      )}
-                    </button>
-                  ))}
-                </div>
-                <p className="text-[10px] text-muted-foreground mt-2 text-center">{scorePrediction.totalQuestions} questions answered</p>
-              </div>
-            )}
-
-            {/* Weekly Study Hours (only shown when data exists) */}
-            <WeeklyStudyHoursWidget />
-
-            {/* Recent Badges — only shown when user has earned at least one */}
-            {myBadges && myBadges.length > 0 && (
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-base font-semibold text-foreground">Recent Badges</h2>
-                  <button onClick={() => navigate("/profile")} className="text-sm text-primary hover:text-primary/80 font-semibold transition-colors">View all</button>
-                </div>
-                <div className="space-y-2">
-                  {myBadges.slice(0, 4).map(({ badge }) => (
-                    <div key={badge.id} className="glass-card flex items-center gap-3 p-3">
-                      <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${badge.color || "#7c3aed"}20` }}>
-                        <Trophy className="w-4 h-4" style={{ color: badge.color || "#7c3aed" }} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="font-semibold text-sm text-foreground">{badge.name}</div>
-                        <div className="text-xs text-muted-foreground truncate">{badge.description}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Bookmarks */}
-            {bookmarks && (bookmarks.flashcards.length > 0 || bookmarks.questions.length > 0) && (
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-base font-display font-700 text-foreground flex items-center gap-2">
-                    <Bookmark className="w-4 h-4 text-violet-500" /> Bookmarks
-                  </h2>
-                  <span className="text-xs text-muted-foreground">{bookmarks.flashcards.length + bookmarks.questions.length} saved</span>
-                </div>
-                <div className="space-y-2">
-                  {bookmarks.flashcards.slice(0, 3).map((fc) => (
-                    <div key={`fc-${fc.id}`} className="glass-card p-3 flex items-start gap-2">
-                      <BookOpen className="w-4 h-4 text-violet-500 flex-shrink-0 mt-0.5" />
-                      <p className="text-sm text-foreground line-clamp-2 flex-1">{fc.front}</p>
-                      <button onClick={() => toggleBookmark.mutate({ type: "flashcard", itemId: fc.id })} className="flex-shrink-0 p-1 rounded text-muted-foreground hover:text-red-500 transition-colors">
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ))}
-                  {bookmarks.questions.slice(0, 3).map((q) => (
-                    <div key={`q-${q.id}`} className="glass-card p-3 flex items-start gap-2">
-                      <CheckCircle className="w-4 h-4 text-violet-500 flex-shrink-0 mt-0.5" />
-                      <p className="text-sm text-foreground line-clamp-2 flex-1">{q.question}</p>
-                      <button onClick={() => toggleBookmark.mutate({ type: "question", itemId: q.id })} className="flex-shrink-0 p-1 rounded text-muted-foreground hover:text-red-500 transition-colors">
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-          </div>{/* end RIGHT COLUMN */}
-
-        </div>{/* end two-column grid */}
+        </div>{/* end Bento Grid */}
       </div>{/* end main page grid */}
     </AppLayout>
   );

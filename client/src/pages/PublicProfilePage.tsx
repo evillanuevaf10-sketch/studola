@@ -369,7 +369,7 @@ export default function PublicProfilePage() {
 
         {/* CTA */}
         <div className="bg-gradient-to-r from-violet-500 to-violet-400 rounded-xl p-6 text-center text-white shadow-md">
-          <h3 className="font-bold text-lg mb-1">Study smarter with Medola</h3>
+          <h3 className="font-display font-bold text-lg mb-1">Study smarter with Medola</h3>
           <p className="text-violet-100 text-sm mb-4">MCAT & USMLE Step 2 CK prep with spaced repetition, AI tutoring, and live battles.</p>
           <button onClick={() => navigate("/")}
             className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-card text-violet-700 dark:text-violet-300 font-bold text-sm hover:bg-violet-50 dark:bg-violet-900/20 transition-colors shadow">

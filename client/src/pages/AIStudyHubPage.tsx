@@ -458,7 +458,7 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
           />
           {showResult && (
             <div
-              className={`rounded-xl p-4 border-2 text-sm ${
+              className={`rounded-xl p-6 border-2 text-sm ${
                 isCorrectAnswer
                   ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20"
                   : "border-rose-400 bg-rose-50 dark:bg-rose-900/20"
@@ -931,7 +931,7 @@ export default function AIStudyHubPage() {
               {/* Textarea */}
               <Textarea
                 placeholder="Add your material to generate a complete study set — paste notes, drop a file, or add a YouTube link…"
-                className="min-h-[140px] resize-none border-0 focus-visible:ring-0 p-4 pb-2 shadow-none bg-transparent text-sm rounded-t-2xl"
+                className="min-h-[140px] resize-none border-0 focus-visible:ring-0 p-6 pb-2 shadow-none bg-transparent text-sm rounded-t-2xl"
                 value={rawText}
                 onChange={(e) => setRawText(e.target.value)}
               />
@@ -1193,7 +1193,7 @@ export default function AIStudyHubPage() {
                     return (
                       <div key={i} onClick={() => toggleCard(i)} className="cursor-pointer select-none group">
                         <div
-                          className={`min-h-[140px] rounded-xl border-2 p-4 transition-all duration-200 flex flex-col justify-between ${
+                          className={`min-h-[140px] rounded-xl border-2 p-6 transition-all duration-200 flex flex-col justify-between ${
                             flipped
                               ? "border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/20"
                               : "border-border bg-card hover:border-blue-200 dark:border-blue-700 dark:hover:border-blue-800 hover:shadow-sm"

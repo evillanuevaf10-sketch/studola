@@ -232,7 +232,7 @@ export default function DailyChallengePage() {
               <CalendarDays className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h1 className="font-display font-bold text-lg text-foreground leading-tight">Daily Challenge</h1>
+              <h1 className="font-display font-bold tracking-tight text-lg text-foreground leading-tight">Daily Challenge</h1>
               <p className="text-xs text-muted-foreground">
                 {isClassTrack
                   ? "Flashcard recall · 1.5× XP Bonus"
@@ -340,7 +340,7 @@ export default function DailyChallengePage() {
                           onClick={() => handleSelect(label)}
                           disabled={!!selected}
                           className={cn(
-                            "w-full text-left rounded-xl border-2 p-3.5 text-sm transition-all",
+                            "w-full text-left rounded-xl border-2 p-5.5 text-sm transition-all",
                             !selected ? "border-border hover:border-violet-300 dark:border-violet-700 hover:bg-violet-50 dark:bg-violet-900/20" : "",
                             isCorrect ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20 text-violet-800 dark:text-violet-300" : "",
                             isWrong ? "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300" : "",
@@ -408,12 +408,12 @@ export default function DailyChallengePage() {
                 <div className="mb-3 flex justify-center">
                   {result.score >= 80 ? <Trophy className="w-16 h-16 text-amber-500" /> : result.score >= 60 ? <ThumbsUp className="w-16 h-16 text-violet-500" /> : <Dumbbell className="w-16 h-16 text-blue-500" />}
                 </div>
-                <h2 className="text-3xl font-bold text-foreground mb-1">{result.score}%</h2>
+                <h2 className="text-3xl font-display font-bold tracking-tight text-foreground mb-1">{result.score}%</h2>
                 <p className="text-muted-foreground mb-5">
                   {result.score >= 80 ? "Excellent work!" : result.score >= 60 ? "Good effort!" : "Keep practicing!"}
                 </p>
 
-                <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl p-4 mb-4">
+                <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl p-6 mb-4">
                   <p className="text-violet-700 dark:text-violet-300 font-bold text-xl">+{result.xpEarned} XP earned!</p>
                   {(result.combo ?? 0) >= 3 && (
                     <p className="text-orange-500 text-sm font-semibold mt-1 flex items-center gap-1 justify-center"><Flame className="w-3.5 h-3.5" /> {result.combo}x Combo!</p>
@@ -430,7 +430,7 @@ export default function DailyChallengePage() {
                 )}
 
                 {result.badgeEarned === "daily-devotion" && (
-                  <div className="bg-violet-100 dark:bg-violet-900/30 border-2 border-violet-400 rounded-xl p-4 mb-4 text-center">
+                  <div className="bg-violet-100 dark:bg-violet-900/30 border-2 border-violet-400 rounded-xl p-6 mb-4 text-center">
                     <Award className="w-7 h-7 text-violet-600 dark:text-violet-400 mx-auto mb-1" />
                     <p className="text-violet-800 dark:text-violet-300 font-bold text-sm">Badge Unlocked: Daily Devotion!</p>
                     <p className="text-violet-600 dark:text-violet-400 text-xs mt-0.5">7-day Daily Challenge streak achieved</p>

@@ -219,7 +219,7 @@ export default function CommunityQuestionsPage() {
       <div className="min-h-screen bg-slate-900">
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="mb-6">
-          <h1 className="text-3xl font-display font-bold text-white">Community Questions</h1>
+          <h1 className="text-3xl font-display font-bold tracking-tight text-white">Community Questions</h1>
           <p className="text-white/50 text-sm mt-1">Submit questions, vote on others, and help build the question bank</p>
         </div>
 

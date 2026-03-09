@@ -104,7 +104,7 @@ export default function ScorePredictorPage() {
         <AppLayout>
           <div className="max-w-2xl mx-auto px-4 py-10 text-center">
             <Target className="w-16 h-16 text-violet-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold mb-2">Section Drill Complete</h2>
+            <h2 className="text-2xl font-display font-bold tracking-tight mb-2">Section Drill Complete</h2>
             <p className="text-gray-500 mb-6">You scored <strong>{drillResult.score}%</strong> accuracy → projected section score <strong>{drillResult.sectionScore}</strong></p>
             <Button onClick={() => { setDrillSection(null); setDrillAnswers({}); setDrillSubmitted(false); setDrillResult(null); }}>
               Back to Score Predictor
@@ -164,7 +164,7 @@ export default function ScorePredictorPage() {
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-display font-bold flex items-center gap-2">
+          <h1 className="text-3xl font-display font-bold tracking-tight flex items-center gap-2">
             <TrendingUp className="w-6 h-6 text-violet-500" />
             Score Predictor
           </h1>
@@ -177,7 +177,7 @@ export default function ScorePredictorPage() {
           <Card>
             <CardContent className="py-12 text-center">
               <AlertCircle className="w-10 h-10 text-amber-400 mx-auto mb-3" />
-              <h3 className="font-semibold text-lg mb-1">Not enough data yet</h3>
+              <h3 className="font-display font-semibold text-lg mb-1">Not enough data yet</h3>
               <p className="text-gray-500 text-sm mb-4">Complete at least 20 quiz questions across different topics to unlock your score prediction.</p>
               <Button onClick={() => navigate(`/exam/${examSlugSP}`)}>
                 <BookOpen className="w-4 h-4 mr-2" /> Start Studying

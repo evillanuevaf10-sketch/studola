@@ -69,7 +69,7 @@ export function FeedbackWidget() {
           />
 
           {/* Panel */}
-          <div className="relative z-10 w-full max-w-md rounded-2xl bg-card border border-border p-6 shadow-2xl">
+          <div className="medola-card relative z-10 w-full max-w-md rounded-2xl bg-card border border-border p-6 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-semibold text-foreground">Share your feedback</h2>

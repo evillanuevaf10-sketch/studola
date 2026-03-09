@@ -306,6 +306,41 @@
   border-color: rgba(167,139,250,0.35);
 }
 
+/* ─── Medola Card ────────────────────────────────────────────────────────── */
+/* Premium card component: glassmorphism in dark, subtle depth in light,
+   hover lift with violet accent, whisper borders. */
+.medola-card {
+  background: var(--card);
+  border: 1px solid rgba(0,0,0,0.05);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
+  transition: box-shadow 250ms ease, transform 250ms ease, border-color 250ms ease;
+}
+.dark .medola-card {
+  background: rgba(22,15,42,0.60);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: rgba(255,255,255,0.08);
+  box-shadow:
+    0 0 0 1px rgba(42,31,71,0.8),
+    0 1px 0 0 rgba(255,255,255,0.04) inset,
+    0 4px 20px rgba(0,0,0,0.30);
+}
+.medola-card:hover {
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04);
+  transform: translateY(-1px);
+  border-color: rgba(124,58,237,0.20);
+}
+.dark .medola-card:hover {
+  box-shadow:
+    0 0 0 1px rgba(167,139,250,0.30),
+    0 1px 0 0 rgba(255,255,255,0.06) inset,
+    0 8px 32px rgba(0,0,0,0.40);
+  transform: translateY(-1px);
+  border-color: rgba(167,139,250,0.30);
+}
+
 /* Violet accent card — for CTAs and featured content */
 .card-teal-accent {
   background: var(--card);
@@ -710,6 +745,48 @@
 @keyframes combo-beat {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.05); }
+}
+
+/* ─── Flashcard 3D Flip ─────────────────────────────────────────────────── */
+.flashcard-container {
+  perspective: 1200px;
+  min-height: 280px;
+}
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  min-height: 280px;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+.flashcard-inner.flipped {
+  transform: rotateY(180deg);
+}
+.flashcard-front,
+.flashcard-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.flashcard-back {
+  transform: rotateY(180deg);
+}
+
+/* Swipe animations for card navigation */
+.swipe-left {
+  animation: swipe-out-left 0.3s ease-out forwards;
+}
+.swipe-right {
+  animation: swipe-out-right 0.3s ease-out forwards;
+}
+@keyframes swipe-out-left {
+  to { opacity: 0; transform: translateX(-80px) rotateY(-10deg); }
+}
+@keyframes swipe-out-right {
+  to { opacity: 0; transform: translateX(80px) rotateY(10deg); }
 }
 
 } /* end @layer components */

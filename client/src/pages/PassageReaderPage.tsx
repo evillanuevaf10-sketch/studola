@@ -145,7 +145,7 @@ export default function PassageReaderPage() {
         <div className="flex items-center gap-3 mb-6">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <h1 className="text-xl font-display font-bold text-foreground">
+              <h1 className="text-xl font-display font-bold tracking-tight text-foreground">
                 Passage {passageIndex + 1}
               </h1>
               <Badge variant="outline" className={cn("text-xs", diffConfig.color)}>
@@ -163,7 +163,7 @@ export default function PassageReaderPage() {
         {/* ── READING PHASE ── */}
         {phase === "reading" && (
           <div className="space-y-6">
-            <div className="rounded-xl border border-border bg-card p-6">
+            <div className="medola-card rounded-xl border border-border bg-card p-6">
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">Passage</h2>
               <div className="prose prose-sm prose-invert max-w-none text-foreground leading-relaxed whitespace-pre-wrap">
                 {passage.passageText}
@@ -188,7 +188,7 @@ export default function PassageReaderPage() {
             </div>
 
             {/* Passage reference (collapsed) */}
-            <details className="rounded-xl border border-border bg-card">
+            <details className="medola-card rounded-xl border border-border bg-card">
               <summary className="px-5 py-3 text-sm text-muted-foreground cursor-pointer select-none hover:text-foreground">
                 <FileText className="w-3.5 h-3.5 inline mr-1.5" /> View passage text
               </summary>
@@ -198,7 +198,7 @@ export default function PassageReaderPage() {
             </details>
 
             {/* Question */}
-            <div className="rounded-xl border border-border bg-card p-6">
+            <div className="medola-card rounded-xl border border-border bg-card p-6">
               <p className="font-medium text-foreground mb-5 leading-relaxed">{currentQuestion.question}</p>
               <div className="space-y-3">
                 {OPTIONS.map((opt) => {
@@ -284,7 +284,7 @@ export default function PassageReaderPage() {
         {/* ── RESULT PHASE ── */}
         {phase === "result" && (
           <div className="space-y-6">
-            <div className="rounded-xl border border-border bg-card p-8 text-center">
+            <div className="medola-card rounded-xl border border-border bg-card p-8 text-center">
               <div className="w-20 h-20 rounded-full bg-amber-500/20 flex items-center justify-center mx-auto mb-4">
                 {score === totalQ
                   ? <Trophy className="w-10 h-10 text-amber-400" />
@@ -293,7 +293,7 @@ export default function PassageReaderPage() {
                     : <RotateCcw className="w-10 h-10 text-muted-foreground" />
                 }
               </div>
-              <h2 className="text-2xl font-display font-bold text-foreground mb-1">
+              <h2 className="text-2xl font-display font-bold tracking-tight text-foreground mb-1">
                 {score === totalQ ? "Perfect Score!" : score >= totalQ * 0.7 ? "Well Done!" : "Keep Practicing"}
               </h2>
               <p className="text-muted-foreground mb-6">

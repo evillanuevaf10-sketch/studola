@@ -97,7 +97,7 @@ export default function FeynmanDeckPage() {
         </div>
 
         <div>
-          <h1 className="text-3xl font-display font-bold">{deck.title}</h1>
+          <h1 className="text-3xl font-display font-bold tracking-tight">{deck.title}</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Explain this topic as if you're teaching it to someone who has never heard of it. The simpler and clearer, the better.
           </p>
@@ -108,7 +108,7 @@ export default function FeynmanDeckPage() {
 
         {/* Hint: show a few card fronts to jog memory */}
         {deck.cards.length > 0 && (
-          <div className="bg-muted/40 rounded-xl p-4 space-y-2">
+          <div className="bg-muted/40 rounded-xl p-6 space-y-2">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Key concepts in this deck</p>
             <div className="flex flex-wrap gap-2">
               {deck.cards.slice(0, 6).map((c) => (
@@ -128,7 +128,7 @@ export default function FeynmanDeckPage() {
             <div className="space-y-2">
               <label className="text-sm font-semibold text-foreground">Your explanation</label>
               <textarea
-                className="w-full min-h-[200px] rounded-xl border border-border bg-background p-4 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors"
+                className="w-full min-h-[200px] rounded-xl border border-border bg-background p-6 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors"
                 placeholder={`Explain "${deck.title}" in your own words, as if you're teaching it to a 10-year-old…`}
                 value={response}
                 onChange={(e) => setResponse(e.target.value)}
@@ -167,7 +167,7 @@ export default function FeynmanDeckPage() {
             </div>
 
             {/* Feedback */}
-            <div className="bg-card border rounded-xl p-4 space-y-2">
+            <div className="medola-card bg-card border rounded-xl p-6 space-y-2">
               <p className="text-sm font-semibold flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-violet-500" />AI Feedback
               </p>
@@ -176,7 +176,7 @@ export default function FeynmanDeckPage() {
 
             {/* Gaps */}
             {result.gaps.length > 0 && (
-              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 rounded-xl p-4 space-y-2">
+              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 rounded-xl p-6 space-y-2">
                 <p className="text-sm font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4" />Knowledge Gaps
                 </p>

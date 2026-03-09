@@ -349,7 +349,7 @@ export default function StudyGroupsPage() {
                 <div className="w-10 h-10 rounded-full bg-violet-100 dark:bg-violet-900/30 border-2 border-violet-300 dark:border-violet-700 flex items-center justify-center">
                   <Users className="w-5 h-5 text-violet-600 dark:text-violet-400" />
                 </div>
-                <h1 className="text-3xl font-display font-display font-800 text-foreground">Study Groups</h1>
+                <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Study Groups</h1>
               </div>
               <p className="text-sm text-muted-foreground ml-13 pl-0.5">Study together, compete together.</p>
             </div>
@@ -379,7 +379,7 @@ export default function StudyGroupsPage() {
                     rows={3}
                     className="rounded-xl resize-none"
                   />
-                  <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+                  <div className="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
                     <div>
                       <Label className="text-sm font-semibold">Public group</Label>
                       <p className="text-xs text-muted-foreground">Anyone can find and join</p>
@@ -442,7 +442,7 @@ export default function StudyGroupsPage() {
                   <Button className="bg-violet-600 hover:bg-violet-700 text-white rounded-xl gap-2" onClick={() => setCreateOpen(true)}>
                     <Plus className="w-4 h-4" /> Create
                   </Button>
-                  <Button variant="outline" className="rounded-xl gap-2 bg-card" onClick={() => setView("browse")}>
+                  <Button variant="outline" className="medola-card rounded-xl gap-2 bg-card" onClick={() => setView("browse")}>
                     <Globe className="w-4 h-4" /> Browse
                   </Button>
                 </div>
@@ -453,7 +453,7 @@ export default function StudyGroupsPage() {
                   <button
                     key={group.id}
                     onClick={() => { setSelectedGroupId(group.id); setView("chat"); }}
-                    className="w-full text-left bg-card border border-border rounded-xl p-4 hover:border-violet-300 dark:border-violet-700 hover:shadow-sm transition-all group"
+                    className="medola-card w-full text-left bg-card border border-border rounded-xl p-6 hover:border-violet-300 dark:border-violet-700 hover:shadow-sm transition-all group"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
@@ -501,7 +501,7 @@ export default function StudyGroupsPage() {
                   const alreadyMember = myGroupIds.has(group.id);
                   const isFull = group.memberCount >= group.maxMembers;
                   return (
-                    <div key={group.id} className="bg-card border border-border rounded-xl p-4 flex items-center gap-3">
+                    <div key={group.id} className="medola-card bg-card border border-border rounded-xl p-4 flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-400 to-violet-400 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
                         {group.name.charAt(0).toUpperCase()}
                       </div>
@@ -516,7 +516,7 @@ export default function StudyGroupsPage() {
                         </p>
                       </div>
                       {alreadyMember ? (
-                        <Button size="sm" variant="outline" className="rounded-xl bg-card text-xs" onClick={() => { setSelectedGroupId(group.id); setView("chat"); }}>
+                        <Button size="sm" variant="outline" className="medola-card rounded-xl bg-card text-xs" onClick={() => { setSelectedGroupId(group.id); setView("chat"); }}>
                           Open
                         </Button>
                       ) : (
@@ -712,7 +712,7 @@ export default function StudyGroupsPage() {
                     const cardCount = parseInt(cardCountStr ?? "0");
                     return (
                       <div key={msg.id} className="flex justify-center">
-                        <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl p-3 max-w-[85%] w-full">
+                        <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl p-5 max-w-[85%] w-full">
                           <div className="flex items-center gap-2 mb-2">
                             <div className="w-8 h-8 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0">
                               <BookOpen className="w-4 h-4 text-violet-600 dark:text-violet-400" />
@@ -758,7 +758,7 @@ export default function StudyGroupsPage() {
             </div>
             {/* Share Deck topic picker */}
             {shareDeckOpen && (
-              <div className="mb-2 p-3 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl flex-shrink-0">
+              <div className="mb-2 p-5 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl flex-shrink-0">
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-xs font-semibold text-violet-700 dark:text-violet-300">Share a Flashcard Deck</p>
                   <button onClick={() => { setShareDeckOpen(false); setShareDeckSearch(""); }} className="text-violet-400 hover:text-violet-600 dark:text-violet-400">
@@ -804,7 +804,7 @@ export default function StudyGroupsPage() {
                 onChange={(e) => setMessageInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Message…"
-                className="flex-1 px-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition-all"
+                className="medola-card flex-1 px-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition-all"
                 maxLength={1000}
               />
               <button
@@ -835,7 +835,7 @@ export default function StudyGroupsPage() {
                   </Button>
                 )}
                 {newChallengeOpen && (
-                  <div className="bg-card border border-border rounded-xl p-4 space-y-3">
+                  <div className="medola-card bg-card border border-border rounded-xl p-6 space-y-3">
                     <p className="text-sm font-bold">Create Study Challenge</p>
                     <Input placeholder="Title (e.g. 20 Cards Today!)" value={newChallengeTitle} onChange={e => setNewChallengeTitle(e.target.value)} className="rounded-xl text-xs" />
                     <Input placeholder="Description (optional)" value={newChallengeDesc} onChange={e => setNewChallengeDesc(e.target.value)} className="rounded-xl text-xs" />
@@ -967,7 +967,7 @@ export default function StudyGroupsPage() {
                   <p className="text-sm text-muted-foreground">No past challenges yet</p>
                 </div>
               ) : challengeHistory.map((ch) => (
-                <div key={ch.id} className="bg-card border border-border rounded-xl p-4 space-y-2">
+                <div key={ch.id} className="medola-card bg-card border border-border rounded-xl p-6 space-y-2">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-bold text-foreground">{ch.topicName}</p>
@@ -1067,7 +1067,7 @@ export default function StudyGroupsPage() {
                 {challengeQuestions.map((q, qi) => {
                   const opts = [q.optionA, q.optionB, q.optionC, q.optionD];
                   return (
-                    <div key={q.id} className="bg-card border border-border rounded-xl p-4 space-y-3">
+                    <div key={q.id} className="medola-card bg-card border border-border rounded-xl p-6 space-y-3">
                       <p className="text-sm font-semibold text-foreground">{qi + 1}. {q.question}</p>
                       <div className="space-y-2">
                         {opts.map((opt, oi) => (
@@ -1143,7 +1143,7 @@ export default function StudyGroupsPage() {
         {/* Settings View (owner only) */}
         {view === "settings" && isOwner && (
           <div className="flex-1 overflow-y-auto space-y-5 pb-4">
-            <div className="bg-card border border-border rounded-xl p-5 space-y-4">
+            <div className="medola-card bg-card border border-border rounded-xl p-5 space-y-4">
               <h3 className="font-semibold text-sm text-foreground">Group Settings</h3>
 
               {/* Invite link */}
@@ -1171,10 +1171,10 @@ export default function StudyGroupsPage() {
                   <div className="space-y-2">
                     <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">{detail.pinnedMessage}</p>
                     <div className="flex gap-2">
-                      <Button size="sm" variant="outline" className="text-xs rounded-xl bg-card" onClick={() => setPinEditing(true)}>
+                      <Button size="sm" variant="outline" className="medola-card text-xs rounded-xl bg-card" onClick={() => setPinEditing(true)}>
                         Edit
                       </Button>
-                      <Button size="sm" variant="outline" className="text-xs rounded-xl bg-card text-red-500 border-red-200 dark:border-red-700" onClick={() => unpinAnnouncement.mutate({ groupId: selectedGroupId! })} disabled={unpinAnnouncement.isPending}>
+                      <Button size="sm" variant="outline" className="medola-card text-xs rounded-xl bg-card text-red-500 border-red-200 dark:border-red-700" onClick={() => unpinAnnouncement.mutate({ groupId: selectedGroupId! })} disabled={unpinAnnouncement.isPending}>
                         Remove
                       </Button>
                     </div>
@@ -1199,7 +1199,7 @@ export default function StudyGroupsPage() {
                         <Pin className="w-3 h-3" /> Pin
                       </Button>
                       {pinEditing && (
-                        <Button size="sm" variant="outline" className="text-xs rounded-xl bg-card" onClick={() => setPinEditing(false)}>Cancel</Button>
+                        <Button size="sm" variant="outline" className="medola-card text-xs rounded-xl bg-card" onClick={() => setPinEditing(false)}>Cancel</Button>
                       )}
                     </div>
                   </div>
@@ -1219,7 +1219,7 @@ export default function StudyGroupsPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="text-xs rounded-xl bg-card text-red-500 border-red-200 dark:border-red-700 gap-1.5"
+                      className="medola-card text-xs rounded-xl bg-card text-red-500 border-red-200 dark:border-red-700 gap-1.5"
                       onClick={() => endSession.mutate({ groupId: selectedGroupId! })}
                       disabled={endSession.isPending}
                     >
@@ -1266,7 +1266,7 @@ export default function StudyGroupsPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="text-xs rounded-xl bg-card text-red-500 border-red-200 dark:border-red-700"
+                        className="medola-card text-xs rounded-xl bg-card text-red-500 border-red-200 dark:border-red-700"
                         onClick={() => setTopicOfWeek.mutate({ groupId: selectedGroupId!, topicId: null })}
                         disabled={setTopicOfWeek.isPending}
                       >
@@ -1284,7 +1284,7 @@ export default function StudyGroupsPage() {
                   className="rounded-xl text-xs h-8"
                 />
                 {topicSearch.trim().length > 1 && (
-                  <div className="max-h-36 overflow-y-auto space-y-1 border border-violet-200 dark:border-violet-700 rounded-xl bg-card p-1">
+                  <div className="medola-card max-h-36 overflow-y-auto space-y-1 border border-violet-200 dark:border-violet-700 rounded-xl bg-card p-1">
                     {(allTopics ?? []).filter((t) => t.name.toLowerCase().includes(topicSearch.toLowerCase())).slice(0, 8).map((t) => (
                       <button
                         key={t.id}
@@ -1370,7 +1370,7 @@ function ChallengeQuestCard({ ch, groupId }: { ch: GroupStudyChallengeRow; group
 
   return (
     <div className={cn(
-      "bg-card border-2 rounded-xl p-4 space-y-3",
+      "bg-card border-2 rounded-xl p-6 space-y-3",
       completed ? "border-green-300 dark:border-green-700 bg-green-50 dark:bg-green-900/20" :
       expired ? "border-slate-200 dark:border-slate-700 opacity-60" :
       "border-violet-200 dark:border-violet-700"

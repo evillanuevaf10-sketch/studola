@@ -59,7 +59,7 @@ export function ChangelogModal() {
           />
 
           {/* Panel */}
-          <div className="relative z-10 w-full max-w-sm rounded-2xl bg-card border border-border shadow-2xl overflow-hidden">
+          <div className="medola-card relative z-10 w-full max-w-sm rounded-2xl bg-card border border-border shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <div>
                 <h2 className="text-base font-semibold text-foreground">What's New</h2>
