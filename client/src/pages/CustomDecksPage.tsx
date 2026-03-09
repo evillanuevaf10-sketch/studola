@@ -369,7 +369,7 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
     onSuccess: (result) => {
       if (tab === "marketplace") {
         setPublishDone(true);
-        toast.success("Deck published to Marketplace!");
+        toast.success("Deck published to Community Decks!");
       } else {
         setShareToken(result.shareToken);
       }
@@ -385,7 +385,7 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
 
   const handlePublishToMarketplace = () => {
     if (cardCount < 3) {
-      toast.error("Add at least 3 cards before publishing to the Marketplace.");
+      toast.error("Add at least 3 cards before publishing to Community Decks.");
       return;
     }
     shareDeck.mutate({
@@ -429,7 +429,7 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
               tab === "marketplace" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <ShoppingBag className="w-3.5 h-3.5" />Marketplace
+            <ShoppingBag className="w-3.5 h-3.5" />Community
           </button>
         </div>
 
@@ -499,23 +499,23 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
           )
         )}
 
-        {/* ── Marketplace Tab ── */}
+        {/* ── Community Tab ── */}
         {tab === "marketplace" && (
           publishDone ? (
             <>
               <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card p-6 mb-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Check className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-                  <p className="text-base font-semibold text-violet-800 dark:text-violet-300">Published to Marketplace!</p>
+                  <p className="text-base font-semibold text-violet-800 dark:text-violet-300">Published to Community Decks!</p>
                 </div>
                 <p className="text-sm text-violet-600 dark:text-violet-400 mb-3">
                   Your deck is now live. Others can browse, clone, and rate it.
                 </p>
                 <a
-                  href="/marketplace"
+                  href="/community-decks"
                   className="text-xs font-semibold text-violet-700 dark:text-violet-300 hover:text-violet-800 dark:text-violet-300 underline underline-offset-2 flex items-center gap-2"
                 >
-                  <ShoppingBag className="w-3.5 h-3.5" />View on Marketplace
+                  <ShoppingBag className="w-3.5 h-3.5" />View in Community Decks
                 </a>
               </div>
               <Button variant="outline" onClick={onClose} className="w-full">Done</Button>
@@ -523,13 +523,13 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
           ) : (
             <>
               <p className="text-base text-muted-foreground mb-4">
-                Publish this deck to the Marketplace so the community can discover, clone, and rate it.
+                Publish this deck to Community Decks so others can discover, clone, and rate it.
               </p>
 
               {cardCount < 10 && (
                 <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-3 mb-4 text-xs text-amber-700 dark:text-amber-400">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{cardCount < 3 ? "Add at least 3 cards before publishing to the Marketplace." : `This deck has only ${cardCount} cards. Consider adding more for a better experience.`}</span>
+                  <span>{cardCount < 3 ? "Add at least 3 cards before publishing to Community Decks." : `This deck has only ${cardCount} cards. Consider adding more for a better experience.`}</span>
                 </div>
               )}
 
@@ -567,7 +567,7 @@ function ShareModal({ deckId, deckTitle, cardCount, onClose }: { deckId: number;
                 className="w-full btn-gradient"
               >
                 <ShoppingBag className="w-4 h-4 mr-2" />
-                {shareDeck.isPending ? "Publishing..." : "Publish to Marketplace"}
+                {shareDeck.isPending ? "Publishing..." : "Publish to Community Decks"}
               </Button>
             </>
           )
