@@ -131,10 +131,11 @@ export default function LoginPage() {
       passwordHash: null,
     };
     // Persist to localStorage so useAuth can hydrate on subsequent navigations.
-    // Use window.location.href instead of navigate() to force a full page reload,
-    // ensuring useAuth reinitializes with isGuest = true.
     localStorage.setItem("medola_guest_user", JSON.stringify(guestUser));
-    window.location.href = "/dashboard";
+    // Hydrate the tRPC cache so useAuth sees the guest user immediately
+    // without needing a full page reload.
+    utils.auth.me.setData(undefined, guestUser as any);
+    navigate("/dashboard");
   }
 
   return (

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, useLocation } from "wouter";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { cn } from "@/lib/utils";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
@@ -753,6 +754,7 @@ function CompleteScreen({
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export default function LearnModePage() {
+  usePageTitle("Learn Mode");
   const { deckId } = useParams<{ deckId: string }>();
   const [, navigate] = useLocation();
   const numericDeckId = Number(deckId);

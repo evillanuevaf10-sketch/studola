@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { trpc } from "@/lib/trpc";
 import { Streamdown } from "streamdown";
 import AppLayout from "@/components/AppLayout";
@@ -514,6 +515,7 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function AIStudyHubPage() {
+  usePageTitle("Review Builder");
   // ── Input state ─────────────────────────────────────────────────────────────
   const [rawText, setRawText] = useState("");
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);

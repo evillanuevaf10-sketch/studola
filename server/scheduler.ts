@@ -84,7 +84,7 @@ async function runWeeklyDigest() {
           : "";
         const examNote = examDate ? `\n📅 Days until exam: ${Math.max(0, Math.ceil((new Date(examDate).getTime() - Date.now()) / 86400000))}` : "";
         const content = [
-          `Hi ${digest.name}! Here's your MedPass weekly recap:`,
+          `Hi ${digest.name}! Here's your Medola weekly recap:`,
           ``,
           `📊 This week:`,
           `  • XP earned: ${digest.weeklyXp}`,

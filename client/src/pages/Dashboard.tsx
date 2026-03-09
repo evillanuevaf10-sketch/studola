@@ -1460,7 +1460,7 @@ function ExamPrepDashboard() {
 
             {/* SRS Due Banner */}
             {!breakStatus?.active && dueCount > 0 && (
-              <button onClick={() => navigate("/review")} className="w-full bg-gradient-to-r from-violet-600 to-violet-400 rounded-xl p-6 text-left group hover:from-violet-700 hover:to-violet-500 transition-all shadow-md hover:shadow-lg">
+              <button onClick={() => navigate("/review")} className="medola-card w-full bg-gradient-to-r from-violet-600 to-violet-400 rounded-xl p-6 text-left group hover:from-violet-700 hover:to-violet-500 transition-all shadow-md hover:shadow-lg">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-xl bg-card/20 flex items-center justify-center flex-shrink-0">
@@ -1477,7 +1477,7 @@ function ExamPrepDashboard() {
 
             {/* Custom Deck Due Banner */}
             {customDeckDueCount !== undefined && customDeckDueCount > 0 && (
-              <button onClick={() => navigate("/my-decks")} className="w-full bg-gradient-to-r from-violet-500 to-violet-400 rounded-xl p-6 text-left group hover:from-violet-600 hover:to-violet-500 transition-all shadow-md hover:shadow-lg">
+              <button onClick={() => navigate("/my-decks")} className="medola-card w-full bg-gradient-to-r from-violet-500 to-violet-400 rounded-xl p-6 text-left group hover:from-violet-600 hover:to-violet-500 transition-all shadow-md hover:shadow-lg">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-xl bg-card/20 flex items-center justify-center flex-shrink-0">

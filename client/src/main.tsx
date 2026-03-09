@@ -43,6 +43,9 @@ const redirectToLoginIfUnauthorized = (error: unknown, queryKey?: readonly unkno
 
   if (window.location.pathname === "/login") return;
 
+  // Don't redirect in guest mode — guest users have no server session.
+  if (localStorage.getItem("medola_guest_user")) return;
+
   // Debounce: only redirect once per 3 seconds to avoid redirect storms.
   if (redirectScheduled) return;
   redirectScheduled = true;

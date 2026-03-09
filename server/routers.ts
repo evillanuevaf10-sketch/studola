@@ -509,8 +509,8 @@ export const appRouter = router({
         const targetUser = await getUserById(input.userId);
         if (targetUser?.openId === ENV.ownerOpenId) {
           await notifyOwner({
-            title: "New follower on MedPass",
-            content: `${me.name || "A student"} (${me.username ? "@" + me.username : me.openId}) just followed you on MedPass.`,
+            title: "New follower on Medola",
+            content: `${me.name || "A student"} (${me.username ? "@" + me.username : me.openId}) just followed you on Medola.`,
           });
         }
         return { success: true };
@@ -970,7 +970,7 @@ export const appRouter = router({
           messages: [
             {
               role: "system",
-              content: `You are MedPass AI, a knowledgeable and encouraging medical education assistant. You help medical students master content for USMLE Step 1, Step 2, COMLEX, and shelf exams.
+              content: `You are Medola AI, a knowledgeable and encouraging medical education assistant. You help medical students master content for USMLE Step 1, Step 2, COMLEX, and shelf exams.
 
 Your role:
 - Answer medical questions clearly and accurately with high-yield focus

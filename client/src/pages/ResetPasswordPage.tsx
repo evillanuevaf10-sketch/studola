@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation, Link } from "wouter";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -7,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ArrowLeft, Lock, CheckCircle, AlertCircle } from "lucide-react";
 
 export default function ResetPasswordPage() {
+  usePageTitle("Reset Password");
   const [location] = useLocation();
   const [token, setToken] = useState("");
   const [password, setPassword] = useState("");

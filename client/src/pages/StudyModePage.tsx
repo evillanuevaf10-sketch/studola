@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useLocation } from "wouter";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -418,6 +419,7 @@ function CompletePhase({
 
 // ─── Main StudyModePage ───────────────────────────────────────────────────────
 export default function StudyModePage() {
+  usePageTitle("Study Mode");
   const params = useParams<{ topicId: string; examSlug: string; subjectSlug: string }>();
   const topicId = parseInt(params.topicId ?? "0");
   const [, navigate] = useLocation();
