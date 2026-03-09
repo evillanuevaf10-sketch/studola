@@ -472,28 +472,24 @@ export async function getDueCards(userId: number, topicId: number) {
 
 // ─── Study Mode: Adaptive Session ────────────────────────────────────────────
 /**
- * Returns up to `batchSize` cards for a Study Mode session on a topic.
- * Priority: LEARNING cards first (penalty box), then NEW cards, then REVIEW (due).
+ * Returns ALL cards for a Study Mode session on a topic (Quizlet-style — no cap).
+ * Priority: LEARNING cards first, then NEW cards, then REVIEW (due).
  */
-export async function getStudySessionCards(userId: number, topicId: number, batchSize = 10) {
+export async function getStudySessionCards(userId: number, topicId: number) {
   const db = await getDb();
   if (!db) return [];
   const topicFlashcards = await getFlashcardsByTopic(topicId);
   if (topicFlashcards.length === 0) return [];
   const flashcardIds = topicFlashcards.map((f) => f.id);
   const now = new Date();
-
   const srRecords = await db
     .select()
     .from(spacedRepetitionCards)
     .where(and(eq(spacedRepetitionCards.userId, userId), inArray(spacedRepetitionCards.flashcardId, flashcardIds)));
-
   const srByCardId = new Map(srRecords.map((r) => [r.flashcardId!, r]));
-
   const learningCards: typeof topicFlashcards = [];
   const reviewDueCards: typeof topicFlashcards = [];
   const newCards: typeof topicFlashcards = [];
-
   for (const card of topicFlashcards) {
     const sr = srByCardId.get(card.id);
     if (!sr) {
@@ -508,19 +504,13 @@ export async function getStudySessionCards(userId: number, topicId: number, batc
       else if (sr.cardStatus === "NEW") newCards.push(card);
     }
   }
-
-  const batch: typeof topicFlashcards = [];
-  for (const c of [...learningCards, ...newCards, ...reviewDueCards]) {
-    if (batch.length >= batchSize) break;
-    batch.push(c);
-  }
-
-  // If all mastered and nothing due, return mastered cards for a refresher
+  // No caps — include ALL cards in priority order
+  const batch = [...learningCards, ...newCards, ...reviewDueCards];
+  // If all mastered and nothing due, return ALL mastered cards for a refresher
   if (batch.length === 0) {
     const mastered = topicFlashcards.filter((c) => srByCardId.get(c.id)?.cardStatus === "MASTERED");
-    batch.push(...mastered.slice(0, batchSize));
+    batch.push(...mastered);
   }
-
   return batch.map((card) => ({ ...card, srsRecord: srByCardId.get(card.id) ?? null }));
 }
 
@@ -6491,32 +6481,29 @@ export async function getLearnSessionBatch(userId: number, deckId: number, batch
     }
   }
 
+  // Quizlet-style: load ALL cards in the deck — no per-session caps.
+  // Priority: overdue (due for review) → learning → new
   const batch: Array<typeof allCards[0] & { isNew: boolean; srsStatus: string }> = [];
-  const MAX_NEW = 5;
-  let newAdded = 0;
 
   for (const c of overdueBucket) {
-    if (batch.length >= batchSize) break;
     batch.push({ ...c, isNew: false, srsStatus: srMap.get(c.id)?.cardStatus ?? "REVIEW" });
   }
   for (const c of learningBucket) {
-    if (batch.length >= batchSize) break;
     batch.push({ ...c, isNew: false, srsStatus: "LEARNING" });
   }
   for (const c of newBucket) {
-    if (batch.length >= batchSize) break;
-    if (newAdded >= MAX_NEW) break;
     batch.push({ ...c, isNew: true, srsStatus: "NEW" });
-    newAdded++;
   }
 
   if (batch.length === 0) {
+    // All mastered and nothing due — return ALL cards for a full refresher
     const mastered = allCards.filter((c) => srMap.get(c.id)?.cardStatus === "MASTERED");
-    for (const c of mastered.slice(0, batchSize)) {
+    for (const c of mastered) {
       batch.push({ ...c, isNew: false, srsStatus: "MASTERED" });
     }
     if (batch.length === 0) {
-      for (const c of newBucket.slice(0, batchSize)) {
+      // Brand new deck — return all cards
+      for (const c of newBucket) {
         batch.push({ ...c, isNew: true, srsStatus: "NEW" });
       }
     }

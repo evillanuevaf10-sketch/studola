@@ -2230,11 +2230,12 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
   // ── Study Mode (Adaptive Algorithm) ──────────────────────────────────────
   studyMode: router({
     getCards: protectedProcedure
-      .input(z.object({ topicId: z.number(), batchSize: z.number().min(1).max(30).optional() }))
+      .input(z.object({ topicId: z.number() }))
       .query(async ({ input, ctx }) => {
         const me = await getUserByOpenId(ctx.user.openId);
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
-        return getStudySessionCards(me.id, input.topicId, input.batchSize ?? 10);
+        // No batchSize cap — load ALL cards like Quizlet
+        return getStudySessionCards(me.id, input.topicId);
       }),
     answerCard: protectedProcedure
       .input(z.object({ flashcardId: z.number(), correct: z.boolean() }))
@@ -4202,16 +4203,16 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
 
   // ── Adaptive Learn Mode (Quizlet-style) ─────────────────────────────────────────────
   learnMode: router({
-    // Start a new learn session for a custom deck — returns the batch of cards
+    // Start a new learn session for a custom deck — returns ALL cards (Quizlet-style, no cap)
     startSession: protectedProcedure
       .input(z.object({
         deckId: z.number(),
-        batchSize: z.number().min(5).max(15).optional(),
       }))
       .mutation(async ({ input, ctx }) => {
         const me = await getUserByOpenId(ctx.user.openId);
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
-        return getLearnSessionBatch(me.id, input.deckId, input.batchSize ?? 10);
+        // No batchSize — load ALL cards in the deck like Quizlet
+        return getLearnSessionBatch(me.id, input.deckId);
       }),
 
     // Answer a card: updates SM-2 fields and returns new status

@@ -59,6 +59,6 @@
 - [x] No aparece pantalla de error o pantalla vacía — empty state now shows actionable form instead of dead-end text
 
 ## Fase 8: Push final
-- [ ] Todos los checks anteriores pasan
-- [ ] `npx tsc --noEmit` compila sin errores
-- [ ] Git push exitoso
+- [x] Todos los checks anteriores pasan
+- [x] `npx tsc --noEmit` compila sin errores
+- [x] Git push exitoso — pushed to main (260b139)

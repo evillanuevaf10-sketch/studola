@@ -778,7 +778,7 @@ export default function LearnModePage() {
   useEffect(() => {
     if (!numericDeckId) return;
     startSession.mutate(
-      { deckId: numericDeckId, batchSize: 10 },
+      { deckId: numericDeckId },
       {
         onSuccess: (data) => {
           const cards: SessionCard[] = data.cards.map((c) => ({

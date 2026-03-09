@@ -431,7 +431,7 @@ export default function StudyModePage() {
   const [sessionKey, setSessionKey] = useState(0); // increment to restart
 
   const { data: cards, isLoading, refetch } = trpc.studyMode.getCards.useQuery(
-    { topicId, batchSize: 10 },
+    { topicId },
     { enabled: !!topicId }
   );
 
