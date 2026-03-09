@@ -3632,6 +3632,25 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         if (xpAwarded > 0) await addXPWithCombo(me.id, xpAwarded, aiScore >= 70);
         return { aiScore, aiFeedback, gaps, xpAwarded };
       }),
+    // Transcribe a voice note for Feynman Mode (base64 audio → transcription text)
+    transcribeVoice: protectedProcedure
+      .input(z.object({
+        audioBase64: z.string(),
+        mimeType: z.string().default("audio/webm"),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const buffer = Buffer.from(input.audioBase64, "base64");
+        const key = `feynman-voice/${ctx.user.id}/${Date.now()}.webm`;
+        const { url } = await storagePut(key, buffer, input.mimeType);
+        try {
+          const result = await transcribeAudio({ audioUrl: url, language: "en" });
+          const text = (result as any).text ?? "";
+          return { transcription: text as string };
+        } catch (e) {
+          console.warn("Feynman voice transcription failed:", e);
+          throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Transcription failed. Please try again." });
+        }
+      }),
     // Per-card Feynman: score explanation against the actual card answer
     submitCardFeynman: protectedProcedure
       .input(z.object({

@@ -1899,3 +1899,12 @@
 - [x] Fix PracticeExamTakePage top bar — collapse Pause/Resume and End Section button text on mobile
 - [x] Fix ChatPage header — truncate long subtitle text on mobile
 - [x] Fix QuizPage header — wrap question count + High-Yield toggle on mobile (flex-col sm:flex-row)
+
+## Feynman Mode Voice Notes (Mar 2026)
+- [x] Add voice recording button to FeynmanPage (the explanation input screen)
+- [x] Upload recorded audio to S3 and transcribe with Whisper API
+- [x] Auto-fill the explanation textarea with the transcription
+- [x] Add tRPC procedure: feynman.transcribeVoice (upload audio URL → transcription)
+- [x] Show recording state (mic pulsing, timer, stop button)
+- [x] Handle mobile browser mic permissions gracefully
+- [x] Write vitest test for feynman.transcribeVoice procedure

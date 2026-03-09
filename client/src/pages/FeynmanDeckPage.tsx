@@ -1,11 +1,15 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useCallback } from "react";
 import { useParams, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { ArrowLeft, Brain, Zap, CheckCircle2, AlertTriangle, RotateCcw, Loader2, ChevronRight, Trophy } from "lucide-react";
+import {
+  ArrowLeft, Brain, Zap, CheckCircle2, AlertTriangle, RotateCcw,
+  Loader2, ChevronRight, Trophy, Mic, MicOff, Square,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 function ScoreRing({ score }: { score: number }) {
@@ -29,6 +33,12 @@ function ScoreRing({ score }: { score: number }) {
   );
 }
 
+function formatTime(seconds: number) {
+  const m = Math.floor(seconds / 60).toString().padStart(2, "0");
+  const s = (seconds % 60).toString().padStart(2, "0");
+  return `${m}:${s}`;
+}
+
 interface CardResult {
   cardIndex: number;
   aiScore: number;
@@ -49,6 +59,14 @@ export default function FeynmanDeckPage() {
   const [allResults, setAllResults] = useState<CardResult[]>([]);
   const [sessionComplete, setSessionComplete] = useState(false);
 
+  // ── Voice recording state ──────────────────────────────────────────────────
+  const [isRecording, setIsRecording] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
   const { data: deck, isLoading } = trpc.customDecks.get.useQuery({ deckId });
 
   const cards = useMemo(() => {
@@ -57,6 +75,22 @@ export default function FeynmanDeckPage() {
       c.cardType !== "matching" && c.cardType !== "image_occlusion"
     );
   }, [deck]);
+
+  const transcribeVoice = trpc.feynman.transcribeVoice.useMutation({
+    onSuccess: (data) => {
+      if (data.transcription) {
+        setResponse((prev) => {
+          const trimmed = prev.trim();
+          return trimmed ? `${trimmed} ${data.transcription}` : data.transcription;
+        });
+        toast.success("Voice transcribed — review and edit if needed.");
+      } else {
+        toast.error("No speech detected. Try again.");
+      }
+    },
+    onError: (err) => toast.error(err.message || "Transcription failed."),
+    onSettled: () => setIsTranscribing(false),
+  });
 
   const submitCardFeynman = trpc.feynman.submitCardFeynman.useMutation({
     onSuccess: (data) => {
@@ -96,6 +130,66 @@ export default function FeynmanDeckPage() {
       setCurrentResult(null);
     }
   };
+
+  // ── Voice recording handlers ───────────────────────────────────────────────
+  const startRecording = useCallback(async () => {
+    if (isRecording || isTranscribing) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? "audio/webm;codecs=opus"
+        : MediaRecorder.isTypeSupported("audio/webm")
+        ? "audio/webm"
+        : "audio/mp4";
+
+      const recorder = new MediaRecorder(stream, { mimeType });
+      chunksRef.current = [];
+
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        clearInterval(timerRef.current!);
+        setRecordingSeconds(0);
+
+        const blob = new Blob(chunksRef.current, { type: mimeType });
+        if (blob.size > 16 * 1024 * 1024) {
+          toast.error("Recording too long (max 16 MB). Please try a shorter explanation.");
+          setIsTranscribing(false);
+          return;
+        }
+
+        setIsTranscribing(true);
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const base64 = (reader.result as string).split(",")[1];
+          transcribeVoice.mutate({ audioBase64: base64, mimeType });
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      recorder.start(250);
+      mediaRecorderRef.current = recorder;
+      setIsRecording(true);
+      setRecordingSeconds(0);
+      timerRef.current = setInterval(() => setRecordingSeconds((s) => s + 1), 1000);
+    } catch (err: any) {
+      if (err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError") {
+        toast.error("Microphone access denied. Please allow mic permissions and try again.");
+      } else {
+        toast.error("Could not start recording. Check your microphone.");
+      }
+    }
+  }, [isRecording, isTranscribing, transcribeVoice]);
+
+  const stopRecording = useCallback(() => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+    }
+  }, [isRecording]);
 
   const avgScore = allResults.length > 0
     ? Math.round(allResults.reduce((sum, r) => sum + r.aiScore, 0) / allResults.length)
@@ -247,12 +341,57 @@ export default function FeynmanDeckPage() {
           <>
             {/* Explanation textarea */}
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-foreground">Your explanation</label>
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-semibold text-foreground">Your explanation</label>
+                {/* Voice button */}
+                <div className="flex items-center gap-2">
+                  {isRecording && (
+                    <span className="text-sm font-mono text-red-400 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                      {formatTime(recordingSeconds)}
+                    </span>
+                  )}
+                  {isTranscribing ? (
+                    <div className="flex items-center gap-1.5 text-sm text-purple-400 px-3 py-1.5 rounded-lg bg-purple-500/10 border border-purple-500/20">
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      Transcribing…
+                    </div>
+                  ) : isRecording ? (
+                    <button
+                      onClick={stopRecording}
+                      className="flex items-center gap-1.5 text-sm font-semibold text-white bg-red-500 hover:bg-red-600 px-3 py-1.5 rounded-lg transition-colors"
+                    >
+                      <Square className="w-3.5 h-3.5 fill-current" />
+                      Stop
+                    </button>
+                  ) : (
+                    <button
+                      onClick={startRecording}
+                      className={cn(
+                        "flex items-center gap-1.5 text-sm font-medium px-3 py-1.5 rounded-lg border transition-colors",
+                        "bg-purple-500/10 border-purple-500/30 text-purple-400 hover:bg-purple-500/20 hover:border-purple-500/50"
+                      )}
+                    >
+                      <Mic className="w-3.5 h-3.5" />
+                      Voice Note
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {isRecording && (
+                <div className="flex items-center gap-2 text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+                  <MicOff className="w-3.5 h-3.5 shrink-0" />
+                  Recording — speak clearly, then press Stop.
+                </div>
+              )}
+
               <textarea
-                className="w-full min-h-[150px] rounded-xl medola-card border border-border bg-background p-4 text-base resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors"
-                placeholder="Explain this concept in your own words, as simply as possible..."
+                className="w-full min-h-[150px] rounded-xl medola-card border border-border bg-background p-4 text-base resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors disabled:opacity-60"
+                placeholder={isTranscribing ? "Transcribing your voice note…" : "Explain this concept in your own words, as simply as possible…"}
                 value={response}
                 onChange={(e) => setResponse(e.target.value)}
+                disabled={isTranscribing}
                 autoFocus
               />
               <div className="flex items-center justify-between">
@@ -265,7 +404,7 @@ export default function FeynmanDeckPage() {
                   )}
                   <Button
                     onClick={handleSubmit}
-                    disabled={submitCardFeynman.isPending || response.trim().length < 10}
+                    disabled={submitCardFeynman.isPending || response.trim().length < 10 || isRecording || isTranscribing}
                     className="btn-gradient"
                   >
                     {submitCardFeynman.isPending ? (
