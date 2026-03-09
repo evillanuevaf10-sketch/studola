@@ -1148,8 +1148,7 @@ function ExamPrepDashboard() {
                     </div>
                     <button
                       onClick={() => navigate(nextAction.url)}
-                      className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl medola-card text-sm font-semibold transition-all hover:opacity-90"
-                      className="bg-primary text-primary-foreground shadow-lg shadow-primary/25"
+                      className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl medola-card text-sm font-semibold transition-all hover:opacity-90 bg-primary text-primary-foreground shadow-lg shadow-primary/25"
                     >
                       Start <ArrowRight className="w-4 h-4" />
                     </button>
