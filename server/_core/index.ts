@@ -255,6 +255,92 @@ async function startServer() {
     }
   });
 
+  // ── Anki .apkg import endpoint ──────────────────────────────────────────────
+  // Uses multer for multipart file upload, then parses the .apkg and inserts
+  // the deck + cards into the user's custom decks.
+  const multer = (await import("multer")).default;
+  const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 100 * 1024 * 1024 } }); // 100MB max
+
+  app.post("/api/import-anki", upload.single("file"), async (req, res) => {
+    try {
+      // Authenticate the user via the same SDK used by tRPC
+      const { sdk: authSdk } = await import("./sdk");
+      let user;
+      try {
+        user = await authSdk.authenticateRequest(req);
+      } catch {
+        res.status(401).json({ error: "Not authenticated" }); return;
+      }
+
+      // Validate the uploaded file
+      const file = (req as any).file as Express.Multer.File | undefined;
+      if (!file) { res.status(400).json({ error: "No file uploaded" }); return; }
+      if (!file.originalname.toLowerCase().endsWith(".apkg")) {
+        res.status(400).json({ error: "File must be a .apkg file" }); return;
+      }
+
+      // Parse the .apkg file
+      const { parseApkg, rewriteDeckMedia } = await import("../ankiParser");
+      const result = await parseApkg(file.buffer);
+
+      if (result.decks.length === 0) {
+        const errorMsg = result.errors.length > 0 ? result.errors[0] : "No decks found in file";
+        res.status(400).json({ error: errorMsg }); return;
+      }
+
+      // Upload media files to S3 and build URL mapping
+      const mediaUrlMap = new Map<string, string>();
+      for (const deck of result.decks) {
+        for (const media of deck.media) {
+          if (mediaUrlMap.has(media.originalName)) continue; // already uploaded
+          try {
+            const { storagePut } = await import("../storage");
+            const key = `anki-media/${user.id}/${Date.now()}-${media.originalName}`;
+            const { url } = await storagePut(key, Buffer.from(media.data), media.mimeType);
+            mediaUrlMap.set(media.originalName, url);
+          } catch (uploadErr) {
+            console.warn(`[anki-import] Failed to upload media ${media.originalName}:`, uploadErr);
+          }
+        }
+      }
+
+      // Import each deck (most .apkg files contain a single deck)
+      const importedDecks: Array<{ id: number; title: string; cardCount: number }> = [];
+      for (let deck of result.decks) {
+        // Rewrite media references in card HTML to point to S3 URLs
+        if (mediaUrlMap.size > 0) {
+          deck = rewriteDeckMedia(deck, mediaUrlMap);
+        }
+
+        const deckId = await db.importAnkiDeck(
+          user.id,
+          deck.name,
+          deck.description,
+          deck.cards.map(c => ({
+            front: c.front,
+            back: c.back,
+            cardType: c.cardType,
+          }))
+        );
+
+        if (deckId) {
+          importedDecks.push({ id: deckId, title: deck.name, cardCount: deck.cards.length });
+        }
+      }
+
+      res.json({
+        success: true,
+        decks: importedDecks,
+        totalCards: result.totalCards,
+        totalMedia: result.totalMedia,
+        warnings: result.errors,
+      });
+    } catch (err) {
+      console.error("[anki-import] error:", err);
+      res.status(500).json({ error: "Failed to import Anki deck" });
+    }
+  });
+
   // Extend socket timeout for AI generation endpoints — these can take 60–120s
   // for large content with chunked parallel Claude calls. The default Node.js
   // HTTP socket timeout is 5s which kills long-running requests.

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, RotateCcw, Check, Brain, Clock, Zap, Star, Share2, Download, Globe, Lock, Users, Copy, CalendarDays, CheckCircle2, ChevronRight, ChevronLeft, ShoppingBag, AlertTriangle } from "lucide-react";
+import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, RotateCcw, Check, Brain, Clock, Zap, Star, Share2, Download, Globe, Lock, Users, Copy, CalendarDays, CheckCircle2, ChevronRight, ChevronLeft, ShoppingBag, AlertTriangle, FileUp, Loader2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -1249,9 +1249,66 @@ export default function CustomDecksPage() {
   const [newDesc, setNewDesc] = useState("");
   const [activeTab, setActiveTab] = useState<"my-decks" | "community">("my-decks");
   const [sharingDeckId, setSharingDeckId] = useState<number | null>(null);
+  const [ankiImporting, setAnkiImporting] = useState(false);
+  const [ankiProgress, setAnkiProgress] = useState("");
+  const ankiFileRef = useRef<HTMLInputElement>(null);
   const utils = trpc.useUtils();
 
   usePageTitle("My Decks");
+
+  // ── Anki .apkg import handler ──────────────────────────────────────────────
+  const handleAnkiImport = useCallback(async (file: File) => {
+    if (!file.name.toLowerCase().endsWith(".apkg")) {
+      toast.error("Please select a valid .apkg file");
+      return;
+    }
+    if (file.size > 100 * 1024 * 1024) {
+      toast.error("File is too large (max 100 MB)");
+      return;
+    }
+
+    setAnkiImporting(true);
+    setAnkiProgress("Uploading and parsing...");
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/import-anki", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: "Import failed" }));
+        throw new Error(err.error || "Import failed");
+      }
+
+      const data = await res.json();
+
+      if (data.success && data.decks.length > 0) {
+        utils.customDecks.list.invalidate();
+        const totalCards = data.decks.reduce((sum: number, d: any) => sum + d.cardCount, 0);
+        toast.success(
+          `Imported ${data.decks.length} deck${data.decks.length > 1 ? "s" : ""} with ${totalCards} cards!`
+        );
+        if (data.warnings && data.warnings.length > 0) {
+          data.warnings.forEach((w: string) => toast.warning(w));
+        }
+        // Auto-select the first imported deck
+        setSelectedDeckId(data.decks[0].id);
+      } else {
+        toast.error("No cards found in the file");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Failed to import Anki deck");
+    } finally {
+      setAnkiImporting(false);
+      setAnkiProgress("");
+      if (ankiFileRef.current) ankiFileRef.current.value = "";
+    }
+  }, [utils, setSelectedDeckId]);
 
   const createDeck = trpc.customDecks.create.useMutation({
     onSuccess: (data) => {
@@ -1300,9 +1357,34 @@ export default function CustomDecksPage() {
             </p>
           </div>
           {activeTab === "my-decks" && (
-            <Button onClick={() => navigate("/ai-study-hub")} className="btn-gradient">
-              <Plus className="w-4 h-4 mr-2" />New Exam
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={() => ankiFileRef.current?.click()}
+                disabled={ankiImporting}
+                className="gap-2"
+              >
+                {ankiImporting ? (
+                  <><Loader2 className="w-4 h-4 animate-spin" />{ankiProgress || "Importing..."}</>
+                ) : (
+                  <><FileUp className="w-4 h-4" />Import from Anki</>
+                )}
+              </Button>
+              <Button onClick={() => navigate("/ai-study-hub")} className="btn-gradient">
+                <Plus className="w-4 h-4 mr-2" />New Exam
+              </Button>
+              {/* Hidden file input for Anki .apkg upload */}
+              <input
+                ref={ankiFileRef}
+                type="file"
+                accept=".apkg"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) handleAnkiImport(file);
+                }}
+              />
+            </div>
           )}
         </div>
 
@@ -1472,7 +1554,17 @@ export default function CustomDecksPage() {
                 </div>
                 <h3 className="font-display font-semibold text-lg mb-1">No decks yet</h3>
                 <p className="text-muted-foreground text-base mb-4">Create your first custom flashcard deck to get started.</p>
-                <Button onClick={() => setCreating(true)} className="btn-gradient"><Plus className="w-4 h-4 mr-2" />Create Deck</Button>
+                <div className="flex gap-2">
+                  <Button onClick={() => setCreating(true)} className="btn-gradient"><Plus className="w-4 h-4 mr-2" />Create Deck</Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => ankiFileRef.current?.click()}
+                    disabled={ankiImporting}
+                    className="gap-2"
+                  >
+                    <FileUp className="w-4 h-4" />Import from Anki
+                  </Button>
+                </div>
               </div>
             )}
           </>

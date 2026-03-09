@@ -7129,3 +7129,55 @@ export async function getMarketplaceDeckRatings(sharedDeckId: number) {
     .orderBy(desc(deckRatings.createdAt))
     .limit(20);
 }
+
+
+// ─── Anki Import ─────────────────────────────────────────────────────────────
+
+/**
+ * Import parsed Anki cards into a new custom deck for the given user.
+ * Inserts the deck and all cards in a single batch (matching cloneSharedDeck pattern).
+ * Returns the new deck ID, or null on failure.
+ */
+export async function importAnkiDeck(
+  userId: number,
+  title: string,
+  description: string,
+  cards: Array<{
+    front: string;
+    back: string;
+    cardType: "basic" | "cloze";
+    frontImageUrl?: string;
+    backImageUrl?: string;
+  }>
+): Promise<number | null> {
+  const db = await getDb();
+  if (!db) return null;
+
+  // Create the deck
+  const [newDeck] = await db
+    .insert(customDecks)
+    .values({ userId, title, description })
+    .$returningId();
+  const deckId = newDeck.id;
+
+  // Batch insert cards (in chunks of 500 to avoid MySQL max_allowed_packet issues)
+  if (cards.length > 0) {
+    const CHUNK_SIZE = 500;
+    for (let i = 0; i < cards.length; i += CHUNK_SIZE) {
+      const chunk = cards.slice(i, i + CHUNK_SIZE);
+      await db.insert(customDeckCards).values(
+        chunk.map((c, idx) => ({
+          deckId,
+          front: c.front,
+          back: c.back,
+          cardType: c.cardType,
+          frontImageUrl: c.frontImageUrl ?? null,
+          backImageUrl: c.backImageUrl ?? null,
+          sortOrder: i + idx,
+        }))
+      );
+    }
+  }
+
+  return deckId;
+}
