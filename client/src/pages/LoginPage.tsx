@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, Brain } from "lucide-react";
+import { Loader2, Brain, UserCircle } from "lucide-react";
 
 import { usePageTitle } from "@/hooks/usePageTitle";
 
@@ -78,8 +78,63 @@ export default function LoginPage() {
     registerMutation.mutate({ name: regName, email: regEmail, password: regPassword });
   }
 
+  function handleGuestLogin() {
+    // Inject a mock guest user into the tRPC query cache so the app
+    // treats the session as authenticated without hitting the server.
+    const guestUser = {
+      id: 0,
+      openId: "guest:demo",
+      name: "Guest User",
+      email: "guest@medola.app",
+      loginMethod: "guest",
+      role: "user" as const,
+      avatarUrl: null,
+      xp: 2450,
+      level: 5,
+      streakDays: 7,
+      lastStudiedAt: new Date(),
+      weeklyXp: 820,
+      weeklyXpResetAt: null,
+      comboCount: 3,
+      username: "guest",
+      instagramHandle: null,
+      twitterHandle: null,
+      linkedinHandle: null,
+      bio: "Exploring Medola as a guest.",
+      profileViews: 0,
+      lastActiveAt: new Date(),
+      battleWinStreak: 0,
+      emailOptIn: false,
+      streakBrokenAt: null,
+      streakBeforeBreak: 0,
+      recoveryCardsReviewed: 0,
+      pushSubscription: null,
+      examDate: null,
+      goalScore: null,
+      myWhy: null,
+      onboardingCompleted: true,
+      tourSeen: true,
+      needsReOnboarding: false,
+      studyGoal: "mcat_prep" as const,
+      srsNotifSentAt: null,
+      examAlertSentAt: null,
+      notifSrsEnabled: false,
+      notifExamEnabled: false,
+      notifSrsThreshold: 10,
+      notifExamDaysThreshold: 30,
+      streakFreezes: 1,
+      dailyCardGoal: 20,
+      cohortCode: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      passwordHash: null,
+    };
+    utils.auth.me.setData(undefined, guestUser as any);
+    navigate("/dashboard");
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-violet-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-violet-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="flex items-center justify-center gap-3 mb-8">
@@ -222,6 +277,27 @@ export default function LoginPage() {
                 </form>
               </TabsContent>
             </Tabs>
+
+            {/* Divider */}
+            <div className="relative my-5">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-border" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-white dark:bg-card px-2 text-muted-foreground">or</span>
+              </div>
+            </div>
+
+            {/* Continue as Guest */}
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full gap-2 text-muted-foreground hover:text-foreground"
+              onClick={handleGuestLogin}
+            >
+              <UserCircle className="w-4 h-4" />
+              Continue as Guest
+            </Button>
           </CardContent>
         </Card>
 

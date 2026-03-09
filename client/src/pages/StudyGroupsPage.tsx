@@ -903,7 +903,7 @@ export default function StudyGroupsPage() {
             )}
             {/* Weekly session stat */}
             {weeklyCount !== undefined && (
-              <div className="flex items-center gap-2 px-4 py-2.5 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl mb-1">
+              <div className="flex items-center gap-2 px-4 py-2.5 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card mb-1">
                 <Timer className="w-4 h-4 text-violet-500 flex-shrink-0" />
                 <p className="text-sm text-violet-700 dark:text-violet-300">
                   <span className="font-bold">{weeklyCount.count}</span> study session{weeklyCount.count === 1 ? "" : "s"} this week
@@ -1252,7 +1252,7 @@ export default function StudyGroupsPage() {
               </div>
 
               {/* Topic of the Week (optional) */}
-              <div className="p-3 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl space-y-2">
+              <div className="p-3 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card space-y-2">
                 <div className="flex items-center gap-1.5">
                   <BookOpen className="w-4 h-4 text-violet-600 dark:text-violet-400" />
                   <p className="text-sm font-semibold text-violet-700 dark:text-violet-300">Topic of the Week <span className="font-normal text-violet-500">(optional)</span></p>

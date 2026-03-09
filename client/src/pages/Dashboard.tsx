@@ -81,7 +81,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
       <div className="glass-card shadow-2xl w-full max-w-lg overflow-hidden max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-violet-500 to-violet-400 p-5 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-violet-500 to-violet-400 p-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-card/20 flex items-center justify-center">
               <CalendarDays className="w-5 h-5 text-white" />
@@ -144,7 +144,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
                       onClick={() => handleSelect(label)}
                       disabled={!!selected}
                       className={cn(
-                        "w-full text-left rounded-xl medola-card border p-5 text-sm transition-all",
+                        "w-full text-left rounded-xl medola-card border p-6 text-sm transition-all",
                         !selected ? "border-border hover:border-violet-300 dark:border-violet-700 hover:bg-violet-50 dark:bg-violet-900/20" : "",
                         isCorrect ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20 text-violet-800 dark:text-violet-300" : "",
                         isWrong ? "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300" : "",
@@ -177,7 +177,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
               </div>
               {/* Daily challenge streak indicator */}
               {(result.dailyChallengeStreak ?? 0) > 0 && (
-                <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card p-5 mb-4 flex items-center justify-center gap-2">
+                <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card p-6 mb-4 flex items-center justify-center gap-2">
                   <Flame className="w-5 h-5 text-orange-500" />
                   <p className="text-amber-700 dark:text-amber-400 font-semibold text-base">
                     {result.dailyChallengeStreak}-day Daily Challenge streak!
@@ -319,7 +319,7 @@ function WeakAreaDrillModal({ onClose }: { onClose: () => void }) {
             })}
           </div>
           {revealed && q.explanation && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl medola-card p-5 mb-4">
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl medola-card p-6 mb-4">
               <p className="text-base text-blue-700 dark:text-blue-400 leading-relaxed">{q.explanation}</p>
             </div>
           )}
@@ -469,7 +469,7 @@ function SectionDrillModal({ section, accuracy, onClose }: { section: string; ac
             })}
           </div>
           {revealed && q.explanation && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl medola-card p-5 mb-4">
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl medola-card p-6 mb-4">
               <p className="text-base text-blue-700 dark:text-blue-400 leading-relaxed">{q.explanation}</p>
             </div>
           )}
@@ -501,7 +501,7 @@ function TodayTasksWidget() {
   const done = todayTasks.filter((t: any) => t.status === "completed");
 
   return (
-    <div className="medola-card mb-6 bg-card border border-violet-200 dark:border-violet-700 rounded-xl p-5 shadow-sm">
+    <div className="medola-card mb-6 bg-card border border-violet-200 dark:border-violet-700 rounded-xl p-6 shadow-sm">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
@@ -581,7 +581,7 @@ function WeeklyStudyHoursWidget() {
   const totalHours = (weeklyHours as any[]).reduce((sum: number, d: any) => sum + d.hours, 0);
   if (totalHours === 0) return null;
   return (
-    <div className="medola-card mb-6 bg-card border border-blue-100 rounded-xl p-5 shadow-sm">
+    <div className="medola-card mb-6 bg-card border border-blue-100 rounded-xl p-6 shadow-sm">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
@@ -671,16 +671,16 @@ function ClassStudyingDashboard() {
 
         {/* Stats row */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-          <div className="glass-card p-5 text-center">
+          <div className="glass-card p-6 text-center">
             <div className="text-3xl font-display font-800 tracking-tight text-foreground">{streakDays}</div>
             <div className="text-sm text-muted-foreground mt-0.5 flex items-center gap-2">Day Streak <Flame className="w-3 h-3 text-orange-500" /></div>
           </div>
-          <div className="glass-card p-5 text-center">
+          <div className="glass-card p-6 text-center">
             <div className="text-3xl font-display font-800 tracking-tight text-foreground">{xp.toLocaleString()}</div>
             <div className="text-sm text-muted-foreground mt-0.5 flex items-center gap-2">Total XP <Zap className="w-3 h-3 text-amber-500" /></div>
           </div>
           <div
-            className={`glass-card p-5 text-center cursor-pointer hover:bg-muted/50 transition-colors ${nextDeckExam && nextDeckExam.daysLeft <= 7 ? "border-orange-500/30" : ""}`}
+            className={`glass-card p-6 text-center cursor-pointer hover:bg-muted/50 transition-colors ${nextDeckExam && nextDeckExam.daysLeft <= 7 ? "border-orange-500/30" : ""}`}
             onClick={() => nextDeckExam ? navigate(`/my-decks?deckId=${nextDeckExam.deckId}&tab=stats`) : navigate("/my-decks")}
           >
             {nextDeckExam ? (
@@ -760,7 +760,7 @@ function ClassStudyingDashboard() {
 
         {/* Quick Access — 3 uniform cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <button onClick={() => navigate("/daily-challenge")} className="flex items-center gap-3 p-5 glass-card hover:shadow-md transition-all text-left group">
+          <button onClick={() => navigate("/daily-challenge")} className="flex items-center gap-3 p-6 glass-card hover:shadow-md transition-all text-left group">
             <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center shrink-0">
               <Zap className="w-5 h-5 text-amber-500" />
             </div>
@@ -770,7 +770,7 @@ function ClassStudyingDashboard() {
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
           </button>
-          <button onClick={() => navigate("/chat")} className="flex items-center gap-3 p-5 glass-card hover:shadow-md transition-all text-left group">
+          <button onClick={() => navigate("/chat")} className="flex items-center gap-3 p-6 glass-card hover:shadow-md transition-all text-left group">
             <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
               <Sparkles className="w-5 h-5 text-primary" />
             </div>
@@ -780,7 +780,7 @@ function ClassStudyingDashboard() {
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
           </button>
-          <button onClick={() => navigate("/my-decks")} className="flex items-center gap-3 p-5 glass-card hover:shadow-md transition-all text-left group">
+          <button onClick={() => navigate("/my-decks")} className="flex items-center gap-3 p-6 glass-card hover:shadow-md transition-all text-left group">
             <div className="w-10 h-10 rounded-xl bg-violet-50 dark:bg-violet-900/20 flex items-center justify-center shrink-0">
               <BookOpen className="w-5 h-5 text-violet-600 dark:text-violet-400" />
             </div>
@@ -790,7 +790,7 @@ function ClassStudyingDashboard() {
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
           </button>
-          <button onClick={() => navigate("/marketplace")} className="flex items-center gap-3 p-5 glass-card hover:shadow-md transition-all text-left group">
+          <button onClick={() => navigate("/marketplace")} className="flex items-center gap-3 p-6 glass-card hover:shadow-md transition-all text-left group">
             <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center shrink-0">
               <ShoppingBag className="w-5 h-5 text-purple-600" />
             </div>
@@ -814,7 +814,7 @@ function ClassStudyingDashboard() {
         {!breakStatus?.active && (
           <button
             onClick={() => setShowBreakDialog(true)}
-            className="w-full flex items-center gap-3 p-5 rounded-xl medola-card border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:bg-amber-900/30 transition-colors text-left mb-4"
+            className="w-full flex items-center gap-3 p-6 rounded-xl medola-card border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:bg-amber-900/30 transition-colors text-left mb-4"
           >
             <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
               <Palmtree className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -1133,7 +1133,7 @@ function ExamPrepDashboard() {
               };
               const NextIcon = typeIconMap[nextAction.type] ?? BookOpen;
               return (
-                <div id="tour-next-action" className="glass-card p-5 relative overflow-hidden">
+                <div id="tour-next-action" className="glass-card p-6 relative overflow-hidden">
                   <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/45 to-transparent" />
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-4 min-w-0">
@@ -1169,7 +1169,7 @@ function ExamPrepDashboard() {
               const allDone = hasExamDate && hasStudied && hasDoneChallenge;
               if (!isNewUser || allDone) return null;
               return (
-                <div className="medola-card rounded-xl border border-border bg-card p-5 shadow-sm relative overflow-hidden">
+                <div className="medola-card rounded-xl border border-border bg-card p-6 shadow-sm relative overflow-hidden">
                   <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
                   <div className="flex items-center gap-2.5 mb-4">
                     <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -1244,7 +1244,7 @@ function ExamPrepDashboard() {
             </div>
 
             {/* ── Unified Gamification Widget ── */}
-            <div className="glass-card p-5 space-y-5 border border-violet-500/10 dark:border-violet-500/20">
+            <div className="glass-card p-6 space-y-5 border border-violet-500/10 dark:border-violet-500/20">
             <div className="flex items-center gap-2 mb-1">
               <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500/20 to-fuchsia-500/10 flex items-center justify-center">
                 <Sparkles className="w-3.5 h-3.5 text-violet-400" />
@@ -1261,7 +1261,7 @@ function ExamPrepDashboard() {
                 visible: { transition: { staggerChildren: 0.08 } },
               }}
             >
-              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="medola-card relative rounded-2xl p-5 overflow-hidden cursor-default bg-card border border-border group hover:border-amber-500/30 transition-all duration-300">
+              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="medola-card relative rounded-2xl p-6 overflow-hidden cursor-default bg-card border border-border group hover:border-amber-500/30 transition-all duration-300">
                 <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-amber-500/50 to-transparent" />
                 <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="relative">
@@ -1272,7 +1272,7 @@ function ExamPrepDashboard() {
                   <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{animatedXp === 0 ? "First XP" : "Total XP"}</div>
                 </div>
               </motion.div>
-              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="medola-card relative rounded-2xl p-5 overflow-hidden cursor-default bg-card border border-border group hover:border-violet-500/30 transition-all duration-300 level-shine">
+              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="medola-card relative rounded-2xl p-6 overflow-hidden cursor-default bg-card border border-border group hover:border-violet-500/30 transition-all duration-300 level-shine">
                 <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-violet-500/50 to-transparent" />
                 <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="relative">
@@ -1283,7 +1283,7 @@ function ExamPrepDashboard() {
                   <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Level</div>
                 </div>
               </motion.div>
-              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="medola-card relative rounded-2xl p-5 overflow-hidden cursor-default bg-card border border-border group hover:border-orange-500/30 transition-all duration-300">
+              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="medola-card relative rounded-2xl p-6 overflow-hidden cursor-default bg-card border border-border group hover:border-orange-500/30 transition-all duration-300">
                 <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-orange-500/50 to-transparent" />
                 <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="relative">
@@ -1296,7 +1296,7 @@ function ExamPrepDashboard() {
                   <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{animatedStreak === 0 ? "Start streak" : "Day Streak"}</div>
                 </div>
               </motion.div>
-              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="medola-card relative rounded-2xl p-5 overflow-hidden cursor-default bg-card border border-border group hover:border-emerald-500/30 transition-all duration-300">
+              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="medola-card relative rounded-2xl p-6 overflow-hidden cursor-default bg-card border border-border group hover:border-emerald-500/30 transition-all duration-300">
                 <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent" />
                 <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="relative">
@@ -1310,7 +1310,7 @@ function ExamPrepDashboard() {
             </motion.div>
 
             {/* XP Progress bar — inside unified widget */}
-            <div className="p-5 relative overflow-hidden group rounded-xl bg-muted/30 border border-border/50">
+            <div className="p-5 relative overflow-hidden group rounded-xl medola-card bg-muted/30 border border-border/50">
               <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-violet-500/50 to-transparent" />
               <div className="absolute inset-0 bg-gradient-to-br from-violet-500/3 to-transparent" />
               <div className="relative">
@@ -1413,7 +1413,7 @@ function ExamPrepDashboard() {
 
             {/* Streak Recovery Banner */}
             {streakRecovery && (
-              <div className="w-full bg-gradient-to-r from-orange-500 to-red-500 rounded-xl medola-card p-5 shadow-md">
+              <div className="w-full bg-gradient-to-r from-orange-500 to-red-500 rounded-xl medola-card p-6 shadow-md">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-xl bg-card/20 flex items-center justify-center flex-shrink-0">
@@ -1445,7 +1445,7 @@ function ExamPrepDashboard() {
             {!breakStatus?.active && dueCount === 0 && (
               <button
                 onClick={() => setShowBreakDialog(true)}
-                className="w-full flex items-center gap-3 p-5 rounded-xl medola-card border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:bg-amber-900/30 transition-colors text-left"
+                className="w-full flex items-center gap-3 p-6 rounded-xl medola-card border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:bg-amber-900/30 transition-colors text-left"
               >
                 <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
                   <Palmtree className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -1461,7 +1461,7 @@ function ExamPrepDashboard() {
 
             {/* SRS Due Banner */}
             {!breakStatus?.active && dueCount > 0 && (
-              <button onClick={() => navigate("/review")} className="w-full bg-gradient-to-r from-violet-600 to-violet-400 rounded-xl p-5 text-left group hover:from-violet-700 hover:to-violet-500 transition-all shadow-md hover:shadow-lg">
+              <button onClick={() => navigate("/review")} className="w-full bg-gradient-to-r from-violet-600 to-violet-400 rounded-xl p-6 text-left group hover:from-violet-700 hover:to-violet-500 transition-all shadow-md hover:shadow-lg">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-xl bg-card/20 flex items-center justify-center flex-shrink-0">
@@ -1478,7 +1478,7 @@ function ExamPrepDashboard() {
 
             {/* Custom Deck Due Banner */}
             {customDeckDueCount !== undefined && customDeckDueCount > 0 && (
-              <button onClick={() => navigate("/my-decks")} className="w-full bg-gradient-to-r from-violet-500 to-violet-400 rounded-xl p-5 text-left group hover:from-violet-600 hover:to-violet-500 transition-all shadow-md hover:shadow-lg">
+              <button onClick={() => navigate("/my-decks")} className="w-full bg-gradient-to-r from-violet-500 to-violet-400 rounded-xl p-6 text-left group hover:from-violet-600 hover:to-violet-500 transition-all shadow-md hover:shadow-lg">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-xl bg-card/20 flex items-center justify-center flex-shrink-0">
@@ -1520,7 +1520,7 @@ function ExamPrepDashboard() {
 
             {/* Weak-Area Diagnostic */}
             {weakAreaStats && weakAreaStats.length > 0 && (
-              <div id="tour-weak-area" className="glass-card p-5">
+              <div id="tour-weak-area" className="glass-card p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                     <div className="w-9 h-9 rounded-xl bg-orange-500/10 flex items-center justify-center">
@@ -1556,7 +1556,7 @@ function ExamPrepDashboard() {
 
             {/* Score Predictor */}
             {scorePrediction && scorePrediction.hasEnoughData && (
-              <div className="glass-card p-5">
+              <div className="glass-card p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                     <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -1630,7 +1630,7 @@ function ExamPrepDashboard() {
                 </div>
                 <div className="space-y-2">
                   {myBadges.slice(0, 4).map(({ badge }) => (
-                    <div key={badge.id} className="glass-card flex items-center gap-3 p-5">
+                    <div key={badge.id} className="glass-card flex items-center gap-3 p-6">
                       <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${badge.color || "#7c3aed"}20` }}>
                         <Trophy className="w-4 h-4" style={{ color: badge.color || "#7c3aed" }} />
                       </div>
@@ -1655,7 +1655,7 @@ function ExamPrepDashboard() {
                 </div>
                 <div className="space-y-2">
                   {bookmarks.flashcards.slice(0, 3).map((fc) => (
-                    <div key={`fc-${fc.id}`} className="glass-card p-5 flex items-start gap-2">
+                    <div key={`fc-${fc.id}`} className="glass-card p-6 flex items-start gap-2">
                       <BookOpen className="w-4 h-4 text-violet-500 flex-shrink-0 mt-0.5" />
                       <p className="text-base text-foreground line-clamp-2 flex-1">{fc.front}</p>
                       <button onClick={() => toggleBookmark.mutate({ type: "flashcard", itemId: fc.id })} className="flex-shrink-0 p-1 rounded text-muted-foreground hover:text-red-500 transition-colors">
@@ -1664,7 +1664,7 @@ function ExamPrepDashboard() {
                     </div>
                   ))}
                   {bookmarks.questions.slice(0, 3).map((q) => (
-                    <div key={`q-${q.id}`} className="glass-card p-5 flex items-start gap-2">
+                    <div key={`q-${q.id}`} className="glass-card p-6 flex items-start gap-2">
                       <CheckCircle className="w-4 h-4 text-violet-500 flex-shrink-0 mt-0.5" />
                       <p className="text-base text-foreground line-clamp-2 flex-1">{q.question}</p>
                       <button onClick={() => toggleBookmark.mutate({ type: "question", itemId: q.id })} className="flex-shrink-0 p-1 rounded text-muted-foreground hover:text-red-500 transition-colors">
@@ -1692,7 +1692,7 @@ function ExamPrepDashboard() {
               <button
                 id="tour-daily-challenge"
                 onClick={() => setShowChallenge(true)}
-                className="glass-card flex flex-col gap-3 p-5 text-left group hover:border-amber-500/30"
+                className="glass-card flex flex-col gap-3 p-6 text-left group hover:border-amber-500/30"
               >
                 <div className="flex items-center justify-between">
                   <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
@@ -1708,7 +1708,7 @@ function ExamPrepDashboard() {
                 </div>
               </button>
               {/* AI Assistant */}
-              <button onClick={() => navigate("/chat")} className="glass-card flex flex-col gap-3 p-5 text-left group hover:border-primary/30">
+              <button onClick={() => navigate("/chat")} className="glass-card flex flex-col gap-3 p-6 text-left group hover:border-primary/30">
                 <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
                   <Sparkles className="w-5 h-5 text-primary" />
                 </div>
@@ -1720,7 +1720,7 @@ function ExamPrepDashboard() {
               {/* Practice Exam */}
               <button
                 onClick={() => navigate(isStep2 ? `/exam/${examSlug}` : "/practice-exams")}
-                className="glass-card flex flex-col gap-3 p-5 text-left group hover:border-violet-500/30"
+                className="glass-card flex flex-col gap-3 p-6 text-left group hover:border-violet-500/30"
               >
                 <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center">
                   <ClipboardList className="w-5 h-5 text-violet-500" />
@@ -1731,7 +1731,7 @@ function ExamPrepDashboard() {
                 </div>
               </button>
               {/* Deck Marketplace */}
-              <button onClick={() => navigate("/marketplace")} className="glass-card flex flex-col gap-3 p-5 text-left group hover:border-purple-500/30">
+              <button onClick={() => navigate("/marketplace")} className="glass-card flex flex-col gap-3 p-6 text-left group hover:border-purple-500/30">
                 <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center">
                   <ShoppingBag className="w-5 h-5 text-purple-500" />
                 </div>
