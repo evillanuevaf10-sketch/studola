@@ -177,7 +177,7 @@ function Router() {
       <Route path="/review" component={SRSReviewPage} />
       <Route path="/deck/:token" component={SharedDeckPage} />
       <Route path="/my-decks" component={CustomDecksPage} />
-      <Route path="/marketplace" component={MarketplacePage} />
+      <Route path="/community-decks" component={MarketplacePage} />
       <Route path="/decks" component={CustomDecksPage} />
       <Route path="/decks/:deckId/review" component={CustomDeckReviewPage} />
       <Route path="/decks/:deckId/learn" component={LearnModePage} />

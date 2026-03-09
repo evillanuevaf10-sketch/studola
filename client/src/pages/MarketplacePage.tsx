@@ -394,7 +394,7 @@ function DeckDetailDrawer({
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function MarketplacePage() {
-  usePageTitle("Deck Marketplace");
+  usePageTitle("Community Decks");
   const { user } = useAuth();
   const [, navigate] = useLocation();
 
@@ -410,6 +410,7 @@ export default function MarketplacePage() {
 
   // Track cloned deck IDs in this session
   const [clonedIds, setClonedIds] = useState<Set<number>>(new Set());
+  const utils = trpc.useUtils();
 
   // Build query input — subject tag doubles as a search filter
   const activeSubjectTag = searchInput.trim() || (subjectTag.trim() || undefined);
@@ -428,6 +429,7 @@ export default function MarketplacePage() {
         action: { label: "Go to My Decks", onClick: () => navigate("/my-decks") },
       });
       setClonedIds((prev) => new Set(prev).add(variables.sharedDeckId));
+      utils.customDecks.list.invalidate();
       refetch();
     },
     onError: (err: { message: string }) => toast.error(err.message),
@@ -457,7 +459,7 @@ export default function MarketplacePage() {
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Deck Marketplace</h1>
+          <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Community Decks</h1>
           <p className="text-muted-foreground mt-1">
             Browse, clone, and rate community-created study decks.
           </p>
@@ -521,7 +523,7 @@ export default function MarketplacePage() {
             <p className="text-muted-foreground text-base max-w-sm">
               {examTag !== "all" || searchInput
                 ? "Try adjusting your filters."
-                : "Be the first to share one! Go to My Decks and publish a deck to the marketplace."}
+                : "Be the first to share one! Go to My Decks and publish a deck to the community."}
             </p>
             <Button
               variant="outline"

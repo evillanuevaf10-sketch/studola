@@ -26,12 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+
 import { toast } from "sonner";
 
 import {
@@ -52,7 +47,7 @@ import {
   X,
   Save,
   Plus,
-  Youtube,
+
   ArrowLeft,
   Sparkles,
   Clipboard,
@@ -519,13 +514,9 @@ export default function AIStudyHubPage() {
   // ── Input state ─────────────────────────────────────────────────────────────
   const [rawText, setRawText] = useState("");
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
-  const [videoUrl, setVideoUrl] = useState("");
-  const [videoUrlStatus, setVideoUrlStatus] = useState<"idle" | "extracting" | "done" | "error">("idle");
-  const [videoUrlError, setVideoUrlError] = useState("");
-  const [hiddenTranscript, setHiddenTranscript] = useState("");
-  const [videoTitle, setVideoTitle] = useState("");
+  // URL extraction state — supports multiple URLs (YouTube, any video, web pages)
+  const [extractedUrls, setExtractedUrls] = useState<{ url: string; title: string; text: string; status: "extracting" | "done" | "error"; errorMsg?: string }[]>([]);
   const [isDragOver, setIsDragOver] = useState(false);
-  const [showVideoInput, setShowVideoInput] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // ── Chat-UI state ────────────────────────────────────────────────────────────
@@ -639,24 +630,28 @@ export default function AIStudyHubPage() {
     .map((f) => `[From: ${f.name}]\n${f.extractedText}`)
     .join("\n\n---\n\n");
 
-  const combinedText = [rawText, hiddenTranscript, extractedFileTexts].filter(Boolean).join("\n\n---\n\n");
+  const extractedUrlTexts = extractedUrls
+    .filter((u) => u.status === "done" && u.text)
+    .map((u) => `[From: ${u.title}]\n${u.text}`)
+    .join("\n\n---\n\n");
+
+  const combinedText = [rawText, extractedUrlTexts, extractedFileTexts].filter(Boolean).join("\n\n---\n\n");
   const canGenerate = combinedText.trim().length > 20 && combinedText.trim().length <= 1000000;
   const isContentTooLarge = combinedText.trim().length > 200000;
   const isContentLarge = combinedText.trim().length > 80000;
   const isLoading = anyLoading;
-  const extractingCount = uploadedFiles.filter((f) => f.status === "extracting").length;
+  const extractingCount = uploadedFiles.filter((f) => f.status === "extracting").length + extractedUrls.filter((u) => u.status === "extracting").length;
   const hasContent = combinedText.trim().length > 20;
 
   const sourceCount =
     (rawText.trim().length > 0 ? 1 : 0) +
-    (hiddenTranscript.trim().length > 0 ? 1 : 0) +
+    extractedUrls.filter((u) => u.status === "done").length +
     uploadedFiles.filter((f) => f.status === "done").length;
 
   // ── File upload handling ───────────────────────────────────────────────────
   const processFile = useCallback(
     async (file: File) => {
-      const MAX_SIZE = 16 * 1024 * 1024;
-      if (file.size > MAX_SIZE) { toast.error(`${file.name} exceeds the 16 MB limit.`); return; }
+      // No file size limit — server handles large files
       const isDuplicate = uploadedFiles.some((f) => f.name === file.name && f.size === file.size);
       if (isDuplicate) { toast.info(`${file.name} is already added.`); return; }
       const reader = new FileReader();
@@ -714,32 +709,62 @@ export default function AIStudyHubPage() {
     setUploadedFiles((prev) => prev.filter((f) => f.name !== name));
   };
 
-  // ── Video URL extraction ─────────────────────────────────────────────────────
-  async function handleExtractVideoUrl() {
-    const url = videoUrl.trim();
-    if (!url) return;
-    setVideoUrlStatus("extracting");
-    setVideoUrlError("");
+  // ── URL extraction (supports multiple URLs pasted inline) ─────────────────
+  const URL_REGEX = /https?:\/\/[^\s<>"']+/gi;
+
+  const extractUrl = useCallback(async (url: string) => {
+    // Skip if already extracted
+    if (extractedUrls.some((u) => u.url === url)) return;
+    let title = url;
+    try {
+      const u = new URL(url);
+      const vid = u.searchParams.get("v");
+      title = vid ? `YouTube (${vid})` : u.hostname;
+    } catch { title = url.length > 50 ? url.slice(0, 47) + "…" : url; }
+
+    setExtractedUrls((prev) => [...prev, { url, title, text: "", status: "extracting" }]);
     try {
       const result = await extractVideoMut.mutateAsync({ url });
-      const text = result.text;
-      setHiddenTranscript(text);
-      try {
-        const u = new URL(url);
-        const vid = u.searchParams.get("v");
-        setVideoTitle(vid ? `YouTube video (${vid})` : u.hostname);
-      } catch {
-        setVideoTitle(url.length > 50 ? url.slice(0, 47) + "…" : url);
-      }
-      setVideoUrl("");
-      setVideoUrlStatus("done");
-      toast.success("Video transcript ready — generate below!");
+      setExtractedUrls((prev) =>
+        prev.map((u) => u.url === url ? { ...u, text: result.text, status: "done" } : u)
+      );
+      toast.success(`Extracted content from ${title}`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Extraction failed";
-      setVideoUrlStatus("error");
-      setVideoUrlError(msg);
+      setExtractedUrls((prev) =>
+        prev.map((u) => u.url === url ? { ...u, status: "error", errorMsg: msg } : u)
+      );
+      toast.error(`Failed to extract ${title}: ${msg}`);
     }
-  }
+  }, [extractVideoMut, extractedUrls]);
+
+  const removeExtractedUrl = (url: string) => {
+    setExtractedUrls((prev) => prev.filter((u) => u.url !== url));
+  };
+
+  // Detect URLs pasted into the textarea
+  const handleTextChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const newValue = e.target.value;
+    setRawText(newValue);
+  }, []);
+
+  const handlePaste = useCallback((e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const pasted = e.clipboardData.getData("text");
+    const urls = pasted.match(URL_REGEX);
+    if (urls && urls.length > 0) {
+      // Extract each URL found in the pasted text
+      urls.forEach((url) => {
+        // Only auto-extract video/content URLs (YouTube, etc.)
+        if (/youtube\.com|youtu\.be/i.test(url)) {
+          extractUrl(url);
+          // Remove the URL from the textarea text after a tick
+          setTimeout(() => {
+            setRawText((prev) => prev.replace(url, "").trim());
+          }, 50);
+        }
+      });
+    }
+  }, [extractUrl]);
 
   // ── Generate all ─────────────────────────────────────────────────────────────
   function handleGenerateAll() {
@@ -893,7 +918,7 @@ export default function AIStudyHubPage() {
         {!hasGenerated && !anyLoading && (
           <div className="mb-6">
             {/* Attached items row (chips above the box) */}
-            {(uploadedFiles.length > 0 || hiddenTranscript) && (
+            {(uploadedFiles.length > 0 || extractedUrls.length > 0) && (
               <div className="flex flex-wrap gap-2 mb-2 px-1">
                 {uploadedFiles.map((f) => (
                   <div
@@ -911,93 +936,66 @@ export default function AIStudyHubPage() {
                     <button onClick={() => removeFile(f.name)} className="ml-0.5 hover:opacity-70"><X className="w-3 h-3" /></button>
                   </div>
                 ))}
-                {hiddenTranscript && (
-                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border border-rose-200 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300">
-                    <Youtube className="w-3 h-3" />
-                    <span>{videoTitle || "Video transcript"}</span>
-                    <button onClick={() => { setHiddenTranscript(""); setVideoTitle(""); setVideoUrlStatus("idle"); }} className="ml-0.5 hover:opacity-70"><X className="w-3 h-3" /></button>
+                {extractedUrls.map((u) => (
+                  <div
+                    key={u.url}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
+                      u.status === "extracting"
+                        ? "border-blue-200 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400"
+                        : u.status === "done"
+                        ? "border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300"
+                        : "border-rose-200 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400"
+                    }`}
+                  >
+                    {u.status === "extracting" ? <Loader2 className="w-3 h-3 animate-spin" /> : <Link className="w-3 h-3" />}
+                    <span className="max-w-[150px] truncate">{u.title}</span>
+                    <button onClick={() => removeExtractedUrl(u.url)} className="ml-0.5 hover:opacity-70"><X className="w-3 h-3" /></button>
                   </div>
-                )}
+                ))}
               </div>
             )}
 
             {/* Single chat box */}
             <div
-              className={`rounded-2xl border-2 transition-colors bg-card shadow-sm ${
-                isDragOver ? "border-blue-400 bg-blue-50 dark:bg-blue-900/30 dark:bg-blue-900/10" : "border-border focus-within:border-blue-400"
+              className={`relative rounded-2xl border-2 transition-colors bg-card shadow-sm ${
+                isDragOver ? "border-blue-400 bg-blue-50 dark:bg-blue-900/30" : "border-border focus-within:border-blue-400"
               }`}
-              onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+              onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setIsDragOver(true); }}
               onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setIsDragOver(false); }}
               onDrop={handleDrop}
             >
-              {/* Textarea */}
-              <Textarea
-                placeholder="Add your material to generate a complete study set — paste notes, drop a file, or add a YouTube link…"
-                className="min-h-[140px] resize-none border-0 focus-visible:ring-0 p-6 pb-2 shadow-none bg-transparent text-sm rounded-t-2xl"
-                value={rawText}
-                onChange={(e) => setRawText(e.target.value)}
-              />
-
-              {/* Video URL inline input (shown when user pastes a URL-like string or clicks the link button) */}
-              {showVideoInput && (
-                <div className="px-4 pb-2">
-                  <div className="flex gap-2 items-center">
-                    <div className="flex-1 relative">
-                      <Link className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-                      <Input
-                        autoFocus
-                        placeholder="Paste YouTube or video URL…"
-                        className="pl-8 h-8 text-sm"
-                        value={videoUrl}
-                        onChange={(e) => { setVideoUrl(e.target.value); setVideoUrlStatus("idle"); setVideoUrlError(""); }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") { handleExtractVideoUrl(); }
-                          if (e.key === "Escape") { setShowVideoInput(false); setVideoUrl(""); }
-                        }}
-                      />
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 text-xs shrink-0"
-                      onClick={handleExtractVideoUrl}
-                      disabled={!videoUrl.trim() || videoUrlStatus === "extracting"}
-                    >
-                      {videoUrlStatus === "extracting" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Get transcript"}
-                    </Button>
-                    <button onClick={() => { setShowVideoInput(false); setVideoUrl(""); }} className="text-muted-foreground hover:text-foreground">
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                  {videoUrlStatus === "error" && <p className="text-sm text-rose-500 mt-1">{videoUrlError}</p>}
+              {/* Drag overlay */}
+              {isDragOver && (
+                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-2xl bg-blue-50/90 dark:bg-blue-900/80 border-2 border-dashed border-blue-400 pointer-events-none">
+                  <Upload className="w-8 h-8 text-blue-500 mb-2" />
+                  <p className="text-sm font-medium text-blue-600 dark:text-blue-300">Drop files here</p>
+                  <p className="text-xs text-blue-500/70 mt-0.5">PDF, DOCX, images, audio, video</p>
                 </div>
               )}
+
+              {/* Textarea */}
+              <Textarea
+                placeholder="Paste your notes, drop a file, or paste a YouTube link…"
+                className="min-h-[140px] resize-none border-0 focus-visible:ring-0 p-6 pb-2 shadow-none bg-transparent text-sm rounded-t-2xl"
+                value={rawText}
+                onChange={handleTextChange}
+                onPaste={handlePaste}
+              />
 
               {/* Bottom toolbar */}
               <div className="flex items-center gap-2 px-3 py-2.5 border-t border-border/50">
                 {/* Hidden file input */}
                 <input ref={fileInputRef} type="file" multiple accept={ACCEPTED_TYPES} className="hidden" onChange={handleFileInputChange} />
 
-                {/* Attach button */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted">
-                      <Plus className="w-4 h-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="w-48">
-                    <DropdownMenuItem onClick={() => fileInputRef.current?.click()}>
-                      <Paperclip className="w-4 h-4 mr-2" />
-                      Upload file
-                      <span className="ml-auto text-sm text-muted-foreground">PDF, DOCX…</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setShowVideoInput(true)}>
-                      <Youtube className="w-4 h-4 mr-2" />
-                      Video link
-                      <span className="ml-auto text-sm text-muted-foreground">YouTube</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                {/* Attach file button */}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 w-8 p-0 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Paperclip className="w-4 h-4" />
+                </Button>
 
                 {/* Status text */}
                 <span className="text-sm text-muted-foreground flex-1">

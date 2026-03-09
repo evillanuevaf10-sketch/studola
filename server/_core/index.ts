@@ -42,8 +42,8 @@ async function startServer() {
   // and Secure=true requires the server to know the request came in over HTTPS.
   app.set("trust proxy", 1);
   // Configure body parser with larger size limit for file uploads
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ limit: "50mb", extended: true }));
+  app.use(express.json({ limit: "500mb" }));
+  app.use(express.urlencoded({ limit: "500mb", extended: true }));
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
 
@@ -259,7 +259,7 @@ async function startServer() {
   // Uses multer for multipart file upload, then parses the .apkg and inserts
   // the deck + cards into the user's custom decks.
   const multer = (await import("multer")).default;
-  const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 100 * 1024 * 1024 } }); // 100MB max
+  const upload = multer({ storage: multer.memoryStorage() }); // No file size limit
 
   app.post("/api/import-anki", upload.single("file"), async (req, res) => {
     try {

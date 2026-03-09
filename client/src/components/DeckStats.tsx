@@ -73,7 +73,7 @@ function StudyHeatmap({ heatmap }: { heatmap: { date: string; count: number }[] 
 }
 
 function ScoreTrendChart({ data }: { data: { score: number; completedAt: number }[] }) {
-  if (data.length < 2) return null;
+  if (data.length === 0) return null;
   const chartData = data.map((d, i) => ({
     session: i + 1,
     score: d.score,
@@ -406,7 +406,7 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
           </div>
         )}
 
-        {scoreTrend.length >= 2 ? (
+        {scoreTrend.length >= 1 ? (
           <ScoreTrendChart data={scoreTrend} />
         ) : (
           <button

@@ -354,6 +354,11 @@ export default function StudyPlanPage() {
   const [weekOffset, setWeekOffset] = useState(0);
   const [activeTaskId, setActiveTaskId] = useState<number | null>(null);
   const [showRegenerateModal, setShowRegenerateModal] = useState(false);
+  const [showGenerateForm, setShowGenerateForm] = useState(false);
+  const [genExamDate, setGenExamDate] = useState(
+    new Date(Date.now() + 16 * 7 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]
+  );
+  const [genTargetScore, setGenTargetScore] = useState(510);
   const [, navigate] = useLocation();
   const utils = trpc.useUtils();
 
@@ -366,6 +371,16 @@ export default function StudyPlanPage() {
 
   const { data: activePlan } = trpc.studyPlan.getActivePlan.useQuery(undefined, {
     refetchOnWindowFocus: false,
+  });
+
+  const generatePlan = trpc.studyPlan.generateFromPage.useMutation({
+    onSuccess: () => {
+      toast.success("Study plan generated!");
+      utils.studyPlan.getActivePlan.invalidate();
+      utils.studyPlan.getWeeklyView.invalidate();
+      setShowGenerateForm(false);
+    },
+    onError: () => toast.error("Failed to generate plan. Please try again."),
   });
 
   const markComplete = trpc.studyPlan.markTaskComplete.useMutation({
@@ -512,19 +527,60 @@ export default function StudyPlanPage() {
             <>
               <h1 className="text-3xl font-display font-800 tracking-tight text-foreground mb-2">No Study Plan Yet</h1>
               <p className="text-muted-foreground mb-2">
-                Your personalized {examLabel} study plan is generated during onboarding. It adapts to your exam date, availability, and diagnostic results.
+                Your personalized {examLabel} study plan adapts to your exam date, availability, and goals.
               </p>
               <p className="text-base text-muted-foreground mb-8">
-                If you already completed onboarding, your plan may still be generating — try refreshing in a moment.
+                Generate your plan now — just pick your exam date and target score.
               </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Button onClick={() => navigate("/dashboard")} className="bg-violet-600 hover:bg-violet-700 text-white">
-                  Go to Dashboard
-                </Button>
-                <Button variant="outline" onClick={() => window.location.reload()}>
-                  Refresh Page
-                </Button>
-              </div>
+
+              {!showGenerateForm ? (
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <Button onClick={() => setShowGenerateForm(true)} className="bg-violet-600 hover:bg-violet-700 text-white">
+                    <Sparkles className="w-4 h-4 mr-2" /> Generate Study Plan
+                  </Button>
+                  <Button variant="outline" onClick={() => navigate("/dashboard")}>
+                    Go to Dashboard
+                  </Button>
+                </div>
+              ) : (
+                <div className="max-w-sm mx-auto space-y-4 text-left">
+                  <div>
+                    <label className="text-sm font-medium text-foreground block mb-1">Exam Date</label>
+                    <input
+                      type="date"
+                      value={genExamDate}
+                      onChange={(e) => setGenExamDate(e.target.value)}
+                      className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                      min={new Date().toISOString().split("T")[0]}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-foreground block mb-1">Target Score</label>
+                    <input
+                      type="number"
+                      value={genTargetScore}
+                      onChange={(e) => setGenTargetScore(Number(e.target.value))}
+                      className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                      min={472}
+                      max={528}
+                      placeholder="510"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">MCAT: 472–528 | Step 2: 1–300</p>
+                  </div>
+                  <div className="flex gap-3">
+                    <Button
+                      onClick={() => generatePlan.mutate({ examDate: genExamDate, targetScore: genTargetScore })}
+                      disabled={generatePlan.isPending}
+                      className="flex-1 bg-violet-600 hover:bg-violet-700 text-white"
+                    >
+                      {generatePlan.isPending ? "Generating..." : "Generate Plan"}
+                    </Button>
+                    <Button variant="outline" onClick={() => setShowGenerateForm(false)}>
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
               <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
                 <div className="rounded-xl medola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
                   <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">26</div>

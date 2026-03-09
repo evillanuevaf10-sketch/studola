@@ -145,6 +145,66 @@ Rules:
   }
 }
 
+// ─── 3b. Generate 1 MC question per flashcard (batch LLM calls) ────────────────
+
+export interface CardPair { front: string; back: string }
+
+export async function generateQuizForCards(cards: CardPair[]): Promise<QuizQuestion[]> {
+  if (cards.length === 0) return [];
+
+  // Batch cards in groups of 30 to stay within token limits
+  const BATCH_SIZE = 30;
+  const batches: CardPair[][] = [];
+  for (let i = 0; i < cards.length; i += BATCH_SIZE) {
+    batches.push(cards.slice(i, i + BATCH_SIZE));
+  }
+
+  // Process batches in parallel (max 3 concurrent)
+  const allQuestions: QuizQuestion[] = [];
+  const CONCURRENCY = 3;
+  for (let i = 0; i < batches.length; i += CONCURRENCY) {
+    const chunk = batches.slice(i, i + CONCURRENCY);
+    const results = await Promise.all(chunk.map((batch) => generateQuizBatch(batch)));
+    results.forEach((qs) => allQuestions.push(...qs));
+  }
+
+  return allQuestions;
+}
+
+async function generateQuizBatch(cards: CardPair[]): Promise<QuizQuestion[]> {
+  const cardsText = cards.map((c, i) => `Card ${i + 1}:\nQ: ${c.front}\nA: ${c.back}`).join("\n\n");
+
+  const result = await invokeLLM({
+    messages: [
+      {
+        role: "system",
+        content: `You are a quiz question writer. You will receive ${cards.length} flashcards. Generate EXACTLY ${cards.length} multiple-choice questions — one question per flashcard, in the same order.
+
+CRITICAL RULES:
+- Generate EXACTLY ONE question per flashcard — no more, no less
+- Each question must test the knowledge from its corresponding flashcard
+- The correct answer must come from the flashcard's answer
+- Generate 3 plausible but incorrect distractors for each question
+- Questions should require reasoning, not just word matching
+- You MUST respond with ONLY a valid JSON object, no other text
+- Schema: { "quizzes": [ { "question": "...", "options": ["A. ...", "B. ...", "C. ...", "D. ..."], "correct_answer": "A", "explanation": "Why A is correct and why the others are wrong." } ] }`,
+      },
+      { role: "user", content: cardsText },
+    ],
+    response_format: { type: "json_object" },
+  });
+
+  const raw = result.choices[0]?.message?.content;
+  if (typeof raw !== "string") return [];
+  try {
+    const parsed = JSON.parse(stripCodeFences(raw)) as { quizzes: QuizQuestion[] };
+    return parsed.quizzes ?? [];
+  } catch {
+    console.error("Failed to parse quiz batch JSON:", raw.slice(0, 200));
+    return [];
+  }
+}
+
 // ─── 4. Generate All (Notes + Flashcards + Quiz in parallel) ─────────────────
 export interface GenerateAllResult {
   notes: string;

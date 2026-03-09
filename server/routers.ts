@@ -2686,10 +2686,10 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
           c.cardType !== "matching" && c.cardType !== "image_occlusion"
         );
         if (eligibleCards.length < 2) throw new TRPCError({ code: "BAD_REQUEST", message: "Need at least 2 basic or cloze cards to generate quiz questions" });
-        const cardsText = eligibleCards.map((c: { front: string; back: string }) => `Q: ${c.front}\nA: ${c.back}`).join("\n\n");
-        const { generateQuiz } = await import("./claudeService");
-        const result = await generateQuiz(cardsText);
-        return result.quizzes.map((q) => ({
+        const cardPairs = eligibleCards.map((c: { front: string; back: string }) => ({ front: c.front, back: c.back }));
+        const { generateQuizForCards } = await import("./claudeService");
+        const quizzes = await generateQuizForCards(cardPairs);
+        return quizzes.map((q) => ({
           question: q.question,
           optionA: q.options[0]?.replace(/^A\.\s*/, "") ?? "",
           optionB: q.options[1]?.replace(/^B\.\s*/, "") ?? "",
@@ -2799,16 +2799,23 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         let predictedScore: number | null = null;
         let predictedLow: number | null = null;
         let predictedHigh: number | null = null;
-        if (quizResults.length >= 2) {
+        if (quizResults.length >= 1) {
           const scores = quizResults.slice(0, 5).map(r => r.score ?? 0);
           const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
-          const last = scores[0]; const prev = scores[1];
-          const delta = last - prev;
-          predictedScore = Math.min(100, Math.max(0, Math.round(last + delta * 0.5)));
-          const variance = scores.reduce((sum, s) => sum + Math.pow(s - avg, 2), 0) / scores.length;
-          const stdDev = Math.sqrt(variance);
-          predictedLow = Math.max(0, Math.round(predictedScore - stdDev));
-          predictedHigh = Math.min(100, Math.round(predictedScore + stdDev));
+          if (scores.length === 1) {
+            // With only 1 quiz, predict the same score with a ±10 range
+            predictedScore = Math.round(scores[0]);
+            predictedLow = Math.max(0, predictedScore - 10);
+            predictedHigh = Math.min(100, predictedScore + 10);
+          } else {
+            const last = scores[0]; const prev = scores[1];
+            const delta = last - prev;
+            predictedScore = Math.min(100, Math.max(0, Math.round(last + delta * 0.5)));
+            const variance = scores.reduce((sum, s) => sum + Math.pow(s - avg, 2), 0) / scores.length;
+            const stdDev = Math.sqrt(variance);
+            predictedLow = Math.max(0, Math.round(predictedScore - stdDev));
+            predictedHigh = Math.min(100, Math.round(predictedScore + stdDev));
+          }
         }
 
         // ── Study consistency heatmap (last 14 days) ─────────────────────────
@@ -3199,6 +3206,24 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const me = ctx.user;
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
         return addTopicTaskToPlan(me.id, input.topicId, input.topicLabel, input.scheduledDate);
+      }),
+    // Generate a study plan directly from the Study Plan page (when onboarding didn't create one)
+    generateFromPage: protectedProcedure
+      .input(z.object({
+        examDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        targetScore: z.number().min(1).max(528).default(510),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const result = await generateStudyPlan(
+          me.id,
+          input.examDate,
+          input.targetScore,
+          { CP: 0.5, CARS: 0.5, BB: 0.5, PS: 0.5 },
+          { hoursPerDay: 2, days: ["Mon", "Tue", "Wed", "Thu", "Fri"] }
+        );
+        return { ...result, planGenerated: true };
       }),
     // Generate a day-by-day study plan for a deck using LLM
     generateForDeck: protectedProcedure
@@ -3604,6 +3629,42 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
           gaps = parsed.gaps ?? [];
         } catch { /* use defaults */ }
         const xpAwarded = Math.round((aiScore / 100) * 40);
+        if (xpAwarded > 0) await addXPWithCombo(me.id, xpAwarded, aiScore >= 70);
+        return { aiScore, aiFeedback, gaps, xpAwarded };
+      }),
+    // Per-card Feynman: score explanation against the actual card answer
+    submitCardFeynman: protectedProcedure
+      .input(z.object({
+        cardFront: z.string().min(1),
+        cardBack: z.string().min(1),
+        response: z.string().min(10),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const aiResult = await invokeLLM({
+          messages: [
+            {
+              role: "system",
+              content: `You are evaluating a student's Feynman-style explanation of a flashcard concept. Compare their explanation against the correct answer and score 0-100 based on: accuracy vs the correct answer (50%), clarity/simplicity of explanation (25%), completeness — did they cover all key points (25%). Be specific about what they got right and what they missed. Return JSON only: {"score": number, "feedback": string, "gaps": string[]}`
+            },
+            {
+              role: "user",
+              content: `Flashcard concept (front): ${input.cardFront}\n\nCorrect answer (back): ${input.cardBack}\n\nStudent's explanation:\n${input.response}`
+            }
+          ],
+          response_format: { type: "json_schema", json_schema: { name: "feynman_score", strict: true, schema: { type: "object", properties: { score: { type: "integer" }, feedback: { type: "string" }, gaps: { type: "array", items: { type: "string" } } }, required: ["score", "feedback", "gaps"], additionalProperties: false } } }
+        });
+        let aiScore = 50;
+        let aiFeedback = "Good effort! Keep practicing.";
+        let gaps: string[] = [];
+        try {
+          const parsed = JSON.parse(aiResult.choices[0].message.content as string);
+          aiScore = Math.min(100, Math.max(0, parsed.score));
+          aiFeedback = parsed.feedback;
+          gaps = parsed.gaps ?? [];
+        } catch { /* use defaults */ }
+        const xpAwarded = Math.round((aiScore / 100) * 30);
         if (xpAwarded > 0) await addXPWithCombo(me.id, xpAwarded, aiScore >= 70);
         return { aiScore, aiFeedback, gaps, xpAwarded };
       }),
