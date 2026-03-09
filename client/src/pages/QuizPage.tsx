@@ -256,7 +256,7 @@ export default function QuizPage() {
             <ArrowLeft className="w-4 h-4 mr-1" />Back
           </Button>
           <h1 className="text-3xl font-display font-bold tracking-tight mb-1">{topic?.name}</h1>
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-8">
             <p className="text-muted-foreground text-base">{questions.length} questions · Choose your mode</p>
             <button
               onClick={() => setHighYieldOnly(v => !v)}

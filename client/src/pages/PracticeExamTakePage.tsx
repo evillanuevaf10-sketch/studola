@@ -423,16 +423,16 @@ export default function PracticeExamTakePage() {
           <Button
             size="sm"
             variant="outline"
-            className="text-xs"
+            className="text-xs px-2 sm:px-3"
             onClick={isPaused ? handleResume : handlePause}
           >
-            {isPaused ? <><Play className="w-3 h-3 mr-1" />Resume</> : <><Pause className="w-3 h-3 mr-1" />Pause</>}
+            {isPaused ? <><Play className="w-3 h-3 sm:mr-1" /><span className="hidden sm:inline">Resume</span></> : <><Pause className="w-3 h-3 sm:mr-1" /><span className="hidden sm:inline">Pause</span></>}
           </Button>
         )}
         <Button
           size="sm"
           variant="outline"
-          className="text-xs"
+          className="text-xs px-2 sm:px-3"
           onClick={() => {
             if (currentSectionIdx < sections.length - 1) {
               setShowBreak(true);
@@ -441,7 +441,8 @@ export default function PracticeExamTakePage() {
             }
           }}
         >
-          End Section
+          <span className="hidden sm:inline">End Section</span>
+          <span className="sm:hidden">End</span>
         </Button>
       </div>
 

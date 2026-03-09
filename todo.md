@@ -1876,3 +1876,26 @@
 
 ## Bug Fix — YouTube Links Not Working
 - [x] Fix YouTube links in Review Builder / Study Notes — LLM says "cannot access external websites" instead of fetching transcript server-side
+
+## Mobile Layout Audit
+- [ ] Fix AIStudyHubPage tab bar overflow — tabs stack/overlap on 375px mobile
+- [ ] Audit AppLayout sub-nav overflow on mobile
+- [ ] Audit all page headers for overflow/stacking on mobile
+- [ ] Audit Dashboard pages for mobile layout issues
+- [ ] Audit CustomDecksPage for mobile layout issues
+- [ ] Audit MarketplacePage for mobile layout issues
+- [ ] Audit CustomDeckReviewPage for mobile layout issues
+- [ ] Audit DeckStudyModes for mobile layout issues
+- [ ] Audit QuizPage for mobile layout issues
+- [ ] Audit ProfilePage for mobile layout issues
+
+## Mobile Layout Audit (Mar 2026)
+- [x] Audit all pages for mobile layout stacking/overflow issues
+- [x] Fix CustomDecksPage "My Decks" header — wrap title+buttons on mobile (flex-col sm:flex-row)
+- [x] Fix CustomDecksPage deck detail header — wrap deck title+Share button on mobile
+- [x] Fix CustomDecksPage action buttons — icon-only on mobile (Import from Anki, New Exam)
+- [x] Fix PracticeExamsPage sticky header — icon-only "Add Exam Material" button on mobile
+- [x] Fix StudyGroupsPage header — wrap title+New Group button on mobile (flex-col sm:flex-row)
+- [x] Fix PracticeExamTakePage top bar — collapse Pause/Resume and End Section button text on mobile
+- [x] Fix ChatPage header — truncate long subtitle text on mobile
+- [x] Fix QuizPage header — wrap question count + High-Yield toggle on mobile (flex-col sm:flex-row)

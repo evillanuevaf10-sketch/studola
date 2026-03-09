@@ -343,7 +343,7 @@ export default function StudyGroupsPage() {
       <AppLayout>
         <div className="container py-8 max-w-2xl mx-auto">
           {/* Header */}
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
               <div className="flex items-center gap-3 mb-1">
                 <div className="w-10 h-10 rounded-full bg-violet-100 dark:bg-violet-900/30 border-2 border-violet-300 dark:border-violet-700 flex items-center justify-center">
@@ -355,7 +355,7 @@ export default function StudyGroupsPage() {
             </div>
             <Dialog open={createOpen} onOpenChange={setCreateOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-violet-600 hover:bg-violet-700 text-white rounded-xl gap-2">
+                <Button className="bg-violet-600 hover:bg-violet-700 text-white rounded-xl gap-2 shrink-0">
                   <Plus className="w-4 h-4" /> New Group
                 </Button>
               </DialogTrigger>

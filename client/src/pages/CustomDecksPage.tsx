@@ -874,7 +874,7 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
         <div className="flex items-center gap-3 mb-6">
           <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft className="w-4 h-4 mr-1" />My Decks</Button>
         </div>
-        <div className="flex items-start justify-between mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
           <div>
             <h1 className="text-3xl font-display font-bold tracking-tight">{(deck as any).examName || deck.title}</h1>
             {(deck as any).examName && (deck as any).examName !== deck.title && (
@@ -1346,7 +1346,7 @@ export default function CustomDecksPage() {
           />
         )}
 
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <h1 className="text-3xl font-display font-bold tracking-tight">My Decks</h1>
             <p className="text-muted-foreground text-base mt-1">
@@ -1354,7 +1354,7 @@ export default function CustomDecksPage() {
             </p>
           </div>
           {activeTab === "my-decks" && (
-            <div className="flex gap-2">
+            <div className="flex gap-2 shrink-0">
               <Button
                 variant="outline"
                 onClick={() => ankiFileRef.current?.click()}
@@ -1362,13 +1362,13 @@ export default function CustomDecksPage() {
                 className="gap-2"
               >
                 {ankiImporting ? (
-                  <><Loader2 className="w-4 h-4 animate-spin" />{ankiProgress || "Importing..."}</>
+                  <><Loader2 className="w-4 h-4 animate-spin" /><span className="hidden sm:inline">{ankiProgress || "Importing..."}</span></>
                 ) : (
-                  <><FileUp className="w-4 h-4" />Import from Anki</>
+                  <><FileUp className="w-4 h-4" /><span className="hidden sm:inline">Import from Anki</span></>
                 )}
               </Button>
               <Button onClick={() => navigate("/ai-study-hub")} className="btn-gradient">
-                <Plus className="w-4 h-4 mr-2" />New Exam
+                <Plus className="w-4 h-4 sm:mr-2" /><span className="hidden sm:inline">New Exam</span>
               </Button>
               {/* Hidden file input for Anki .apkg upload */}
               <input

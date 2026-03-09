@@ -83,10 +83,10 @@ function DeckPracticeView() {
             </div>
             <button
               onClick={() => navigate("/ai-study-hub")}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl medola-card bg-violet-500 text-white text-sm font-semibold hover:bg-violet-400 transition-colors"
+              className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl medola-card bg-violet-500 text-white text-sm font-semibold hover:bg-violet-400 transition-colors shrink-0"
             >
               <BookOpen className="w-4 h-4" />
-              Add Exam Material
+              <span className="hidden sm:inline">Add Exam Material</span>
             </button>
           </div>
         </div>
