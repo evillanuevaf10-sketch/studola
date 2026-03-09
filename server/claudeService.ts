@@ -5,8 +5,8 @@
 import { invokeLLM } from "./_core/llm";
 
 // Input cap: truncate to this many chars before sending to the LLM.
-// ~12k chars ≈ ~3k tokens input — fast single call, plenty of content.
-const INPUT_CAP = 12000;
+// ~50k chars ≈ ~12k tokens input — allows full YouTube transcripts.
+const INPUT_CAP = 50000;
 
 // ─── Helper: strip markdown code fences from JSON responses ─────────────────
 function stripCodeFences(text: string): string {
@@ -30,13 +30,18 @@ export async function generateNotes(rawText: string): Promise<{ notes: string; t
     messages: [
       {
         role: "system",
-        content: `You are an expert medical educator. Convert this study material into clear, well-organized study notes.
+        content: `You are an expert study-note creator. Convert the provided material into clear, well-organized study notes.
+
+CRITICAL RULES:
+- You MUST base your notes EXCLUSIVELY on the content provided below — do NOT add information from your own knowledge
+- If the content is about biology, write biology notes. If it's about history, write history notes. If it's about cooking, write cooking notes. Match the subject of the input.
+- Do NOT assume the content is about medicine or any specific field unless the content itself is about that field
 
 Format:
 - Use ## for major sections, ### for subsections
 - Use **bold** for key terms and must-know facts
-- Use bullet points for lists of symptoms, steps, or facts
-- Use tables when comparing multiple items (e.g., drug classes, disease features)
+- Use bullet points for lists of steps, concepts, or facts
+- Use tables when comparing multiple items
 - Cover every concept in the source — do not skip anything important
 - Be concise but complete — no filler, no repetition`,
       },
@@ -62,13 +67,18 @@ export async function generateFlashcards(
     messages: [
       {
         role: "system",
-        content: `You are making flashcards for a medical student. Generate exactly ${count} high-yield flashcards from this content.
+        content: `You are a flashcard generator. Generate exactly ${count} high-quality flashcards from the provided content.
+
+CRITICAL RULES:
+- You MUST base every flashcard EXCLUSIVELY on the content provided below — do NOT add information from your own knowledge
+- If the content is about physics, make physics flashcards. If it's about literature, make literature flashcards. Match the subject of the input.
+- Do NOT assume the content is about medicine or any specific field unless the content itself is about that field
 
 Rules:
 - Each card tests ONE concept
 - Front: a clear question or prompt
 - Back: a concise answer (1–2 sentences max)
-- Cover every important concept, mechanism, definition, and clinical fact
+- Cover every important concept, definition, and key fact from the provided content
 - You MUST respond with ONLY a valid JSON object, no other text
 - Schema: { "flashcards": [ { "front": "Question", "back": "Answer" } ] }`,
       },
@@ -106,7 +116,12 @@ export async function generateQuiz(rawText: string): Promise<{ quizzes: QuizQues
     messages: [
       {
         role: "system",
-        content: `You are writing multiple-choice practice questions for a medical student. Generate exactly ${count} high-yield questions.
+        content: `You are a quiz question writer. Generate exactly ${count} multiple-choice practice questions from the provided content.
+
+CRITICAL RULES:
+- You MUST base every question EXCLUSIVELY on the content provided below — do NOT add questions from your own knowledge
+- If the content is about economics, write economics questions. If it's about art, write art questions. Match the subject of the input.
+- Do NOT assume the content is about medicine or any specific field unless the content itself is about that field
 
 Rules:
 - Questions should require actual reasoning — not just recall
@@ -163,7 +178,7 @@ export async function chatWithTutor(
   notesContext: string,
   chatHistory: ChatMessage[]
 ): Promise<string> {
-  const systemPrompt = `You're a med student who happens to be really good at explaining things — like that friend who somehow makes everything click. Answer questions based on the notes below. If something isn't in the notes, just say "that's not in your notes, but here's the deal:" and give a quick, accurate answer. Keep it conversational, clear, and actually helpful. No need to be overly formal — just talk like a real person who knows their stuff.
+  const systemPrompt = `You're a knowledgeable study buddy who's great at explaining things. Answer questions based on the notes below. If something isn't in the notes, just say "that's not in your notes, but here's the deal:" and give a quick, accurate answer. Keep it conversational, clear, and actually helpful. No need to be overly formal — just talk like a real person who knows their stuff.
 
 --- STUDENT'S NOTES ---
 ${notesContext}
