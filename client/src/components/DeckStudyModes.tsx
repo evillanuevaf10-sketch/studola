@@ -242,7 +242,14 @@ export function FlashcardMode({ cards, deckId, onClose }: FlashcardModeProps) {
 }
 
 // ─── Learn Mode ───────────────────────────────────────────────────────────────
-// Adaptive loop: flashcard → MC question → re-queue wrong answers until all mastered
+// Quizlet-style adaptive algorithm:
+//  - All cards start as "Not Studied"
+//  - First encounter: Multiple Choice (recognition)
+//  - After getting MC right: Flashcard recall
+//  - Card mastered after 2 correct answers total
+//  - Wrong answers re-queued and shown again later
+//  - Session NEVER ends until ALL cards are mastered
+//  - Progress persisted to localStorage for "continue where you left off"
 
 interface LearnModeProps {
   cards: DeckCard[];
@@ -250,124 +257,235 @@ interface LearnModeProps {
   onClose: () => void;
 }
 
-type LearnItem =
-  | { type: "flashcard"; card: DeckCard; mastered: boolean }
-  | { type: "mc"; question: MCQuestion; cardFront: string };
+type CardStatus = "not_studied" | "learning" | "mastered";
+interface LearnCardState {
+  cardId: number;
+  card: DeckCard;
+  status: CardStatus;
+  correctCount: number; // mastered at 2
+  phase: "mc" | "recall"; // mc first, then recall
+  mcQuestion?: MCQuestion;
+}
+
+const LEARN_STORAGE_KEY = (deckId: number) => `medola_learn_${deckId}`;
 
 export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
   const [phase, setPhase] = useState<"loading" | "studying" | "complete">("loading");
-  const [queue, setQueue] = useState<LearnItem[]>([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [masteredCount, setMasteredCount] = useState(0);
+  const [cardStates, setCardStates] = useState<LearnCardState[]>([]);
+  const [queue, setQueue] = useState<number[]>([]); // indices into cardStates
+  const [queuePos, setQueuePos] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [showExplanation, setShowExplanation] = useState(false);
-  const [mcQuestions, setMCQuestions] = useState<MCQuestion[]>([]);
 
   const generateMC = trpc.customDecks.generateMCForDeck.useMutation();
   const saveResult = trpc.customDecks.saveResult.useMutation();
   const startTime = useRef(Date.now());
 
-  // Build initial queue: flashcard for each card, then MC questions interspersed
-  const buildQueue = useCallback((questions: MCQuestion[]) => {
-    const shuffledCards = [...cards].sort(() => Math.random() - 0.5);
-    const items: LearnItem[] = [];
+  // Counts
+  const notStudied = cardStates.filter((c) => c.status === "not_studied").length;
+  const learning = cardStates.filter((c) => c.status === "learning").length;
+  const mastered = cardStates.filter((c) => c.status === "mastered").length;
+  const totalCards = cardStates.length;
+  const progressPct = totalCards > 0 ? (mastered / totalCards) * 100 : 0;
 
-    // Round 1: all flashcards
-    shuffledCards.forEach((card) => {
-      items.push({ type: "flashcard", card, mastered: false });
-    });
+  // Save progress to localStorage
+  const saveProgress = useCallback((states: LearnCardState[]) => {
+    try {
+      const data = states.map((s) => ({ cardId: s.cardId, status: s.status, correctCount: s.correctCount, phase: s.phase }));
+      localStorage.setItem(LEARN_STORAGE_KEY(deckId), JSON.stringify(data));
+    } catch { /* ignore */ }
+  }, [deckId]);
 
-    // Intersperse MC questions after every 3 flashcards
-    const mcItems: LearnItem[] = questions.slice(0, Math.min(questions.length, Math.ceil(cards.length / 2))).map((q, i) => ({
-      type: "mc",
-      question: q,
-      cardFront: shuffledCards[i % shuffledCards.length]?.front ?? "",
-    }));
+  // Load saved progress
+  const loadProgress = useCallback((): Map<number, { status: CardStatus; correctCount: number; phase: "mc" | "recall" }> | null => {
+    try {
+      const raw = localStorage.getItem(LEARN_STORAGE_KEY(deckId));
+      if (!raw) return null;
+      const data = JSON.parse(raw) as { cardId: number; status: CardStatus; correctCount: number; phase: "mc" | "recall" }[];
+      const map = new Map<number, { status: CardStatus; correctCount: number; phase: "mc" | "recall" }>();
+      data.forEach((d) => map.set(d.cardId, { status: d.status, correctCount: d.correctCount, phase: d.phase }));
+      return map;
+    } catch { return null; }
+  }, [deckId]);
 
-    // Insert MC items at intervals
-    const final: LearnItem[] = [];
-    let mcIdx = 0;
-    items.forEach((item, i) => {
-      final.push(item);
-      if ((i + 1) % 3 === 0 && mcIdx < mcItems.length) {
-        final.push(mcItems[mcIdx++]);
-      }
-    });
-
-    setQueue(final);
-    setPhase("studying");
-  }, [cards]);
-
+  // Initialize: generate MC questions, then build card states
   useEffect(() => {
-    if (cards.length < 2) {
-      // Not enough cards for MC — just flashcard mode
-      const items: LearnItem[] = cards.map((card) => ({ type: "flashcard", card, mastered: false }));
-      setQueue(items);
+    const eligibleCards = cards.filter((c) => c.cardType !== "matching" && c.cardType !== "image_occlusion");
+    if (eligibleCards.length < 2) {
+      // Not enough for MC — use flashcard-only recall mode
+      const states: LearnCardState[] = cards.map((card) => ({
+        cardId: card.id, card, status: "not_studied", correctCount: 0, phase: "recall" as const,
+      }));
+      setCardStates(states);
+      setQueue(states.map((_, i) => i).sort(() => Math.random() - 0.5));
       setPhase("studying");
       return;
     }
+
     generateMC.mutate({ deckId }, {
       onSuccess: (questions) => {
-        setMCQuestions(questions);
-        buildQueue(questions);
+        // Map MC questions to cards by matching question text to card front
+        const mcMap = new Map<string, MCQuestion>();
+        questions.forEach((q) => mcMap.set(q.question, q));
+
+        // Try to restore saved progress
+        const saved = loadProgress();
+
+        const shuffled = [...cards].sort(() => Math.random() - 0.5);
+        const states: LearnCardState[] = shuffled.map((card, i) => {
+          const savedState = saved?.get(card.id);
+          return {
+            cardId: card.id,
+            card,
+            status: savedState?.status ?? "not_studied",
+            correctCount: savedState?.correctCount ?? 0,
+            phase: savedState?.phase ?? "mc",
+            mcQuestion: questions[i % questions.length], // assign MC questions round-robin
+          };
+        });
+
+        setCardStates(states);
+
+        // Build queue: only non-mastered cards
+        const q = states
+          .map((_, i) => i)
+          .filter((i) => states[i].status !== "mastered")
+          .sort(() => Math.random() - 0.5);
+
+        if (q.length === 0) {
+          // All already mastered from saved progress
+          setQueue([]);
+          setPhase("complete");
+        } else {
+          setQueue(q);
+          setQueuePos(0);
+          setPhase("studying");
+        }
       },
       onError: () => {
-        // Fall back to flashcard-only if MC generation fails
-        const items: LearnItem[] = cards.map((card) => ({ type: "flashcard", card, mastered: false }));
-        setQueue(items);
+        // Fallback: recall-only mode
+        const states: LearnCardState[] = cards.map((card) => ({
+          cardId: card.id, card, status: "not_studied", correctCount: 0, phase: "recall" as const,
+        }));
+        setCardStates(states);
+        setQueue(states.map((_, i) => i).sort(() => Math.random() - 0.5));
         setPhase("studying");
       },
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const totalItems = queue.length;
-  const current = queue[currentIndex];
-  const progress = totalItems > 0 ? (currentIndex / totalItems) * 100 : 0;
+  // Current card
+  const currentStateIdx = queue[queuePos];
+  const currentCard = currentStateIdx !== undefined ? cardStates[currentStateIdx] : undefined;
 
-  const handleFlashcardRate = (knew: boolean) => {
-    setQueue((prev) => {
+  // Handle answer (both MC and recall)
+  const handleAnswer = useCallback((correct: boolean) => {
+    if (currentStateIdx === undefined) return;
+
+    setCardStates((prev) => {
       const updated = [...prev];
-      if (updated[currentIndex]?.type === "flashcard") {
-        (updated[currentIndex] as { type: "flashcard"; card: DeckCard; mastered: boolean }).mastered = knew;
+      const cs = { ...updated[currentStateIdx] };
+
+      if (correct) {
+        cs.correctCount += 1;
+        if (cs.correctCount >= 2) {
+          cs.status = "mastered";
+        } else {
+          cs.status = "learning";
+          // After getting MC right, switch to recall phase
+          if (cs.phase === "mc") cs.phase = "recall";
+        }
+      } else {
+        cs.status = "learning";
+        // Stay in current phase on wrong answer
       }
+
+      updated[currentStateIdx] = cs;
+      saveProgress(updated);
       return updated;
     });
-    if (knew) {
-      setMasteredCount((c) => c + 1);
-    } else {
-      // Re-queue at end if they didn't know it
-      setQueue((prev) => {
-        const item = prev[currentIndex];
-        if (!item) return prev;
-        return [...prev, { ...item }];
-      });
-    }
-    setFlipped(false);
-    if (currentIndex + 1 >= queue.length && knew) {
-      setPhase("complete");
-    } else {
-      setCurrentIndex((i) => i + 1);
-    }
-  };
 
-  const handleMCAnswer = (option: string) => {
-    if (selectedOption) return; // already answered
+    // Advance queue
+    setFlipped(false);
+    setSelectedOption(null);
+    setShowExplanation(false);
+
+    setQueue((prevQueue) => {
+      let newQueue = [...prevQueue];
+
+      if (!correct) {
+        // Re-queue this card 3-5 positions later
+        const reinsertPos = Math.min(queuePos + 3 + Math.floor(Math.random() * 3), newQueue.length);
+        newQueue.splice(reinsertPos, 0, currentStateIdx);
+      }
+
+      const nextPos = queuePos + 1;
+
+      // Check if we've gone through all remaining cards
+      if (nextPos >= newQueue.length) {
+        // Check if there are still non-mastered cards
+        // We need to read the latest cardStates — use a callback approach
+        setCardStates((latestStates) => {
+          const remaining = latestStates.filter((c) => c.status !== "mastered");
+          if (remaining.length === 0) {
+            setPhase("complete");
+            localStorage.removeItem(LEARN_STORAGE_KEY(deckId));
+          } else {
+            // Re-queue all non-mastered cards for another round
+            const newRound = latestStates
+              .map((_, i) => i)
+              .filter((i) => latestStates[i].status !== "mastered")
+              .sort(() => Math.random() - 0.5);
+            setQueue(newRound);
+            setQueuePos(0);
+          }
+          return latestStates;
+        });
+        return newQueue;
+      }
+
+      setQueuePos(nextPos);
+      return newQueue;
+    });
+  }, [currentStateIdx, queuePos, deckId, saveProgress]);
+
+  // Handle MC answer click
+  const handleMCClick = (option: string) => {
+    if (selectedOption) return;
     setSelectedOption(option);
     setShowExplanation(true);
   };
 
-  const handleMCNext = () => {
-    setSelectedOption(null);
-    setShowExplanation(false);
-    if (currentIndex + 1 >= queue.length) {
-      setPhase("complete");
-    } else {
-      setCurrentIndex((i) => i + 1);
-    }
+  const handleMCContinue = () => {
+    if (!currentCard?.mcQuestion) return;
+    const correct = selectedOption === currentCard.mcQuestion.correctOption;
+    handleAnswer(correct);
   };
 
+  // Handle flashcard recall
+  const handleRecallRate = (knew: boolean) => {
+    handleAnswer(knew);
+  };
+
+  // Reset session
+  const handleReset = () => {
+    localStorage.removeItem(LEARN_STORAGE_KEY(deckId));
+    const states: LearnCardState[] = cardStates.map((cs) => ({
+      ...cs, status: "not_studied", correctCount: 0, phase: "mc",
+    }));
+    setCardStates(states);
+    setQueue(states.map((_, i) => i).sort(() => Math.random() - 0.5));
+    setQueuePos(0);
+    setFlipped(false);
+    setSelectedOption(null);
+    setShowExplanation(false);
+    setPhase("studying");
+    startTime.current = Date.now();
+  };
+
+  // ── Loading ──
   if (phase === "loading") {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
@@ -377,9 +495,10 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
     );
   }
 
+  // ── Complete ──
   if (phase === "complete") {
-    const handleLearnDone = () => {
-      saveResult.mutate({ deckId, mode: "learn", totalCards: cards.length, masteredCards: masteredCount, durationSeconds: Math.round((Date.now() - startTime.current) / 1000) });
+    const handleDone = () => {
+      saveResult.mutate({ deckId, mode: "learn", totalCards: totalCards, masteredCards: mastered, durationSeconds: Math.round((Date.now() - startTime.current) / 1000) });
       onClose();
     };
     return (
@@ -388,20 +507,21 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
           <Trophy className="w-8 h-8 text-violet-600 dark:text-violet-400" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold">Session Complete!</h2>
-          <p className="text-muted-foreground mt-1">You went through {totalItems} items and mastered {masteredCount} cards.</p>
+          <h2 className="text-2xl font-bold">All Cards Mastered!</h2>
+          <p className="text-muted-foreground mt-1">You mastered all {totalCards} cards in this deck.</p>
         </div>
         <div className="flex gap-3">
-          <Button variant="outline" onClick={() => { setCurrentIndex(0); setMasteredCount(0); setFlipped(false); buildQueue(mcQuestions); setPhase("studying"); startTime.current = Date.now(); }}>
+          <Button variant="outline" onClick={handleReset}>
             <RotateCcw className="w-4 h-4 mr-2" />Study Again
           </Button>
-          <Button onClick={handleLearnDone}><Check className="w-4 h-4 mr-2" />Done</Button>
+          <Button onClick={handleDone}><Check className="w-4 h-4 mr-2" />Done</Button>
         </div>
       </div>
     );
   }
 
-  if (!current) return null;
+  // ── Studying ──
+  if (!currentCard) return null;
 
   return (
     <div className="flex flex-col items-center gap-5 py-6 min-h-[60vh]">
@@ -410,38 +530,99 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
         <Button variant="ghost" size="sm" onClick={onClose}><ArrowLeft className="w-4 h-4 mr-1" />Back</Button>
         <div className="flex items-center gap-2">
           <Badge variant="secondary" className="text-xs">
-            {current.type === "flashcard" ? "Flashcard" : "Question"}
+            {currentCard.phase === "mc" ? "Multiple Choice" : "Recall"}
           </Badge>
-          <span className="text-base text-muted-foreground">{currentIndex + 1} / {totalItems}</span>
         </div>
         <div className="w-16" />
       </div>
 
-      <Progress value={progress} className="w-full max-w-2xl h-1.5" />
+      {/* Progress bar */}
+      <Progress value={progressPct} className="w-full max-w-2xl h-2" />
 
-      {/* Flashcard item — matching/image_occlusion cards get their own UI */}
-      {current.type === "flashcard" && (
-        current.card.cardType === "matching" ? (
+      {/* Status counts */}
+      <div className="flex gap-4 text-sm w-full max-w-2xl justify-center">
+        <span className="text-muted-foreground">
+          <span className="inline-block w-2.5 h-2.5 rounded-full bg-gray-300 dark:bg-gray-600 mr-1.5 align-middle" />
+          Not Studied: {notStudied}
+        </span>
+        <span className="text-amber-600 dark:text-amber-400">
+          <span className="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 mr-1.5 align-middle" />
+          Still Learning: {learning}
+        </span>
+        <span className="text-emerald-600 dark:text-emerald-400">
+          <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 mr-1.5 align-middle" />
+          Mastered: {mastered}
+        </span>
+      </div>
+
+      {/* MC Phase */}
+      {currentCard.phase === "mc" && currentCard.mcQuestion && (
+        <div className="w-full max-w-2xl flex flex-col gap-4">
+          <div className="medola-card rounded-2xl border bg-card p-6">
+            <p className="text-xs font-medium text-purple-600 mb-2 uppercase tracking-wide">Multiple Choice</p>
+            <p className="text-lg font-semibold leading-relaxed">{currentCard.mcQuestion.question}</p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2">
+            {(["A", "B", "C", "D"] as const).map((opt) => {
+              const text = currentCard.mcQuestion![`option${opt}` as keyof MCQuestion] as string;
+              const isCorrect = opt === currentCard.mcQuestion!.correctOption;
+              const isSelected = selectedOption === opt;
+              let cls = "w-full text-left p-5 rounded-xl medola-card border-2 transition-all ";
+              if (!selectedOption) {
+                cls += "hover:border-purple-300 hover:bg-purple-50 dark:hover:bg-purple-900/30 border-border bg-card";
+              } else if (isCorrect) {
+                cls += "border-violet-400 bg-violet-50 dark:bg-violet-900/20";
+              } else if (isSelected && !isCorrect) {
+                cls += "border-red-400 bg-red-50 dark:bg-red-900/20";
+              } else {
+                cls += "border-border bg-card opacity-60";
+              }
+              return (
+                <button key={opt} className={cls} onClick={() => handleMCClick(opt)} disabled={!!selectedOption}>
+                  <span className="font-semibold mr-2">{opt}.</span>{text}
+                  {selectedOption && isCorrect && <Check className="inline w-4 h-4 ml-2 text-violet-600" />}
+                  {isSelected && !isCorrect && <X className="inline w-4 h-4 ml-2 text-red-500" />}
+                </button>
+              );
+            })}
+          </div>
+
+          {showExplanation && (
+            <div className="rounded-xl medola-card border bg-muted/40 p-6 text-base">
+              <p className="font-medium mb-1">Explanation</p>
+              <p className="text-muted-foreground">{currentCard.mcQuestion.explanation}</p>
+            </div>
+          )}
+
+          {selectedOption && (
+            <Button onClick={handleMCContinue} className="self-end">
+              Continue <ChevronRight className="w-4 h-4 ml-1" />
+            </Button>
+          )}
+        </div>
+      )}
+
+      {/* Recall Phase (flashcard flip) */}
+      {(currentCard.phase === "recall" || !currentCard.mcQuestion) && (
+        currentCard.card.cardType === "matching" ? (
           <div className="w-full max-w-2xl">
             <MatchingCardStudy
-              prompt={current.card.front}
-              back={current.card.back}
-              onComplete={(_correct, _total) => handleFlashcardRate(true)}
-              onSkip={() => handleFlashcardRate(true)}
+              prompt={currentCard.card.front}
+              back={currentCard.card.back}
+              onComplete={(_correct, _total) => handleRecallRate(true)}
+              onSkip={() => handleRecallRate(true)}
             />
           </div>
-        ) : current.card.cardType === "image_occlusion" ? (
+        ) : currentCard.card.cardType === "image_occlusion" ? (
           <div className="w-full max-w-2xl">
             {(() => {
-              const od = parseOcclusionData(current.card.occlusionData ?? null);
-              if (!od) return <div className="text-center text-muted-foreground py-8">No occlusion data found for this card.</div>;
+              const od = parseOcclusionData(currentCard.card.occlusionData ?? null);
+              if (!od) return <div className="text-center text-muted-foreground py-8">No occlusion data found.</div>;
               return (
                 <div className="flex flex-col gap-3">
-                  <p className="text-base font-medium text-center text-foreground">{current.card.front}</p>
-                  <ImageOcclusionStudy
-                    data={od}
-                    onComplete={(score) => handleFlashcardRate(score >= 0.5)}
-                  />
+                  <p className="text-base font-medium text-center">{currentCard.card.front}</p>
+                  <ImageOcclusionStudy data={od} onComplete={(score) => handleRecallRate(score >= 0.5)} />
                 </div>
               );
             })()}
@@ -458,75 +639,28 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
                 style={{ transformStyle: "preserve-3d", transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)", minHeight: "220px" }}
               >
                 <div className="absolute inset-0 rounded-2xl border bg-card flex flex-col items-center justify-center p-8 text-center" style={{ backfaceVisibility: "hidden" }}>
-                  {current.card.frontImageUrl && <img src={current.card.frontImageUrl} alt="" className="max-h-28 rounded-xl object-contain mb-3 border" />}
-                  <p className="text-xl font-semibold leading-relaxed">{current.card.front}</p>
+                  {currentCard.card.frontImageUrl && <img src={currentCard.card.frontImageUrl} alt="" className="max-h-28 rounded-xl object-contain mb-3 border" />}
+                  <p className="text-xl font-semibold leading-relaxed">{currentCard.card.front}</p>
                   <p className="text-sm text-muted-foreground mt-3">Click to reveal</p>
                 </div>
-                <div className="absolute inset-0 rounded-2xl border bg-violet-50 dark:bg-violet-900/20 dark:bg-violet-950/30 flex flex-col items-center justify-center p-8 text-center" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
-                  {current.card.backImageUrl && <img src={current.card.backImageUrl} alt="" className="max-h-28 rounded-xl object-contain mb-3 border" />}
-                  <p className="text-xl font-semibold text-violet-800 dark:text-violet-200 leading-relaxed">{current.card.back}</p>
+                <div className="absolute inset-0 rounded-2xl border bg-violet-50 dark:bg-violet-900/20 flex flex-col items-center justify-center p-8 text-center" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
+                  {currentCard.card.backImageUrl && <img src={currentCard.card.backImageUrl} alt="" className="max-h-28 rounded-xl object-contain mb-3 border" />}
+                  <p className="text-xl font-semibold text-violet-800 dark:text-violet-200 leading-relaxed">{currentCard.card.back}</p>
                 </div>
               </div>
             </div>
             {flipped && (
               <div className="flex gap-3 w-full max-w-sm">
-                <Button variant="outline" className="flex-1 border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20" onClick={() => handleFlashcardRate(false)}>
+                <Button variant="outline" className="flex-1 border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20" onClick={() => handleRecallRate(false)}>
                   <X className="w-4 h-4 mr-2" />Still Learning
                 </Button>
-                <Button className="flex-1 bg-violet-500 hover:bg-violet-600 text-white" onClick={() => handleFlashcardRate(true)}>
+                <Button className="flex-1 bg-violet-500 hover:bg-violet-600 text-white" onClick={() => handleRecallRate(true)}>
                   <Check className="w-4 h-4 mr-2" />Got It
                 </Button>
               </div>
             )}
           </div>
         )
-      )}
-      {/* MC item */}
-      {current.type === "mc" && (
-        <div className="w-full max-w-2xl flex flex-col gap-4">
-          <div className="medola-card rounded-2xl border bg-card p-6">
-            <p className="text-xs font-medium text-purple-600 mb-2 uppercase tracking-wide">Multiple Choice</p>
-            <p className="text-lg font-semibold leading-relaxed">{current.question.question}</p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-2">
-            {(["A", "B", "C", "D"] as const).map((opt) => {
-              const text = current.question[`option${opt}` as keyof typeof current.question] as string;
-              const isCorrect = opt === current.question.correctOption;
-              const isSelected = selectedOption === opt;
-              let cls = "w-full text-left p-5 rounded-xl medola-card border-2 transition-all ";
-              if (!selectedOption) {
-                cls += "hover:border-purple-300 hover:bg-purple-50 dark:bg-purple-900/30 border-border bg-card";
-              } else if (isCorrect) {
-                cls += "border-violet-400 bg-violet-50 dark:bg-violet-900/20 dark:bg-violet-950/30";
-              } else if (isSelected && !isCorrect) {
-                cls += "border-red-400 bg-red-50 dark:bg-red-900/20 dark:bg-red-950/30";
-              } else {
-                cls += "border-border bg-card opacity-60";
-              }
-              return (
-                <button key={opt} className={cls} onClick={() => handleMCAnswer(opt)} disabled={!!selectedOption}>
-                  <span className="font-semibold mr-2">{opt}.</span>{text}
-                  {selectedOption && isCorrect && <Check className="inline w-4 h-4 ml-2 text-violet-600 dark:text-violet-400" />}
-                  {isSelected && !isCorrect && <X className="inline w-4 h-4 ml-2 text-red-500" />}
-                </button>
-              );
-            })}
-          </div>
-
-          {showExplanation && (
-            <div className="rounded-xl medola-card border bg-muted/40 p-6 text-base">
-              <p className="font-medium mb-1">Explanation</p>
-              <p className="text-muted-foreground">{current.question.explanation}</p>
-            </div>
-          )}
-
-          {selectedOption && (
-            <Button onClick={handleMCNext} className="self-end">
-              Continue <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
-          )}
-        </div>
       )}
     </div>
   );

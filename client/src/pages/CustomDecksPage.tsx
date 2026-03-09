@@ -1262,10 +1262,7 @@ export default function CustomDecksPage() {
       toast.error("Please select a valid .apkg file");
       return;
     }
-    if (file.size > 100 * 1024 * 1024) {
-      toast.error("File is too large (max 100 MB)");
-      return;
-    }
+    // No file size limit — server handles large files
 
     setAnkiImporting(true);
     setAnkiProgress("Uploading and parsing...");
