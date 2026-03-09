@@ -202,7 +202,7 @@ function QuizCard({
   card: SessionCard;
   allCards: Card[];
   onAnswer: (correct: boolean) => void;
-  sessionProgress: { mastered: number; total: number };
+  sessionProgress: { mastered: number; total: number; queueLength: number };
   penaltyCount: number;
   timerSeconds: number | null;
   onPressureBonus: () => void;
@@ -320,13 +320,21 @@ function QuizCard({
         />
       </div>
 
+      {/* Progress bar */}
+      <div className="w-full h-1 bg-border/30">
+        <div
+          className="h-full bg-primary transition-all duration-500 ease-out"
+          style={{ width: `${Math.round((sessionProgress.mastered / sessionProgress.total) * 100)}%` }}
+        />
+      </div>
+
       {/* Header */}
       <div className="flex items-center justify-between px-6 py-3 border-b border-border/40">
         <div className="flex items-center gap-2">
-          <div className="text-base font-semibold text-foreground">
-            {sessionProgress.mastered}/{sessionProgress.total}
+          <div className="text-sm font-semibold text-foreground">
+            Card {sessionProgress.total - sessionProgress.queueLength + 1} of {sessionProgress.total}
           </div>
-          <div className="text-sm text-muted-foreground">mastered</div>
+          <div className="text-xs text-muted-foreground hidden sm:block">· {sessionProgress.mastered} mastered</div>
         </div>
         {/* Timer */}
         {timerPct !== null && timeLeft !== null && (
@@ -774,6 +782,8 @@ export default function LearnModePage() {
   const answerCard = trpc.learnMode.answerCard.useMutation();
   const completeSession = trpc.learnMode.completeSession.useMutation();
 
+  const sessionStorageKey = `learn-session-${numericDeckId}`;
+
   // Load session on mount
   useEffect(() => {
     if (!numericDeckId) return;
@@ -787,6 +797,24 @@ export default function LearnModePage() {
             missCount: 0,
           }));
           setSessionCards(cards);
+
+          // Restore saved progress if available
+          try {
+            const saved = sessionStorage.getItem(sessionStorageKey);
+            if (saved) {
+              const { masteredIds: savedIds } = JSON.parse(saved) as { masteredIds: number[] };
+              if (savedIds && savedIds.length > 0) {
+                const remaining = cards.filter((c) => !savedIds.includes(c.id));
+                if (remaining.length > 0) {
+                  setMasteredIds(savedIds);
+                  setQueue(remaining);
+                  setPhase("quiz");
+                  return;
+                }
+              }
+            }
+          } catch {}
+
           setQueue([...cards]);
           setPhase("intro");
         },
@@ -845,10 +873,20 @@ export default function LearnModePage() {
     [currentCard, currentIndex, answerCard]
   );
 
+  // Persist mastered card IDs so a page refresh resumes the session
+  useEffect(() => {
+    if (phase !== "quiz" || masteredIds.length === 0) return;
+    try {
+      sessionStorage.setItem(sessionStorageKey, JSON.stringify({ masteredIds }));
+    } catch {}
+  }, [masteredIds, phase, sessionStorageKey]);
+
   // Check if session is complete
   useEffect(() => {
     if (phase !== "quiz") return;
     if (queue.length === 0) {
+      // Clear saved progress when session finishes
+      try { sessionStorage.removeItem(sessionStorageKey); } catch {}
       // All cards mastered
       completeSession.mutate(
         { deckId: numericDeckId, masteredCardIds: masteredIds, totalCards: sessionCards.length },
@@ -859,6 +897,8 @@ export default function LearnModePage() {
   }, [queue, phase]);
 
   const handleRestart = () => {
+    // Clear saved progress so restart starts fresh
+    try { sessionStorage.removeItem(sessionStorageKey); } catch {}
     // Restart with only missed cards
     const missed = sessionCards.filter((c) => c.sessionStatus !== "mastered");
     if (missed.length === 0) return;
@@ -933,7 +973,7 @@ export default function LearnModePage() {
       card={currentCard}
       allCards={sessionCards}
       onAnswer={handleAnswer}
-      sessionProgress={{ mastered: masteredIds.length, total: sessionCards.length }}
+      sessionProgress={{ mastered: masteredIds.length, total: sessionCards.length, queueLength: queue.length }}
       penaltyCount={queue.length - 1}
       timerSeconds={timerSeconds}
       onPressureBonus={() => setPressureXp((p) => p + 2)}

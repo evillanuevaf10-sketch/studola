@@ -96,17 +96,30 @@ function FlipCard({
 function IntroPhase({
   cards,
   onDone,
+  storageKey,
 }: {
   cards: StudyCard[];
   onDone: () => void;
+  storageKey: string;
 }) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => {
+    try {
+      const v = sessionStorage.getItem(storageKey + ":intro");
+      return v ? Math.min(parseInt(v, 10), cards.length - 1) : 0;
+    } catch { return 0; }
+  });
   const [flipped, setFlipped] = useState(false);
   const current = cards[index];
   const isLast = index === cards.length - 1;
 
+  // Persist intro position so a page refresh resumes here
+  useEffect(() => {
+    try { sessionStorage.setItem(storageKey + ":intro", String(index)); } catch {}
+  }, [index, storageKey]);
+
   function next() {
     if (isLast) {
+      try { sessionStorage.removeItem(storageKey + ":intro"); } catch {}
       onDone();
     } else {
       setFlipped(false);
@@ -121,9 +134,9 @@ function IntroPhase({
         <div className="flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-primary" />
           <span className="font-semibold text-foreground">Introduction</span>
-          <Badge variant="secondary" className="text-xs">{index + 1} / {cards.length}</Badge>
+          <Badge variant="secondary" className="text-xs">Card {index + 1} of {cards.length}</Badge>
         </div>
-        <p className="text-base text-muted-foreground">Learn each card before the quiz</p>
+        <p className="text-sm text-muted-foreground hidden sm:block">Learn each card before the quiz</p>
       </div>
 
       {/* Progress */}
@@ -167,16 +180,27 @@ function IntroPhase({
   );
 }
 
-// ─── Quiz Phase ───────────────────────────────────────────────────────────────
+// ─── Quiz Phase ────────────────────────────────────────────────────────────────────────────────
 function QuizPhase({
   cards,
   onComplete,
+  storageKey,
 }: {
   cards: StudyCard[];
   onComplete: (results: CardResult[]) => void;
+  storageKey: string;
 }) {
-  // Active queue + penalty box (Leitner system)
-  const [queue, setQueue] = useState<StudyCard[]>([...cards]);
+  // Restore answered card IDs from sessionStorage so a refresh resumes progress
+  const [queue, setQueue] = useState<StudyCard[]>(() => {
+    try {
+      const saved = sessionStorage.getItem(storageKey + ":quiz-answered");
+      if (saved) {
+        const answeredIds: number[] = JSON.parse(saved);
+        return cards.filter((c) => !answeredIds.includes(c.id));
+      }
+    } catch {}
+    return [...cards];
+  });
   const [penaltyBox, setPenaltyBox] = useState<{ card: StudyCard; showAfter: number }[]>([]);
   const [answered, setAnswered] = useState<CardResult[]>([]);
   const [sessionAnswered, setSessionAnswered] = useState<Map<number, CardResult>>(new Map());
@@ -238,13 +262,23 @@ function QuizPhase({
     }, 800);
   }
 
+  // Persist answered card IDs so a page refresh resumes progress
+  useEffect(() => {
+    try {
+      const answeredIds = answered.map((r) => r.cardId);
+      sessionStorage.setItem(storageKey + ":quiz-answered", JSON.stringify(answeredIds));
+    } catch {}
+  }, [answered, storageKey]);
+
   // Check if session is complete
   useEffect(() => {
     if (queue.length === 0 && penaltyBox.length === 0 && sessionAnswered.size > 0) {
+      // Clear saved progress when session finishes
+      try { sessionStorage.removeItem(storageKey + ":quiz-answered"); } catch {}
       const results = Array.from(sessionAnswered.values());
       onComplete(results);
     }
-  }, [queue, penaltyBox, sessionAnswered, onComplete]);
+  }, [queue, penaltyBox, sessionAnswered, onComplete, storageKey]);
 
   if (!currentCard) return null;
 
@@ -258,7 +292,7 @@ function QuizPhase({
           <Brain className="w-5 h-5 text-primary" />
           <span className="font-semibold text-foreground">Quiz</span>
           <Badge variant="secondary" className="text-xs">
-            {answered.length} / {totalCards} mastered
+            Card {answered.length + 1} of {totalCards}
           </Badge>
         </div>
         {penaltyBox.length > 0 && (
@@ -521,6 +555,7 @@ export default function StudyModePage() {
           <IntroPhase
             cards={introCards}
             onDone={() => setPhase("quiz")}
+            storageKey={`study-session-${topicId}`}
           />
         )}
 
@@ -529,6 +564,7 @@ export default function StudyModePage() {
             key={sessionKey}
             cards={quizCards}
             onComplete={handleQuizComplete}
+            storageKey={`study-session-${topicId}`}
           />
         )}
 

@@ -1913,3 +1913,10 @@
 - [x] Add retry with exponential backoff for YouTube transcript extraction (429 rate limit)
 - [x] Show user-friendly error message with a "Try again in a moment" suggestion
 - [ ] Cache successful transcripts to avoid re-fetching the same video
+
+## Progress Indicator + Session Resume (Mar 2026)
+- [x] Add "Card X of Y" label and progress bar to StudyModePage
+- [x] Add session resume via sessionStorage to StudyModePage (restore card index on reload)
+- [x] Add "Card X of Y" label and progress bar to LearnModePage
+- [x] Add session resume via sessionStorage to LearnModePage (restore card index on reload)
+- [x] Clear saved session when user completes or explicitly restarts

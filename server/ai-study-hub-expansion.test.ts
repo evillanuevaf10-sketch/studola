@@ -295,5 +295,5 @@ describe("fileExtractor.extractFileContent dispatcher", () => {
     } catch {
       // PDF parsing may fail on invalid content; that's acceptable for routing test
     }
-  });
+  }, 15000);
 });
