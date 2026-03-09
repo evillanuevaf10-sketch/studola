@@ -1873,3 +1873,6 @@
 ### Checkpoint
 - [x] P6-CP1: Mark all items complete in todo.md
 - [x] P6-CP2: Save checkpoint
+
+## Bug Fix — YouTube Links Not Working
+- [x] Fix YouTube links in Review Builder / Study Notes — LLM says "cannot access external websites" instead of fetching transcript server-side

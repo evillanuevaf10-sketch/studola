@@ -742,11 +742,27 @@ export default function AIStudyHubPage() {
     setExtractedUrls((prev) => prev.filter((u) => u.url !== url));
   };
 
-  // Detect URLs pasted into the textarea
+  // Detect URLs typed or pasted into the textarea
+  const urlDetectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleTextChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newValue = e.target.value;
     setRawText(newValue);
-  }, []);
+    // Debounced YouTube URL detection (catches manually typed URLs)
+    if (urlDetectTimer.current) clearTimeout(urlDetectTimer.current);
+    urlDetectTimer.current = setTimeout(() => {
+      const urls = newValue.match(/https?:\/\/[^\s<>"']+/gi);
+      if (urls) {
+        urls.forEach((url) => {
+          if (/youtube\.com|youtu\.be/i.test(url)) {
+            extractUrl(url);
+            setTimeout(() => {
+              setRawText((prev) => prev.replace(url, "").trim());
+            }, 50);
+          }
+        });
+      }
+    }, 1500);
+  }, [extractUrl]);
 
   const handlePaste = useCallback((e: React.ClipboardEvent<HTMLTextAreaElement>) => {
     const pasted = e.clipboardData.getData("text");
@@ -767,8 +783,42 @@ export default function AIStudyHubPage() {
   }, [extractUrl]);
 
   // ── Generate all ─────────────────────────────────────────────────────────────
-  function handleGenerateAll() {
+  async function handleGenerateAll() {
     if (!canGenerate) return toast.error("Please add at least 20 characters of content first.");
+
+    // Before generating, detect any YouTube URLs still sitting in rawText
+    // (e.g. typed manually or paste event didn't fire on mobile)
+    const youtubeUrls = rawText.match(URL_REGEX)?.filter(
+      (u) => /youtube\.com|youtu\.be/i.test(u) && !extractedUrls.some((eu) => eu.url === u)
+    ) ?? [];
+
+    let finalCombinedText = combinedText;
+    if (youtubeUrls.length > 0) {
+      toast.info(`Extracting ${youtubeUrls.length} YouTube link(s)…`);
+      const transcripts: string[] = [];
+      for (const url of youtubeUrls) {
+        try {
+          const result = await extractVideoMut.mutateAsync({ url });
+          transcripts.push(`[From: YouTube]\n${result.text}`);
+          setExtractedUrls((prev) => [...prev, { url, title: url, text: result.text, status: "done" }]);
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : "Extraction failed";
+          toast.error(`Failed to extract YouTube link: ${msg}`);
+          setExtractedUrls((prev) => [...prev, { url, title: url, text: "", status: "error", errorMsg: msg }]);
+        }
+      }
+      // Remove the YouTube URLs from rawText and append transcripts
+      let cleanedRaw = rawText;
+      youtubeUrls.forEach((u) => { cleanedRaw = cleanedRaw.replace(u, "").trim(); });
+      setRawText(cleanedRaw);
+      const extraText = transcripts.join("\n\n---\n\n");
+      finalCombinedText = [cleanedRaw, extractedUrlTexts, extraText, extractedFileTexts].filter(Boolean).join("\n\n---\n\n");
+    }
+
+    if (finalCombinedText.trim().length < 20) {
+      return toast.error("Could not extract enough content. Please try a different video or paste text directly.");
+    }
+
     setNotes("");
     setFlashcards([]);
     setQuizQuestions([]);
@@ -780,7 +830,7 @@ export default function AIStudyHubPage() {
     setFlashcardsLoading(true);
     setQuizLoading(true);
     setActiveTab("notes");
-    generateNotesMut.mutate({ rawText: combinedText });
+    generateNotesMut.mutate({ rawText: finalCombinedText });
 
     setFlashcardsCountdown(10);
     const fcInterval = setInterval(() => {
@@ -792,7 +842,7 @@ export default function AIStudyHubPage() {
     setTimeout(() => {
       clearInterval(fcInterval);
       setFlashcardsCountdown(null);
-      generateFlashcardsMut.mutate({ rawText: combinedText });
+      generateFlashcardsMut.mutate({ rawText: finalCombinedText });
     }, 10000);
 
     setQuizCountdown(20);
@@ -805,7 +855,7 @@ export default function AIStudyHubPage() {
     setTimeout(() => {
       clearInterval(qzInterval);
       setQuizCountdown(null);
-      generateQuizMut.mutate({ rawText: combinedText });
+      generateQuizMut.mutate({ rawText: finalCombinedText });
     }, 20000);
   }
 
