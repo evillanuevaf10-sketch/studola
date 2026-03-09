@@ -1379,7 +1379,7 @@ export default function CustomDecksPage() {
                     : null;
                   const masteryPct = (deck as any).masteryPct ?? 0;
                   const dueCount = allDeckDueCounts?.[deck.id] ?? 0;
-                  const urgency = daysLeft !== null ? (daysLeft <= 7 ? "red" : daysLeft <= 21 ? "amber" : "teal") : "teal";
+                  const urgency = daysLeft !== null ? (daysLeft <= 7 ? "red" : daysLeft <= 21 ? "amber" : "default") : "default";
                   const urgencyBorder = urgency === "red" ? "border-red-500/25" : urgency === "amber" ? "border-amber-500/20" : "border-white/8";
                   const urgencyText = urgency === "red" ? "text-red-400" : urgency === "amber" ? "text-amber-400" : "text-violet-400";
                   const gradeColor = masteryPct >= 80 ? "from-emerald-400 to-violet-400" : masteryPct >= 60 ? "from-blue-400 to-violet-300" : masteryPct >= 40 ? "from-amber-400 to-yellow-400" : "from-white/20 to-white/10";

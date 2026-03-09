@@ -152,7 +152,7 @@ export default function ExamPage() {
                     </div>
                   )}
                   <div className="flex items-center justify-between mb-4">
-                    {/* Uniform teal icon — differentiated by shape, not color */}
+                    {/* Uniform violet icon — differentiated by shape, not color */}
                     <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
                       <Icon className="w-5 h-5 text-primary" />
                     </div>

@@ -656,8 +656,7 @@ function CompleteScreen({
           </div>
           <div className="glass-card rounded-2xl p-4 text-center">
             <div
-              className="text-3xl font-black mb-1"
-              style={{ color: pct === 100 ? "#f59e0b" : pct >= 70 ? "#34d399" : "#fb923c" }}
+              className={cn("text-3xl font-black mb-1", pct === 100 ? "text-amber-500" : pct >= 70 ? "text-emerald-400" : "text-orange-400")}
             >
               {pct}%
             </div>
@@ -671,7 +670,6 @@ function CompleteScreen({
           style={{
             opacity: xpVisible ? 1 : 0,
             transform: xpVisible ? "translateY(0)" : "translateY(12px)",
-            borderColor: "rgba(124,58,237,0.3)",
           }}
         >
           <div className="flex items-center gap-2 mb-4">
@@ -707,18 +705,12 @@ function CompleteScreen({
         <div className="glass-card rounded-2xl p-4 mb-8">
           <div className="flex justify-between text-xs text-muted-foreground mb-2">
             <span>Session Mastery</span>
-            <span className="font-semibold" style={{ color: pct === 100 ? "#f59e0b" : undefined }}>{pct}%</span>
+            <span className={cn("font-semibold", pct === 100 && "text-amber-500")}>{pct}%</span>
           </div>
           <div className="h-2.5 bg-border/40 rounded-full overflow-hidden">
             <div
-              className="h-full rounded-full transition-all duration-1000 ease-out"
-              style={{
-                width: `${pct}%`,
-                background: pct === 100
-                  ? "linear-gradient(90deg, #f59e0b, #fb923c)"
-                  : "#7c3aed",
-                boxShadow: pct === 100 ? "0 0 8px rgba(212,168,83,0.6)" : undefined,
-              }}
+              className={cn("h-full rounded-full transition-all duration-1000 ease-out", pct === 100 ? "bg-gradient-to-r from-amber-500 to-orange-400 shadow-[0_0_8px_rgba(212,168,83,0.6)]" : "bg-primary")}
+              style={{ width: `${pct}%` }}
             />
           </div>
         </div>

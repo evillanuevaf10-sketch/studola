@@ -146,7 +146,7 @@ export default function Home() {
       title: "Review What You Miss",
       desc: "The spaced repetition engine resurfaces weak cards automatically so nothing slips through.",
       icon: <TrendingUp className="w-6 h-6" />,
-      gradient: "from-emerald-500 to-teal-500",
+      gradient: "from-emerald-500 to-emerald-400",
     },
   ];
 
