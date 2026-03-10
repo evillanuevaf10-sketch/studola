@@ -27,7 +27,10 @@ import {
   Timer,
   Send,
   Loader2,
+  Mic,
+  MicOff,
 } from "lucide-react";
+import { useSpeechToText } from "@/hooks/useSpeechToText";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -503,6 +506,10 @@ function FeynmanQuestion({
   const [result, setResult] = useState<{ correct: boolean; feedback: string } | null>(null);
   const gradeFeynman = trpc.studyMode.gradeFeynman.useMutation();
 
+  const { isRecording, isTranscribing, toggleRecording } = useSpeechToText({
+    onTranscript: (text) => setExplanation((prev) => (prev ? prev + " " + text : text)),
+  });
+
   const handleSubmit = () => {
     if (!explanation.trim() || isGrading) return;
     setIsGrading(true);
@@ -537,15 +544,47 @@ function FeynmanQuestion({
       <div className="glass-card rounded-xl px-4 py-3 text-sm text-muted-foreground text-center">
         Explain what <span className="text-foreground font-semibold">"{card.front}"</span> means as if teaching someone.
       </div>
-      <textarea
-        value={explanation}
-        onChange={(e) => setExplanation(e.target.value)}
-        placeholder="Type your explanation here..."
-        disabled={!!result || isGrading}
-        rows={4}
-        className="w-full px-5 py-4 rounded-xl border-2 border-border/40 bg-card/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:bg-primary/5 transition-all text-base resize-none"
-        autoFocus
-      />
+      <div className="relative">
+        <textarea
+          value={explanation}
+          onChange={(e) => setExplanation(e.target.value)}
+          placeholder={isTranscribing ? "Transcribing..." : "Type or use the mic to explain..."}
+          disabled={!!result || isGrading || isTranscribing}
+          rows={4}
+          className="w-full px-5 py-4 pr-14 rounded-xl border-2 border-border/40 bg-card/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:bg-primary/5 transition-all text-base resize-none"
+          autoFocus
+        />
+        {!result && !isGrading && (
+          <button
+            type="button"
+            onClick={toggleRecording}
+            disabled={isTranscribing}
+            className={cn(
+              "absolute right-3 top-3 p-2 rounded-lg transition-all",
+              isRecording
+                ? "bg-red-500/15 text-red-400 animate-pulse"
+                : isTranscribing
+                ? "text-muted-foreground opacity-50"
+                : "text-muted-foreground hover:text-foreground hover:bg-primary/10"
+            )}
+            title={isRecording ? "Stop recording" : isTranscribing ? "Transcribing..." : "Record your explanation"}
+          >
+            {isTranscribing ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : isRecording ? (
+              <MicOff className="w-5 h-5" />
+            ) : (
+              <Mic className="w-5 h-5" />
+            )}
+          </button>
+        )}
+      </div>
+      {isRecording && (
+        <div className="flex items-center gap-2 text-xs text-red-400 font-medium">
+          <span className="w-2 h-2 rounded-full bg-red-400 animate-pulse" />
+          Listening... tap the mic icon to stop
+        </div>
+      )}
       {!result && (
         <Button
           onClick={handleSubmit}
