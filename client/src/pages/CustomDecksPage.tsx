@@ -893,12 +893,12 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
         </div>
 
         {/* Tab bar */}
-        <div className="flex gap-1 mb-6 border-b">
+        <div className="flex gap-1 mb-6 border-b overflow-x-auto" style={{ scrollbarWidth: "none" }}>
           {(["study", "cards", "stats", ...((deck as any).notes ? ["notes" as const] : [])] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2 text-sm font-medium capitalize transition-colors border-b-2 -mb-px ${
+              className={`shrink-0 px-4 py-2 text-sm font-medium capitalize transition-colors border-b-2 -mb-px ${
                 activeTab === tab
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground"

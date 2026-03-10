@@ -2254,6 +2254,52 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         }
         return result ?? { newStatus: "LEARNING" as const, interval: 1, nextReviewAt: new Date() };
       }),
+    // Complete session — award bonus XP for mastery
+    completeSession: protectedProcedure
+      .input(z.object({
+        topicId: z.number(),
+        masteredCardIds: z.array(z.number()),
+        totalCards: z.number(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const bonusXp = Math.round(input.masteredCardIds.length * 3);
+        if (bonusXp > 0) await updateUserXP(me.id, bonusXp);
+        return { success: true, bonusXp };
+      }),
+    // Grade a Feynman-style explanation in Study Mode (MCAT Prep)
+    gradeFeynman: protectedProcedure
+      .input(z.object({
+        front: z.string(),
+        back: z.string(),
+        userExplanation: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        try {
+          const aiResult = await invokeLLM({
+            messages: [
+              {
+                role: "system",
+                content: `You are grading a student's explanation of a flashcard concept. The flashcard has a front (term) and back (definition). The student must demonstrate they understand the concept — not just recite the definition word-for-word. Grade strictly: if the core meaning is captured, it's correct. If key parts are missing or wrong, it's incorrect. Return JSON only: {"correct": true/false, "feedback": "<brief feedback>"}`
+              },
+              {
+                role: "user",
+                content: `Term: ${input.front}\nCorrect definition: ${input.back}\n\nStudent's explanation:\n${input.userExplanation}`
+              }
+            ],
+            response_format: { type: "json_object" }
+          });
+          const parsed = JSON.parse(aiResult.choices[0].message.content as string);
+          return {
+            correct: !!parsed.correct,
+            feedback: parsed.feedback || (parsed.correct ? "Good explanation!" : "Not quite right."),
+          };
+        } catch (err) {
+          console.error("[studyMode.gradeFeynman] LLM error:", err);
+          return { correct: false, feedback: "Could not grade your response. Please try again." };
+        }
+      }),
   }),
   // ── Streak Recovery ──────────────────────────────────────────────────────
   streakRecovery: router({

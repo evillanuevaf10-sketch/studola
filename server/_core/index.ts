@@ -423,6 +423,28 @@ async function startServer() {
 }
 
 async function runStartupMigrations() {
+  // ── Auto-migrate: add `notes` column to custom_decks if it doesn't exist ──
+  // Commit a2e2d37 added `notes: text("notes")` to the Drizzle schema but the
+  // production database was never migrated.  Drizzle generates SQL that includes
+  // ALL schema columns, so every INSERT/SELECT on custom_decks fails with
+  // "Unknown column 'notes'".  This self-healing migration fixes it on boot.
+  try {
+    const { getDb } = await import("../db");
+    const { sql } = await import("drizzle-orm");
+    const dbConn = await getDb();
+    if (dbConn) {
+      await dbConn.execute(sql`ALTER TABLE custom_decks ADD COLUMN notes TEXT`);
+      console.log('[startup-migration] Added notes column to custom_decks.');
+    }
+  } catch (err: any) {
+    // "Duplicate column name" (MySQL error 1060) means column already exists — safe to ignore
+    if (err?.errno === 1060 || err?.message?.includes('Duplicate column')) {
+      console.log('[startup-migration] custom_decks.notes column already exists — skipping.');
+    } else {
+      console.error('[startup-migration] Failed to add notes column:', err);
+    }
+  }
+
   // Ensure Alex Chen test account has a password set for email/password login
   try {
     const alexUser = await db.getUserByOpenId('test-alex-chen-001');
