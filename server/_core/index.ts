@@ -262,6 +262,9 @@ async function startServer() {
   const upload = multer({ storage: multer.memoryStorage() }); // No file size limit
 
   app.post("/api/import-anki", upload.single("file"), async (req, res) => {
+    // Extend timeout for large Anki files
+    req.socket.setTimeout(180000);
+    res.setTimeout(180000);
     try {
       // Authenticate the user via the same SDK used by tRPC
       const { sdk: authSdk } = await import("./sdk");
@@ -335,9 +338,12 @@ async function startServer() {
         totalMedia: result.totalMedia,
         warnings: result.errors,
       });
-    } catch (err) {
+    } catch (err: any) {
       console.error("[anki-import] error:", err);
-      res.status(500).json({ error: "Failed to import Anki deck" });
+      const message = err?.message || "Failed to import Anki deck";
+      if (!res.headersSent) {
+        res.status(500).json({ error: message });
+      }
     }
   });
 

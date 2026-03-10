@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { playQuizCorrect, playQuizWrong, playDeckComplete } from "@/lib/sounds";
 
 const DIFFICULTY_CONFIG = {
   easy: { label: "Easy", color: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" },
@@ -77,6 +78,7 @@ export default function PassageReaderPage() {
     const isCorrect = selectedAnswer === currentQuestion.correctOption;
     setSubmitted(true);
     setAnswers((prev) => [...prev, { selected: selectedAnswer, correct: isCorrect }]);
+    if (isCorrect) playQuizCorrect(); else playQuizWrong();
   }
 
   function handleNext() {
@@ -93,6 +95,7 @@ export default function PassageReaderPage() {
           onSuccess: (data) => {
             setXpEarned(data.xpEarned);
             setPhase("result");
+            playDeckComplete();
             utils.passages.list.invalidate({ topicId });
             toast.success(`+${data.xpEarned} XP earned!`, {
               description: data.perfect ? "Perfect score! Bonus XP awarded." : undefined,

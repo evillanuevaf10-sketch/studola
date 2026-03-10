@@ -2198,12 +2198,14 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       .query(async ({ input, ctx }) => {
         const me = await getUserByOpenId(ctx.user.openId);
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
-        return getDueCardsAll(me.id, input.limit ?? 50);
+        const examId = getExamIdForStudyGoal(me.studyGoal);
+        return getDueCardsAll(me.id, input.limit ?? 50, examId);
       }),
     dueCount: protectedProcedure.query(async ({ ctx }) => {
       const me = await getUserByOpenId(ctx.user.openId);
       if (!me) return 0;
-      return getDueCount(me.id);
+      const examId = getExamIdForStudyGoal(me.studyGoal);
+      return getDueCount(me.id, examId);
     }),
     breakStatus: protectedProcedure.query(async ({ ctx }) => {
       const me = await getUserByOpenId(ctx.user.openId);
@@ -3562,28 +3564,30 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const topic = await getTopicById(input.topicId);
         const topicName = topic?.name ?? `Topic ${input.topicId}`;
         // AI scoring
-        const aiResult = await invokeLLM({
-          messages: [
-            {
-              role: "system",
-              content: `You're a med student who's good at knowing when someone actually understands something vs. when they're just reciting words. Evaluate this Feynman explanation and score it 0-100 based on: accuracy (40%), clarity/simplicity (30%), completeness (30%). Give honest, helpful feedback — be real about what's missing. Return JSON only: {"score": number, "feedback": string, "gaps": string[]}`
-            },
-            {
-              role: "user",
-              content: `Topic: ${topicName}\n\nStudent explanation:\n${input.response}`
-            }
-          ],
-          response_format: { type: "json_schema", json_schema: { name: "feynman_score", strict: true, schema: { type: "object", properties: { score: { type: "integer" }, feedback: { type: "string" }, gaps: { type: "array", items: { type: "string" } } }, required: ["score", "feedback", "gaps"], additionalProperties: false } } }
-        });
         let aiScore = 50;
         let aiFeedback = "Good effort! Keep practicing.";
         let gaps: string[] = [];
         try {
+          const aiResult = await invokeLLM({
+            messages: [
+              {
+                role: "system",
+                content: `You're a med student who's good at knowing when someone actually understands something vs. when they're just reciting words. Evaluate this Feynman explanation and score it 0-100 based on: accuracy (40%), clarity/simplicity (30%), completeness (30%). Give honest, helpful feedback — be real about what's missing. Return JSON only with these exact keys: {"score": <integer 0-100>, "feedback": "<string>", "gaps": ["<string>", ...]}`
+              },
+              {
+                role: "user",
+                content: `Topic: ${topicName}\n\nStudent explanation:\n${input.response}`
+              }
+            ],
+            response_format: { type: "json_object" }
+          });
           const parsed = JSON.parse(aiResult.choices[0].message.content as string);
-          aiScore = Math.min(100, Math.max(0, parsed.score));
-          aiFeedback = parsed.feedback;
-          gaps = parsed.gaps ?? [];
-        } catch { /* use defaults */ }
+          aiScore = Math.min(100, Math.max(0, Number(parsed.score) || 50));
+          aiFeedback = parsed.feedback || aiFeedback;
+          gaps = Array.isArray(parsed.gaps) ? parsed.gaps : [];
+        } catch (err) {
+          console.error("[feynman.submit] LLM error:", err);
+        }
         // Award XP based on score
         const xpAwarded = Math.round((aiScore / 100) * 40);
         if (xpAwarded > 0) await addXPWithCombo(me.id, xpAwarded, aiScore >= 70);
@@ -3607,28 +3611,30 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       .mutation(async ({ input, ctx }) => {
         const me = await getUserByOpenId(ctx.user.openId);
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
-        const aiResult = await invokeLLM({
-          messages: [
-            {
-              role: "system",
-              content: `You're a knowledgeable teacher evaluating a student's understanding. Evaluate this Feynman explanation and score it 0-100 based on: accuracy (40%), clarity/simplicity (30%), completeness (30%). Give honest, helpful feedback. Return JSON only: {"score": number, "feedback": string, "gaps": string[]}`
-            },
-            {
-              role: "user",
-              content: `Topic: ${input.topicName}\n\nStudent explanation:\n${input.response}`
-            }
-          ],
-          response_format: { type: "json_schema", json_schema: { name: "feynman_score", strict: true, schema: { type: "object", properties: { score: { type: "integer" }, feedback: { type: "string" }, gaps: { type: "array", items: { type: "string" } } }, required: ["score", "feedback", "gaps"], additionalProperties: false } } }
-        });
         let aiScore = 50;
         let aiFeedback = "Good effort! Keep practicing.";
         let gaps: string[] = [];
         try {
+          const aiResult = await invokeLLM({
+            messages: [
+              {
+                role: "system",
+                content: `You're a knowledgeable teacher evaluating a student's understanding. Evaluate this Feynman explanation and score it 0-100 based on: accuracy (40%), clarity/simplicity (30%), completeness (30%). Give honest, helpful feedback. Return JSON only with these exact keys: {"score": <integer 0-100>, "feedback": "<string>", "gaps": ["<string>", ...]}`
+              },
+              {
+                role: "user",
+                content: `Topic: ${input.topicName}\n\nStudent explanation:\n${input.response}`
+              }
+            ],
+            response_format: { type: "json_object" }
+          });
           const parsed = JSON.parse(aiResult.choices[0].message.content as string);
-          aiScore = Math.min(100, Math.max(0, parsed.score));
-          aiFeedback = parsed.feedback;
-          gaps = parsed.gaps ?? [];
-        } catch { /* use defaults */ }
+          aiScore = Math.min(100, Math.max(0, Number(parsed.score) || 50));
+          aiFeedback = parsed.feedback || aiFeedback;
+          gaps = Array.isArray(parsed.gaps) ? parsed.gaps : [];
+        } catch (err) {
+          console.error("[feynman.submitFreeform] LLM error:", err);
+        }
         const xpAwarded = Math.round((aiScore / 100) * 40);
         if (xpAwarded > 0) await addXPWithCombo(me.id, xpAwarded, aiScore >= 70);
         return { aiScore, aiFeedback, gaps, xpAwarded };
@@ -3662,28 +3668,30 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
       .mutation(async ({ input, ctx }) => {
         const me = await getUserByOpenId(ctx.user.openId);
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
-        const aiResult = await invokeLLM({
-          messages: [
-            {
-              role: "system",
-              content: `You are evaluating a student's Feynman-style explanation of a flashcard concept. Compare their explanation against the correct answer and score 0-100 based on: accuracy vs the correct answer (50%), clarity/simplicity of explanation (25%), completeness — did they cover all key points (25%). Be specific about what they got right and what they missed. Return JSON only: {"score": number, "feedback": string, "gaps": string[]}`
-            },
-            {
-              role: "user",
-              content: `Flashcard concept (front): ${input.cardFront}\n\nCorrect answer (back): ${input.cardBack}\n\nStudent's explanation:\n${input.response}`
-            }
-          ],
-          response_format: { type: "json_schema", json_schema: { name: "feynman_score", strict: true, schema: { type: "object", properties: { score: { type: "integer" }, feedback: { type: "string" }, gaps: { type: "array", items: { type: "string" } } }, required: ["score", "feedback", "gaps"], additionalProperties: false } } }
-        });
         let aiScore = 50;
         let aiFeedback = "Good effort! Keep practicing.";
         let gaps: string[] = [];
         try {
+          const aiResult = await invokeLLM({
+            messages: [
+              {
+                role: "system",
+                content: `You are evaluating a student's Feynman-style explanation of a flashcard concept. Compare their explanation against the correct answer and score 0-100 based on: accuracy vs the correct answer (50%), clarity/simplicity of explanation (25%), completeness — did they cover all key points (25%). Be specific about what they got right and what they missed. Return JSON only with these exact keys: {"score": <integer 0-100>, "feedback": "<string>", "gaps": ["<string>", ...]}`
+              },
+              {
+                role: "user",
+                content: `Flashcard concept (front): ${input.cardFront}\n\nCorrect answer (back): ${input.cardBack}\n\nStudent's explanation:\n${input.response}`
+              }
+            ],
+            response_format: { type: "json_object" }
+          });
           const parsed = JSON.parse(aiResult.choices[0].message.content as string);
-          aiScore = Math.min(100, Math.max(0, parsed.score));
-          aiFeedback = parsed.feedback;
-          gaps = parsed.gaps ?? [];
-        } catch { /* use defaults */ }
+          aiScore = Math.min(100, Math.max(0, Number(parsed.score) || 50));
+          aiFeedback = parsed.feedback || aiFeedback;
+          gaps = Array.isArray(parsed.gaps) ? parsed.gaps : [];
+        } catch (err) {
+          console.error("[feynman.submitCardFeynman] LLM error:", err);
+        }
         const xpAwarded = Math.round((aiScore / 100) * 30);
         if (xpAwarded > 0) await addXPWithCombo(me.id, xpAwarded, aiScore >= 70);
         return { aiScore, aiFeedback, gaps, xpAwarded };
@@ -3732,7 +3740,7 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         return { quizzes: result.quizzes, truncated: result.truncated };
       }),
     generateAll: protectedProcedure
-      .input(z.object({ rawText: z.string().min(1).max(1000000) }))
+      .input(z.object({ rawText: z.string().min(1).max(10000000) }))
       .mutation(async ({ input }) => {
         const { generateAll } = await import("./claudeService");
         return await generateAll(input.rawText);
@@ -3740,21 +3748,21 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
     // ── Progressive generation: each part fires independently so the frontend
     // can unlock tabs as soon as each section is ready.
     generateNotesPart: protectedProcedure
-      .input(z.object({ rawText: z.string().min(1).max(1000000) }))
+      .input(z.object({ rawText: z.string().min(1).max(10000000) }))
       .mutation(async ({ input }) => {
         const { generateNotes } = await import("./claudeService");
         const result = await generateNotes(input.rawText);
         return { notes: result.notes, truncated: result.truncated };
       }),
     generateFlashcardsPart: protectedProcedure
-      .input(z.object({ rawText: z.string().min(1).max(1000000) }))
+      .input(z.object({ rawText: z.string().min(1).max(10000000) }))
       .mutation(async ({ input }) => {
         const { generateFlashcards } = await import("./claudeService");
         const result = await generateFlashcards(input.rawText);
         return { flashcards: result.flashcards, truncated: result.truncated };
       }),
     generateQuizPart: protectedProcedure
-      .input(z.object({ rawText: z.string().min(1).max(1000000) }))
+      .input(z.object({ rawText: z.string().min(1).max(10000000) }))
       .mutation(async ({ input }) => {
         const { generateQuiz } = await import("./claudeService");
         const result = await generateQuiz(input.rawText);
@@ -4261,6 +4269,40 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const me = await getUserByOpenId(ctx.user.openId);
         if (!me) return {} as Record<number, number>;
         return getLearnAllDeckDueCounts(me.id);
+      }),
+
+    // Grade a Feynman-style explanation in Learn Mode
+    gradeFeynman: protectedProcedure
+      .input(z.object({
+        front: z.string(),
+        back: z.string(),
+        userExplanation: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        try {
+          const aiResult = await invokeLLM({
+            messages: [
+              {
+                role: "system",
+                content: `You are grading a student's explanation of a flashcard concept. The flashcard has a front (term) and back (definition). The student must demonstrate they understand the concept — not just recite the definition word-for-word. Grade strictly: if the core meaning is captured, it's correct. If key parts are missing or wrong, it's incorrect. Return JSON only: {"correct": true/false, "feedback": "<brief feedback>"}`
+              },
+              {
+                role: "user",
+                content: `Term: ${input.front}\nCorrect definition: ${input.back}\n\nStudent's explanation:\n${input.userExplanation}`
+              }
+            ],
+            response_format: { type: "json_object" }
+          });
+          const parsed = JSON.parse(aiResult.choices[0].message.content as string);
+          return {
+            correct: !!parsed.correct,
+            feedback: parsed.feedback || (parsed.correct ? "Good explanation!" : "Not quite right."),
+          };
+        } catch (err) {
+          console.error("[learnMode.gradeFeynman] LLM error:", err);
+          // On LLM failure, mark as incorrect to be safe
+          return { correct: false, feedback: "Could not grade your response. Please try again." };
+        }
       }),
   }),
 

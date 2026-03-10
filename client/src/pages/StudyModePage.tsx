@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, XCircle, RotateCcw, ArrowRight, BookOpen, Brain, Trophy, Zap, ChevronLeft } from "lucide-react";
 import confetti from "canvas-confetti";
 import { cn } from "@/lib/utils";
+import { playQuizCorrect, playQuizWrong, playDeckComplete, playCardFlip } from "@/lib/sounds";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type StudyCard = {
@@ -226,6 +227,7 @@ function QuizPhase({
   function handleAnswer(correct: boolean) {
     if (!currentCard || showResult) return;
     setShowResult(correct ? "correct" : "incorrect");
+    if (correct) playQuizCorrect(); else playQuizWrong();
 
     setTimeout(() => {
       setShowResult(null);
@@ -499,6 +501,7 @@ export default function StudyModePage() {
   async function handleQuizComplete(results: CardResult[]) {
     setSessionResults(results);
     setPhase("complete");
+    playDeckComplete();
 
     // Apply SM-2 updates for all cards
     await Promise.all(

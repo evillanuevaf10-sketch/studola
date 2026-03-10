@@ -48,7 +48,7 @@ export function BreakModeDialog({ open, onOpenChange, onBreakStarted }: BreakMod
             Take a Break
           </DialogTitle>
           <DialogDescription>
-            Pause your SRS review queue while you're away. When you return, your overdue cards will be
+            Pause your daily review queue while you're away. When you return, your overdue cards will be
             spread out so you're not overwhelmed.
           </DialogDescription>
         </DialogHeader>
@@ -108,7 +108,7 @@ export function BreakModeDialog({ open, onOpenChange, onBreakStarted }: BreakMod
             <p className="font-semibold mb-1">What happens during your break?</p>
             <ul className="space-y-0.5 text-amber-700 dark:text-amber-400 text-sm list-disc list-inside">
               <li>Your review queue is hidden — no due card counts shown</li>
-              <li>No SRS notifications will be sent</li>
+              <li>No review notifications will be sent</li>
               <li>Break ends automatically on the return date</li>
               <li>Overdue cards are redistributed when you return</li>
             </ul>

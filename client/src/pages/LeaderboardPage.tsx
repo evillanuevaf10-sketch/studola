@@ -287,8 +287,9 @@ export default function LeaderboardPage() {
               return (
                 <div
                   key={entry.id}
+                  onClick={() => navigate(`/u/${(entry as any).username || entry.id}`)}
                   className={cn(
-                    "flex items-center gap-5 rounded-xl medola-card border px-5 py-4 transition-all shadow-sm",
+                    "flex items-center gap-5 rounded-xl medola-card border px-5 py-4 transition-all shadow-sm cursor-pointer hover:shadow-md",
                     isCurrentUser ? "border-primary/30 bg-primary/5" : "bg-card border-border hover:border-slate-300 dark:border-slate-700"
                   )}
                 >

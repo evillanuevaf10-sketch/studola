@@ -207,7 +207,7 @@ export async function updateUserStreak(userId: number) {
 export async function getLeaderboard(limit = 20) {
   const db = await getDb();
   if (!db) return [];
-  return db.select({ id: users.id, name: users.name, xp: users.xp, level: users.level, streakDays: users.streakDays, instagramHandle: users.instagramHandle }).from(users).orderBy(desc(users.xp)).limit(limit);
+  return db.select({ id: users.id, name: users.name, username: users.username, xp: users.xp, level: users.level, streakDays: users.streakDays, instagramHandle: users.instagramHandle }).from(users).orderBy(desc(users.xp)).limit(limit);
 }
 
 // ─── Exams ────────────────────────────────────────────────────────────────────
@@ -845,6 +845,7 @@ export async function getWeeklyLeaderboard(limit = 20) {
   return db.select({
     id: users.id,
     name: users.name,
+    username: users.username,
     weeklyXp: users.weeklyXp,
     level: users.level,
     streakDays: users.streakDays,
@@ -2972,10 +2973,18 @@ export async function getMonthlyWrapped(userId: number, month?: string) {
  * Joins with flashcards table to include front/back text.
  * Cards are sorted by nextReviewAt ascending (most overdue first).
  */
-export async function getDueCardsAll(userId: number, limit = 50) {
+export async function getDueCardsAll(userId: number, limit = 50, examId?: number) {
   const db = await getDb();
   if (!db) return [];
   const now = new Date();
+  const conditions = [
+    eq(spacedRepetitionCards.userId, userId),
+    lte(spacedRepetitionCards.nextReviewAt, now),
+  ];
+  // If examId is provided, filter to only show cards from that exam's topics
+  if (examId) {
+    conditions.push(eq(subjects.examId, examId));
+  }
   const srCards = await db
     .select({
       id: spacedRepetitionCards.id,
@@ -2992,12 +3001,9 @@ export async function getDueCardsAll(userId: number, limit = 50) {
     })
     .from(spacedRepetitionCards)
     .innerJoin(flashcards, eq(spacedRepetitionCards.flashcardId, flashcards.id))
-    .where(
-      and(
-        eq(spacedRepetitionCards.userId, userId),
-        lte(spacedRepetitionCards.nextReviewAt, now)
-      )
-    )
+    .leftJoin(topics, eq(flashcards.topicId, topics.id))
+    .leftJoin(subjects, eq(topics.subjectId, subjects.id))
+    .where(and(...conditions))
     .orderBy(asc(spacedRepetitionCards.nextReviewAt))
     .limit(limit);
   return srCards;
@@ -3080,7 +3086,7 @@ export async function endBreakMode(userId: number, spreadDays: number): Promise<
   return redistributeOverdueCards(userId, spreadDays);
 }
 
-export async function getDueCount(userId: number): Promise<number> {
+export async function getDueCount(userId: number, examId?: number): Promise<number> {
   const db = await getDb();
   if (!db) return 0;
   // Return 0 while user is on break
@@ -3090,15 +3096,23 @@ export async function getDueCount(userId: number): Promise<number> {
     .where(eq(users.id, userId));
   if (userBreakRow?.breakModeActive && userBreakRow.breakEndDate && userBreakRow.breakEndDate > Date.now()) return 0;
   const now = new Date();
-  const [row] = await db
+  const conditions = [
+    eq(spacedRepetitionCards.userId, userId),
+    lte(spacedRepetitionCards.nextReviewAt, now),
+  ];
+  if (examId) {
+    conditions.push(eq(subjects.examId, examId));
+  }
+  let query = db
     .select({ count: sql<number>`count(*)` })
-    .from(spacedRepetitionCards)
-    .where(
-      and(
-        eq(spacedRepetitionCards.userId, userId),
-        lte(spacedRepetitionCards.nextReviewAt, now)
-      )
-    );
+    .from(spacedRepetitionCards);
+  if (examId) {
+    query = query
+      .innerJoin(flashcards, eq(spacedRepetitionCards.flashcardId, flashcards.id))
+      .leftJoin(topics, eq(flashcards.topicId, topics.id))
+      .leftJoin(subjects, eq(topics.subjectId, subjects.id)) as any;
+  }
+  const [row] = await query.where(and(...conditions));
   return Number(row?.count ?? 0);
 }
 

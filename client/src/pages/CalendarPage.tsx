@@ -20,7 +20,7 @@ type EventType = "quiz" | "challenge" | "srs_review" | "exam" | "plan_task" | "r
 const EVENT_CONFIG: Record<EventType, { color: string; bg: string; icon: React.ElementType; label: string }> = {
   quiz:          { color: "text-blue-400",   bg: "bg-blue-500",   icon: BookOpen,     label: "Quiz" },
   challenge:     { color: "text-amber-400",  bg: "bg-amber-500",  icon: Trophy,       label: "Daily Challenge" },
-  srs_review:    { color: "text-purple-400", bg: "bg-purple-500", icon: Brain,        label: "SRS Review" },
+  srs_review:    { color: "text-purple-400", bg: "bg-purple-500", icon: Brain,        label: "Daily Review" },
   exam:          { color: "text-red-400",    bg: "bg-red-500",    icon: GraduationCap, label: "Exam Day" },
   plan_task:     { color: "text-green-400",  bg: "bg-green-500",  icon: ListChecks,   label: "Study Plan Task" },
   rest_day:      { color: "text-slate-400",  bg: "bg-slate-500",  icon: Moon,         label: "Rest Day" },
@@ -144,7 +144,7 @@ export default function CalendarPage() {
               <CalendarDays className="w-6 h-6 text-violet-400" />
               Study Calendar
             </h1>
-            <p className="text-base text-muted-foreground mt-0.5">Your study plan, SRS reviews, and activity — all in one place</p>
+            <p className="text-base text-muted-foreground mt-0.5">Your study plan, daily reviews, and activity — all in one place</p>
           </div>
           <div className="flex items-center gap-3">
             <Button variant="outline" size="sm" onClick={() => navigate("/study-plan")} className="text-xs gap-1.5">

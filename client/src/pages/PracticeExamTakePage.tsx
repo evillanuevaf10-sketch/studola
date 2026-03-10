@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
+import { playDeckComplete } from "@/lib/sounds";
 import {
   Flag,
   ChevronLeft,
@@ -338,6 +339,7 @@ export default function PracticeExamTakePage() {
         testDayMode: isTestDayMode || undefined,
         answerTimestamps: isTestDayMode ? answerTimestamps : undefined,
       });
+      playDeckComplete();
       if (result.newBadge) {
         toast.success(`Badge Unlocked: ${result.newBadge.name}!`, { duration: 5000 });
       }

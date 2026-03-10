@@ -4,22 +4,40 @@
  */
 import { invokeLLM } from "./_core/llm";
 
-// Input cap: truncate to this many chars before sending to the LLM.
-// ~50k chars ≈ ~12k tokens input — allows full YouTube transcripts.
-const INPUT_CAP = 50000;
+// Per-chunk cap for LLM calls. Content longer than this is split into chunks.
+const CHUNK_CAP = 50000;
 
 // ─── Helper: strip markdown code fences from JSON responses ─────────────────
 function stripCodeFences(text: string): string {
   return text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/i, "").trim();
 }
 
-// ─── Helper: truncate text to INPUT_CAP at a sentence boundary ───────────────
+// ─── Helper: truncate text to CHUNK_CAP at a sentence boundary ───────────────
 export function truncateInput(rawText: string): { text: string; truncated: boolean } {
-  if (rawText.length <= INPUT_CAP) return { text: rawText, truncated: false };
-  const slice = rawText.slice(0, INPUT_CAP);
+  if (rawText.length <= CHUNK_CAP) return { text: rawText, truncated: false };
+  const slice = rawText.slice(0, CHUNK_CAP);
   const lastPeriod = slice.lastIndexOf(". ");
-  const breakAt = lastPeriod > INPUT_CAP * 0.7 ? lastPeriod + 1 : INPUT_CAP;
+  const breakAt = lastPeriod > CHUNK_CAP * 0.7 ? lastPeriod + 1 : CHUNK_CAP;
   return { text: rawText.slice(0, breakAt).trim(), truncated: true };
+}
+
+// ─── Helper: split long text into chunks at sentence boundaries ───────────
+function splitIntoChunks(rawText: string): string[] {
+  if (rawText.length <= CHUNK_CAP) return [rawText];
+  const chunks: string[] = [];
+  let remaining = rawText;
+  while (remaining.length > 0) {
+    if (remaining.length <= CHUNK_CAP) {
+      chunks.push(remaining);
+      break;
+    }
+    const slice = remaining.slice(0, CHUNK_CAP);
+    const lastPeriod = slice.lastIndexOf(". ");
+    const breakAt = lastPeriod > CHUNK_CAP * 0.7 ? lastPeriod + 1 : CHUNK_CAP;
+    chunks.push(remaining.slice(0, breakAt).trim());
+    remaining = remaining.slice(breakAt).trim();
+  }
+  return chunks;
 }
 
 // ─── 1. Generate Study Notes ─────────────────────────────────────────────────
@@ -60,8 +78,8 @@ export async function generateFlashcards(
 ): Promise<{ flashcards: { front: string; back: string }[]; truncated: boolean }> {
   const { text, truncated } = truncateInput(rawText);
 
-  // Estimate card count: ~1 card per 200 chars, capped at 50
-  const count = Math.min(50, Math.max(8, Math.round(text.length / 200)));
+  // Estimate card count: ~1 card per 200 chars, no cap
+  const count = Math.max(8, Math.round(text.length / 200));
 
   const result = await invokeLLM({
     messages: [
@@ -109,8 +127,8 @@ export interface QuizQuestion {
 export async function generateQuiz(rawText: string): Promise<{ quizzes: QuizQuestion[]; truncated: boolean }> {
   const { text, truncated } = truncateInput(rawText);
 
-  // Estimate question count: ~1 question per 400 chars, capped at 25
-  const count = Math.min(25, Math.max(5, Math.round(text.length / 400)));
+  // Estimate question count: ~1 question per 400 chars, no cap
+  const count = Math.max(5, Math.round(text.length / 400));
 
   const result = await invokeLLM({
     messages: [
@@ -205,7 +223,7 @@ CRITICAL RULES:
   }
 }
 
-// ─── 4. Generate All (Notes + Flashcards + Quiz in parallel) ─────────────────
+// ─── 4. Generate All (Notes + Flashcards + Quiz) with chunking for large content ───
 export interface GenerateAllResult {
   notes: string;
   flashcards: { front: string; back: string }[];
@@ -214,16 +232,41 @@ export interface GenerateAllResult {
 }
 
 export async function generateAll(rawText: string): Promise<GenerateAllResult> {
-  const [notesResult, flashcardsResult, quizzesResult] = await Promise.all([
-    generateNotes(rawText),
-    generateFlashcards(rawText),
-    generateQuiz(rawText),
-  ]);
+  const chunks = splitIntoChunks(rawText);
+  const isChunked = chunks.length > 1;
+
+  // Process each chunk: generate notes + flashcards
+  const chunkResults = await Promise.all(
+    chunks.map(async (chunk) => {
+      const [notesRes, flashRes] = await Promise.all([
+        generateNotes(chunk),
+        generateFlashcards(chunk),
+      ]);
+      return { notes: notesRes.notes, flashcards: flashRes.flashcards };
+    })
+  );
+
+  // Merge notes and flashcards from all chunks
+  const allNotes = chunkResults.map((r) => r.notes).join("\n\n");
+  const allFlashcards = chunkResults.flatMap((r) => r.flashcards);
+
+  // Deduplicate flashcards by front text (case-insensitive)
+  const seen = new Set<string>();
+  const uniqueFlashcards = allFlashcards.filter((fc) => {
+    const key = fc.front.toLowerCase().trim();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  // Generate 1 quiz question per flashcard using the dedicated function
+  const quizzes = await generateQuizForCards(uniqueFlashcards);
+
   return {
-    notes: notesResult.notes,
-    flashcards: flashcardsResult.flashcards,
-    quizzes: quizzesResult.quizzes,
-    truncated: notesResult.truncated || flashcardsResult.truncated || quizzesResult.truncated,
+    notes: allNotes,
+    flashcards: uniqueFlashcards,
+    quizzes,
+    truncated: false, // no longer truncating, we chunk instead
   };
 }
 

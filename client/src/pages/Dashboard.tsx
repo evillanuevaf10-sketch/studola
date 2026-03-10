@@ -821,7 +821,7 @@ function ClassStudyingDashboard() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-base font-semibold text-amber-800 dark:text-amber-300">Going on vacation?</p>
-              <p className="text-sm text-amber-600 dark:text-amber-400 mt-0.5">Pause your SRS review queue while you're away</p>
+              <p className="text-sm text-amber-600 dark:text-amber-400 mt-0.5">Pause your daily review queue while you're away</p>
             </div>
           </button>
         )}

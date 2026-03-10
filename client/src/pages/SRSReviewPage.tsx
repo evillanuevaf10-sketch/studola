@@ -23,7 +23,7 @@ interface QualityButtonProps {
   onClick: () => void;
 }
 function QualityButton({ label, sublabel, color, onClick }: QualityButtonProps) {
-  usePageTitle("Due for Review");
+  usePageTitle("Daily Review");
   return (
     <button
       onClick={onClick}

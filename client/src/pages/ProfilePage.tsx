@@ -1189,7 +1189,7 @@ export default function ProfilePage() {
                   else if (entry.type === "spin_wheel") { return null; /* feature removed */ }
                   else if (entry.type === "quiz_completed") { label = `Completed a Quiz (${payload?.score ?? ""}/${payload?.total ?? ""})`; }
                   else if (entry.type === "flashcard_completed") { label = `Reviewed Flashcards (${payload?.count ?? ""} cards)`; }
-                  else if (entry.type === "srs_review") { label = `SRS Review session (${payload?.count ?? ""} cards)`; }
+                  else if (entry.type === "srs_review") { label = `Daily Review session (${payload?.count ?? ""} cards)`; }
                   else if (entry.type === "battle_won") { label = `Won a Study Battle!`; }
                   else if (entry.type === "boss_battle_won") { label = `Defeated a Boss Battle!`; }
                   else if (entry.type === "feynman_completed") { label = `Completed Feynman Technique`; }

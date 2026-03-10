@@ -57,13 +57,12 @@ const DESKTOP_EXTRA_NAV: NavItem[] = [
 const SUB_NAV: Record<string, SubNavItem[]> = {
   "/exam/mcat": [
     { href: "/exam/mcat",       label: "Subjects" },
-    { href: "/flashcard-search", label: "Flashcards" },
     { href: "/feynman-home",    label: "Feynman Mode" },
     { href: "/my-decks",        label: "My Decks" },
     { href: "/community-decks", label: "Community Decks" },
     { href: "/study-plan",      label: "Study Plan" },
     { href: "/calendar",        label: "Calendar" },
-    { href: "/review",          label: "SRS Review" },
+    { href: "/review",          label: "Daily Review" },
   ],
   "/ai-study-hub": [
     { href: "/ai-study-hub",    label: "Review Builder" },
@@ -95,7 +94,7 @@ function getActiveTab(location: string, examTabHref = "/exam/mcat"): string | nu
   // Exact match first (check both static nav and the dynamic exam href)
   for (const tab of PRIMARY_NAV) {
     const href = tab.href === "/exam/mcat" ? examTabHref : tab.href;
-    if (location === href) return examTabHref;
+    if (location === href) return href;
     if (location === tab.href) return tab.href;
   }
   // Prefix match (most specific first)
@@ -104,7 +103,6 @@ function getActiveTab(location: string, examTabHref = "/exam/mcat"): string | nu
     ["/exam/usmle-step-2-ck", examTabHref],
     ["/feynman-home", examTabHref],
     ["/feynman/", examTabHref],
-    ["/flashcard-search", examTabHref],
     ["/my-decks", examTabHref],
     ["/community-decks", examTabHref],
     ["/decks", examTabHref],
@@ -263,16 +261,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       { href: "/feynman-home",         label: "Feynman Mode" },
       { href: "/study-plan",           label: "Study Plan" },
       { href: "/calendar",             label: "Calendar" },
-      { href: "/review",               label: "SRS Review" },
+      { href: "/review",               label: "Daily Review" },
     ] : [
       { href: `/exam/${examSlugNav}`,  label: "Subjects" },
-      { href: "/flashcard-search",     label: "Flashcards" },
       { href: "/feynman-home",         label: "Feynman Mode" },
       { href: "/my-decks",             label: "My Decks" },
       { href: "/community-decks",       label: "Community Decks" },
       { href: "/study-plan",           label: "Study Plan" },
       { href: "/calendar",             label: "Calendar" },
-      { href: "/review",               label: "SRS Review" },
+      { href: "/review",               label: "Daily Review" },
     ],
     "/practice-exams": [
       { href: "/daily-challenge",  label: "Daily Challenge" },

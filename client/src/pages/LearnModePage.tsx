@@ -1,11 +1,18 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useParams, useLocation } from "wouter";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { cn } from "@/lib/utils";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import {
+  playGotIt,
+  playStillLearning,
+  playQuizCorrect,
+  playQuizWrong,
+  playDeckComplete,
+  playCardFlip,
+} from "@/lib/sounds";
 import {
   CheckCircle2,
   XCircle,
@@ -20,7 +27,8 @@ import {
   ArrowRight,
   Eye,
   Timer,
-  Bolt,
+  Send,
+  Loader2,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -35,13 +43,20 @@ type Card = {
   srsStatus: string;
 };
 
-type SessionPhase = "loading" | "intro" | "quiz" | "complete";
-type QuizMode = "show_answer" | "multiple_choice" | "typed";
+type QuestionType = "TRUE_FALSE" | "MULTIPLE_CHOICE" | "FEYNMAN";
 
-interface SessionCard extends Card {
-  sessionStatus: "unseen" | "learning" | "mastered";
-  missCount: number;
+interface QuizCard extends Card {
+  questionType: QuestionType;
+  /** For T/F: the statement and whether it's true */
+  tfStatement?: string;
+  tfIsTrue?: boolean;
+  /** For MC: the options */
+  mcOptions?: string[];
 }
+
+type SessionPhase = "loading" | "intro" | "batch_intro" | "quiz" | "batch_summary" | "complete";
+
+const BATCH_SIZE = 5;
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -54,34 +69,81 @@ function shuffleArray<T>(arr: T[]): T[] {
   return a;
 }
 
-function generateMultipleChoiceOptions(correct: string, allCards: Card[]): string[] {
-  const distractors = shuffleArray(allCards.filter((c) => c.back !== correct))
+function pickRandomQuestionType(allCards: Card[]): QuestionType {
+  // If fewer than 4 cards total, can't do MC (need 3 distractors)
+  const types: QuestionType[] = allCards.length >= 4
+    ? ["TRUE_FALSE", "MULTIPLE_CHOICE", "FEYNMAN"]
+    : ["TRUE_FALSE", "FEYNMAN"];
+  return types[Math.floor(Math.random() * types.length)];
+}
+
+function pickDifferentQuestionType(previous: QuestionType, allCards: Card[]): QuestionType {
+  const types: QuestionType[] = allCards.length >= 4
+    ? ["TRUE_FALSE", "MULTIPLE_CHOICE", "FEYNMAN"]
+    : ["TRUE_FALSE", "FEYNMAN"];
+  const filtered = types.filter((t) => t !== previous);
+  if (filtered.length === 0) return types[Math.floor(Math.random() * types.length)];
+  return filtered[Math.floor(Math.random() * filtered.length)];
+}
+
+function generateMCOptions(correctBack: string, allCards: Card[]): string[] {
+  const distractors = shuffleArray(allCards.filter((c) => c.back !== correctBack))
     .slice(0, 3)
     .map((c) => c.back);
-  return shuffleArray([correct, ...distractors]);
+  return shuffleArray([correctBack, ...distractors]);
+}
+
+function generateTFStatement(card: Card, allCards: Card[]): { statement: string; isTrue: boolean } {
+  // 50% chance: true statement (correct pairing) or false (swap with another card's back)
+  const isTrue = Math.random() > 0.5;
+  if (isTrue) {
+    return {
+      statement: `"${card.front}" is defined as: "${card.back}"`,
+      isTrue: true,
+    };
+  } else {
+    const others = allCards.filter((c) => c.id !== card.id && c.back !== card.back);
+    if (others.length === 0) {
+      // Fallback to true if no other cards
+      return { statement: `"${card.front}" is defined as: "${card.back}"`, isTrue: true };
+    }
+    const wrong = others[Math.floor(Math.random() * others.length)];
+    return {
+      statement: `"${card.front}" is defined as: "${wrong.back}"`,
+      isTrue: false,
+    };
+  }
+}
+
+function prepareQuizCard(card: Card, questionType: QuestionType, allCards: Card[]): QuizCard {
+  const qc: QuizCard = { ...card, questionType };
+  if (questionType === "TRUE_FALSE") {
+    const tf = generateTFStatement(card, allCards);
+    qc.tfStatement = tf.statement;
+    qc.tfIsTrue = tf.isTrue;
+  } else if (questionType === "MULTIPLE_CHOICE") {
+    qc.mcOptions = generateMCOptions(card.back, allCards);
+  }
+  // FEYNMAN: no extra prep needed, user types explanation
+  return qc;
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-function IntroScreen({
-  cards,
+/** Intro screen shown before the session starts */
+function SessionIntroScreen({
+  totalCards,
   deckName,
   onStart,
   onBack,
 }: {
-  cards: SessionCard[];
+  totalCards: number;
   deckName: string;
-  onStart: (timedSeconds: number | null) => void;
+  onStart: () => void;
   onBack: () => void;
 }) {
-  const newCards = cards.filter((c) => c.isNew);
-  const reviewCards = cards.filter((c) => !c.isNew);
-  const [timedMode, setTimedMode] = useState(false);
-  const [timerSeconds, setTimerSeconds] = useState(20);
-
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Header */}
       <div className="flex items-center gap-3 px-6 py-4 border-b border-border/40">
         <button onClick={onBack} className="text-muted-foreground hover:text-foreground transition-colors">
           <ChevronLeft className="w-5 h-5" />
@@ -90,82 +152,25 @@ function IntroScreen({
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-12 max-w-lg mx-auto w-full">
-        {/* Icon */}
         <div className="w-20 h-20 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-8">
           <Brain className="w-10 h-10 text-primary" />
         </div>
 
         <h1 className="text-3xl font-display font-black tracking-tight text-foreground mb-2 text-center">Learn Mode</h1>
         <p className="text-muted-foreground text-center mb-10 leading-relaxed">
-          Cards are introduced one by one. Answer correctly to master them — miss one and it comes back until you get it right.
+          Master every card through adaptive quizzing. You'll study in batches of {BATCH_SIZE} — the session ends only when you've mastered 100% of the deck.
         </p>
 
-        {/* Session breakdown */}
-        <div className="w-full grid grid-cols-2 gap-3 mb-6">
-          <div className="glass-card rounded-xl p-6 text-center">
-            <div className="text-3xl font-black text-primary mb-1">{newCards.length}</div>
-            <div className="text-xs text-muted-foreground uppercase tracking-wider font-medium">New Cards</div>
-          </div>
-          <div className="glass-card rounded-xl p-6 text-center">
-            <div className="text-3xl font-black text-amber-400 mb-1">{reviewCards.length}</div>
-            <div className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Review Cards</div>
-          </div>
+        <div className="w-full glass-card rounded-xl p-6 text-center mb-8">
+          <div className="text-4xl font-black text-primary mb-1">{totalCards}</div>
+          <div className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Total Cards</div>
         </div>
 
-        {/* Timed Mode Toggle */}
-        <div className="w-full glass-card rounded-xl p-6 mb-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-amber-500/15 flex items-center justify-center">
-                <Timer className="w-4 h-4 text-amber-400" />
-              </div>
-              <div>
-                <div className="text-base font-semibold text-foreground">Timed Mode</div>
-                <div className="text-sm text-muted-foreground">Earn bonus XP for fast answers</div>
-              </div>
-            </div>
-            <button
-              onClick={() => setTimedMode(!timedMode)}
-              className={`w-11 h-6 rounded-full transition-colors relative ${
-                timedMode ? 'bg-amber-500' : 'bg-white/10'
-              }`}
-            >
-              <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-card shadow transition-transform ${
-                timedMode ? 'translate-x-5' : 'translate-x-0.5'
-              }`} />
-            </button>
-          </div>
-          {timedMode && (
-            <div className="mt-4 pt-4 border-t border-white/8">
-              <p className="text-sm text-muted-foreground mb-3">Seconds per card</p>
-              <div className="flex gap-2">
-                {[10, 15, 20, 30].map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setTimerSeconds(s)}
-                    className={`flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${
-                      timerSeconds === s
-                        ? 'bg-amber-500 text-white'
-                        : 'bg-white/5 text-muted-foreground hover:bg-white/10'
-                    }`}
-                  >
-                    {s}s
-                  </button>
-                ))}
-              </div>
-              <p className="text-[10px] text-amber-400/70 mt-2 text-center">
-                +2 XP bonus for each card answered under pressure
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* How it works */}
         <div className="w-full space-y-3 mb-10">
           {[
-            { icon: Eye, label: "See the front", desc: "Read the question or term" },
-            { icon: Brain, label: "Recall the answer", desc: "Think before you flip" },
-            { icon: CheckCircle2, label: "Mark correct or incorrect", desc: "Honest self-assessment builds retention" },
+            { icon: Eye, label: "Learn the cards", desc: "See each flashcard front & back" },
+            { icon: Brain, label: "Get quizzed", desc: "True/False, Multiple Choice, or explain in your own words" },
+            { icon: CheckCircle2, label: "Master every card", desc: "Wrong answers come back until you get them right" },
           ].map(({ icon: Icon, label, desc }) => (
             <div key={label} className="flex items-center gap-4 glass-card rounded-xl px-4 py-3">
               <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -179,136 +184,325 @@ function IntroScreen({
           ))}
         </div>
 
-        <Button
-          onClick={() => onStart(timedMode ? timerSeconds : null)}
-          className="w-full h-14 text-base font-bold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25"
-        >
-          {timedMode ? <><Timer className="w-5 h-5 mr-2" /> Start Timed Session</> : <>Start Session <ArrowRight className="w-5 h-5 ml-2" /></>}
+        <Button onClick={onStart} className="w-full h-14 text-lg font-bold rounded-xl">
+          <Zap className="w-5 h-5 mr-2" />
+          Start Learning
         </Button>
       </div>
     </div>
   );
 }
 
-function QuizCard({
+/** Shows flashcards front/back one at a time during batch introduction */
+function BatchIntroCard({
   card,
-  allCards,
-  onAnswer,
-  sessionProgress,
-  penaltyCount,
-  timerSeconds,
-  onPressureBonus,
+  cardIndex,
+  totalInBatch,
+  isRollover,
+  onNext,
 }: {
-  card: SessionCard;
-  allCards: Card[];
-  onAnswer: (correct: boolean) => void;
-  sessionProgress: { mastered: number; total: number; queueLength: number };
-  penaltyCount: number;
-  timerSeconds: number | null;
-  onPressureBonus: () => void;
+  card: Card;
+  cardIndex: number;
+  totalInBatch: number;
+  isRollover: boolean;
+  onNext: () => void;
 }) {
   const [flipped, setFlipped] = useState(false);
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [typedAnswer, setTypedAnswer] = useState("");
-  const [showResult, setShowResult] = useState<"correct" | "incorrect" | null>(null);
-  const [timeLeft, setTimeLeft] = useState<number | null>(timerSeconds);
-  const [answeredUnderPressure, setAnsweredUnderPressure] = useState(false);
-  const [quizMode] = useState<QuizMode>(() => {
-    // Decide quiz mode based on card status and back length
-    if (card.isNew) return "show_answer"; // New cards: always show answer first
-    if (card.back.length > 120) return "show_answer"; // Long answers: show answer
-    if (allCards.length >= 4) return Math.random() > 0.4 ? "multiple_choice" : "typed";
-    return "show_answer";
-  });
 
-  const mcOptions = useMemo(
-    () => (quizMode === "multiple_choice" ? generateMultipleChoiceOptions(card.back, allCards) : []),
-    [card.id, quizMode]
-  );
-
-  // Reset state when card changes
   useEffect(() => {
     setFlipped(false);
-    setSelectedOption(null);
-    setTypedAnswer("");
-    setShowResult(null);
-    setTimeLeft(timerSeconds);
-    setAnsweredUnderPressure(false);
   }, [card.id]);
 
-  // Countdown timer
-  useEffect(() => {
-    if (timerSeconds === null || timeLeft === null || showResult !== null) return;
-    if (timeLeft <= 0) {
-      // Time's up — auto-mark incorrect
-      setShowResult("incorrect");
-      setTimeout(() => onAnswer(false), 800);
-      return;
-    }
-    const t = setTimeout(() => setTimeLeft((prev) => (prev !== null ? prev - 1 : null)), 1000);
-    return () => clearTimeout(t);
-  }, [timeLeft, timerSeconds, showResult]);
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-between px-6 py-3 border-b border-border/40">
+        <div className="flex items-center gap-2">
+          <BookOpen className="w-4 h-4 text-primary" />
+          <span className="text-sm font-medium text-muted-foreground">
+            Learning {cardIndex + 1} of {totalInBatch}
+          </span>
+        </div>
+        {isRollover && (
+          <Badge className="bg-amber-500/15 text-amber-400 border-amber-500/20 text-xs">
+            <RotateCcw className="w-3 h-3 mr-1" /> Review
+          </Badge>
+        )}
+      </div>
 
-  const handleFlip = () => setFlipped(true);
+      <div className="flex-1 flex flex-col items-center justify-center px-6 py-8 max-w-2xl mx-auto w-full">
+        {/* Front */}
+        <div className="w-full glass-card rounded-2xl p-8 mb-4 min-h-[140px] flex flex-col items-center justify-center text-center">
+          <div className="text-xs text-muted-foreground uppercase tracking-wider mb-4 font-medium">Term</div>
+          {card.frontImageUrl && (
+            <img src={card.frontImageUrl} alt="" className="max-h-40 rounded-lg mb-4 object-contain" />
+          )}
+          <p className="text-xl font-semibold text-foreground leading-relaxed">{card.front}</p>
+        </div>
 
-  const handleShowAnswerResult = (correct: boolean) => {
-    if (timerSeconds !== null && timeLeft !== null && timeLeft > 0 && correct) {
-      setAnsweredUnderPressure(true);
-      onPressureBonus();
-    }
-    setShowResult(correct ? "correct" : "incorrect");
-    setTimeout(() => onAnswer(correct), 600);
-  };
+        {/* Back (revealed on flip) */}
+        {!flipped ? (
+          <Button
+            onClick={() => { setFlipped(true); playCardFlip(); }}
+            variant="outline"
+            className="w-full h-12 text-base font-medium rounded-xl border-border/60 hover:border-primary/40 hover:bg-primary/5 transition-all mb-4"
+          >
+            <Eye className="w-4 h-4 mr-2" />
+            Reveal Answer
+          </Button>
+        ) : (
+          <>
+            <div className="w-full glass-card rounded-2xl p-6 text-center mb-4 border-2 border-primary/20">
+              <div className="text-xs text-muted-foreground uppercase tracking-wider mb-3 font-medium">Definition</div>
+              {card.backImageUrl && (
+                <img src={card.backImageUrl} alt="" className="max-h-40 rounded-lg mb-4 object-contain mx-auto" />
+              )}
+              <p className="text-lg font-medium text-foreground leading-relaxed">{card.back}</p>
+            </div>
+            <Button
+              onClick={onNext}
+              className="w-full h-12 text-base font-semibold rounded-xl"
+            >
+              {cardIndex < totalInBatch - 1 ? (
+                <>Next Card <ArrowRight className="w-4 h-4 ml-2" /></>
+              ) : (
+                <>Start Quiz <Brain className="w-4 h-4 ml-2" /></>
+              )}
+            </Button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
 
-  const handleMCSelect = (option: string) => {
+/** True/False quiz question */
+function TFQuestion({
+  card,
+  onAnswer,
+}: {
+  card: QuizCard;
+  onAnswer: (correct: boolean) => void;
+}) {
+  const [selected, setSelected] = useState<boolean | null>(null);
+  const [showResult, setShowResult] = useState(false);
+
+  const handleSelect = (answer: boolean) => {
     if (showResult) return;
-    const correct = option === card.back;
-    if (timerSeconds !== null && timeLeft !== null && timeLeft > 0 && correct) {
-      setAnsweredUnderPressure(true);
-      onPressureBonus();
-    }
-    setSelectedOption(option);
-    setShowResult(correct ? "correct" : "incorrect");
-    setTimeout(() => onAnswer(correct), 800);
+    setSelected(answer);
+    const isCorrect = answer === card.tfIsTrue;
+    setShowResult(true);
+    if (isCorrect) playQuizCorrect(); else playQuizWrong();
+    setTimeout(() => onAnswer(isCorrect), 1000);
   };
 
-  const handleTypedSubmit = () => {
-    if (!typedAnswer.trim()) return;
-    // Fuzzy matching: normalize both strings, then check exact OR Levenshtein distance ≤ 2
-    const normalize = (s: string) =>
-      s.toLowerCase().trim()
-        .replace(/[^a-z0-9\s]/g, "")  // strip punctuation
-        .replace(/\s+/g, " ");          // collapse whitespace
-    const a = normalize(typedAnswer);
-    const b = normalize(card.back);
-    // Levenshtein distance for short answers (≤ 60 chars)
-    function levenshtein(s1: string, s2: string): number {
-      const m = s1.length, n = s2.length;
-      const dp: number[][] = Array.from({ length: m + 1 }, (_, i) =>
-        Array.from({ length: n + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0))
-      );
-      for (let i = 1; i <= m; i++)
-        for (let j = 1; j <= n; j++)
-          dp[i][j] = s1[i-1] === s2[j-1]
-            ? dp[i-1][j-1]
-            : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
-      return dp[m][n];
-    }
-    const maxLen = Math.max(a.length, b.length);
-    // Allow 1 typo for answers ≤ 10 chars, 2 typos for longer answers
-    const tolerance = maxLen <= 10 ? 1 : 2;
-    const correct = a === b || (maxLen <= 60 && levenshtein(a, b) <= tolerance);
-    if (timerSeconds !== null && timeLeft !== null && timeLeft > 0 && correct) {
-      setAnsweredUnderPressure(true);
-      onPressureBonus();
-    }
-    setShowResult(correct ? "correct" : "incorrect");
-    setTimeout(() => onAnswer(correct), 800);
+  return (
+    <div className="w-full space-y-4">
+      <div className="text-xs text-muted-foreground text-center uppercase tracking-wider font-medium mb-2">
+        True or False?
+      </div>
+      <div className="w-full glass-card rounded-2xl p-6 text-center min-h-[100px] flex items-center justify-center">
+        <p className="text-lg font-medium text-foreground leading-relaxed">{card.tfStatement}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        {[true, false].map((val) => {
+          const isSelected = selected === val;
+          const isCorrectAnswer = val === card.tfIsTrue;
+          let btnClass = "h-14 rounded-xl border-2 font-semibold text-base transition-all flex items-center justify-center gap-2 ";
+          if (!showResult) {
+            btnClass += "border-border/40 bg-card/50 hover:border-primary/40 hover:bg-primary/5 text-foreground";
+          } else if (isCorrectAnswer) {
+            btnClass += "border-emerald-500/50 bg-emerald-500/10 text-emerald-400";
+          } else if (isSelected && !isCorrectAnswer) {
+            btnClass += "border-red-500/50 bg-red-500/10 text-red-400";
+          } else {
+            btnClass += "border-border/20 bg-card/20 text-muted-foreground";
+          }
+          return (
+            <button key={String(val)} onClick={() => handleSelect(val)} className={btnClass}>
+              {showResult && isCorrectAnswer && <CheckCircle2 className="w-4 h-4" />}
+              {showResult && isSelected && !isCorrectAnswer && <XCircle className="w-4 h-4" />}
+              {val ? "True" : "False"}
+            </button>
+          );
+        })}
+      </div>
+      {showResult && selected !== card.tfIsTrue && (
+        <div className="glass-card rounded-xl px-4 py-3 text-sm text-muted-foreground">
+          Correct answer: <span className="text-foreground font-medium">{card.back}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Multiple Choice quiz question */
+function MCQuestion({
+  card,
+  onAnswer,
+}: {
+  card: QuizCard;
+  onAnswer: (correct: boolean) => void;
+}) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const [showResult, setShowResult] = useState(false);
+
+  const handleSelect = (option: string) => {
+    if (showResult) return;
+    setSelected(option);
+    const isCorrect = option === card.back;
+    setShowResult(true);
+    if (isCorrect) playQuizCorrect(); else playQuizWrong();
+    setTimeout(() => onAnswer(isCorrect), 1000);
   };
 
-  const progressPct = (sessionProgress.mastered / sessionProgress.total) * 100;
-  const timerPct = timerSeconds !== null && timeLeft !== null ? (timeLeft / timerSeconds) * 100 : null;
-  const timerUrgent = timeLeft !== null && timeLeft <= 5;
+  return (
+    <div className="w-full space-y-3">
+      <div className="text-xs text-muted-foreground text-center mb-2 uppercase tracking-wider font-medium">
+        Choose the correct answer
+      </div>
+      {(card.mcOptions || []).map((option, idx) => {
+        const isSelected = selected === option;
+        const isCorrect = option === card.back;
+        let btnClass =
+          "w-full text-left px-5 py-4 rounded-xl medola-card border-2 font-medium text-sm transition-all ";
+        if (!showResult) {
+          btnClass += "border-border/40 bg-card/50 hover:border-primary/40 hover:bg-primary/5 text-foreground";
+        } else if (isCorrect) {
+          btnClass += "border-emerald-500/50 bg-emerald-500/10 text-emerald-400";
+        } else if (isSelected && !isCorrect) {
+          btnClass += "border-red-500/50 bg-red-500/10 text-red-400";
+        } else {
+          btnClass += "border-border/20 bg-card/20 text-muted-foreground";
+        }
+        return (
+          <button key={`${option}-${idx}`} onClick={() => handleSelect(option)} className={btnClass}>
+            <div className="flex items-center gap-3">
+              {showResult && isCorrect && <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />}
+              {showResult && isSelected && !isCorrect && <XCircle className="w-4 h-4 text-red-400 flex-shrink-0" />}
+              <span>{option}</span>
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Feynman Mode quiz question — user explains in own words, AI grades */
+function FeynmanQuestion({
+  card,
+  onAnswer,
+}: {
+  card: QuizCard;
+  onAnswer: (correct: boolean) => void;
+}) {
+  const [explanation, setExplanation] = useState("");
+  const [isGrading, setIsGrading] = useState(false);
+  const [result, setResult] = useState<{ correct: boolean; feedback: string } | null>(null);
+  const gradeFeynman = trpc.learnMode.gradeFeynman.useMutation();
+
+  const handleSubmit = () => {
+    if (!explanation.trim() || isGrading) return;
+    setIsGrading(true);
+    gradeFeynman.mutate(
+      { front: card.front, back: card.back, userExplanation: explanation },
+      {
+        onSuccess: (data) => {
+          const correct = data.correct;
+          setResult({ correct, feedback: data.feedback });
+          if (correct) playQuizCorrect(); else playQuizWrong();
+          setTimeout(() => onAnswer(correct), 1500);
+        },
+        onError: () => {
+          // If LLM fails, mark as incorrect to be safe
+          setResult({ correct: false, feedback: "Could not grade your response. Try again in the next batch." });
+          playQuizWrong();
+          setTimeout(() => onAnswer(false), 1500);
+        },
+        onSettled: () => setIsGrading(false),
+      }
+    );
+  };
+
+  return (
+    <div className="w-full space-y-4">
+      <div className="text-xs text-muted-foreground text-center uppercase tracking-wider font-medium mb-2">
+        Explain in your own words
+      </div>
+      <div className="glass-card rounded-xl px-4 py-3 text-sm text-muted-foreground text-center">
+        Explain what <span className="text-foreground font-semibold">"{card.front}"</span> means as if teaching someone.
+      </div>
+      <textarea
+        value={explanation}
+        onChange={(e) => setExplanation(e.target.value)}
+        placeholder="Type your explanation here..."
+        disabled={!!result || isGrading}
+        rows={4}
+        className="w-full px-5 py-4 rounded-xl border-2 border-border/40 bg-card/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:bg-primary/5 transition-all text-base resize-none"
+        autoFocus
+      />
+      {!result && (
+        <Button
+          onClick={handleSubmit}
+          disabled={!explanation.trim() || isGrading}
+          className="w-full h-12 rounded-xl font-semibold"
+        >
+          {isGrading ? (
+            <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Grading...</>
+          ) : (
+            <><Send className="w-4 h-4 mr-2" /> Submit Explanation</>
+          )}
+        </Button>
+      )}
+      {result && (
+        <div className="space-y-2">
+          <div
+            className={`w-full py-3 px-4 rounded-xl flex items-center gap-2 font-bold text-sm ${
+              result.correct
+                ? "bg-emerald-500/15 border-2 border-emerald-500/40 text-emerald-400"
+                : "bg-red-500/15 border-2 border-red-500/40 text-red-400"
+            }`}
+          >
+            {result.correct ? (
+              <><CheckCircle2 className="w-4 h-4" /> Correct!</>
+            ) : (
+              <><XCircle className="w-4 h-4" /> Not quite</>
+            )}
+          </div>
+          {result.feedback && (
+            <div className="glass-card rounded-xl px-4 py-3 text-sm text-muted-foreground">
+              {result.feedback}
+            </div>
+          )}
+          {!result.correct && (
+            <div className="glass-card rounded-xl px-4 py-3 text-sm text-muted-foreground">
+              Correct answer: <span className="text-foreground font-medium">{card.back}</span>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Renders the quiz question based on type */
+function QuizQuestion({
+  card,
+  questionIndex,
+  totalInBatch,
+  masteredCount,
+  totalCards,
+  onAnswer,
+}: {
+  card: QuizCard;
+  questionIndex: number;
+  totalInBatch: number;
+  masteredCount: number;
+  totalCards: number;
+  onAnswer: (correct: boolean) => void;
+}) {
+  const progressPct = totalCards > 0 ? (masteredCount / totalCards) * 100 : 0;
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -320,223 +514,136 @@ function QuizCard({
         />
       </div>
 
-      {/* Progress bar */}
-      <div className="w-full h-1 bg-border/30">
-        <div
-          className="h-full bg-primary transition-all duration-500 ease-out"
-          style={{ width: `${Math.round((sessionProgress.mastered / sessionProgress.total) * 100)}%` }}
-        />
-      </div>
-
       {/* Header */}
       <div className="flex items-center justify-between px-6 py-3 border-b border-border/40">
         <div className="flex items-center gap-2">
-          <div className="text-sm font-semibold text-foreground">
-            Card {sessionProgress.total - sessionProgress.queueLength + 1} of {sessionProgress.total}
-          </div>
-          <div className="text-xs text-muted-foreground hidden sm:block">· {sessionProgress.mastered} mastered</div>
+          <span className="text-base font-semibold text-foreground">
+            {masteredCount}/{totalCards}
+          </span>
+          <span className="text-sm text-muted-foreground">mastered</span>
         </div>
-        {/* Timer */}
-        {timerPct !== null && timeLeft !== null && (
-          <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-colors ${
-            timerUrgent
-              ? 'bg-red-500/15 border-red-500/30 text-red-400'
-              : 'bg-amber-500/10 border-amber-500/20 text-amber-400'
-          }`}>
-            <Timer className="w-3.5 h-3.5" />
-            <span className={`text-sm font-black tabular-nums ${
-              timerUrgent ? 'animate-pulse' : ''
-            }`}>{timeLeft}s</span>
-            <div className="w-16 h-1.5 bg-white/10 rounded-full overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-1000 ${
-                  timerUrgent ? 'bg-red-400' : 'bg-amber-400'
-                }`}
-                style={{ width: `${timerPct}%` }}
-              />
-            </div>
-          </div>
-        )}
-        {penaltyCount > 0 && (
-          <div className="flex items-center gap-1.5 text-amber-400">
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span className="text-xs font-medium">{penaltyCount} to retry</span>
-          </div>
-        )}
-        <div className="flex items-center gap-1.5">
-          {answeredUnderPressure && (
-            <Badge className="bg-amber-500/15 text-amber-400 border-amber-500/20 text-xs animate-bounce">
-              +2 XP
-            </Badge>
-          )}
-          {card.isNew && (
-            <Badge className="bg-primary/15 text-primary border-primary/20 text-xs">New</Badge>
-          )}
-          {card.srsStatus === "LEARNING" && (
-            <Badge className="bg-amber-400/15 text-amber-400 border-amber-400/20 text-xs">Learning</Badge>
-          )}
+        <div className="flex items-center gap-2">
+          <Badge className="bg-primary/10 text-primary border-primary/20 text-xs">
+            Q{questionIndex + 1}/{totalInBatch}
+          </Badge>
+          <Badge className={cn(
+            "text-xs",
+            card.questionType === "TRUE_FALSE" && "bg-blue-500/15 text-blue-400 border-blue-500/20",
+            card.questionType === "MULTIPLE_CHOICE" && "bg-purple-500/15 text-purple-400 border-purple-500/20",
+            card.questionType === "FEYNMAN" && "bg-amber-500/15 text-amber-400 border-amber-500/20",
+          )}>
+            {card.questionType === "TRUE_FALSE" && "T/F"}
+            {card.questionType === "MULTIPLE_CHOICE" && "MC"}
+            {card.questionType === "FEYNMAN" && "Explain"}
+          </Badge>
         </div>
       </div>
 
-      {/* Card area */}
+      {/* Card front (the question) */}
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-8 max-w-2xl mx-auto w-full">
-        {/* Front */}
-        <div className="w-full glass-card rounded-2xl p-8 mb-6 min-h-[160px] flex flex-col items-center justify-center text-center">
-          <div className="text-xs text-muted-foreground uppercase tracking-wider mb-4 font-medium">Term</div>
-          {card.frontImageUrl && (
-            <img src={card.frontImageUrl} alt="" className="max-h-40 rounded-lg mb-4 object-contain" />
-          )}
-          <p className="text-xl font-semibold text-foreground leading-relaxed">{card.front}</p>
-        </div>
-
-        {/* Answer area */}
-        {quizMode === "show_answer" && !flipped && (
-          <Button
-            onClick={handleFlip}
-            variant="outline"
-            className="w-full h-12 text-base font-medium rounded-xl border-border/60 hover:border-primary/40 hover:bg-primary/5 transition-all"
-          >
-            <Eye className="w-4 h-4 mr-2" />
-            Show Answer
-          </Button>
-        )}
-
-        {quizMode === "show_answer" && flipped && (
-          <div className="w-full space-y-4">
-            <div className="w-full glass-card rounded-2xl p-6 text-center">
-              <div className="text-xs text-muted-foreground uppercase tracking-wider mb-3 font-medium">Answer</div>
-              {card.backImageUrl && (
-                <img src={card.backImageUrl} alt="" className="max-h-40 rounded-lg mb-4 object-contain mx-auto" />
-              )}
-              <p className="text-lg font-medium text-foreground leading-relaxed">{card.back}</p>
-            </div>
-            {!showResult && (
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  onClick={() => handleShowAnswerResult(false)}
-                  className="h-14 rounded-xl border-2 border-red-500/30 bg-red-500/5 hover:bg-red-500/10 hover:border-red-500/50 text-red-400 font-semibold text-sm transition-all flex items-center justify-center gap-2"
-                >
-                  <XCircle className="w-4 h-4" />
-                  Still Learning
-                </button>
-                <button
-                  onClick={() => handleShowAnswerResult(true)}
-                  className="h-14 rounded-xl border-2 border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10 hover:border-emerald-500/50 text-emerald-400 font-semibold text-sm transition-all flex items-center justify-center gap-2"
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                  Got It
-                </button>
-              </div>
+        {card.questionType !== "TRUE_FALSE" && (
+          <div className="w-full glass-card rounded-2xl p-8 mb-6 min-h-[120px] flex flex-col items-center justify-center text-center">
+            <div className="text-xs text-muted-foreground uppercase tracking-wider mb-4 font-medium">Term</div>
+            {card.frontImageUrl && (
+              <img src={card.frontImageUrl} alt="" className="max-h-40 rounded-lg mb-4 object-contain" />
             )}
-            {showResult && (
-              <div
-                className={`w-full h-14 rounded-xl flex items-center justify-center gap-2 font-bold text-base transition-all ${
-                  showResult === "correct"
-                    ? "bg-emerald-500/15 border-2 border-emerald-500/40 text-emerald-400"
-                    : "bg-red-500/15 border-2 border-red-500/40 text-red-400"
-                }`}
-              >
-                {showResult === "correct" ? (
-                  <>
-                    <CheckCircle2 className="w-5 h-5" /> Correct!
-                  </>
-                ) : (
-                  <>
-                    <XCircle className="w-5 h-5" /> Keep studying
-                  </>
-                )}
-              </div>
-            )}
+            <p className="text-xl font-semibold text-foreground leading-relaxed">{card.front}</p>
           </div>
         )}
 
-        {quizMode === "multiple_choice" && (
-          <div className="w-full space-y-3">
-            <div className="text-xs text-muted-foreground text-center mb-2 uppercase tracking-wider font-medium">
-              Choose the correct answer
-            </div>
-            {mcOptions.map((option) => {
-              const isSelected = selectedOption === option;
-              const isCorrect = option === card.back;
-              let btnClass =
-                "w-full text-left px-5 py-4 rounded-xl medola-card border-2 font-medium text-sm transition-all ";
-              if (!showResult) {
-                btnClass += "border-border/40 bg-card/50 hover:border-primary/40 hover:bg-primary/5 text-foreground";
-              } else if (isCorrect) {
-                btnClass += "border-emerald-500/50 bg-emerald-500/10 text-emerald-400";
-              } else if (isSelected && !isCorrect) {
-                btnClass += "border-red-500/50 bg-red-500/10 text-red-400";
-              } else {
-                btnClass += "border-border/20 bg-card/20 text-muted-foreground";
-              }
-              return (
-                <button key={option} onClick={() => handleMCSelect(option)} className={btnClass}>
-                  <div className="flex items-center gap-3">
-                    {showResult && isCorrect && <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />}
-                    {showResult && isSelected && !isCorrect && <XCircle className="w-4 h-4 text-red-400 flex-shrink-0" />}
-                    <span>{option}</span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+        {card.questionType === "TRUE_FALSE" && (
+          <TFQuestion card={card} onAnswer={onAnswer} />
         )}
-
-        {quizMode === "typed" && (
-          <div className="w-full space-y-3">
-            <div className="text-xs text-muted-foreground text-center mb-2 uppercase tracking-wider font-medium">
-              Type the answer
-            </div>
-            <input
-              type="text"
-              value={typedAnswer}
-              onChange={(e) => setTypedAnswer(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleTypedSubmit()}
-              placeholder="Type your answer..."
-              disabled={!!showResult}
-              className="medola-card w-full h-14 px-5 rounded-xl border-2 border-border/40 bg-card/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:bg-primary/5 transition-all text-base"
-              autoFocus
-            />
-            {!showResult && (
-              <Button
-                onClick={handleTypedSubmit}
-                disabled={!typedAnswer.trim()}
-                className="w-full h-12 rounded-xl font-semibold"
-              >
-                Submit Answer
-              </Button>
-            )}
-            {showResult && (
-              <div className="space-y-2">
-                <div
-                  className={`w-full h-12 rounded-xl flex items-center justify-center gap-2 font-bold text-sm ${
-                    showResult === "correct"
-                      ? "bg-emerald-500/15 border-2 border-emerald-500/40 text-emerald-400"
-                      : "bg-red-500/15 border-2 border-red-500/40 text-red-400"
-                  }`}
-                >
-                  {showResult === "correct" ? (
-                    <><CheckCircle2 className="w-4 h-4" /> Correct!</>
-                  ) : (
-                    <><XCircle className="w-4 h-4" /> Incorrect</>
-                  )}
-                </div>
-                {showResult === "incorrect" && (
-                  <div className="glass-card rounded-xl px-4 py-3 text-base text-muted-foreground">
-                    Correct answer: <span className="text-foreground font-medium">{card.back}</span>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+        {card.questionType === "MULTIPLE_CHOICE" && (
+          <MCQuestion card={card} onAnswer={onAnswer} />
+        )}
+        {card.questionType === "FEYNMAN" && (
+          <FeynmanQuestion card={card} onAnswer={onAnswer} />
         )}
       </div>
     </div>
   );
 }
 
+/** Batch summary shown between batches */
+function BatchSummaryScreen({
+  batchNumber,
+  correctCount,
+  totalInBatch,
+  masteredTotal,
+  totalCards,
+  rolloverCount,
+  remainingNew,
+  onContinue,
+}: {
+  batchNumber: number;
+  correctCount: number;
+  totalInBatch: number;
+  masteredTotal: number;
+  totalCards: number;
+  rolloverCount: number;
+  remainingNew: number;
+  onContinue: () => void;
+}) {
+  const pct = totalInBatch > 0 ? Math.round((correctCount / totalInBatch) * 100) : 0;
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6 py-12">
+      <div className="max-w-md w-full text-center">
+        <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-6">
+          <Star className="w-8 h-8 text-primary" />
+        </div>
+
+        <h2 className="text-2xl font-display font-black tracking-tight text-foreground mb-2">
+          Batch {batchNumber} Complete
+        </h2>
+        <p className="text-muted-foreground mb-8">
+          You got {correctCount} out of {totalInBatch} correct ({pct}%)
+        </p>
+
+        <div className="grid grid-cols-3 gap-3 mb-6">
+          <div className="glass-card rounded-xl p-4 text-center">
+            <div className="text-2xl font-black text-emerald-400 mb-1">{masteredTotal}</div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Mastered</div>
+          </div>
+          <div className="glass-card rounded-xl p-4 text-center">
+            <div className="text-2xl font-black text-amber-400 mb-1">{rolloverCount}</div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">To Retry</div>
+          </div>
+          <div className="glass-card rounded-xl p-4 text-center">
+            <div className="text-2xl font-black text-blue-400 mb-1">{remainingNew}</div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Remaining</div>
+          </div>
+        </div>
+
+        {/* Overall progress */}
+        <div className="glass-card rounded-xl p-4 mb-8">
+          <div className="flex justify-between text-sm text-muted-foreground mb-2">
+            <span>Overall Progress</span>
+            <span className="font-semibold">{totalCards > 0 ? Math.round((masteredTotal / totalCards) * 100) : 0}%</span>
+          </div>
+          <div className="h-2.5 bg-border/40 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-primary rounded-full transition-all duration-700 ease-out"
+              style={{ width: `${totalCards > 0 ? (masteredTotal / totalCards) * 100 : 0}%` }}
+            />
+          </div>
+        </div>
+
+        <Button onClick={onContinue} className="w-full h-14 text-lg font-bold rounded-xl">
+          {remainingNew > 0 || rolloverCount > 0 ? (
+            <>Continue <ArrowRight className="w-5 h-5 ml-2" /></>
+          ) : (
+            <>View Results <Trophy className="w-5 h-5 ml-2" /></>
+          )}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Confetti burst animation */
 function ConfettiBurst() {
-  // 24 confetti particles with random positions, colors, and animation delays
   const particles = Array.from({ length: 24 }, (_, i) => ({
     id: i,
     left: `${Math.random() * 100}%`,
@@ -574,178 +681,109 @@ function ConfettiBurst() {
   );
 }
 
+/** Final completion screen — 100% mastery achieved */
 function CompleteScreen({
-  masteredCount,
   totalCards,
-  missedCount,
-  bonusXp,
+  totalMissed,
   deckName,
   onRestart,
   onBack,
 }: {
-  masteredCount: number;
   totalCards: number;
-  missedCount: number;
-  bonusXp: number;
+  totalMissed: number;
   deckName: string;
   onRestart: () => void;
   onBack: () => void;
 }) {
-  const pct = Math.round((masteredCount / totalCards) * 100);
-  const isAllMastered = masteredCount === totalCards;
   const [showConfetti, setShowConfetti] = useState(false);
-  const [xpVisible, setXpVisible] = useState(false);
+  const perCardXp = totalCards * 2;
+  const bonusXp = totalCards * 3;
+  const totalXp = perCardXp + bonusXp;
 
-  // Trigger confetti + XP animation on mount
   useEffect(() => {
-    if (isAllMastered) {
-      setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 3500);
-    }
-    setTimeout(() => setXpVisible(true), 400);
-  }, [isAllMastered]);
-
-  // XP breakdown
-  const perCardXp = masteredCount * 2;
-  const totalXp = bonusXp + perCardXp;
+    setShowConfetti(true);
+    playDeckComplete();
+    const t = setTimeout(() => setShowConfetti(false), 3500);
+    return () => clearTimeout(t);
+  }, []);
 
   return (
     <div className="relative min-h-screen bg-background flex flex-col items-center justify-center px-6 py-12 overflow-hidden">
       {showConfetti && <ConfettiBurst />}
 
       <div className="max-w-md w-full text-center">
-        {/* Hero icon */}
         <div
-          className={`relative w-28 h-28 rounded-3xl flex items-center justify-center mx-auto mb-6 ${
-            isAllMastered
-              ? "bg-amber-400/15 border-2 border-amber-400/40"
-              : "bg-primary/10 border-2 border-primary/30"
-          }`}
-          style={isAllMastered ? { boxShadow: "0 0 40px rgba(212,168,83,0.35)" } : {}}
+          className="relative w-28 h-28 rounded-3xl flex items-center justify-center mx-auto mb-6 bg-amber-400/15 border-2 border-amber-400/40"
+          style={{ boxShadow: "0 0 40px rgba(212,168,83,0.35)" }}
         >
-          {isAllMastered ? (
-            <Trophy className="w-14 h-14 text-amber-400" />
-          ) : (
-            <Star className="w-14 h-14 text-primary" />
-          )}
-          {/* Streak flame badge */}
-          {isAllMastered && (
-            <div className="absolute -top-3 -right-3 w-9 h-9 rounded-xl bg-orange-500/20 border border-orange-500/40 flex items-center justify-center">
-              <Flame className="w-5 h-5 text-orange-400" />
-            </div>
-          )}
+          <Trophy className="w-14 h-14 text-amber-400" />
+          <div className="absolute -top-3 -right-3 w-9 h-9 rounded-xl bg-orange-500/20 border border-orange-500/40 flex items-center justify-center">
+            <Flame className="w-5 h-5 text-orange-400" />
+          </div>
         </div>
 
         <h1
           className="text-4xl font-display font-black tracking-tight mb-2"
           style={{
-            background: isAllMastered
-              ? "linear-gradient(135deg, #f59e0b 0%, #fb923c 100%)"
-              : "linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%)",
+            background: "linear-gradient(135deg, #f59e0b 0%, #fb923c 100%)",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
           }}
         >
-          {isAllMastered ? "Session Complete!" : "Round Complete!"}
+          100% Mastery!
         </h1>
         <p className="text-muted-foreground text-base mb-8">
-          {isAllMastered
-            ? `You mastered all ${totalCards} cards in ${deckName}. Keep the streak alive!`
-            : `You mastered ${masteredCount} of ${totalCards} cards. Finish the rest!`}
+          You mastered all {totalCards} cards in {deckName}. Every single one. Keep the streak alive!
         </p>
 
-        {/* Stats row */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+        <div className="grid grid-cols-3 gap-3 mb-6">
           <div className="glass-card rounded-2xl p-6 text-center">
-            <div className="text-3xl font-black text-emerald-400 mb-1">{masteredCount}</div>
+            <div className="text-3xl font-black text-emerald-400 mb-1">{totalCards}</div>
             <div className="text-xs text-muted-foreground uppercase tracking-wider">Mastered</div>
           </div>
           <div className="glass-card rounded-2xl p-6 text-center">
-            <div className="text-3xl font-black text-red-400 mb-1">{missedCount}</div>
-            <div className="text-xs text-muted-foreground uppercase tracking-wider">Missed</div>
+            <div className="text-3xl font-black text-red-400 mb-1">{totalMissed}</div>
+            <div className="text-xs text-muted-foreground uppercase tracking-wider">Retries</div>
           </div>
           <div className="glass-card rounded-2xl p-6 text-center">
-            <div
-              className={cn("text-3xl font-black mb-1", pct === 100 ? "text-amber-500" : pct >= 70 ? "text-emerald-400" : "text-orange-400")}
-            >
-              {pct}%
-            </div>
+            <div className="text-3xl font-black text-amber-500 mb-1">100%</div>
             <div className="text-xs text-muted-foreground uppercase tracking-wider">Score</div>
           </div>
         </div>
 
-        {/* XP breakdown card */}
-        <div
-          className="glass-card rounded-2xl p-5 mb-6 text-left transition-all duration-700"
-          style={{
-            opacity: xpVisible ? 1 : 0,
-            transform: xpVisible ? "translateY(0)" : "translateY(12px)",
-          }}
-        >
+        {/* XP breakdown */}
+        <div className="glass-card rounded-2xl p-5 mb-8 text-left">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-7 h-7 rounded-lg bg-amber-400/15 border border-amber-400/30 flex items-center justify-center">
               <Zap className="w-4 h-4 text-amber-400" />
             </div>
-            <span className="text-base font-bold text-foreground">XP Earned This Session</span>
+            <span className="text-base font-bold text-foreground">XP Earned</span>
           </div>
           <div className="space-y-2.5">
             <div className="flex justify-between items-center">
-              <span className="text-base text-muted-foreground">{masteredCount} cards mastered</span>
+              <span className="text-base text-muted-foreground">{totalCards} cards mastered</span>
               <span className="text-base font-semibold text-foreground">+{perCardXp} XP</span>
             </div>
-            {bonusXp > 0 && (
-              <div className="flex justify-between items-center">
-                <span className="text-base text-muted-foreground">Session bonus</span>
-                <span className="text-sm font-semibold text-amber-400">+{bonusXp} XP</span>
-              </div>
-            )}
+            <div className="flex justify-between items-center">
+              <span className="text-base text-muted-foreground">100% mastery bonus</span>
+              <span className="text-sm font-semibold text-amber-400">+{bonusXp} XP</span>
+            </div>
             <div className="border-t border-border/40 pt-2.5 flex justify-between items-center">
               <span className="text-base font-bold text-foreground">Total</span>
-              <span
-                className="text-lg font-black text-primary"
-
-              >
-                +{totalXp} XP
-              </span>
+              <span className="text-lg font-black text-primary">+{totalXp} XP</span>
             </div>
-          </div>
-        </div>
-
-        {/* Mastery progress bar */}
-        <div className="glass-card rounded-2xl p-6 mb-8">
-          <div className="flex justify-between text-sm text-muted-foreground mb-2">
-            <span>Session Mastery</span>
-            <span className={cn("font-semibold", pct === 100 && "text-amber-500")}>{pct}%</span>
-          </div>
-          <div className="h-2.5 bg-border/40 rounded-full overflow-hidden">
-            <div
-              className={cn("h-full rounded-full transition-all duration-1000 ease-out", pct === 100 ? "bg-gradient-to-r from-amber-500 to-orange-400 shadow-[0_0_8px_rgba(212,168,83,0.6)]" : "bg-primary")}
-              style={{ width: `${pct}%` }}
-            />
           </div>
         </div>
 
         <div className="space-y-3">
-          {!isAllMastered && (
-            <Button
-              onClick={onRestart}
-              className="w-full h-12 font-bold rounded-xl bg-primary text-primary-foreground"
-
-            >
-              <RotateCcw className="w-4 h-4 mr-2" />
-              Study {missedCount} Missed Card{missedCount !== 1 ? "s" : ""}
-            </Button>
-          )}
-          {isAllMastered && (
-            <Button
-              onClick={onRestart}
-              variant="outline"
-              className="w-full h-12 font-medium rounded-xl border-border/60"
-            >
-              <RotateCcw className="w-4 h-4 mr-2" />
-              Study Again
-            </Button>
-          )}
+          <Button
+            onClick={onRestart}
+            variant="outline"
+            className="w-full h-12 font-medium rounded-xl border-border/60"
+          >
+            <RotateCcw className="w-4 h-4 mr-2" />
+            Study Again
+          </Button>
           <Button
             onClick={onBack}
             variant="outline"
@@ -767,61 +805,30 @@ export default function LearnModePage() {
   const [, navigate] = useLocation();
   const numericDeckId = Number(deckId);
 
+  // Session state (matches the algorithm spec exactly)
   const [phase, setPhase] = useState<SessionPhase>("loading");
-  const [sessionCards, setSessionCards] = useState<SessionCard[]>([]);
-  const [queue, setQueue] = useState<SessionCard[]>([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [masteredIds, setMasteredIds] = useState<number[]>([]);
-  const [missedCount, setMissedCount] = useState(0);
-  const [bonusXp, setBonusXp] = useState(0);
+  const [allCards, setAllCards] = useState<Card[]>([]);
+  const [unseenCards, setUnseenCards] = useState<Card[]>([]);
+  const [rolloverCards, setRolloverCards] = useState<Card[]>([]);
+  const [masteredCards, setMasteredCards] = useState<Card[]>([]);
+  const [totalMissed, setTotalMissed] = useState(0);
+
+  // Current batch state
+  const [batchNumber, setBatchNumber] = useState(0);
+  const [batchIntroCards, setBatchIntroCards] = useState<Card[]>([]);
+  const [batchIntroIndex, setBatchIntroIndex] = useState(0);
+  const [batchQuizQueue, setBatchQuizQueue] = useState<QuizCard[]>([]);
+  const [batchQuizIndex, setBatchQuizIndex] = useState(0);
+  const [batchCorrectCount, setBatchCorrectCount] = useState(0);
+  const [batchRollover, setBatchRollover] = useState<Card[]>([]);
+  // Track previous question types for rollover cards to ensure different type
+  const [cardPrevQuestionType, setCardPrevQuestionType] = useState<Map<number, QuestionType>>(new Map());
+
   const [deckName, setDeckName] = useState("Deck");
-  const [timerSeconds, setTimerSeconds] = useState<number | null>(null);
-  const [pressureXp, setPressureXp] = useState(0);
 
   const startSession = trpc.learnMode.startSession.useMutation();
   const answerCard = trpc.learnMode.answerCard.useMutation();
   const completeSession = trpc.learnMode.completeSession.useMutation();
-
-  const sessionStorageKey = `learn-session-${numericDeckId}`;
-
-  // Load session on mount
-  useEffect(() => {
-    if (!numericDeckId) return;
-    startSession.mutate(
-      { deckId: numericDeckId },
-      {
-        onSuccess: (data) => {
-          const cards: SessionCard[] = data.cards.map((c) => ({
-            ...c,
-            sessionStatus: "unseen" as const,
-            missCount: 0,
-          }));
-          setSessionCards(cards);
-
-          // Restore saved progress if available
-          try {
-            const saved = sessionStorage.getItem(sessionStorageKey);
-            if (saved) {
-              const { masteredIds: savedIds } = JSON.parse(saved) as { masteredIds: number[] };
-              if (savedIds && savedIds.length > 0) {
-                const remaining = cards.filter((c) => !savedIds.includes(c.id));
-                if (remaining.length > 0) {
-                  setMasteredIds(savedIds);
-                  setQueue(remaining);
-                  setPhase("quiz");
-                  return;
-                }
-              }
-            }
-          } catch {}
-
-          setQueue([...cards]);
-          setPhase("intro");
-        },
-        onError: () => setPhase("loading"),
-      }
-    );
-  }, [numericDeckId]);
 
   // Fetch deck name
   const deckQuery = trpc.customDecks.list.useQuery(undefined, { enabled: !!numericDeckId });
@@ -832,82 +839,168 @@ export default function LearnModePage() {
     }
   }, [deckQuery.data, numericDeckId]);
 
-  const currentCard = queue[currentIndex];
+  // Load session on mount
+  useEffect(() => {
+    if (!numericDeckId) return;
+    startSession.mutate(
+      { deckId: numericDeckId },
+      {
+        onSuccess: (data) => {
+          const cards: Card[] = data.cards.map((c: any) => ({
+            id: c.id,
+            front: c.front,
+            back: c.back,
+            frontImageUrl: c.frontImageUrl,
+            backImageUrl: c.backImageUrl,
+            isNew: c.isNew,
+            srsStatus: c.srsStatus,
+          }));
+          setAllCards(cards);
+          setUnseenCards([...cards]);
+          setPhase("intro");
+        },
+        onError: () => setPhase("loading"),
+      }
+    );
+  }, [numericDeckId]);
 
-  const handleAnswer = useCallback(
+  // ─── Batch Building Logic (from algorithm spec) ──────────────────────────
+
+  const buildNextBatch = useCallback(() => {
+    // 1. Take any rollover cards from previous batch
+    const nextBatch: Card[] = [...rolloverCards];
+
+    // 2. Clear rollover for the new round
+    setRolloverCards([]);
+
+    // 3. Pull up to BATCH_SIZE new cards from unseen
+    const newCards = unseenCards.slice(0, BATCH_SIZE);
+    const remainingUnseen = unseenCards.slice(BATCH_SIZE);
+    setUnseenCards(remainingUnseen);
+
+    // 4. Add new cards to the batch
+    nextBatch.push(...newCards);
+
+    if (nextBatch.length === 0) {
+      // No more cards — session complete!
+      completeSession.mutate(
+        { deckId: numericDeckId, masteredCardIds: masteredCards.map((c) => c.id), totalCards: allCards.length },
+      );
+      playDeckComplete();
+      setPhase("complete");
+      return;
+    }
+
+    // 5. Set up batch intro (only show new cards, optionally re-show rollover)
+    const introCards = [...nextBatch]; // Show all cards in intro (new + rollover)
+    setBatchIntroCards(introCards);
+    setBatchIntroIndex(0);
+
+    // 6. Prepare quiz queue with randomized question types
+    const prevTypes = cardPrevQuestionType;
+    const quizQueue: QuizCard[] = shuffleArray(nextBatch).map((card) => {
+      const prevType = prevTypes.get(card.id);
+      const questionType = prevType
+        ? pickDifferentQuestionType(prevType, allCards)
+        : pickRandomQuestionType(allCards);
+      return prepareQuizCard(card, questionType, allCards);
+    });
+    setBatchQuizQueue(quizQueue);
+    setBatchQuizIndex(0);
+    setBatchCorrectCount(0);
+    setBatchRollover([]);
+    setBatchNumber((prev) => prev + 1);
+    setPhase("batch_intro");
+  }, [rolloverCards, unseenCards, allCards, masteredCards, numericDeckId, cardPrevQuestionType, completeSession]);
+
+  // ─── Quiz Answer Handler ─────────────────────────────────────────────────
+
+  const handleQuizAnswer = useCallback(
     (correct: boolean) => {
-      if (!currentCard) return;
+      const currentQuizCard = batchQuizQueue[batchQuizIndex];
+      if (!currentQuizCard) return;
 
-      // Fire SM-2 update
-      answerCard.mutate({ customDeckCardId: currentCard.id, correct });
+      // Fire SM-2 update on backend
+      answerCard.mutate({ customDeckCardId: currentQuizCard.id, correct });
 
       if (correct) {
-        // Mark as mastered in session
-        setMasteredIds((prev) => [...prev, currentCard.id]);
-        setSessionCards((prev) =>
-          prev.map((c) => (c.id === currentCard.id ? { ...c, sessionStatus: "mastered" } : c))
-        );
-        // Remove from queue, advance
-        setQueue((prev) => {
-          const next = prev.filter((_, i) => i !== currentIndex);
-          return next;
-        });
-        // Don't advance index (next card shifts into current position)
+        // Card is mastered for this session
+        setMasteredCards((prev) => [...prev, currentQuizCard]);
+        setBatchCorrectCount((prev) => prev + 1);
       } else {
-        setMissedCount((prev) => prev + 1);
-        // Mark as learning, move to end of queue (penalty)
-        setSessionCards((prev) =>
-          prev.map((c) => (c.id === currentCard.id ? { ...c, sessionStatus: "learning", missCount: c.missCount + 1 } : c))
-        );
-        setQueue((prev) => {
-          const card = prev[currentIndex];
-          const without = prev.filter((_, i) => i !== currentIndex);
-          // Insert at a random position in the back half to avoid immediate repeat
-          const insertAt = Math.max(currentIndex, Math.floor(without.length * 0.6));
-          const next = [...without.slice(0, insertAt), card, ...without.slice(insertAt)];
+        // Card rolls over to next batch
+        setBatchRollover((prev) => [...prev, currentQuizCard]);
+        setTotalMissed((prev) => prev + 1);
+        // Track the question type so next batch gives a DIFFERENT type
+        setCardPrevQuestionType((prev) => {
+          const next = new Map(prev);
+          next.set(currentQuizCard.id, currentQuizCard.questionType);
           return next;
         });
-        // Don't advance — next card shifts in
+      }
+
+      // Advance to next question or end batch
+      const nextIndex = batchQuizIndex + 1;
+      if (nextIndex >= batchQuizQueue.length) {
+        // Batch is done — show summary
+        setPhase("batch_summary");
+      } else {
+        setBatchQuizIndex(nextIndex);
       }
     },
-    [currentCard, currentIndex, answerCard]
+    [batchQuizQueue, batchQuizIndex, answerCard]
   );
 
-  // Persist mastered card IDs so a page refresh resumes the session
-  useEffect(() => {
-    if (phase !== "quiz" || masteredIds.length === 0) return;
-    try {
-      sessionStorage.setItem(sessionStorageKey, JSON.stringify({ masteredIds }));
-    } catch {}
-  }, [masteredIds, phase, sessionStorageKey]);
+  // ─── Batch Summary Continue Handler ──────────────────────────────────────
 
-  // Check if session is complete
-  useEffect(() => {
-    if (phase !== "quiz") return;
-    if (queue.length === 0) {
-      // Clear saved progress when session finishes
-      try { sessionStorage.removeItem(sessionStorageKey); } catch {}
-      // All cards mastered
+  const handleBatchSummaryContinue = useCallback(() => {
+    // Move batchRollover into the main rolloverCards state
+    setRolloverCards(batchRollover);
+
+    // Check if session is complete
+    if (unseenCards.length === 0 && batchRollover.length === 0) {
+      // 100% mastery achieved!
       completeSession.mutate(
-        { deckId: numericDeckId, masteredCardIds: masteredIds, totalCards: sessionCards.length },
-        { onSuccess: (data) => setBonusXp(data.bonusXp) }
+        { deckId: numericDeckId, masteredCardIds: masteredCards.map((c) => c.id), totalCards: allCards.length },
       );
+      playDeckComplete();
       setPhase("complete");
+    } else {
+      // Build next batch (will be called in next render cycle via useEffect)
+      // We need to set rolloverCards first, then build
+      // Use a flag to trigger buildNextBatch
+      setPhase("loading"); // temporary
     }
-  }, [queue, phase]);
+  }, [batchRollover, unseenCards, masteredCards, allCards, numericDeckId, completeSession]);
 
-  const handleRestart = () => {
-    // Clear saved progress so restart starts fresh
-    try { sessionStorage.removeItem(sessionStorageKey); } catch {}
-    // Restart with only missed cards
-    const missed = sessionCards.filter((c) => c.sessionStatus !== "mastered");
-    if (missed.length === 0) return;
-    setQueue([...missed]);
-    setCurrentIndex(0);
-    setMasteredIds([]);
-    setMissedCount(0);
-    setPhase("quiz");
-  };
+  // Trigger buildNextBatch when phase goes to loading after batch summary
+  useEffect(() => {
+    if (phase === "loading" && allCards.length > 0 && batchNumber > 0) {
+      // Small delay to let state settle
+      const t = setTimeout(() => buildNextBatch(), 100);
+      return () => clearTimeout(t);
+    }
+  }, [phase, allCards.length, batchNumber]);
+
+  // ─── Start Session Handler ───────────────────────────────────────────────
+
+  const handleStartSession = useCallback(() => {
+    buildNextBatch();
+  }, [buildNextBatch]);
+
+  // ─── Restart Handler ─────────────────────────────────────────────────────
+
+  const handleRestart = useCallback(() => {
+    setUnseenCards([...allCards]);
+    setRolloverCards([]);
+    setMasteredCards([]);
+    setTotalMissed(0);
+    setBatchNumber(0);
+    setCardPrevQuestionType(new Map());
+    setPhase("intro");
+  }, [allCards]);
+
+  // ─── Render ──────────────────────────────────────────────────────────────
 
   if (phase === "loading" || startSession.isPending) {
     return (
@@ -922,16 +1015,16 @@ export default function LearnModePage() {
     );
   }
 
-  if (sessionCards.length === 0 && (phase === "intro" || phase === "quiz" || phase === "complete")) {
+  if (allCards.length === 0) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6">
         <div className="text-center max-w-sm">
           <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-6">
             <CheckCircle2 className="w-8 h-8 text-emerald-400" />
           </div>
-          <h2 className="text-2xl font-display font-black tracking-tight text-foreground mb-2">All Caught Up!</h2>
+          <h2 className="text-2xl font-display font-black tracking-tight text-foreground mb-2">No Cards</h2>
           <p className="text-muted-foreground mb-8">
-            No cards are due for review right now. Come back later or add more cards to your deck.
+            This deck has no cards yet. Add some cards first.
           </p>
           <Button onClick={() => navigate(`/my-decks`)} className="w-full h-12 rounded-xl font-semibold">
             Back to Decks
@@ -943,11 +1036,72 @@ export default function LearnModePage() {
 
   if (phase === "intro") {
     return (
-      <IntroScreen
-        cards={sessionCards}
+      <SessionIntroScreen
+        totalCards={allCards.length}
         deckName={deckName}
-        onStart={(seconds) => { setTimerSeconds(seconds); setPhase("quiz"); }}
+        onStart={handleStartSession}
         onBack={() => navigate(`/my-decks`)}
+      />
+    );
+  }
+
+  if (phase === "batch_intro") {
+    const currentIntroCard = batchIntroCards[batchIntroIndex];
+    if (!currentIntroCard) {
+      // All intro cards shown, move to quiz
+      setPhase("quiz");
+      return null;
+    }
+    const isRollover = rolloverCards.some((c) => c.id === currentIntroCard.id) ||
+      batchRollover.some((c) => c.id === currentIntroCard.id);
+    return (
+      <BatchIntroCard
+        card={currentIntroCard}
+        cardIndex={batchIntroIndex}
+        totalInBatch={batchIntroCards.length}
+        isRollover={isRollover}
+        onNext={() => {
+          if (batchIntroIndex < batchIntroCards.length - 1) {
+            setBatchIntroIndex((prev) => prev + 1);
+          } else {
+            // All intro cards shown, move to quiz
+            setPhase("quiz");
+          }
+        }}
+      />
+    );
+  }
+
+  if (phase === "quiz") {
+    const currentQuizCard = batchQuizQueue[batchQuizIndex];
+    if (!currentQuizCard) {
+      setPhase("batch_summary");
+      return null;
+    }
+    return (
+      <QuizQuestion
+        key={`${currentQuizCard.id}-${batchQuizIndex}`}
+        card={currentQuizCard}
+        questionIndex={batchQuizIndex}
+        totalInBatch={batchQuizQueue.length}
+        masteredCount={masteredCards.length}
+        totalCards={allCards.length}
+        onAnswer={handleQuizAnswer}
+      />
+    );
+  }
+
+  if (phase === "batch_summary") {
+    return (
+      <BatchSummaryScreen
+        batchNumber={batchNumber}
+        correctCount={batchCorrectCount}
+        totalInBatch={batchQuizQueue.length}
+        masteredTotal={masteredCards.length}
+        totalCards={allCards.length}
+        rolloverCount={batchRollover.length}
+        remainingNew={unseenCards.length}
+        onContinue={handleBatchSummaryContinue}
       />
     );
   }
@@ -955,10 +1109,8 @@ export default function LearnModePage() {
   if (phase === "complete") {
     return (
       <CompleteScreen
-        masteredCount={masteredIds.length}
-        totalCards={sessionCards.length}
-        missedCount={missedCount}
-        bonusXp={bonusXp + pressureXp}
+        totalCards={allCards.length}
+        totalMissed={totalMissed}
         deckName={deckName}
         onRestart={handleRestart}
         onBack={() => navigate(`/my-decks`)}
@@ -966,17 +1118,5 @@ export default function LearnModePage() {
     );
   }
 
-  if (!currentCard) return null;
-
-  return (
-    <QuizCard
-      card={currentCard}
-      allCards={sessionCards}
-      onAnswer={handleAnswer}
-      sessionProgress={{ mastered: masteredIds.length, total: sessionCards.length, queueLength: queue.length }}
-      penaltyCount={queue.length - 1}
-      timerSeconds={timerSeconds}
-      onPressureBonus={() => setPressureXp((p) => p + 2)}
-    />
-  );
+  return null;
 }

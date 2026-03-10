@@ -839,13 +839,9 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
   if (!deck) return null;
   // Study modes
   if (studyMode === "learn") {
-    return (
-      <AppLayout>
-        <div className="container py-6 max-w-3xl">
-          <LearnMode cards={deck.cards} deckId={deckId} onClose={() => setStudyMode(null)} />
-        </div>
-      </AppLayout>
-    );
+    // Bug 7 fix: always use the unified LearnModePage instead of inline LearnMode
+    navigate(`/decks/${deckId}/learn`);
+    return null;
   }
   if (studyMode === "flashcards") {
     return (

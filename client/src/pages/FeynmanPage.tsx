@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { playQuizCorrect, playQuizWrong } from "@/lib/sounds";
 
 function ScoreRing({ score }: { score: number }) {
   const r = 45;
@@ -95,6 +96,7 @@ export default function FeynmanPage() {
     onSuccess: (data) => {
       setResult(data);
       refetchHistory();
+      if (data.aiScore >= 70) playQuizCorrect(); else playQuizWrong();
       if (data.xpAwarded > 0) toast.success(`+${data.xpAwarded} XP earned!`);
       if (data.feynmanBadgeEarned) toast.success("Badge unlocked: Feynman Master!", { duration: 5000 });
     },

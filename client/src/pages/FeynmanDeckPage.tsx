@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { playQuizCorrect, playQuizWrong, playDeckComplete } from "@/lib/sounds";
 
 function ScoreRing({ score }: { score: number }) {
   const r = 45;
@@ -103,6 +104,7 @@ export default function FeynmanDeckPage() {
       };
       setCurrentResult(result);
       setAllResults((prev) => [...prev, result]);
+      if (data.aiScore >= 70) playQuizCorrect(); else playQuizWrong();
     },
     onError: () => toast.error("Failed to submit — please try again"),
   });

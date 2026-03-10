@@ -636,8 +636,8 @@ export default function AIStudyHubPage() {
     .join("\n\n---\n\n");
 
   const combinedText = [rawText, extractedUrlTexts, extractedFileTexts].filter(Boolean).join("\n\n---\n\n");
-  const canGenerate = combinedText.trim().length > 20 && combinedText.trim().length <= 1000000;
-  const isContentTooLarge = combinedText.trim().length > 200000;
+  const canGenerate = combinedText.trim().length > 20;
+  const isContentTooLarge = false; // Backend now chunks large content automatically
   const isContentLarge = combinedText.trim().length > 80000;
   const isLoading = anyLoading;
   const extractingCount = uploadedFiles.filter((f) => f.status === "extracting").length + extractedUrls.filter((u) => u.status === "extracting").length;

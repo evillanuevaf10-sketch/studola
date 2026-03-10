@@ -11,6 +11,7 @@ import { Trophy, Users, Zap, Clock, CheckCircle, XCircle, Crown, Play, Plus, Log
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { playQuizCorrect, playQuizWrong, playDeckComplete } from "@/lib/sounds";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -147,6 +148,8 @@ export default function LiveArenaPage() {
       setShowAnswer(true);
       setLeaderboard(lb);
       setView("answer");
+      // Play sound based on whether user's answer was correct
+      if (selectedAnswer === co) playQuizCorrect(); else playQuizWrong();
     });
 
     socket.on("arena:gameOver", ({ leaderboard: lb }: { leaderboard: PlayerEntry[] }) => {
@@ -154,6 +157,7 @@ export default function LiveArenaPage() {
       setLeaderboard(lb);
       setGameOver(true);
       setView("results");
+      playDeckComplete();
     });
 
     socket.on("arena:playerLeft", ({ players: ps }: { players: PlayerEntry[] }) => {

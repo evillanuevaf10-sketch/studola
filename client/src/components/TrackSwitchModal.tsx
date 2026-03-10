@@ -64,7 +64,7 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
       subtitle: "Small consistent actions compound into a 515+.",
       bullets: [
         { icon: Zap, text: "Daily Challenge — 10 timed questions every day for a 1.5× XP bonus" },
-        { icon: Clock, text: "SRS Review — clear your due-today flashcard queue before new topics" },
+        { icon: Clock, text: "Daily Review — clear your due-today flashcard queue before new topics" },
         { icon: BarChart3, text: "Check your Score Predictor weekly to spot weak sections early" },
       ],
     },
@@ -102,7 +102,7 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
       subtitle: "Consistency over cramming — every day counts.",
       bullets: [
         { icon: Zap, text: "Daily Challenge — 10 clinical vignettes with a 1.5× XP bonus" },
-        { icon: Clock, text: "SRS Review — spaced repetition keeps clinical facts fresh" },
+        { icon: Clock, text: "Daily Review — spaced repetition keeps clinical facts fresh" },
         { icon: BarChart3, text: "Track your Score Predictor — aim for 240+ as your baseline goal" },
       ],
     },
@@ -127,7 +127,7 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
       title: "Build Your Study Routine",
       subtitle: "Consistent daily review is what separates A students.",
       bullets: [
-        { icon: Clock, text: "SRS Review — due-today cards surface what you're about to forget" },
+        { icon: Clock, text: "Daily Review — due-today cards surface what you're about to forget" },
         { icon: Zap, text: "Daily Challenge — 10 questions to keep your streak alive" },
         { icon: BarChart3, text: "Progress bars on every subject show you how close you are to mastery" },
       ],
@@ -153,7 +153,7 @@ const TRACK_SLIDES: Record<StudyGoal, Slide[]> = {
       title: "Keep Up With Your Blocks",
       subtitle: "Med school moves fast — let spaced repetition do the heavy lifting.",
       bullets: [
-        { icon: Clock, text: "SRS Review — clear your due-today queue every morning" },
+        { icon: Clock, text: "Daily Review — clear your due-today queue every morning" },
         { icon: Zap, text: "Daily Challenge — 10 high-yield questions to reinforce the week's block" },
         { icon: BarChart3, text: "Check weak topics in your Profile to prioritise review sessions" },
       ],

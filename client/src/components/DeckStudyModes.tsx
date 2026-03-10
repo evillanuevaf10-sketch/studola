@@ -28,6 +28,7 @@ import {
   Trophy,
   AlertTriangle,
 } from "lucide-react";
+import { playQuizCorrect, playQuizWrong, playDeckComplete, playCardFlip } from "@/lib/sounds";
 import { MatchingCardStudy } from "@/components/MatchingCardStudy";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -384,6 +385,8 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
   const handleAnswer = useCallback((correct: boolean) => {
     if (currentStateIdx === undefined) return;
 
+    if (correct) playQuizCorrect(); else playQuizWrong();
+
     setCardStates((prev) => {
       const updated = [...prev];
       const cs = { ...updated[currentStateIdx] };
@@ -431,6 +434,7 @@ export function LearnMode({ cards, deckId, onClose }: LearnModeProps) {
           const remaining = latestStates.filter((c) => c.status !== "mastered");
           if (remaining.length === 0) {
             setPhase("complete");
+            playDeckComplete();
             localStorage.removeItem(LEARN_STORAGE_KEY(deckId));
           } else {
             // Re-queue all non-mastered cards for another round

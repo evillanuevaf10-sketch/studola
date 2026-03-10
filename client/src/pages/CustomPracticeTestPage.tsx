@@ -9,6 +9,7 @@ import { CheckCircle, XCircle, Clock, ChevronRight, ChevronLeft, RotateCcw, Trop
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { playDeckComplete } from "@/lib/sounds";
 import { useAuth } from "@/_core/hooks/useAuth";
 
 type Question = {
@@ -319,6 +320,7 @@ export default function CustomPracticeTestPage() {
   function handleSubmit() {
     if (timerRef.current) clearInterval(timerRef.current);
     setTestState("results");
+    playDeckComplete();
   }
 
   function toggleFlag() {

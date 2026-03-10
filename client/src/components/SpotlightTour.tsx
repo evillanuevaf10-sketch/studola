@@ -17,7 +17,7 @@ const TOUR_STEPS: TourStep[] = [
     targetId: "tour-next-action",
     title: "Your Next Action",
     description:
-      "This card always tells you the single most important thing to do right now — SRS review, Daily Challenge, Study Plan task, or continuing where you left off. One clear focus, every session.",
+      "This card always tells you the single most important thing to do right now — daily review, Daily Challenge, Study Plan task, or continuing where you left off. One clear focus, every session.",
     placement: "bottom",
   },
   {
