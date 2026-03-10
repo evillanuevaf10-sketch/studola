@@ -1263,6 +1263,10 @@ export default function CustomDecksPage() {
     setAnkiImporting(true);
     setAnkiProgress("Uploading and parsing...");
 
+    // 5-minute timeout for large decks
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5 * 60 * 1000);
+
     try {
       const formData = new FormData();
       formData.append("file", file);
@@ -1271,14 +1275,17 @@ export default function CustomDecksPage() {
         method: "POST",
         body: formData,
         credentials: "include",
+        signal: controller.signal,
       });
+
+      clearTimeout(timeoutId);
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({ error: "Import failed" }));
         throw new Error(err.error || "Import failed");
       }
 
-      const data = await res.json();
+      const data = await res.json().catch(() => { throw new Error("Invalid response from server"); });
 
       if (data.success && data.decks.length > 0) {
         utils.customDecks.list.invalidate();
@@ -1295,7 +1302,12 @@ export default function CustomDecksPage() {
         toast.error("No cards found in the file");
       }
     } catch (err: any) {
-      toast.error(err.message || "Failed to import Anki deck");
+      clearTimeout(timeoutId);
+      if (err.name === "AbortError") {
+        toast.error("Import timed out — the file may be too large. Try a smaller deck.");
+      } else {
+        toast.error(err.message || "Failed to import Anki deck");
+      }
     } finally {
       setAnkiImporting(false);
       setAnkiProgress("");

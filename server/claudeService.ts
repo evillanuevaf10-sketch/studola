@@ -40,10 +40,8 @@ function splitIntoChunks(rawText: string): string[] {
   return chunks;
 }
 
-// ─── 1. Generate Study Notes ─────────────────────────────────────────────────
-export async function generateNotes(rawText: string): Promise<{ notes: string; truncated: boolean }> {
-  const { text, truncated } = truncateInput(rawText);
-
+// ─── 1. Generate Study Notes (with chunking) ────────────────────────────────
+async function generateNotesChunk(text: string): Promise<string> {
   const result = await invokeLLM({
     messages: [
       {
@@ -69,15 +67,19 @@ Format:
 
   const notes = result.choices[0]?.message?.content;
   if (typeof notes !== "string") throw new Error("Unexpected LLM response type");
-  return { notes, truncated };
+  return notes;
 }
 
-// ─── 2. Generate Flashcards ───────────────────────────────────────────────────
-export async function generateFlashcards(
-  rawText: string
-): Promise<{ flashcards: { front: string; back: string }[]; truncated: boolean }> {
-  const { text, truncated } = truncateInput(rawText);
+export async function generateNotes(rawText: string): Promise<{ notes: string; truncated: boolean }> {
+  const chunks = splitIntoChunks(rawText);
+  const notesParts = await Promise.all(chunks.map((chunk) => generateNotesChunk(chunk)));
+  return { notes: notesParts.join("\n\n"), truncated: false };
+}
 
+// ─── 2. Generate Flashcards (with chunking + dedup) ─────────────────────────
+async function generateFlashcardsChunk(
+  text: string
+): Promise<{ front: string; back: string }[]> {
   // Estimate card count: ~1 card per 200 chars, no cap
   const count = Math.max(8, Math.round(text.length / 200));
 
@@ -109,14 +111,32 @@ Rules:
   if (typeof raw !== "string") throw new Error("Unexpected LLM response type");
   try {
     const parsed = JSON.parse(stripCodeFences(raw)) as { flashcards: { front: string; back: string }[] };
-    return { flashcards: parsed.flashcards ?? [], truncated };
+    return parsed.flashcards ?? [];
   } catch {
     console.error("Failed to parse flashcards JSON:", raw.slice(0, 200));
-    return { flashcards: [], truncated };
+    return [];
   }
 }
 
-// ─── 3. Generate Quiz ─────────────────────────────────────────────────────────
+export async function generateFlashcards(
+  rawText: string
+): Promise<{ flashcards: { front: string; back: string }[]; truncated: boolean }> {
+  const chunks = splitIntoChunks(rawText);
+  const allFlashcards = (await Promise.all(chunks.map((chunk) => generateFlashcardsChunk(chunk)))).flat();
+
+  // Deduplicate by front text (case-insensitive)
+  const seen = new Set<string>();
+  const unique = allFlashcards.filter((fc) => {
+    const key = fc.front.toLowerCase().trim();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  return { flashcards: unique, truncated: false };
+}
+
+// ─── 3. Generate Quiz (with chunking) ───────────────────────────────────────
 export interface QuizQuestion {
   question: string;
   options: string[];
@@ -124,9 +144,7 @@ export interface QuizQuestion {
   explanation: string;
 }
 
-export async function generateQuiz(rawText: string): Promise<{ quizzes: QuizQuestion[]; truncated: boolean }> {
-  const { text, truncated } = truncateInput(rawText);
-
+async function generateQuizChunk(text: string): Promise<QuizQuestion[]> {
   // Estimate question count: ~1 question per 400 chars, no cap
   const count = Math.max(5, Math.round(text.length / 400));
 
@@ -156,11 +174,17 @@ Rules:
   if (typeof raw !== "string") throw new Error("Unexpected LLM response type");
   try {
     const parsed = JSON.parse(stripCodeFences(raw)) as { quizzes: QuizQuestion[] };
-    return { quizzes: parsed.quizzes ?? [], truncated };
+    return parsed.quizzes ?? [];
   } catch {
     console.error("Failed to parse quiz JSON:", raw.slice(0, 200));
-    return { quizzes: [], truncated };
+    return [];
   }
+}
+
+export async function generateQuiz(rawText: string): Promise<{ quizzes: QuizQuestion[]; truncated: boolean }> {
+  const chunks = splitIntoChunks(rawText);
+  const allQuizzes = (await Promise.all(chunks.map((chunk) => generateQuizChunk(chunk)))).flat();
+  return { quizzes: allQuizzes, truncated: false };
 }
 
 // ─── 3b. Generate 1 MC question per flashcard (batch LLM calls) ────────────────
@@ -232,39 +256,19 @@ export interface GenerateAllResult {
 }
 
 export async function generateAll(rawText: string): Promise<GenerateAllResult> {
-  const chunks = splitIntoChunks(rawText);
-  const isChunked = chunks.length > 1;
-
-  // Process each chunk: generate notes + flashcards
-  const chunkResults = await Promise.all(
-    chunks.map(async (chunk) => {
-      const [notesRes, flashRes] = await Promise.all([
-        generateNotes(chunk),
-        generateFlashcards(chunk),
-      ]);
-      return { notes: notesRes.notes, flashcards: flashRes.flashcards };
-    })
-  );
-
-  // Merge notes and flashcards from all chunks
-  const allNotes = chunkResults.map((r) => r.notes).join("\n\n");
-  const allFlashcards = chunkResults.flatMap((r) => r.flashcards);
-
-  // Deduplicate flashcards by front text (case-insensitive)
-  const seen = new Set<string>();
-  const uniqueFlashcards = allFlashcards.filter((fc) => {
-    const key = fc.front.toLowerCase().trim();
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  // generateNotes and generateFlashcards already chunk internally,
+  // so we can call them directly with the full text.
+  const [notesRes, flashRes] = await Promise.all([
+    generateNotes(rawText),
+    generateFlashcards(rawText),
+  ]);
 
   // Generate 1 quiz question per flashcard using the dedicated function
-  const quizzes = await generateQuizForCards(uniqueFlashcards);
+  const quizzes = await generateQuizForCards(flashRes.flashcards);
 
   return {
-    notes: allNotes,
-    flashcards: uniqueFlashcards,
+    notes: notesRes.notes,
+    flashcards: flashRes.flashcards,
     quizzes,
     truncated: false, // no longer truncating, we chunk instead
   };

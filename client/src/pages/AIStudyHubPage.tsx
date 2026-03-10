@@ -535,8 +535,8 @@ export default function AIStudyHubPage() {
   const [flashcardsLoading, setFlashcardsLoading] = useState(false);
   const [quizLoading, setQuizLoading] = useState(false);
   const [flashcardsCountdown, setFlashcardsCountdown] = useState<number | null>(null);
-  const [quizCountdown, setQuizCountdown] = useState<number | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const lastRawTextRef = useRef<string>("");
   const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
 
   // ── Save-to-deck dialog ──────────────────────────────────────────────────────
@@ -562,17 +562,40 @@ export default function AIStudyHubPage() {
     onError: (e) => { setNotesLoading(false); toast.error(`Notes failed: ${e.message}`); },
   });
 
+  const generateQuizFromFlashcardsMut = trpc.ai.generateQuizFromFlashcards.useMutation({
+    onSuccess: (data) => {
+      setQuizQuestions(data.quizzes);
+      setQuizAnswers({});
+      setShowExplanations(new Set());
+      setQuizLoading(false);
+      toast.success(`${data.quizzes.length} quiz questions ready — 1 per flashcard!`);
+    },
+    onError: (e) => { setQuizLoading(false); toast.error(`Quiz failed: ${e.message}`); },
+  });
+
   const generateFlashcardsMut = trpc.ai.generateFlashcardsPart.useMutation({
     onSuccess: (data) => {
       setFlashcards(data.flashcards);
       setFlippedCards(new Set());
       setFlashcardsLoading(false);
       toast.success(`${data.flashcards.length} flashcards ready!`);
+      // Chain: now generate 1 quiz question per flashcard
+      if (data.flashcards.length > 0) {
+        generateQuizFromFlashcardsMut.mutate({ flashcards: data.flashcards });
+      } else {
+        setQuizLoading(false);
+      }
     },
-    onError: (e) => { setFlashcardsLoading(false); toast.error(`Flashcards failed: ${e.message}`); },
+    onError: (e) => {
+      setFlashcardsLoading(false);
+      toast.error(`Flashcards failed: ${e.message}`);
+      // Still try to generate quiz from raw text as fallback
+      generateQuizFallbackMut.mutate({ rawText: lastRawTextRef.current });
+    },
   });
 
-  const generateQuizMut = trpc.ai.generateQuizPart.useMutation({
+  // Fallback: generate quiz from raw text if flashcard generation fails
+  const generateQuizFallbackMut = trpc.ai.generateQuizPart.useMutation({
     onSuccess: (data) => {
       setQuizQuestions(data.quizzes);
       setQuizAnswers({});
@@ -830,8 +853,12 @@ export default function AIStudyHubPage() {
     setFlashcardsLoading(true);
     setQuizLoading(true);
     setActiveTab("notes");
+    lastRawTextRef.current = finalCombinedText;
+
+    // Generate notes immediately
     generateNotesMut.mutate({ rawText: finalCombinedText });
 
+    // Generate flashcards after 10s delay (to stagger LLM calls)
     setFlashcardsCountdown(10);
     const fcInterval = setInterval(() => {
       setFlashcardsCountdown((prev) => {
@@ -843,20 +870,9 @@ export default function AIStudyHubPage() {
       clearInterval(fcInterval);
       setFlashcardsCountdown(null);
       generateFlashcardsMut.mutate({ rawText: finalCombinedText });
+      // Quiz generation is now chained from flashcard onSuccess callback
+      // (1 quiz question per flashcard), no separate quiz timer needed
     }, 10000);
-
-    setQuizCountdown(20);
-    const qzInterval = setInterval(() => {
-      setQuizCountdown((prev) => {
-        if (prev === null || prev <= 1) { clearInterval(qzInterval); return null; }
-        return prev - 1;
-      });
-    }, 1000);
-    setTimeout(() => {
-      clearInterval(qzInterval);
-      setQuizCountdown(null);
-      generateQuizMut.mutate({ rawText: finalCombinedText });
-    }, 20000);
   }
 
   // ── Chat ─────────────────────────────────────────────────────────────────────
@@ -1284,23 +1300,23 @@ export default function AIStudyHubPage() {
             )}
 
             {/* ── Quiz Tab ──────────────────────────────────────────────── */}
-            {activeTab === "quiz" && quizCountdown !== null && (
+            {activeTab === "quiz" && quizLoading && flashcardsLoading && (
               <Card>
                 <CardContent className="p-6 flex flex-col items-center justify-center gap-3 py-12">
                   <div className="w-16 h-16 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
-                    <span className="text-2xl font-bold text-violet-600 dark:text-violet-400">{quizCountdown}</span>
+                    <Loader2 className="w-8 h-8 animate-spin text-violet-500" />
                   </div>
-                  <p className="text-base text-muted-foreground">Quiz starting in {quizCountdown}s…</p>
-                  <p className="text-sm text-muted-foreground/60">Spacing requests to stay within rate limits</p>
+                  <p className="text-base text-muted-foreground">Generating flashcards first…</p>
+                  <p className="text-sm text-muted-foreground/60">Quiz questions will be generated from your flashcards (1 per card)</p>
                 </CardContent>
               </Card>
             )}
-            {activeTab === "quiz" && quizCountdown === null && quizLoading && (
+            {activeTab === "quiz" && quizLoading && !flashcardsLoading && (
               <Card>
                 <CardContent className="p-6 space-y-3">
                   <div className="flex items-center gap-2 mb-4">
                     <Loader2 className="w-4 h-4 animate-spin text-violet-500" />
-                    <span className="text-base text-muted-foreground">Generating quiz questions…</span>
+                    <span className="text-base text-muted-foreground">Generating 1 quiz question per flashcard…</span>
                   </div>
                   {[100, 80, 90, 60, 85, 70, 95, 55].map((w, i) => (
                     <div key={i} className="h-3 rounded-full bg-muted animate-pulse" style={{ width: `${w}%`, animationDelay: `${i * 0.1}s` }} />
@@ -1308,7 +1324,7 @@ export default function AIStudyHubPage() {
                 </CardContent>
               </Card>
             )}
-            {activeTab === "quiz" && quizCountdown === null && !quizLoading && (
+            {activeTab === "quiz" && !quizLoading && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between flex-wrap gap-3">
                   <div>

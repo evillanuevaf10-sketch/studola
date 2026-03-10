@@ -782,7 +782,8 @@ export const appRouter = router({
     }),
     stats: protectedProcedure.query(async ({ ctx }) => {
       const user = await getUserByOpenId(ctx.user.openId);
-      const dueCount = user ? await getDueCount(user.id) : 0;
+      const examId = user ? getExamIdForStudyGoal(user.studyGoal) : undefined;
+      const dueCount = user ? await getDueCount(user.id, examId) : 0;
       const streakRecovery = user ? await getStreakRecoveryStatus(user.id) : null;
       return {
         xp: user?.xp || 0,
@@ -1996,7 +1997,7 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
           try {
             const response = await invokeLLM({
               messages: [{ role: "user", content: prompt }],
-              response_format: { type: "json_schema", json_schema: { name: "difficulty_tag", strict: true, schema: { type: "object", properties: { difficulty: { type: "string", enum: ["easy", "medium", "hard"] } }, required: ["difficulty"], additionalProperties: false } } },
+              response_format: { type: "json_object" },
             });
             const raw = response.choices?.[0]?.message?.content;
             if (typeof raw === "string") {
@@ -3768,6 +3769,15 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const result = await generateQuiz(input.rawText);
         return { quizzes: result.quizzes, truncated: result.truncated };
       }),
+    generateQuizFromFlashcards: protectedProcedure
+      .input(z.object({
+        flashcards: z.array(z.object({ front: z.string(), back: z.string() })).min(1).max(5000),
+      }))
+      .mutation(async ({ input }) => {
+        const { generateQuizForCards } = await import("./claudeService");
+        const quizzes = await generateQuizForCards(input.flashcards);
+        return { quizzes };
+      }),
     chat: protectedProcedure
       .input(z.object({
         userMessage: z.string().min(1).max(4000),
@@ -3883,23 +3893,7 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
             { role: "system", content: "You're a med student grading a friend's answer. Compare their spoken answer to the correct answer and return a JSON object: { correct: boolean, score: number (0-5), feedback: string (1 sentence) }. Don't be picky about exact wording, but do be honest about medical accuracy." },
             { role: "user", content: `Question: ${input.front}\nCorrect Answer: ${input.correctBack}\nStudent Said: ${input.spokenAnswer}` },
           ],
-          response_format: {
-            type: "json_schema",
-            json_schema: {
-              name: "grade_result",
-              strict: true,
-              schema: {
-                type: "object",
-                properties: {
-                  correct: { type: "boolean" },
-                  score: { type: "number" },
-                  feedback: { type: "string" },
-                },
-                required: ["correct", "score", "feedback"],
-                additionalProperties: false,
-              },
-            },
-          },
+          response_format: { type: "json_object" },
         });
         const rawContent = resp.choices?.[0]?.message?.content;
         const raw = typeof rawContent === "string" ? rawContent : "{}";
