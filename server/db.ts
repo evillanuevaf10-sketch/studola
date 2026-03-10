@@ -70,6 +70,13 @@ import { ENV } from "./_core/env";
 import mysql from "mysql2";
 import type { Pool } from "mysql2";
 
+// ─── Helper: map studyGoal to examId (mirrors getExamIdForStudyGoal in routers.ts) ─
+function getExamIdFromStudyGoal(studyGoal?: string | null): number | undefined {
+  if (!studyGoal) return undefined;
+  if (studyGoal === "step2_prep" || studyGoal === "med_student_classes") return 2;
+  return 1; // MCAT (premed_classes, mcat_prep)
+}
+
 let _db: ReturnType<typeof drizzle> | null = null;
 let _pool: Pool | null = null;
 
@@ -3146,7 +3153,7 @@ export async function generateWeeklyDigestForUser(userId: number) {
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
   // XP earned this week (from user record)
-  const [userRow] = await db.select({ weeklyXp: users.weeklyXp, streakDays: users.streakDays, xp: users.xp, level: users.level, name: users.name }).from(users).where(eq(users.id, userId)).limit(1);
+  const [userRow] = await db.select({ weeklyXp: users.weeklyXp, streakDays: users.streakDays, xp: users.xp, level: users.level, name: users.name, studyGoal: users.studyGoal }).from(users).where(eq(users.id, userId)).limit(1);
   if (!userRow) return null;
 
   // Quiz attempts this week
@@ -3172,8 +3179,9 @@ export async function generateWeeklyDigestForUser(userId: number) {
     .from(userBadges)
     .where(and(eq(userBadges.userId, userId), gte(userBadges.earnedAt, sevenDaysAgo)));
 
-  // Due cards count
-  const dueCount = await getDueCount(userId);
+  // Due cards count (filtered by user's exam)
+  const examId = getExamIdFromStudyGoal(userRow.studyGoal);
+  const dueCount = await getDueCount(userId, examId);
 
   // Weak topics (bottom 3 by bestScore)
   const weakTopics = await getWeakTopics(userId, 3);
@@ -5565,7 +5573,9 @@ export async function getFeynmanLeaderboard(limit = 50) {
 export async function checkSrsNotification(userId: number): Promise<{ shouldNotify: boolean; dueCount: number }> {
   const db = await getDb();
   if (!db) return { shouldNotify: false, dueCount: 0 };
-  const dueCount = await getDueCount(userId);
+  const [userInfo] = await db.select({ studyGoal: users.studyGoal }).from(users).where(eq(users.id, userId));
+  const examId = userInfo ? getExamIdFromStudyGoal(userInfo.studyGoal) : undefined;
+  const dueCount = await getDueCount(userId, examId);
   if (dueCount < 10) return { shouldNotify: false, dueCount };
   const [row] = await db.select({ srsNotifSentAt: users.srsNotifSentAt }).from(users).where(eq(users.id, userId));
   if (!row) return { shouldNotify: false, dueCount };

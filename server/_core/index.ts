@@ -271,8 +271,9 @@ async function startServer() {
       let user;
       try {
         user = await authSdk.authenticateRequest(req);
-      } catch {
-        res.status(401).json({ error: "Not authenticated" }); return;
+      } catch (authErr) {
+        console.error("[anki-import] Auth failed:", authErr);
+        res.status(401).json({ error: "Not authenticated \u2014 please log in again" }); return;
       }
 
       // Validate the uploaded file
@@ -291,20 +292,24 @@ async function startServer() {
         res.status(400).json({ error: errorMsg }); return;
       }
 
-      // Upload media files to S3 and build URL mapping
+      // Upload media files to S3 and build URL mapping (non-fatal — cards import even if S3 fails)
       const mediaUrlMap = new Map<string, string>();
-      for (const deck of result.decks) {
-        for (const media of deck.media) {
-          if (mediaUrlMap.has(media.originalName)) continue; // already uploaded
-          try {
-            const { storagePut } = await import("../storage");
-            const key = `anki-media/${user.id}/${Date.now()}-${media.originalName}`;
-            const { url } = await storagePut(key, Buffer.from(media.data), media.mimeType);
-            mediaUrlMap.set(media.originalName, url);
-          } catch (uploadErr) {
-            console.warn(`[anki-import] Failed to upload media ${media.originalName}:`, uploadErr);
+      try {
+        for (const deck of result.decks) {
+          for (const media of deck.media) {
+            if (mediaUrlMap.has(media.originalName)) continue; // already uploaded
+            try {
+              const { storagePut } = await import("../storage");
+              const key = `anki-media/${user.id}/${Date.now()}-${media.originalName}`;
+              const { url } = await storagePut(key, Buffer.from(media.data), media.mimeType);
+              mediaUrlMap.set(media.originalName, url);
+            } catch (uploadErr) {
+              console.warn(`[anki-import] Failed to upload media ${media.originalName}:`, uploadErr);
+            }
           }
         }
+      } catch (mediaErr) {
+        console.warn("[anki-import] Media upload skipped entirely:", mediaErr);
       }
 
       // Import each deck (most .apkg files contain a single deck)
@@ -340,9 +345,9 @@ async function startServer() {
       });
     } catch (err: any) {
       console.error("[anki-import] error:", err);
-      const message = err?.message || "Failed to import Anki deck";
+      const message = err instanceof Error ? err.message : "Unknown error";
       if (!res.headersSent) {
-        res.status(500).json({ error: message });
+        res.status(500).json({ error: `Import failed: ${message}` });
       }
     }
   });

@@ -660,8 +660,7 @@ export default function AIStudyHubPage() {
 
   const combinedText = [rawText, extractedUrlTexts, extractedFileTexts].filter(Boolean).join("\n\n---\n\n");
   const canGenerate = combinedText.trim().length > 20;
-  const isContentTooLarge = false; // Backend now chunks large content automatically
-  const isContentLarge = combinedText.trim().length > 80000;
+
   const isLoading = anyLoading;
   const extractingCount = uploadedFiles.filter((f) => f.status === "extracting").length + extractedUrls.filter((u) => u.status === "extracting").length;
   const hasContent = combinedText.trim().length > 20;
@@ -1070,12 +1069,7 @@ export default function AIStudyHubPage() {
                       <Loader2 className="w-3 h-3 animate-spin" /> Extracting…
                     </span>
                   )}
-                  {isContentTooLarge && (
-                    <span className="text-rose-500 font-medium">Content too large — remove some material</span>
-                  )}
-                  {isContentLarge && !isContentTooLarge && (
-                    <span className="text-amber-500">Large content — may take 60–90s</span>
-                  )}
+
                 </span>
 
                 {/* Generate button */}

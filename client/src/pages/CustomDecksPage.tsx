@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLocation } from "wouter";
-import { LearnMode, FlashcardMode, QuizMode } from "@/components/DeckStudyModes";
+import { FlashcardMode, QuizMode } from "@/components/DeckStudyModes";
 import { DeckStats } from "@/components/DeckStats";
 import { parseMatchingPairs, matchingPairsToString, parseOcclusionData } from "@shared/types";
 import type { OcclusionData } from "@shared/types";

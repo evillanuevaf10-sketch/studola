@@ -5,7 +5,7 @@
 import { invokeLLM } from "./_core/llm";
 
 // Per-chunk cap for LLM calls. Content longer than this is split into chunks.
-const CHUNK_CAP = 50000;
+const CHUNK_CAP = 200000;
 
 // ─── Helper: strip markdown code fences from JSON responses ─────────────────
 function stripCodeFences(text: string): string {
@@ -87,7 +87,7 @@ async function generateFlashcardsChunk(
     messages: [
       {
         role: "system",
-        content: `You are a flashcard generator. Generate exactly ${count} high-quality flashcards from the provided content.
+        content: `You are a flashcard generator. Generate approximately ${count} high-quality flashcards from the provided content. Generate more if the content has more distinct concepts, or fewer if the content is narrow. Every important concept should have its own flashcard.
 
 CRITICAL RULES:
 - You MUST base every flashcard EXCLUSIVELY on the content provided below — do NOT add information from your own knowledge
@@ -152,7 +152,7 @@ async function generateQuizChunk(text: string): Promise<QuizQuestion[]> {
     messages: [
       {
         role: "system",
-        content: `You are a quiz question writer. Generate exactly ${count} multiple-choice practice questions from the provided content.
+        content: `You are a quiz question writer. Generate approximately ${count} multiple-choice practice questions from the provided content. Generate more if the content has more distinct concepts, or fewer if the content is narrow.
 
 CRITICAL RULES:
 - You MUST base every question EXCLUSIVELY on the content provided below — do NOT add questions from your own knowledge
