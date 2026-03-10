@@ -87,32 +87,52 @@ function pickDifferentQuestionType(previous: QuestionType, allCards: Card[]): Qu
 }
 
 function generateMCOptions(correctBack: string, allCards: Card[]): string[] {
-  const distractors = shuffleArray(allCards.filter((c) => c.back !== correctBack))
-    .slice(0, 3)
-    .map((c) => c.back);
+  // Pick distractors that are similar in length to the correct answer for plausibility
+  const others = allCards.filter((c) => c.back !== correctBack);
+  const targetLen = correctBack.length;
+  const sorted = [...others].sort((a, b) => Math.abs(a.back.length - targetLen) - Math.abs(b.back.length - targetLen));
+  // Take top candidates (similar length) then shuffle to randomize among them
+  const topPool = sorted.slice(0, Math.max(6, Math.ceil(sorted.length * 0.4)));
+  const distractors = shuffleArray(topPool).slice(0, 3).map((c) => c.back);
   return shuffleArray([correctBack, ...distractors]);
 }
 
 function generateTFStatement(card: Card, allCards: Card[]): { statement: string; isTrue: boolean } {
-  // 50% chance: true statement (correct pairing) or false (swap with another card's back)
+  // 50% chance: true statement (correct pairing) or false (swap with a plausible wrong answer)
   const isTrue = Math.random() > 0.5;
+
+  // Helper: turn a question-front + answer-back into a clean declarative sentence
+  function toDeclarative(front: string, back: string): string {
+    const f = front.trim();
+    const b = back.trim();
+    // If front is a question like "What is X?" → "X is <back>."
+    if (f.endsWith("?")) {
+      // Try to extract the subject from common question patterns
+      const whatIs = f.match(/^(?:What|Who|Where|When|Why|How)\s+(?:is|are|was|were|does|do|did)\s+(.+?)\??$/i);
+      if (whatIs) {
+        return `${whatIs[1].charAt(0).toUpperCase() + whatIs[1].slice(1)} is ${b.charAt(0).toLowerCase() + b.slice(1)}${b.endsWith(".") ? "" : "."}`;
+      }
+      // Fallback: just convert "Q?" → "Q — answer."
+      return `${f.slice(0, -1)} — ${b}${b.endsWith(".") ? "" : "."}`;
+    }
+    // Front is already a term/concept: "<Front> refers to <back>."
+    return `${f} refers to ${b.charAt(0).toLowerCase() + b.slice(1)}${b.endsWith(".") ? "" : "."}`;
+  }
+
   if (isTrue) {
-    // For true: use the front as the subject and back as the predicate
-    // If front is a question, we try to make it a statement
-    const statement = card.front.endsWith("?") 
-      ? `${card.front.slice(0, -1)} is ${card.back}`
-      : `${card.front}: ${card.back}`;
-    return { statement, isTrue: true };
+    return { statement: toDeclarative(card.front, card.back), isTrue: true };
   } else {
+    // Pick a plausible wrong answer from cards with similar-length backs (more plausible)
     const others = allCards.filter((c) => c.id !== card.id && c.back !== card.back);
     if (others.length === 0) {
-      return { statement: `${card.front}: ${card.back}`, isTrue: true };
+      return { statement: toDeclarative(card.front, card.back), isTrue: true };
     }
-    const wrong = others[Math.floor(Math.random() * others.length)];
-    const statement = card.front.endsWith("?") 
-      ? `${card.front.slice(0, -1)} is ${wrong.back}`
-      : `${card.front}: ${wrong.back}`;
-    return { statement, isTrue: false };
+    // Prefer cards with similar back length for plausibility
+    const targetLen = card.back.length;
+    const sorted = [...others].sort((a, b) => Math.abs(a.back.length - targetLen) - Math.abs(b.back.length - targetLen));
+    const topCandidates = sorted.slice(0, Math.max(3, Math.ceil(sorted.length * 0.3)));
+    const wrong = topCandidates[Math.floor(Math.random() * topCandidates.length)];
+    return { statement: toDeclarative(card.front, wrong.back), isTrue: false };
   }
 }
 
