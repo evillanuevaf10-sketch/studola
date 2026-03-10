@@ -311,8 +311,12 @@ function TFQuestion({
     setSelected(answer);
     const isCorrect = answer === card.tfIsTrue;
     setShowResult(true);
-    if (isCorrect) playQuizCorrect(); else playQuizWrong();
-    setTimeout(() => onAnswer(isCorrect), 1000);
+    if (isCorrect) {
+      playQuizCorrect();
+      setTimeout(() => onAnswer(true), 1000);
+    } else {
+      playQuizWrong();
+    }
   };
 
   return (
@@ -351,6 +355,14 @@ function TFQuestion({
           Correct answer: <span className="text-foreground font-medium">{card.back}</span>
         </div>
       )}
+      {showResult && selected !== card.tfIsTrue && (
+        <Button
+          onClick={() => onAnswer(false)}
+          className="w-full h-12 rounded-xl font-semibold"
+        >
+          Continue <ArrowRight className="w-4 h-4 ml-2" />
+        </Button>
+      )}
     </div>
   );
 }
@@ -371,8 +383,12 @@ function MCQuestion({
     setSelected(option);
     const isCorrect = option === card.back;
     setShowResult(true);
-    if (isCorrect) playQuizCorrect(); else playQuizWrong();
-    setTimeout(() => onAnswer(isCorrect), 1000);
+    if (isCorrect) {
+      playQuizCorrect();
+      setTimeout(() => onAnswer(true), 1000);
+    } else {
+      playQuizWrong();
+    }
   };
 
   return (
@@ -404,6 +420,14 @@ function MCQuestion({
           </button>
         );
       })}
+      {showResult && selected !== card.back && (
+        <Button
+          onClick={() => onAnswer(false)}
+          className="w-full h-12 rounded-xl font-semibold mt-2"
+        >
+          Continue <ArrowRight className="w-4 h-4 ml-2" />
+        </Button>
+      )}
     </div>
   );
 }
@@ -430,14 +454,17 @@ function FeynmanQuestion({
         onSuccess: (data) => {
           const correct = data.correct;
           setResult({ correct, feedback: data.feedback });
-          if (correct) playQuizCorrect(); else playQuizWrong();
-          setTimeout(() => onAnswer(correct), 1500);
+          if (correct) {
+            playQuizCorrect();
+            setTimeout(() => onAnswer(true), 1500);
+          } else {
+            playQuizWrong();
+          }
         },
         onError: () => {
           // If LLM fails, mark as incorrect to be safe
           setResult({ correct: false, feedback: "Could not grade your response. Try again in the next batch." });
           playQuizWrong();
-          setTimeout(() => onAnswer(false), 1500);
         },
         onSettled: () => setIsGrading(false),
       }
@@ -498,6 +525,14 @@ function FeynmanQuestion({
             <div className="glass-card rounded-xl px-4 py-3 text-sm text-muted-foreground">
               Correct answer: <span className="text-foreground font-medium">{card.back}</span>
             </div>
+          )}
+          {!result.correct && (
+            <Button
+              onClick={() => onAnswer(false)}
+              className="w-full h-12 rounded-xl font-semibold"
+            >
+              Continue <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
           )}
         </div>
       )}
