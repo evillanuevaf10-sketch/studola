@@ -348,6 +348,7 @@ import {
   rateSharedDeck,
   getMarketplaceDeckSampleCards,
   getMarketplaceDeckRatings,
+  saveDeckNotes,
 } from "./db";
 import { storagePut } from "./storage";
 import { sdk } from "./_core/sdk";
@@ -2501,6 +2502,13 @@ Always be accurate — this is medical education content.${weakTopicContext}`,
         const me = await getUserByOpenId(ctx.user.openId);
         if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
         return updateCustomDeck(me.id, input.deckId, input.title, input.description);
+      }),
+    saveNotes: protectedProcedure
+      .input(z.object({ deckId: z.number(), notes: z.string().min(1) }))
+      .mutation(async ({ input, ctx }) => {
+        const me = await getUserByOpenId(ctx.user.openId);
+        if (!me) throw new TRPCError({ code: "UNAUTHORIZED" });
+        return saveDeckNotes(me.id, input.deckId, input.notes);
       }),
     delete: protectedProcedure
       .input(z.object({ deckId: z.number() }))

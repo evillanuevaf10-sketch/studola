@@ -709,6 +709,7 @@ export const customDecks = mysqlTable("custom_decks", {
   examName: varchar("examName", { length: 128 }),  // e.g. "Biochemistry Midterm"
   examDate: varchar("examDate", { length: 10 }),   // YYYY-MM-DD
   clonedFromId: int("clonedFromId"),               // sharedDecks.id if cloned from marketplace
+  notes: text("notes"),                            // AI-generated study notes
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

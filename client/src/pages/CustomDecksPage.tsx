@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, RotateCcw, Check, Brain, Clock, Zap, Star, Share2, Download, Globe, Lock, Users, Copy, CalendarDays, CheckCircle2, ChevronRight, ChevronLeft, ShoppingBag, AlertTriangle, FileUp, Loader2 } from "lucide-react";
+import { Plus, Pencil, Trash2, BookOpen, ArrowLeft, Upload, X, RotateCcw, Check, Brain, Clock, Zap, Star, Share2, Download, Globe, Lock, Users, Copy, CalendarDays, CheckCircle2, ChevronRight, ChevronLeft, ShoppingBag, AlertTriangle, FileUp, Loader2, FileText } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -818,12 +818,12 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
   const initialTab = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
     const t = params.get("tab");
-    if (t === "study" || t === "cards" || t === "stats") return t;
+    if (t === "study" || t === "cards" || t === "stats" || t === "notes") return t;
     return "study" as const;
   }, []);
   const [studyMode, setStudyMode] = useState<"learn" | "flashcards" | "quiz" | null>(initialMode);
   const [showShareModal, setShowShareModal] = useState(false);
-  const [activeTab, setActiveTab] = useState<"study" | "cards" | "stats">(initialTab);
+  const [activeTab, setActiveTab] = useState<"study" | "cards" | "stats" | "notes">(initialTab);
   const utils = trpc.useUtils();
   const deleteCard = trpc.customDecks.deleteCard.useMutation({
     onSuccess: () => utils.customDecks.get.invalidate({ deckId }),
@@ -894,7 +894,7 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
 
         {/* Tab bar */}
         <div className="flex gap-1 mb-6 border-b">
-          {(["study", "cards", "stats"] as const).map((tab) => (
+          {(["study", "cards", "stats", ...((deck as any).notes ? ["notes" as const] : [])] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -957,6 +957,19 @@ function DeckDetail({ deckId, onBack }: { deckId: number; onBack: () => void }) 
                 </button>
               </div>
             )}
+          </div>
+        )}
+
+        {/* Notes tab */}
+        {activeTab === "notes" && (deck as any).notes && (
+          <div className="medola-card rounded-2xl border bg-card p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <FileText className="w-5 h-5 text-violet-500" />
+              <h2 className="text-lg font-semibold">Deck Notes</h2>
+            </div>
+            <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
+              {(deck as any).notes}
+            </div>
           </div>
         )}
 

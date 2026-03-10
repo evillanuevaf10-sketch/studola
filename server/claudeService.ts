@@ -152,18 +152,18 @@ async function generateQuizChunk(text: string): Promise<QuizQuestion[]> {
     messages: [
       {
         role: "system",
-        content: `You are a quiz question writer. Generate approximately ${count} multiple-choice practice questions from the provided content. Generate more if the content has more distinct concepts, or fewer if the content is narrow.
+        content: `You are a quiz question writer. Generate approximately ${count} multiple-choice practice questions from the provided content.
 
 CRITICAL RULES:
-- You MUST base every question EXCLUSIVELY on the content provided below — do NOT add questions from your own knowledge
-- If the content is about economics, write economics questions. If it's about art, write art questions. Match the subject of the input.
-- Do NOT assume the content is about medicine or any specific field unless the content itself is about that field
+- You MUST base every question EXCLUSIVELY on the content provided below.
+- Match the subject of the input (e.g., if it's about history, write history questions).
+- Each question must have 4 options (A, B, C, D).
+- DISTRACTOR QUALITY: Wrong answers (distractors) must be plausible, closely-related concepts from the same domain. They should sound correct to someone who hasn't studied the material.
+- NO RANDOM FILLERS: Never use random sentences from other parts of the content as distractors. All 4 options must directly answer the specific question asked.
+- REASONING: Questions should require reasoning, not just simple recall.
+- EXPLANATION: The explanation field must explain why the correct answer is right AND why each specific distractor is incorrect.
 
-Rules:
-- Questions should require actual reasoning — not just recall
-- Cover every major concept in the content
-- You MUST respond with ONLY a valid JSON object, no other text
-- Schema: { "quizzes": [ { "question": "...", "options": ["A. ...", "B. ...", "C. ...", "D. ..."], "correct_answer": "A", "explanation": "Why A is correct and why the others are wrong." } ] }`,
+Schema: { "quizzes": [ { "question": "...", "options": ["A. ...", "B. ...", "C. ...", "D. ..."], "correct_answer": "A", "explanation": "..." } ] }`,
       },
       { role: "user", content: text },
     ],
@@ -223,13 +223,13 @@ async function generateQuizBatch(cards: CardPair[]): Promise<QuizQuestion[]> {
         content: `You are a quiz question writer. You will receive ${cards.length} flashcards. Generate EXACTLY ${cards.length} multiple-choice questions — one question per flashcard, in the same order.
 
 CRITICAL RULES:
-- Generate EXACTLY ONE question per flashcard — no more, no less
-- Each question must test the knowledge from its corresponding flashcard
-- The correct answer must come from the flashcard's answer
-- Generate 3 plausible but incorrect distractors for each question
-- Questions should require reasoning, not just word matching
-- You MUST respond with ONLY a valid JSON object, no other text
-- Schema: { "quizzes": [ { "question": "...", "options": ["A. ...", "B. ...", "C. ...", "D. ..."], "correct_answer": "A", "explanation": "Why A is correct and why the others are wrong." } ] }`,
+- Generate EXACTLY ONE question per flashcard.
+- DISTRACTOR QUALITY: Generate 3 plausible, closely-related distractors for each question. They must be "near-misses" that sound correct to someone who hasn't studied.
+- NO RANDOM FILLERS: All 4 options must directly answer the specific question asked. Do not use unrelated facts from other cards as distractors.
+- REASONING: Questions should require reasoning, not just word matching.
+- EXPLANATION: The explanation field must explain why the correct answer is right AND why each specific distractor is incorrect.
+
+Schema: { "quizzes": [ { "question": "...", "options": ["A. ...", "B. ...", "C. ...", "D. ..."], "correct_answer": "A", "explanation": "..." } ] }`,
       },
       { role: "user", content: cardsText },
     ],

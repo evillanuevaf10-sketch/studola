@@ -97,21 +97,22 @@ function generateTFStatement(card: Card, allCards: Card[]): { statement: string;
   // 50% chance: true statement (correct pairing) or false (swap with another card's back)
   const isTrue = Math.random() > 0.5;
   if (isTrue) {
-    return {
-      statement: `"${card.front}" is defined as: "${card.back}"`,
-      isTrue: true,
-    };
+    // For true: use the front as the subject and back as the predicate
+    // If front is a question, we try to make it a statement
+    const statement = card.front.endsWith("?") 
+      ? `${card.front.slice(0, -1)} is ${card.back}`
+      : `${card.front}: ${card.back}`;
+    return { statement, isTrue: true };
   } else {
     const others = allCards.filter((c) => c.id !== card.id && c.back !== card.back);
     if (others.length === 0) {
-      // Fallback to true if no other cards
-      return { statement: `"${card.front}" is defined as: "${card.back}"`, isTrue: true };
+      return { statement: `${card.front}: ${card.back}`, isTrue: true };
     }
     const wrong = others[Math.floor(Math.random() * others.length)];
-    return {
-      statement: `"${card.front}" is defined as: "${wrong.back}"`,
-      isTrue: false,
-    };
+    const statement = card.front.endsWith("?") 
+      ? `${card.front.slice(0, -1)} is ${wrong.back}`
+      : `${card.front}: ${wrong.back}`;
+    return { statement, isTrue: false };
   }
 }
 

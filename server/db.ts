@@ -3928,6 +3928,15 @@ export async function updateCustomDeck(userId: number, deckId: number, title: st
   return true;
 }
 
+export async function saveDeckNotes(userId: number, deckId: number, notes: string) {
+  const db = await getDb();
+  if (!db) return false;
+  await db.update(customDecks)
+    .set({ notes })
+    .where(and(eq(customDecks.id, deckId), eq(customDecks.userId, userId)));
+  return true;
+}
+
 export async function deleteCustomDeck(userId: number, deckId: number) {
   const db = await getDb();
   if (!db) return false;

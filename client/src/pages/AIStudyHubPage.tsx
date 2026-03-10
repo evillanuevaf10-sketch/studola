@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 
 import { toast } from "sonner";
 
@@ -545,6 +546,12 @@ export default function AIStudyHubPage() {
   const [newDeckTitle, setNewDeckTitle] = useState("");
   const [selectedDeckId, setSelectedDeckId] = useState<string>("");
 
+  const [saveNotesWithDeck, setSaveNotesWithDeck] = useState(true);
+
+  const saveNotesMut = trpc.customDecks.saveNotes.useMutation({
+    onError: (e) => toast.error(`Failed to save notes: ${e.message}`),
+  });
+
   // ── Save-to-question-bank dialog ─────────────────────────────────────────────
   const [saveQBOpen, setSaveQBOpen] = useState(false);
   const [selectedTopicId, setSelectedTopicId] = useState<string>("");
@@ -621,7 +628,14 @@ export default function AIStudyHubPage() {
   const saveFlashcardsMut = trpc.ai.saveFlashcardsToDeck.useMutation({
     onSuccess: (data) => {
       setSaveDeckOpen(false);
-      toast.success(`${data.saved} flashcards saved! Opening your deck…`);
+      // Also save notes to the deck if checkbox was checked and notes exist
+      if (saveNotesWithDeck && notes.trim()) {
+        saveNotesMut.mutate({ deckId: data.deckId, notes: notes.trim() }, {
+          onSuccess: () => toast.success(`${data.saved} flashcards + notes saved! Opening your deck…`),
+        });
+      } else {
+        toast.success(`${data.saved} flashcards saved! Opening your deck…`);
+      }
       setTimeout(() => navigate(`/my-decks?deckId=${data.deckId}`), 800);
     },
     onError: (e) => toast.error(`Save failed: ${e.message}`),
@@ -1590,11 +1604,23 @@ export default function AIStudyHubPage() {
                 </div>
               )}
             </div>
+            {notes.trim() && (
+              <div className="flex items-center gap-2 py-1">
+                <Checkbox
+                  id="save-notes-check"
+                  checked={saveNotesWithDeck}
+                  onCheckedChange={(v) => setSaveNotesWithDeck(!!v)}
+                />
+                <Label htmlFor="save-notes-check" className="text-sm text-muted-foreground cursor-pointer">
+                  Also save generated notes to this deck
+                </Label>
+              </div>
+            )}
             <DialogFooter>
               <Button variant="outline" onClick={() => setSaveDeckOpen(false)}>Cancel</Button>
               <Button onClick={confirmSaveToDeck} disabled={saveFlashcardsMut.isPending} className="bg-violet-600 hover:bg-violet-700 text-white">
                 {saveFlashcardsMut.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
-                Save Cards
+                {notes.trim() && saveNotesWithDeck ? "Save Cards + Notes" : "Save Cards"}
               </Button>
             </DialogFooter>
           </DialogContent>
