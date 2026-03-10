@@ -61,6 +61,40 @@ type SessionPhase = "loading" | "intro" | "batch_intro" | "quiz" | "batch_summar
 
 const BATCH_SIZE = 5;
 
+// ─── Session Persistence ────────────────────────────────────────────────────
+
+interface SavedSession {
+  allCardIds: number[];
+  unseenCardIds: number[];
+  rolloverCardIds: number[];
+  masteredCardIds: number[];
+  batchNumber: number;
+  totalMissed: number;
+  cardPrevQuestionType: [number, QuestionType][];
+}
+
+function getSessionKey(topicId: number): string {
+  return `study-session-${topicId}`;
+}
+
+function saveSessionToStorage(topicId: number, session: SavedSession): void {
+  try {
+    localStorage.setItem(getSessionKey(topicId), JSON.stringify(session));
+  } catch { /* quota exceeded — silently ignore */ }
+}
+
+function loadSessionFromStorage(topicId: number): SavedSession | null {
+  try {
+    const raw = localStorage.getItem(getSessionKey(topicId));
+    if (!raw) return null;
+    return JSON.parse(raw) as SavedSession;
+  } catch { return null; }
+}
+
+function clearSessionFromStorage(topicId: number): void {
+  try { localStorage.removeItem(getSessionKey(topicId)); } catch {}
+}
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function shuffleArray<T>(arr: T[]): T[] {
@@ -155,11 +189,17 @@ function SessionIntroScreen({
   topicName,
   onStart,
   onBack,
+  hasSavedSession,
+  onResume,
+  savedProgress,
 }: {
   totalCards: number;
   topicName: string;
   onStart: () => void;
   onBack: () => void;
+  hasSavedSession?: boolean;
+  onResume?: () => void;
+  savedProgress?: { mastered: number; total: number };
 }) {
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -203,10 +243,28 @@ function SessionIntroScreen({
           ))}
         </div>
 
-        <Button onClick={onStart} className="w-full h-14 text-lg font-bold rounded-xl">
-          <Zap className="w-5 h-5 mr-2" />
-          Start Studying
-        </Button>
+        {hasSavedSession && onResume ? (
+          <div className="w-full space-y-3">
+            {savedProgress && (
+              <div className="glass-card rounded-xl px-4 py-3 text-sm text-center text-muted-foreground mb-2">
+                Previous session: <span className="text-foreground font-semibold">{savedProgress.mastered}/{savedProgress.total}</span> cards mastered
+              </div>
+            )}
+            <Button onClick={onResume} className="w-full h-14 text-lg font-bold rounded-xl">
+              <Zap className="w-5 h-5 mr-2" />
+              Resume Session
+            </Button>
+            <Button onClick={onStart} variant="outline" className="w-full h-12 text-base font-medium rounded-xl border-border/60">
+              <RotateCcw className="w-4 h-4 mr-2" />
+              Start Over
+            </Button>
+          </div>
+        ) : (
+          <Button onClick={onStart} className="w-full h-14 text-lg font-bold rounded-xl">
+            <Zap className="w-5 h-5 mr-2" />
+            Start Studying
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -879,6 +937,8 @@ export default function StudyModePage() {
   const [cardPrevQuestionType, setCardPrevQuestionType] = useState<Map<number, QuestionType>>(new Map());
 
   const [topicName, setTopicName] = useState("Topic");
+  const [savedSession, setSavedSession] = useState<SavedSession | null>(null);
+  const [startBatchTrigger, setStartBatchTrigger] = useState(0);
 
   // Fetch cards
   const { data: cards, isLoading, refetch } = trpc.studyMode.getCards.useQuery(
@@ -916,6 +976,14 @@ export default function StudyModePage() {
     }));
     setAllCards(mapped);
     setUnseenCards([...mapped]);
+
+    // Check for a saved session
+    const saved = loadSessionFromStorage(topicId);
+    if (saved && saved.allCardIds.length === mapped.length &&
+        saved.allCardIds.every((id) => mapped.some((c) => c.id === id))) {
+      setSavedSession(saved);
+    }
+
     setPhase("intro");
   }, [cards]);
 
@@ -1018,6 +1086,7 @@ export default function StudyModePage() {
     // Check if session is complete
     if (unseenCards.length === 0 && batchRollover.length === 0) {
       // 100% mastery achieved!
+      clearSessionFromStorage(topicId);
       completeSession.mutate(
         { topicId, masteredCardIds: masteredCards.map((c) => c.id), totalCards: allCards.length },
       );
@@ -1026,29 +1095,74 @@ export default function StudyModePage() {
       playDeckComplete();
       setPhase("complete");
     } else {
+      // Save progress so user can resume later
+      saveSessionToStorage(topicId, {
+        allCardIds: allCards.map((c) => c.id),
+        unseenCardIds: unseenCards.map((c) => c.id),
+        rolloverCardIds: batchRollover.map((c) => c.id),
+        masteredCardIds: masteredCards.map((c) => c.id),
+        batchNumber,
+        totalMissed,
+        cardPrevQuestionType: Array.from(cardPrevQuestionType.entries()),
+      });
       // Build next batch (will be called in next render cycle via useEffect)
       setPhase("loading"); // temporary
     }
-  }, [batchRollover, unseenCards, masteredCards, allCards, topicId, completeSession, utils]);
+  }, [batchRollover, unseenCards, masteredCards, allCards, topicId, completeSession, utils, batchNumber, totalMissed, cardPrevQuestionType]);
 
-  // Trigger buildNextBatch when phase goes to loading after batch summary
+  // Trigger buildNextBatch when phase goes to loading (after batch summary or resume/start)
   useEffect(() => {
-    if (phase === "loading" && allCards.length > 0 && batchNumber > 0) {
+    if (phase === "loading" && allCards.length > 0 && (batchNumber > 0 || startBatchTrigger > 0)) {
       // Small delay to let state settle
       const t = setTimeout(() => buildNextBatch(), 100);
       return () => clearTimeout(t);
     }
-  }, [phase, allCards.length, batchNumber]);
+  }, [phase, allCards.length, batchNumber, startBatchTrigger]);
 
   // ─── Start Session Handler ───────────────────────────────────────────────
 
   const handleStartSession = useCallback(() => {
-    buildNextBatch();
-  }, [buildNextBatch]);
+    clearSessionFromStorage(topicId);
+    setSavedSession(null);
+    // Reset to fresh state
+    setUnseenCards([...allCards]);
+    setRolloverCards([]);
+    setMasteredCards([]);
+    setTotalMissed(0);
+    setBatchNumber(0);
+    setCardPrevQuestionType(new Map());
+    // Trigger buildNextBatch via the loading phase
+    setStartBatchTrigger((prev) => prev + 1);
+    setPhase("loading");
+  }, [allCards, topicId]);
+
+  // ─── Resume Session Handler ─────────────────────────────────────────────
+
+  const handleResumeSession = useCallback(() => {
+    if (!savedSession) return;
+    const cardMap = new Map(allCards.map((c) => [c.id, c]));
+    const restoredUnseen = savedSession.unseenCardIds.map((id) => cardMap.get(id)).filter(Boolean) as Card[];
+    const restoredRollover = savedSession.rolloverCardIds.map((id) => cardMap.get(id)).filter(Boolean) as Card[];
+    const restoredMastered = savedSession.masteredCardIds.map((id) => cardMap.get(id)).filter(Boolean) as Card[];
+    const restoredPrevTypes = new Map(savedSession.cardPrevQuestionType);
+
+    setUnseenCards(restoredUnseen);
+    setRolloverCards(restoredRollover);
+    setMasteredCards(restoredMastered);
+    setTotalMissed(savedSession.totalMissed);
+    setBatchNumber(savedSession.batchNumber);
+    setCardPrevQuestionType(restoredPrevTypes);
+    setSavedSession(null);
+
+    // Build the next batch from restored state
+    setPhase("loading");
+  }, [savedSession, allCards]);
 
   // ─── Restart Handler ─────────────────────────────────────────────────────
 
   const handleRestart = useCallback(() => {
+    clearSessionFromStorage(topicId);
+    setSavedSession(null);
     setUnseenCards([...allCards]);
     setRolloverCards([]);
     setMasteredCards([]);
@@ -1056,7 +1170,7 @@ export default function StudyModePage() {
     setBatchNumber(0);
     setCardPrevQuestionType(new Map());
     setPhase("intro");
-  }, [allCards]);
+  }, [allCards, topicId]);
 
   // ─── Back to Topic Handler ───────────────────────────────────────────────
 
@@ -1106,6 +1220,9 @@ export default function StudyModePage() {
         topicName={topicName}
         onStart={handleStartSession}
         onBack={handleBack}
+        hasSavedSession={!!savedSession}
+        onResume={handleResumeSession}
+        savedProgress={savedSession ? { mastered: savedSession.masteredCardIds.length, total: savedSession.allCardIds.length } : undefined}
       />
     );
   }
