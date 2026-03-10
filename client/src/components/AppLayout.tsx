@@ -89,26 +89,26 @@ const SUB_NAV: Record<string, SubNavItem[]> = {
 };
 
 // Determine which primary tab is active based on current location
-// examTabHref is either "/exam/mcat" or "/exam/usmle-step-2-ck" depending on user's study goal
-function getActiveTab(location: string, examTabHref = "/exam/mcat"): string | null {
-  // Exact match first (check both static nav and the dynamic exam href)
+// studyTabHref is "/exam/mcat", "/exam/usmle-step-2-ck", or "/my-decks" depending on user's study goal
+function getActiveTab(location: string, studyTabHref = "/exam/mcat"): string | null {
+  // Exact match first (check both static nav and the dynamic study href)
   for (const tab of PRIMARY_NAV) {
-    const href = tab.href === "/exam/mcat" ? examTabHref : tab.href;
+    const href = tab.href === "/exam/mcat" ? studyTabHref : tab.href;
     if (location === href) return href;
     if (location === tab.href) return tab.href;
   }
   // Prefix match (most specific first)
   const prefixMap: Array<[string, string]> = [
-    ["/exam/mcat", examTabHref],
-    ["/exam/usmle-step-2-ck", examTabHref],
-    ["/feynman-home", examTabHref],
-    ["/feynman/", examTabHref],
-    ["/my-decks", examTabHref],
-    ["/community-decks", examTabHref],
-    ["/decks", examTabHref],
-    ["/study-plan", examTabHref],
-    ["/calendar", examTabHref],
-    ["/review", examTabHref],
+    ["/exam/mcat", studyTabHref],
+    ["/exam/usmle-step-2-ck", studyTabHref],
+    ["/feynman-home", studyTabHref],
+    ["/feynman/", studyTabHref],
+    ["/my-decks", studyTabHref],
+    ["/community-decks", studyTabHref],
+    ["/decks", studyTabHref],
+    ["/study-plan", studyTabHref],
+    ["/calendar", studyTabHref],
+    ["/review", studyTabHref],
     ["/ai-study-hub", "/ai-study-hub"],
     ["/chat", "/ai-study-hub"],
     ["/daily-challenge", "/practice-exams"],
@@ -248,13 +248,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     : "mcat";
 
   // Build dynamic nav with correct exam slug
-  const dynamicPrimaryNav = PRIMARY_NAV.map(tab =>
-    tab.href === "/exam/mcat" ? { ...tab, href: `/exam/${examSlugNav}` } : tab
-  );
   const isClassTrackNav = studyGoalNav === "premed_classes" || studyGoalNav === "med_student_classes";
+  // Class tracks go to /my-decks; exam tracks go to /exam/{slug}
+  const studyTabHref = isClassTrackNav ? "/my-decks" : `/exam/${examSlugNav}`;
+  const dynamicPrimaryNav = PRIMARY_NAV.map(tab =>
+    tab.href === "/exam/mcat" ? { ...tab, href: studyTabHref } : tab
+  );
   const dynamicSubNav: Record<string, SubNavItem[]> = {
     ...SUB_NAV,
-    [`/exam/${examSlugNav}`]: isClassTrackNav ? [
+    [studyTabHref]: isClassTrackNav ? [
       // Class-track: no board exam subjects or MCAT flashcard bank
       { href: "/my-decks",             label: "My Materials" },
       { href: "/community-decks",       label: "Community Decks" },
@@ -279,9 +281,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     ],
   };
   // Remove the old /exam/mcat key if using a different slug
-  if (examSlugNav !== "mcat") delete dynamicSubNav["/exam/mcat"];
+  if (studyTabHref !== "/exam/mcat") delete dynamicSubNav["/exam/mcat"];
 
-  const activeTab = getActiveTab(location, `/exam/${examSlugNav}`);
+  const activeTab = getActiveTab(location, studyTabHref);
 
   if (loading) {
     return (
