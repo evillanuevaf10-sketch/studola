@@ -172,7 +172,41 @@ const pwaPlugin = VitePWA({
   devOptions: { enabled: false },
 });
 
-const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), pwaPlugin];
+// ── Optional Sentry fallback ─────────────────────────────────────────────────
+// If @sentry/react is not installed, provide a no-op stub so the build never
+// fails. When the package IS installed, this plugin does nothing.
+function sentryFallbackPlugin(): Plugin {
+  let sentryInstalled = false;
+  try {
+    require.resolve("@sentry/react");
+    sentryInstalled = true;
+  } catch {
+    // not installed
+  }
+  return {
+    name: "sentry-fallback",
+    enforce: "pre",
+    resolveId(id) {
+      if (!sentryInstalled && id === "@sentry/react") {
+        return "\0sentry-noop";
+      }
+      return null;
+    },
+    load(id) {
+      if (id === "\0sentry-noop") {
+        return `
+          export function init() {}
+          export function captureException() {}
+          export function ErrorBoundary({ children }) { return children; }
+          export default { init, captureException, ErrorBoundary };
+        `;
+      }
+      return null;
+    },
+  };
+}
+
+const plugins = [sentryFallbackPlugin(), react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), pwaPlugin];
 
 export default defineConfig({
   plugins,
