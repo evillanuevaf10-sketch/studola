@@ -1116,6 +1116,33 @@ export default function StudyModePage() {
     [batchQuizQueue, batchQuizIndex, answerCard]
   );
 
+  // ─── Auto-save session to localStorage on every meaningful state change ───
+  // This ensures the user can resume even if they leave mid-batch.
+  useEffect(() => {
+    // Only save when we're actively in a session (not on intro, loading, or complete)
+    if (phase !== "batch_intro" && phase !== "quiz" && phase !== "batch_summary") return;
+    if (allCards.length === 0) return;
+
+    // Compute the current snapshot:
+    // - Cards already answered correctly in this batch are in masteredCards
+    // - Cards already answered incorrectly in this batch are in batchRollover
+    // - Cards not yet asked in this batch = batchQuizQueue[batchQuizIndex..end]
+    //   These go back to "unseen" on resume so the batch restarts cleanly
+    const unansweredInBatch = batchQuizQueue
+      .slice(batchQuizIndex)
+      .filter((qc) => !masteredCards.some((m) => m.id === qc.id) && !batchRollover.some((r) => r.id === qc.id));
+
+    saveSessionToStorage(topicId, {
+      allCardIds: allCards.map((c) => c.id),
+      unseenCardIds: [...unseenCards.map((c) => c.id), ...unansweredInBatch.map((qc) => qc.id)],
+      rolloverCardIds: [...rolloverCards, ...batchRollover].map((c) => c.id),
+      masteredCardIds: masteredCards.map((c) => c.id),
+      batchNumber,
+      totalMissed,
+      cardPrevQuestionType: Array.from(cardPrevQuestionType.entries()),
+    });
+  }, [phase, batchQuizIndex, masteredCards, batchRollover, unseenCards, rolloverCards, allCards, topicId, batchNumber, totalMissed, cardPrevQuestionType, batchQuizQueue]);
+
   // ─── Batch Summary Continue Handler ──────────────────────────────────────
 
   const handleBatchSummaryContinue = useCallback(() => {
@@ -1134,17 +1161,8 @@ export default function StudyModePage() {
       playDeckComplete();
       setPhase("complete");
     } else {
-      // Save progress so user can resume later
-      saveSessionToStorage(topicId, {
-        allCardIds: allCards.map((c) => c.id),
-        unseenCardIds: unseenCards.map((c) => c.id),
-        rolloverCardIds: batchRollover.map((c) => c.id),
-        masteredCardIds: masteredCards.map((c) => c.id),
-        batchNumber,
-        totalMissed,
-        cardPrevQuestionType: Array.from(cardPrevQuestionType.entries()),
-      });
       // Build next batch (will be called in next render cycle via useEffect)
+      // Auto-save useEffect handles persisting progress continuously
       setPhase("loading"); // temporary
     }
   }, [batchRollover, unseenCards, masteredCards, allCards, topicId, completeSession, utils, batchNumber, totalMissed, cardPrevQuestionType]);
