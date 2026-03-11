@@ -1920,3 +1920,12 @@
 - [x] Add "Card X of Y" label and progress bar to LearnModePage
 - [x] Add session resume via sessionStorage to LearnModePage (restore card index on reload)
 - [x] Clear saved session when user completes or explicitly restarts
+
+## Sentry Error Monitoring (Mar 2026)
+- [x] Install @sentry/react and @sentry/node packages
+- [x] Store VITE_SENTRY_DSN and SENTRY_DSN as secrets
+- [x] Initialize Sentry in frontend entry point (main.tsx) with error boundary
+- [x] Initialize Sentry in backend server entry point
+- [x] Wrap React app with Sentry error boundary
+- [x] Add Sentry to Express error handler on backend (500+ errors)
+- [x] Verify TypeScript clean and all tests pass (360/360)

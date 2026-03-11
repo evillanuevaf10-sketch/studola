@@ -1,4 +1,5 @@
 import "dotenv/config";
+import * as Sentry from "@sentry/node";
 import bcrypt from "bcryptjs";
 import express from "express";
 import { createServer } from "http";
@@ -32,6 +33,16 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
     }
   }
   throw new Error(`No available port found starting from ${startPort}`);
+}
+
+// ── Sentry: initialize before anything else so all errors are captured ────────
+if (process.env.SENTRY_DSN) {
+  Sentry.init({
+    dsn: process.env.SENTRY_DSN,
+    tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
+    sendDefaultPii: false,
+    environment: process.env.NODE_ENV ?? "development",
+  });
 }
 
 async function startServer() {
@@ -392,6 +403,11 @@ async function startServer() {
     _next: import("express").NextFunction
   ) => {
     console.error("[API Error]", err);
+    // Report unexpected server errors to Sentry (skip auth/validation errors)
+    if (process.env.SENTRY_DSN) {
+      const status = (err as { status?: number }).status ?? 500;
+      if (status >= 500) Sentry.captureException(err);
+    }
     const status = (err as { status?: number }).status ?? 500;
     res.status(status).json({ error: err.message ?? "Internal server error" });
   });

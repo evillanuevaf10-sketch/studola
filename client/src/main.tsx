@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/react";
 import { trpc } from "@/lib/trpc";
 import { UNAUTHED_ERR_MSG } from '@shared/const';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -6,6 +7,20 @@ import { createRoot } from "react-dom/client";
 import superjson from "superjson";
 import App from "./App";
 import "./index.css";
+
+// ── Sentry: initialize as early as possible ──────────────────────────────────
+if (import.meta.env.VITE_SENTRY_DSN) {
+  Sentry.init({
+    dsn: import.meta.env.VITE_SENTRY_DSN,
+    // Capture 100% of sessions in development, 10% in production to keep quota low
+    tracesSampleRate: import.meta.env.DEV ? 1.0 : 0.1,
+    // Record replays only when an error occurs (1% of normal sessions)
+    replaysOnErrorSampleRate: 1.0,
+    replaysSessionSampleRate: 0.01,
+    sendDefaultPii: false, // don't send IP addresses or emails by default
+    environment: import.meta.env.DEV ? "development" : "production",
+  });
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -61,6 +76,8 @@ queryClient.getQueryCache().subscribe(event => {
     // Only log non-auth errors to reduce noise
     if (!(error instanceof TRPCClientError && error.message === UNAUTHED_ERR_MSG)) {
       console.error("[API Query Error]", error);
+      // Report non-auth API errors to Sentry
+      Sentry.captureException(error, { tags: { type: "trpc_query_error" } });
     }
   }
 });
@@ -71,6 +88,8 @@ queryClient.getMutationCache().subscribe(event => {
     redirectToLoginIfUnauthorized(error);
     if (!(error instanceof TRPCClientError && error.message === UNAUTHED_ERR_MSG)) {
       console.error("[API Mutation Error]", error);
+      // Report non-auth API errors to Sentry
+      Sentry.captureException(error, { tags: { type: "trpc_mutation_error" } });
     }
   }
 });
@@ -113,9 +132,24 @@ const trpcClient = trpc.createClient({
 });
 
 createRoot(document.getElementById("root")!).render(
-  <trpc.Provider client={trpcClient} queryClient={queryClient}>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  </trpc.Provider>
+  <Sentry.ErrorBoundary fallback={
+    <div className="min-h-screen flex items-center justify-center bg-background text-foreground p-8 text-center">
+      <div>
+        <h1 className="text-2xl font-bold mb-2">Something went wrong</h1>
+        <p className="text-muted-foreground mb-4">This error has been reported automatically. Please refresh the page.</p>
+        <button
+          className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm"
+          onClick={() => window.location.reload()}
+        >
+          Refresh page
+        </button>
+      </div>
+    </div>
+  }>
+    <trpc.Provider client={trpcClient} queryClient={queryClient}>
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
+    </trpc.Provider>
+  </Sentry.ErrorBoundary>
 );
