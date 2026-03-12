@@ -57,7 +57,7 @@ export default function PassagesListPage() {
             <Skeleton className="h-10 w-64" />
             <Skeleton className="h-5 w-96" />
             <div className="space-y-3 mt-6">
-              {[1, 2, 3].map((i) => <Skeleton key={i} className="h-28 w-full rounded-xl medola-card" />)}
+              {[1, 2, 3].map((i) => <Skeleton key={i} className="h-28 w-full rounded-xl studola-card" />)}
             </div>
           </div>
         ) : (
@@ -113,7 +113,7 @@ export default function PassagesListPage() {
                       key={passage.id}
                       onClick={() => navigate(`${basePath}/passages/${index}`)}
                       className={cn(
-                        "w-full text-left rounded-xl medola-card border bg-card p-6 transition-all hover:border-amber-500/40 hover:bg-card/80 group",
+                        "w-full text-left rounded-xl studola-card border bg-card p-6 transition-all hover:border-amber-500/40 hover:bg-card/80 group",
                         isCompleted ? "border-emerald-500/30" : "border-border"
                       )}
                     >

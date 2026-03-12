@@ -359,7 +359,7 @@ export default function StudyGroupsPage() {
                   <Plus className="w-4 h-4" /> New Group
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-xl medola-card">
+              <DialogContent className="rounded-xl studola-card">
                 <DialogHeader>
                   <DialogTitle>Create a Study Group</DialogTitle>
                 </DialogHeader>
@@ -369,7 +369,7 @@ export default function StudyGroupsPage() {
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     maxLength={64}
-                    className="rounded-xl medola-card"
+                    className="rounded-xl studola-card"
                   />
                   <Textarea
                     placeholder="Description (optional)"
@@ -377,9 +377,9 @@ export default function StudyGroupsPage() {
                     onChange={(e) => setNewDesc(e.target.value)}
                     maxLength={256}
                     rows={3}
-                    className="rounded-xl medola-card resize-none"
+                    className="rounded-xl studola-card resize-none"
                   />
-                  <div className="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-800/30 rounded-xl medola-card">
+                  <div className="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-800/30 rounded-xl studola-card">
                     <div>
                       <Label className="text-sm font-semibold">Public group</Label>
                       <p className="text-sm text-muted-foreground">Anyone can find and join</p>
@@ -394,11 +394,11 @@ export default function StudyGroupsPage() {
                       max={50}
                       value={newMaxMembers}
                       onChange={(e) => setNewMaxMembers(Math.min(50, Math.max(2, Number(e.target.value))))}
-                      className="rounded-xl medola-card w-24"
+                      className="rounded-xl studola-card w-24"
                     />
                   </div>
                   <Button
-                    className="w-full bg-violet-600 hover:bg-violet-700 text-white rounded-xl medola-card"
+                    className="w-full bg-violet-600 hover:bg-violet-700 text-white rounded-xl studola-card"
                     disabled={newName.trim().length < 2 || createGroup.isPending}
                     onClick={() => createGroup.mutate({ name: newName.trim(), description: newDesc.trim() || undefined, isPublic: newIsPublic, maxMembers: newMaxMembers })}
                   >
@@ -410,7 +410,7 @@ export default function StudyGroupsPage() {
           </div>
 
           {/* My Groups / Browse Tabs */}
-          <div className="flex bg-slate-100 dark:bg-slate-800/50 rounded-xl medola-card p-1 mb-6">
+          <div className="flex bg-slate-100 dark:bg-slate-800/50 rounded-xl studola-card p-1 mb-6">
             <button
               onClick={() => setView("list")}
               className={cn("flex-1 py-2 rounded-lg text-sm font-semibold transition-all",
@@ -434,7 +434,7 @@ export default function StudyGroupsPage() {
                 {[...Array(3)].map((_, i) => <div key={i} className="h-20 rounded-xl bg-slate-100 dark:bg-slate-800/50 animate-pulse" />)}
               </div>
             ) : !groups || groups.length === 0 ? (
-              <div className="text-center py-16 px-6 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card">
+              <div className="text-center py-16 px-6 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl studola-card">
                 <Users className="w-10 h-10 text-violet-400 mx-auto mb-3" />
                 <p className="text-base font-semibold text-violet-700 dark:text-violet-300 mb-1">No groups yet</p>
                 <p className="text-sm text-violet-500 mb-4">Create one or browse public groups.</p>
@@ -442,7 +442,7 @@ export default function StudyGroupsPage() {
                   <Button className="bg-violet-600 hover:bg-violet-700 text-white rounded-xl gap-2" onClick={() => setCreateOpen(true)}>
                     <Plus className="w-4 h-4" /> Create
                   </Button>
-                  <Button variant="outline" className="medola-card rounded-xl gap-2 bg-card" onClick={() => setView("browse")}>
+                  <Button variant="outline" className="studola-card rounded-xl gap-2 bg-card" onClick={() => setView("browse")}>
                     <Globe className="w-4 h-4" /> Browse
                   </Button>
                 </div>
@@ -453,7 +453,7 @@ export default function StudyGroupsPage() {
                   <button
                     key={group.id}
                     onClick={() => { setSelectedGroupId(group.id); setView("chat"); }}
-                    className="medola-card w-full text-left bg-card border border-border rounded-xl p-6 hover:border-violet-300 dark:border-violet-700 hover:shadow-sm transition-all group"
+                    className="studola-card w-full text-left bg-card border border-border rounded-xl p-6 hover:border-violet-300 dark:border-violet-700 hover:shadow-sm transition-all group"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
@@ -487,7 +487,7 @@ export default function StudyGroupsPage() {
                 {[...Array(4)].map((_, i) => <div key={i} className="h-20 rounded-xl bg-slate-100 dark:bg-slate-800/50 animate-pulse" />)}
               </div>
             ) : !publicGroups || publicGroups.length === 0 ? (
-              <div className="text-center py-16 px-6 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card">
+              <div className="text-center py-16 px-6 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl studola-card">
                 <Globe className="w-10 h-10 text-violet-400 mx-auto mb-3" />
                 <p className="text-base font-semibold text-violet-700 dark:text-violet-300 mb-1">No public groups yet</p>
                 <p className="text-sm text-violet-500 mb-4">Create the first public group and let others find you!</p>
@@ -501,7 +501,7 @@ export default function StudyGroupsPage() {
                   const alreadyMember = myGroupIds.has(group.id);
                   const isFull = group.memberCount >= group.maxMembers;
                   return (
-                    <div key={group.id} className="medola-card bg-card border border-border rounded-xl p-4 flex items-center gap-3">
+                    <div key={group.id} className="studola-card bg-card border border-border rounded-xl p-4 flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-400 to-violet-400 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
                         {group.name.charAt(0).toUpperCase()}
                       </div>
@@ -516,13 +516,13 @@ export default function StudyGroupsPage() {
                         </p>
                       </div>
                       {alreadyMember ? (
-                        <Button size="sm" variant="outline" className="medola-card rounded-xl bg-card text-xs" onClick={() => { setSelectedGroupId(group.id); setView("chat"); }}>
+                        <Button size="sm" variant="outline" className="studola-card rounded-xl bg-card text-xs" onClick={() => { setSelectedGroupId(group.id); setView("chat"); }}>
                           Open
                         </Button>
                       ) : (
                         <Button
                           size="sm"
-                          className="rounded-xl medola-card bg-violet-600 hover:bg-violet-700 text-white text-xs"
+                          className="rounded-xl studola-card bg-violet-600 hover:bg-violet-700 text-white text-xs"
                           disabled={isFull || joinPublicGroup.isPending}
                           onClick={() => joinPublicGroup.mutate({ groupId: group.id })}
                         >
@@ -548,7 +548,7 @@ export default function StudyGroupsPage() {
         <div className="flex items-center gap-3 mb-4 flex-shrink-0">
           <button
             onClick={() => { setSelectedGroupId(null); setView("list"); }}
-            className="p-2 rounded-xl medola-card hover:bg-slate-100 dark:bg-slate-800/50 transition-colors"
+            className="p-2 rounded-xl studola-card hover:bg-slate-100 dark:bg-slate-800/50 transition-colors"
           >
             <ArrowLeft className="w-4 h-4 text-muted-foreground" />
           </button>
@@ -570,7 +570,7 @@ export default function StudyGroupsPage() {
           {/* Invite link button (all members) */}
           <button
             onClick={() => generateInvite.mutate({ groupId: selectedGroupId! })}
-            className="p-2 rounded-xl medola-card hover:bg-violet-50 dark:bg-violet-900/20 text-muted-foreground hover:text-violet-600 dark:text-violet-400 transition-colors"
+            className="p-2 rounded-xl studola-card hover:bg-violet-50 dark:bg-violet-900/20 text-muted-foreground hover:text-violet-600 dark:text-violet-400 transition-colors"
             title="Copy invite link"
             disabled={generateInvite.isPending}
           >
@@ -580,7 +580,7 @@ export default function StudyGroupsPage() {
           {isOwner && (
             <button
               onClick={() => setView(view === "settings" ? "chat" : "settings")}
-              className={cn("p-2 rounded-xl medola-card transition-colors", view === "settings" ? "bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400" : "hover:bg-slate-100 dark:bg-slate-800/50 text-muted-foreground hover:text-foreground")}
+              className={cn("p-2 rounded-xl studola-card transition-colors", view === "settings" ? "bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400" : "hover:bg-slate-100 dark:bg-slate-800/50 text-muted-foreground hover:text-foreground")}
               title="Group settings"
             >
               <Settings className="w-4 h-4" />
@@ -588,7 +588,7 @@ export default function StudyGroupsPage() {
           )}
           <button
             onClick={() => leaveGroup.mutate({ groupId: selectedGroupId! })}
-            className="p-2 rounded-xl medola-card hover:bg-red-50 dark:bg-red-900/20 text-muted-foreground hover:text-red-500 transition-colors"
+            className="p-2 rounded-xl studola-card hover:bg-red-50 dark:bg-red-900/20 text-muted-foreground hover:text-red-500 transition-colors"
             title="Leave group"
           >
             <LogOut className="w-4 h-4" />
@@ -597,7 +597,7 @@ export default function StudyGroupsPage() {
 
         {/* Tab Toggle */}
         {view !== "settings" && (
-          <div className="flex bg-slate-100 dark:bg-slate-800/50 rounded-xl medola-card p-1 mb-4 flex-shrink-0">
+          <div className="flex bg-slate-100 dark:bg-slate-800/50 rounded-xl studola-card p-1 mb-4 flex-shrink-0">
             <button
               onClick={() => setView("chat")}
               className={cn("flex-1 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5",
@@ -628,7 +628,7 @@ export default function StudyGroupsPage() {
         {/* Pomodoro Timer Banner */}
         {view === "chat" && pomodoroDisplay && (
           <div className={cn(
-            "flex items-center gap-3 px-4 py-2.5 rounded-xl medola-card mb-3 flex-shrink-0 border",
+            "flex items-center gap-3 px-4 py-2.5 rounded-xl studola-card mb-3 flex-shrink-0 border",
             pomodoroFinished
               ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700 text-green-700 dark:text-green-400"
               : "bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700 text-violet-700 dark:text-violet-300"
@@ -656,7 +656,7 @@ export default function StudyGroupsPage() {
 
         {/* Pinned Announcement Banner */}
         {view === "chat" && detail?.pinnedMessage && (
-          <div className="px-4 py-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card mb-3 flex-shrink-0">
+          <div className="px-4 py-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl studola-card mb-3 flex-shrink-0">
             <div className="flex items-start gap-2.5">
               <Pin className="w-3.5 h-3.5 text-amber-500 flex-shrink-0 mt-0.5" />
               <p className="text-sm text-amber-800 dark:text-amber-300 flex-1 leading-relaxed">{detail.pinnedMessage}</p>
@@ -712,7 +712,7 @@ export default function StudyGroupsPage() {
                     const cardCount = parseInt(cardCountStr ?? "0");
                     return (
                       <div key={msg.id} className="flex justify-center">
-                        <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card p-5 max-w-[85%] w-full">
+                        <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl studola-card p-5 max-w-[85%] w-full">
                           <div className="flex items-center gap-2 mb-2">
                             <div className="w-8 h-8 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0">
                               <BookOpen className="w-4 h-4 text-violet-600 dark:text-violet-400" />
@@ -742,7 +742,7 @@ export default function StudyGroupsPage() {
                         <p className={cn("text-[10px] text-muted-foreground mb-0.5", isMe && "text-right")}>
                           {msg.username ? `@${msg.username}` : msg.name}
                         </p>
-                        <div className={cn("px-3 py-2 rounded-xl medola-card text-sm",
+                        <div className={cn("px-3 py-2 rounded-xl studola-card text-sm",
                           isMe ? "bg-violet-500 text-white rounded-tr-sm" : "bg-slate-100 dark:bg-slate-800/50 text-foreground rounded-tl-sm")}>
                           {msg.content}
                         </div>
@@ -758,7 +758,7 @@ export default function StudyGroupsPage() {
             </div>
             {/* Share Deck topic picker */}
             {shareDeckOpen && (
-              <div className="mb-2 p-5 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card flex-shrink-0">
+              <div className="mb-2 p-5 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl studola-card flex-shrink-0">
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-sm font-semibold text-violet-700 dark:text-violet-300">Share a Flashcard Deck</p>
                   <button onClick={() => { setShareDeckOpen(false); setShareDeckSearch(""); }} className="text-violet-400 hover:text-violet-600 dark:text-violet-400">
@@ -804,7 +804,7 @@ export default function StudyGroupsPage() {
                 onChange={(e) => setMessageInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Message…"
-                className="medola-card flex-1 px-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition-all"
+                className="studola-card flex-1 px-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition-all"
                 maxLength={1000}
               />
               <button
@@ -822,7 +822,7 @@ export default function StudyGroupsPage() {
         {view === "leaderboard" && (
           <div className="flex-1 overflow-y-auto space-y-2">
             {/* Leaderboard sub-tabs */}
-            <div className="flex gap-1 bg-slate-100 dark:bg-slate-800/50 rounded-xl medola-card p-1 mb-2">
+            <div className="flex gap-1 bg-slate-100 dark:bg-slate-800/50 rounded-xl studola-card p-1 mb-2">
               <button onClick={() => setLbTab("xp")} className={cn("flex-1 text-xs font-semibold py-1.5 rounded-lg transition-all", lbTab === "xp" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground")}>XP Rankings</button>
               <button onClick={() => setLbTab("challenges")} className={cn("flex-1 text-xs font-semibold py-1.5 rounded-lg transition-all", lbTab === "challenges" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground")}>Study Challenges</button>
             </div>
@@ -835,7 +835,7 @@ export default function StudyGroupsPage() {
                   </Button>
                 )}
                 {newChallengeOpen && (
-                  <div className="medola-card bg-card border border-border rounded-xl p-6 space-y-3">
+                  <div className="studola-card bg-card border border-border rounded-xl p-6 space-y-3">
                     <p className="text-base font-bold">Create Study Challenge</p>
                     <Input placeholder="Title (e.g. 20 Cards Today!)" value={newChallengeTitle} onChange={e => setNewChallengeTitle(e.target.value)} className="rounded-xl text-xs" />
                     <Input placeholder="Description (optional)" value={newChallengeDesc} onChange={e => setNewChallengeDesc(e.target.value)} className="rounded-xl text-xs" />
@@ -875,7 +875,7 @@ export default function StudyGroupsPage() {
               <div className="space-y-2">
             {/* Group XP Pool */}
             {groupXP && (
-              <div className="px-4 py-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card mb-1">
+              <div className="px-4 py-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl studola-card mb-1">
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-1.5">
                     <Zap className="w-3.5 h-3.5 text-amber-500" />
@@ -903,7 +903,7 @@ export default function StudyGroupsPage() {
             )}
             {/* Weekly session stat */}
             {weeklyCount !== undefined && (
-              <div className="flex items-center gap-2 px-4 py-2.5 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card mb-1">
+              <div className="flex items-center gap-2 px-4 py-2.5 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl studola-card mb-1">
                 <Timer className="w-4 h-4 text-violet-500 flex-shrink-0" />
                 <p className="text-sm text-violet-700 dark:text-violet-300">
                   <span className="font-bold">{weeklyCount.count}</span> study session{weeklyCount.count === 1 ? "" : "s"} this week
@@ -915,7 +915,7 @@ export default function StudyGroupsPage() {
             ) : (
               detail.members.map((member, idx) => (
                 <div key={member.userId}
-                  className={cn("flex items-center gap-3 p-4 rounded-xl medola-card border transition-all",
+                  className={cn("flex items-center gap-3 p-4 rounded-xl studola-card border transition-all",
                     idx === 0 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700" : idx === 1 ? "bg-slate-50 dark:bg-slate-800/30 border-slate-200 dark:border-slate-700" : idx === 2 ? "bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-700" : "bg-card border-border"
                   )}>
                   <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold",
@@ -953,7 +953,7 @@ export default function StudyGroupsPage() {
         {view === "challenge" && (
           <>
           {/* Challenge sub-tabs */}
-          <div className="flex gap-1 bg-slate-100 dark:bg-slate-800/50 rounded-xl medola-card p-1 mb-3">
+          <div className="flex gap-1 bg-slate-100 dark:bg-slate-800/50 rounded-xl studola-card p-1 mb-3">
             <button onClick={() => setChallengeTab("active")} className={cn("flex-1 text-xs font-semibold py-1.5 rounded-lg transition-all", challengeTab === "active" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground")}>Active</button>
             <button onClick={() => setChallengeTab("history")} className={cn("flex-1 text-xs font-semibold py-1.5 rounded-lg transition-all", challengeTab === "history" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground")}>History</button>
           </div>
@@ -967,7 +967,7 @@ export default function StudyGroupsPage() {
                   <p className="text-base text-muted-foreground">No past challenges yet</p>
                 </div>
               ) : challengeHistory.map((ch) => (
-                <div key={ch.id} className="medola-card bg-card border border-border rounded-xl p-6 space-y-2">
+                <div key={ch.id} className="studola-card bg-card border border-border rounded-xl p-6 space-y-2">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-base font-bold text-foreground">{ch.topicName}</p>
@@ -1015,13 +1015,13 @@ export default function StudyGroupsPage() {
                         <Swords className="w-4 h-4" /> Launch Challenge
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="rounded-xl medola-card max-w-sm">
+                    <DialogContent className="rounded-xl studola-card max-w-sm">
                       <DialogHeader><DialogTitle>Launch Group Challenge</DialogTitle></DialogHeader>
                       <div className="space-y-4 pt-2">
                         <div className="space-y-1.5">
                           <Label className="text-sm font-semibold">Topic</Label>
                           <select
-                            className="w-full px-3 py-2 rounded-xl medola-card border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"
+                            className="w-full px-3 py-2 rounded-xl studola-card border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"
                             value={challengeTopicId ?? ""}
                             onChange={(e) => setChallengeTopicId(Number(e.target.value) || null)}
                           >
@@ -1037,11 +1037,11 @@ export default function StudyGroupsPage() {
                             type="number" min={1} max={168}
                             value={challengeHours}
                             onChange={(e) => setChallengeHours(Math.min(168, Math.max(1, Number(e.target.value))))}
-                            className="rounded-xl medola-card"
+                            className="rounded-xl studola-card"
                           />
                         </div>
                         <Button
-                          className="w-full bg-gradient-to-r from-rose-500 to-orange-500 text-white rounded-xl medola-card"
+                          className="w-full bg-gradient-to-r from-rose-500 to-orange-500 text-white rounded-xl studola-card"
                           disabled={!challengeTopicId || createChallenge.isPending}
                           onClick={() => createChallenge.mutate({ groupId: selectedGroupId!, topicId: challengeTopicId!, deadlineHours: challengeHours })}
                         >
@@ -1067,7 +1067,7 @@ export default function StudyGroupsPage() {
                 {challengeQuestions.map((q, qi) => {
                   const opts = [q.optionA, q.optionB, q.optionC, q.optionD];
                   return (
-                    <div key={q.id} className="medola-card bg-card border border-border rounded-xl p-6 space-y-3">
+                    <div key={q.id} className="studola-card bg-card border border-border rounded-xl p-6 space-y-3">
                       <p className="text-base font-semibold text-foreground">{qi + 1}. {q.question}</p>
                       <div className="space-y-2">
                         {opts.map((opt, oi) => (
@@ -1079,7 +1079,7 @@ export default function StudyGroupsPage() {
                               setChallengeAnswers(updated);
                             }}
                             className={cn(
-                              "w-full text-left px-4 py-2.5 rounded-xl medola-card border text-sm transition-all",
+                              "w-full text-left px-4 py-2.5 rounded-xl studola-card border text-sm transition-all",
                               challengeAnswers[qi] === oi
                                 ? "bg-rose-50 dark:bg-rose-900/20 border-rose-400 text-rose-700 dark:text-rose-300 font-semibold"
                                 : "bg-card border-border hover:bg-slate-50 dark:bg-slate-800/30"
@@ -1093,7 +1093,7 @@ export default function StudyGroupsPage() {
                   );
                 })}
                 <Button
-                  className="w-full bg-gradient-to-r from-rose-500 to-orange-500 text-white rounded-xl medola-card"
+                  className="w-full bg-gradient-to-r from-rose-500 to-orange-500 text-white rounded-xl studola-card"
                   disabled={challengeAnswers.length < challengeQuestions.length || challengeAnswers.some((a) => a === undefined) || submitChallenge.isPending}
                   onClick={() => submitChallenge.mutate({ challengeId: activeChallenge.id, answers: challengeAnswers })}
                 >
@@ -1106,7 +1106,7 @@ export default function StudyGroupsPage() {
             {(challengeSubmitted || activeChallenge?.submitted) && (
               <div className="space-y-4">
                 {challengeResult && (
-                  <div className="bg-gradient-to-br from-rose-50 to-orange-50 border border-rose-200 rounded-xl medola-card p-5 text-center">
+                  <div className="bg-gradient-to-br from-rose-50 to-orange-50 border border-rose-200 rounded-xl studola-card p-5 text-center">
                     <p className="text-3xl font-black text-rose-600 dark:text-rose-400">{challengeResult.score}/{challengeResult.total}</p>
                     <p className="text-base text-rose-700 dark:text-rose-300 mt-1">+{challengeResult.xpEarned} XP earned</p>
                     {challengeResult.newGroupTotal != null && (
@@ -1117,7 +1117,7 @@ export default function StudyGroupsPage() {
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Leaderboard</p>
                 {(challengeResults ?? []).map((r, idx) => (
                   <div key={r.userId} className={cn(
-                    "flex items-center gap-3 p-4 rounded-xl medola-card border",
+                    "flex items-center gap-3 p-4 rounded-xl studola-card border",
                     idx === 0 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700" : "bg-card border-border"
                   )}>
                     <div className={cn("w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold",
@@ -1143,16 +1143,16 @@ export default function StudyGroupsPage() {
         {/* Settings View (owner only) */}
         {view === "settings" && isOwner && (
           <div className="flex-1 overflow-y-auto space-y-5 pb-4">
-            <div className="medola-card bg-card border border-border rounded-xl p-5 space-y-4">
+            <div className="studola-card bg-card border border-border rounded-xl p-5 space-y-4">
               <h3 className="font-display font-semibold text-base tracking-tight text-foreground">Group Settings</h3>
 
               {/* Invite link */}
-              <div className="p-3 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card">
+              <div className="p-3 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl studola-card">
                 <p className="text-sm font-semibold text-violet-700 dark:text-violet-300 mb-1">Invite Link</p>
                 <p className="text-sm text-violet-600 dark:text-violet-400 mb-3">Share this link to invite anyone directly to the group.</p>
                 <Button
                   size="sm"
-                  className="bg-violet-600 hover:bg-violet-700 text-white rounded-xl medola-card gap-2 text-xs"
+                  className="bg-violet-600 hover:bg-violet-700 text-white rounded-xl studola-card gap-2 text-xs"
                   onClick={() => generateInvite.mutate({ groupId: selectedGroupId! })}
                   disabled={generateInvite.isPending}
                 >
@@ -1162,7 +1162,7 @@ export default function StudyGroupsPage() {
               </div>
 
               {/* Pinned Announcement */}
-              <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card space-y-2">
+              <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl studola-card space-y-2">
                 <div className="flex items-center gap-1.5">
                   <Pin className="w-3.5 h-3.5 text-amber-500" />
                   <p className="text-sm font-semibold text-amber-700 dark:text-amber-400">Pinned Announcement</p>
@@ -1171,10 +1171,10 @@ export default function StudyGroupsPage() {
                   <div className="space-y-2">
                     <p className="text-sm text-amber-800 dark:text-amber-300 leading-relaxed">{detail.pinnedMessage}</p>
                     <div className="flex gap-2">
-                      <Button size="sm" variant="outline" className="medola-card text-xs rounded-xl bg-card" onClick={() => setPinEditing(true)}>
+                      <Button size="sm" variant="outline" className="studola-card text-xs rounded-xl bg-card" onClick={() => setPinEditing(true)}>
                         Edit
                       </Button>
-                      <Button size="sm" variant="outline" className="medola-card text-xs rounded-xl bg-card text-red-500 border-red-200 dark:border-red-700" onClick={() => unpinAnnouncement.mutate({ groupId: selectedGroupId! })} disabled={unpinAnnouncement.isPending}>
+                      <Button size="sm" variant="outline" className="studola-card text-xs rounded-xl bg-card text-red-500 border-red-200 dark:border-red-700" onClick={() => unpinAnnouncement.mutate({ groupId: selectedGroupId! })} disabled={unpinAnnouncement.isPending}>
                         Remove
                       </Button>
                     </div>
@@ -1199,7 +1199,7 @@ export default function StudyGroupsPage() {
                         <Pin className="w-3 h-3" /> Pin
                       </Button>
                       {pinEditing && (
-                        <Button size="sm" variant="outline" className="medola-card text-xs rounded-xl bg-card" onClick={() => setPinEditing(false)}>Cancel</Button>
+                        <Button size="sm" variant="outline" className="studola-card text-xs rounded-xl bg-card" onClick={() => setPinEditing(false)}>Cancel</Button>
                       )}
                     </div>
                   </div>
@@ -1207,7 +1207,7 @@ export default function StudyGroupsPage() {
               </div>
 
               {/* Pomodoro Session */}
-              <div className="p-3 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card space-y-2">
+              <div className="p-3 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl studola-card space-y-2">
                 <div className="flex items-center gap-1.5">
                   <Timer className="w-3.5 h-3.5 text-violet-500" />
                   <p className="text-sm font-semibold text-violet-700 dark:text-violet-300">Study Session Timer</p>
@@ -1219,7 +1219,7 @@ export default function StudyGroupsPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="medola-card text-xs rounded-xl bg-card text-red-500 border-red-200 dark:border-red-700 gap-1.5"
+                      className="studola-card text-xs rounded-xl bg-card text-red-500 border-red-200 dark:border-red-700 gap-1.5"
                       onClick={() => endSession.mutate({ groupId: selectedGroupId! })}
                       disabled={endSession.isPending}
                     >
@@ -1252,7 +1252,7 @@ export default function StudyGroupsPage() {
               </div>
 
               {/* Topic of the Week (optional) */}
-              <div className="p-3 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card space-y-2">
+              <div className="p-3 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl studola-card space-y-2">
                 <div className="flex items-center gap-1.5">
                   <BookOpen className="w-4 h-4 text-violet-600 dark:text-violet-400" />
                   <p className="text-sm font-semibold text-violet-700 dark:text-violet-300">Topic of the Week <span className="font-normal text-violet-500">(optional)</span></p>
@@ -1266,7 +1266,7 @@ export default function StudyGroupsPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="medola-card text-xs rounded-xl bg-card text-red-500 border-red-200 dark:border-red-700"
+                        className="studola-card text-xs rounded-xl bg-card text-red-500 border-red-200 dark:border-red-700"
                         onClick={() => setTopicOfWeek.mutate({ groupId: selectedGroupId!, topicId: null })}
                         disabled={setTopicOfWeek.isPending}
                       >
@@ -1284,7 +1284,7 @@ export default function StudyGroupsPage() {
                   className="rounded-xl text-xs h-8"
                 />
                 {topicSearch.trim().length > 1 && (
-                  <div className="medola-card max-h-36 overflow-y-auto space-y-1 border border-violet-200 dark:border-violet-700 rounded-xl bg-card p-1">
+                  <div className="studola-card max-h-36 overflow-y-auto space-y-1 border border-violet-200 dark:border-violet-700 rounded-xl bg-card p-1">
                     {(allTopics ?? []).filter((t) => t.name.toLowerCase().includes(topicSearch.toLowerCase())).slice(0, 8).map((t) => (
                       <button
                         key={t.id}
@@ -1322,12 +1322,12 @@ export default function StudyGroupsPage() {
                   max={50}
                   value={settingsMax}
                   onChange={(e) => setSettingsMax(Math.min(50, Math.max(2, Number(e.target.value))))}
-                  className="rounded-xl medola-card w-24"
+                  className="rounded-xl studola-card w-24"
                 />
               </div>
 
               <Button
-                className="w-full bg-violet-600 hover:bg-violet-700 text-white rounded-xl medola-card"
+                className="w-full bg-violet-600 hover:bg-violet-700 text-white rounded-xl studola-card"
                 disabled={updateSettings.isPending}
                 onClick={() => updateSettings.mutate({ groupId: selectedGroupId!, isPublic: settingsPublic, maxMembers: settingsMax })}
               >
@@ -1370,7 +1370,7 @@ function ChallengeQuestCard({ ch, groupId }: { ch: GroupStudyChallengeRow; group
 
   return (
     <div className={cn(
-      "bg-card border-2 rounded-xl medola-card p-6 space-y-3",
+      "bg-card border-2 rounded-xl studola-card p-6 space-y-3",
       completed ? "border-green-300 dark:border-green-700 bg-green-50 dark:bg-green-900/20" :
       expired ? "border-slate-200 dark:border-slate-700 opacity-60" :
       "border-violet-200 dark:border-violet-700"

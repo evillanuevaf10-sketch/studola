@@ -91,7 +91,7 @@ export default function ExamPage() {
             </p>
             {/* Overall exam progress — only show if user has started */}
             {totalTopics > 0 && totalPassed > 0 && (
-              <div className="medola-card bg-card border border-border rounded-xl p-5 shadow-sm mb-2">
+              <div className="studola-card bg-card border border-border rounded-xl p-5 shadow-sm mb-2">
                 <div className="flex items-center justify-between mb-3">
                   <div>
                     <span className="text-base font-semibold text-foreground">Overall Progress</span>
@@ -129,7 +129,7 @@ export default function ExamPage() {
         {subjectsLoading ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[...Array(7)].map((_, i) => (
-              <Skeleton key={i} className="h-36 rounded-xl medola-card" />
+              <Skeleton key={i} className="h-36 rounded-xl studola-card" />
             ))}
           </div>
         ) : (
@@ -144,7 +144,7 @@ export default function ExamPage() {
                 <button
                   key={subject.id}
                   onClick={() => navigate(`/exam/${params.examSlug}/subject/${subject.slug}`)}
-                  className="medola-card bg-card border border-border rounded-xl p-5 text-left group hover:shadow-md hover:-translate-y-0.5 transition-all relative"
+                  className="studola-card bg-card border border-border rounded-xl p-5 text-left group hover:shadow-md hover:-translate-y-0.5 transition-all relative"
                 >
                   {isFirstUnstarted && (
                     <div className="absolute -top-2 -right-2 z-10">

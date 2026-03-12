@@ -59,7 +59,7 @@ function ClassFeynmanHome() {
               placeholder="Search your decks…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl medola-card border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors"
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl studola-card border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors"
             />
           </div>
         )}
@@ -69,7 +69,7 @@ function ClassFeynmanHome() {
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
           </div>
         ) : !decks || decks.length === 0 ? (
-          <div className="medola-card rounded-xl border border-border bg-card p-8 text-center">
+          <div className="studola-card rounded-xl border border-border bg-card p-8 text-center">
             <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
               <Brain className="w-8 h-8 text-primary" />
             </div>
@@ -96,7 +96,7 @@ function ClassFeynmanHome() {
               <button
                 key={deck.id}
                 onClick={() => navigate(`/feynman/deck/${deck.id}`)}
-                className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl medola-card border border-border hover:border-primary/30 hover:bg-primary/5 transition-colors text-left group"
+                className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl studola-card border border-border hover:border-primary/30 hover:bg-primary/5 transition-colors text-left group"
               >
                 <div>
                   <p className="font-medium text-base text-foreground group-hover:text-primary">{deck.title}</p>
@@ -233,7 +233,7 @@ function ExamFeynmanHome() {
               placeholder="Search topics or subjects…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl medola-card border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors"
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl studola-card border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors"
             />
           </div>
         )}
@@ -243,7 +243,7 @@ function ExamFeynmanHome() {
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
           </div>
         ) : allTopics.length === 0 ? (
-          <div className="medola-card rounded-xl border border-border bg-card p-8 text-center">
+          <div className="studola-card rounded-xl border border-border bg-card p-8 text-center">
             <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
               <Brain className="w-8 h-8 text-primary" />
             </div>
@@ -266,7 +266,7 @@ function ExamFeynmanHome() {
               <button
                 key={topic.id}
                 onClick={() => navigate(`/feynman/${topic.id}`)}
-                className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl medola-card border border-border hover:border-primary/30 hover:bg-primary/5 transition-colors text-left group"
+                className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl studola-card border border-border hover:border-primary/30 hover:bg-primary/5 transition-colors text-left group"
               >
                 <div>
                   <p className="font-medium text-base text-foreground group-hover:text-primary">{topic.name}</p>
@@ -288,7 +288,7 @@ function ExamFeynmanHome() {
                 ? Math.round(topics.filter((t) => t.bestScore != null).reduce((sum, t) => sum + (t.bestScore ?? 0), 0) / attempted)
                 : null;
               return (
-                <div key={subject} className="border border-border rounded-xl medola-card overflow-hidden">
+                <div key={subject} className="border border-border rounded-xl studola-card overflow-hidden">
                   <button
                     onClick={() => toggleSubject(subject)}
                     className={cn(

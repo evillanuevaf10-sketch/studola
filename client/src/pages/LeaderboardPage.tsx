@@ -133,7 +133,7 @@ export default function LeaderboardPage() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by name or @username…"
-            className="medola-card w-full pl-10 pr-9 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition-all"
+            className="studola-card w-full pl-10 pr-9 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition-all"
           />
           {searchInput && (
             <button
@@ -153,7 +153,7 @@ export default function LeaderboardPage() {
             { name: "Gold",   xp: "2000–4999 XP", color: "text-amber-500", bg: "bg-amber-50 dark:bg-amber-900/20", border: "border-amber-300 dark:border-amber-700" },
             { name: "Diamond", xp: "5000+ XP", color: "text-violet-400", bg: "bg-violet-50 dark:bg-violet-900/20", border: "border-violet-300 dark:border-violet-700" },
           ].map((tier) => (
-            <div key={tier.name} className={cn("rounded-xl medola-card p-2 text-center border", tier.bg, tier.border)}>
+            <div key={tier.name} className={cn("rounded-xl studola-card p-2 text-center border", tier.bg, tier.border)}>
               <div className={cn("text-xs font-bold", tier.color)}>{tier.name}</div>
               <div className="text-[10px] text-muted-foreground mt-0.5">{tier.xp}</div>
             </div>
@@ -169,7 +169,7 @@ export default function LeaderboardPage() {
 
         {/* Tabs — hidden while searching */}
         {!isSearching && (
-        <div className="flex bg-muted/50 dark:bg-muted/30 rounded-xl medola-card p-1 mb-6">
+        <div className="flex bg-muted/50 dark:bg-muted/30 rounded-xl studola-card p-1 mb-6">
           <button
             onClick={() => setTab("weekly")}
             className={cn(
@@ -235,7 +235,7 @@ export default function LeaderboardPage() {
         )}
         {!isSearching && tab === "friends" && !loadingFriends && (!friends || friends.length <= 1) && (
           <div className="mb-6">
-            <div className="text-center py-6 px-6 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card mb-4">
+            <div className="text-center py-6 px-6 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl studola-card mb-4">
               <p className="text-base font-semibold text-violet-700 dark:text-violet-300 mb-1">No friends yet</p>
               <p className="text-sm text-violet-600 dark:text-violet-400">Follow classmates to compete on a private leaderboard.</p>
             </div>
@@ -247,7 +247,7 @@ export default function LeaderboardPage() {
                     <button
                       key={s.id}
                       onClick={() => navigate(`/u/${s.username ?? s.id}`)}
-                      className="medola-card w-full flex items-center gap-3 bg-card border border-border rounded-xl p-3 hover:border-primary/30 hover:shadow-sm transition-all text-left"
+                      className="studola-card w-full flex items-center gap-3 bg-card border border-border rounded-xl p-3 hover:border-primary/30 hover:shadow-sm transition-all text-left"
                     >
                       <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800/50 border border-border flex items-center justify-center text-sm font-semibold flex-shrink-0">
                         {(s.name ?? "?").charAt(0).toUpperCase()}
@@ -289,7 +289,7 @@ export default function LeaderboardPage() {
                   key={entry.id}
                   onClick={() => navigate(`/u/${(entry as any).username || entry.id}`)}
                   className={cn(
-                    "flex items-center gap-5 rounded-xl medola-card border px-5 py-4 transition-all shadow-sm cursor-pointer hover:shadow-md",
+                    "flex items-center gap-5 rounded-xl studola-card border px-5 py-4 transition-all shadow-sm cursor-pointer hover:shadow-md",
                     isCurrentUser ? "border-primary/30 bg-primary/5" : "bg-card border-border hover:border-slate-300 dark:border-slate-700"
                   )}
                 >
@@ -375,13 +375,13 @@ export default function LeaderboardPage() {
             })}
 
             {(!leaderboard || leaderboard.length === 0) && tab !== "friends" && tab !== "groups" && (
-              <div className="text-center py-16 text-muted-foreground bg-card border border-dashed border-border rounded-xl medola-card">
+              <div className="text-center py-16 text-muted-foreground bg-card border border-dashed border-border rounded-xl studola-card">
                 <Trophy className="w-12 h-12 mx-auto mb-3 text-slate-300" />
                 <p className="font-semibold text-foreground mb-1">No rankings yet</p>
                 <p className="text-base mb-4">Complete quizzes and flashcards to earn XP and appear here.</p>
                 <button
                   onClick={() => navigate("/exam/mcat")}
-                  className="px-4 py-2 rounded-xl medola-card bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+                  className="px-4 py-2 rounded-xl studola-card bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
                 >
                   Start Studying
                 </button>
@@ -397,20 +397,20 @@ export default function LeaderboardPage() {
             {loadingGroups ? (
               <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-violet-400 border-t-transparent rounded-full animate-spin" /></div>
             ) : (!groupsLb || groupsLb.length === 0) ? (
-              <div className="text-center py-16 text-muted-foreground bg-card border border-dashed border-border rounded-xl medola-card">
+              <div className="text-center py-16 text-muted-foreground bg-card border border-dashed border-border rounded-xl studola-card">
                 <Trophy className="w-12 h-12 mx-auto mb-3 text-slate-300" />
                 <p className="font-semibold text-foreground mb-1">No groups yet</p>
                 <p className="text-base mb-4">Create or join a study group to compete together.</p>
                 <button
                   onClick={() => navigate("/groups")}
-                  className="px-4 py-2 rounded-xl medola-card bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+                  className="px-4 py-2 rounded-xl studola-card bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
                 >
                   Browse Study Groups
                 </button>
               </div>
             ) : groupsLb.map((g, idx) => (
               <div key={g.groupId} className={cn(
-                "flex items-center gap-3 p-5 rounded-xl medola-card border transition-all",
+                "flex items-center gap-3 p-5 rounded-xl studola-card border transition-all",
                 idx === 0 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700" : idx === 1 ? "bg-slate-100 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700" : idx === 2 ? "bg-orange-50 dark:bg-orange-900/20 border-orange-300 dark:border-orange-700" : "bg-card border-border"
               )}>
                 <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black",
@@ -435,7 +435,7 @@ export default function LeaderboardPage() {
             {loadingPassages ? (
               <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" /></div>
             ) : (!hardestPassages || hardestPassages.length === 0) ? (
-              <div className="text-center py-16 text-muted-foreground bg-card border border-dashed border-border rounded-xl medola-card">
+              <div className="text-center py-16 text-muted-foreground bg-card border border-dashed border-border rounded-xl studola-card">
                 <BookOpen className="w-12 h-12 mx-auto mb-3 text-slate-300" />
                 <p className="font-semibold text-foreground mb-1">No passage ratings yet</p>
                 <p className="text-base">Rate passages after completing them to build this leaderboard.</p>
@@ -444,7 +444,7 @@ export default function LeaderboardPage() {
               const total = Number(p.totalRatings);
               const hardPct = total > 0 ? Math.round((Number(p.hardCount) / total) * 100) : 0;
               return (
-                <div key={p.passageId} className="medola-card flex items-center gap-3 p-5 rounded-xl border bg-card border-border">
+                <div key={p.passageId} className="studola-card flex items-center gap-3 p-5 rounded-xl border bg-card border-border">
                   <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-black flex-shrink-0",
                     idx === 0 ? "bg-red-500 text-white" : idx === 1 ? "bg-orange-500 text-white" : idx === 2 ? "bg-amber-500 text-white" : "bg-muted/50 dark:bg-muted/30 text-muted-foreground"
                   )}>{idx + 1}</div>
@@ -477,13 +477,13 @@ export default function LeaderboardPage() {
             {loadingFeynman ? (
               <div className="flex justify-center py-8"><div className="w-6 h-6 border-2 border-violet-400 border-t-transparent rounded-full animate-spin" /></div>
             ) : (!feynmanLb || feynmanLb.length === 0) ? (
-              <div className="text-center py-16 text-muted-foreground bg-card border border-dashed border-border rounded-xl medola-card">
+              <div className="text-center py-16 text-muted-foreground bg-card border border-dashed border-border rounded-xl studola-card">
                 <Brain className="w-12 h-12 mx-auto mb-3 text-slate-300" />
                 <p className="font-semibold text-foreground mb-1">No Feynman attempts yet</p>
                 <p className="text-base mb-4">Use Feynman Mode to teach concepts back and earn a score.</p>
                 <button
                   onClick={() => navigate("/feynman-home")}
-                  className="px-4 py-2 rounded-xl medola-card bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition-colors"
+                  className="px-4 py-2 rounded-xl studola-card bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition-colors"
                 >
                   Try Feynman Mode
                 </button>
@@ -492,7 +492,7 @@ export default function LeaderboardPage() {
               const isCurrentUser = user && entry.name === user.name;
               return (
                 <div key={entry.userId} className={cn(
-                  "flex items-center gap-3 p-5 rounded-xl medola-card border transition-all",
+                  "flex items-center gap-3 p-5 rounded-xl studola-card border transition-all",
                   isCurrentUser ? "bg-violet-50 dark:bg-violet-900/20 border-violet-300 dark:border-violet-700 ring-1 ring-violet-400" :
                   idx === 0 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700" : idx === 1 ? "bg-slate-100 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700" : idx === 2 ? "bg-orange-50 dark:bg-orange-900/20 border-orange-300 dark:border-orange-700" : "bg-card border-border"
                 )}>

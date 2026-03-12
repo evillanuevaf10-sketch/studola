@@ -83,7 +83,7 @@ function DeckPracticeView() {
             </div>
             <button
               onClick={() => navigate("/ai-study-hub")}
-              className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl medola-card bg-violet-500 text-white text-sm font-semibold hover:bg-violet-400 transition-colors shrink-0"
+              className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl studola-card bg-violet-500 text-white text-sm font-semibold hover:bg-violet-400 transition-colors shrink-0"
             >
               <BookOpen className="w-4 h-4" />
               <span className="hidden sm:inline">Add Exam Material</span>
@@ -103,7 +103,7 @@ function DeckPracticeView() {
               </p>
               <button
                 onClick={() => navigate("/ai-study-hub")}
-                className="px-6 py-3 rounded-xl medola-card bg-violet-500 text-white font-semibold hover:bg-violet-400 transition-colors"
+                className="px-6 py-3 rounded-xl studola-card bg-violet-500 text-white font-semibold hover:bg-violet-400 transition-colors"
               >
                 Go to Review Builder
               </button>
@@ -285,7 +285,7 @@ export default function PracticeExamsPage() {
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Score trend chart */}
         {user && trendChartData.length >= 2 && (
-          <div className="medola-card mb-8 rounded-xl bg-card/50 border border-border/50 p-5">
+          <div className="studola-card mb-8 rounded-xl bg-card/50 border border-border/50 p-5">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-2">
                 <BarChart3 className="w-4 h-4" /> Score Progression
@@ -323,7 +323,7 @@ export default function PracticeExamsPage() {
 
         {/* First-attempt encouragement banner for new users */}
         {user && completedCount === 0 && inProgressCount === 0 && (
-          <div className="mb-8 rounded-xl medola-card border border-violet-500/30 bg-gradient-to-br from-violet-950/40 to-violet-950/30 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+          <div className="mb-8 rounded-xl studola-card border border-violet-500/30 bg-gradient-to-br from-violet-950/40 to-violet-950/30 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <div className="w-14 h-14 rounded-xl bg-violet-500/20 flex items-center justify-center flex-shrink-0">
               <FileText className="w-7 h-7 text-violet-400" />
             </div>
@@ -334,7 +334,7 @@ export default function PracticeExamsPage() {
               </p>
               <button
                 onClick={() => handleStartExam((exams as any[])?.[0]?.examId ?? "exam_1")}
-                className="px-5 py-2.5 rounded-xl medola-card bg-violet-500 text-white text-sm font-semibold hover:bg-violet-400 transition-colors"
+                className="px-5 py-2.5 rounded-xl studola-card bg-violet-500 text-white text-sm font-semibold hover:bg-violet-400 transition-colors"
               >
                 Start Practice Exam 1
               </button>
@@ -344,7 +344,7 @@ export default function PracticeExamsPage() {
 
         {/* Stats bar */}
         {user && completedCount > 0 && (
-          <div className="medola-card mb-8 p-5 rounded-xl bg-card/50 border border-border/50 flex items-center gap-6">
+          <div className="studola-card mb-8 p-5 rounded-xl bg-card/50 border border-border/50 flex items-center gap-6">
             <div className="flex items-center gap-2">
               <Trophy className="w-5 h-5 text-amber-400" />
               <span className="text-base text-muted-foreground">Progress:</span>

@@ -38,7 +38,7 @@ const TOUR_STEPS: TourStep[] = [
     targetId: "tour-weak-area",
     title: "Weak-Area Diagnostic",
     description:
-      "Medola tracks every answer you give and surfaces the topics where you're struggling most. Drill them here to close the gap before exam day.",
+      "Studola tracks every answer you give and surfaces the topics where you're struggling most. Drill them here to close the gap before exam day.",
     placement: "top",
   },
   {
@@ -206,7 +206,7 @@ export default function SpotlightTour({ onDone }: { onDone: () => void }) {
           </div>
           <button
             onClick={next}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl medola-card bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl studola-card bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition-colors"
           >
             {step < TOUR_STEPS.length - 1 ? (
               <>Next <ArrowRight className="w-3.5 h-3.5" /></>

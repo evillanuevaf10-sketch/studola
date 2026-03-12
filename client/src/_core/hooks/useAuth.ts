@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 
 // Guest mode: when set in localStorage, the auth query is disabled
 // and we use the cached guest user data instead of hitting the server.
-const GUEST_KEY = "medola_guest_user";
+const GUEST_KEY = "studola_guest_user";
 
 type UseAuthOptions = {
   redirectOnUnauthenticated?: boolean;

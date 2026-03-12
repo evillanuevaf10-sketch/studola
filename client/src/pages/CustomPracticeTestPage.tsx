@@ -527,7 +527,7 @@ export default function CustomPracticeTestPage() {
                       key={letter}
                       onClick={() => handleAnswer(letter)}
                       className={cn(
-                        "w-full text-left flex items-start gap-3 px-4 py-3 rounded-xl medola-card border-2 text-sm transition-all",
+                        "w-full text-left flex items-start gap-3 px-4 py-3 rounded-xl studola-card border-2 text-sm transition-all",
                         isSelected
                           ? "border-violet-500 bg-violet-50 dark:bg-violet-900/20 text-violet-900 dark:text-violet-100 font-medium"
                           : "border-border hover:border-violet-300 dark:border-violet-700 hover:bg-violet-50 dark:bg-violet-900/30 text-foreground"

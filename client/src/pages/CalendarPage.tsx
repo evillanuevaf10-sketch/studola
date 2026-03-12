@@ -153,7 +153,7 @@ export default function CalendarPage() {
             </Button>
             {examDate && daysToExam !== null && (
               <div className={cn(
-                "rounded-xl medola-card border px-4 py-2 text-center",
+                "rounded-xl studola-card border px-4 py-2 text-center",
                 daysToExam <= 7 ? "border-red-500/40 bg-red-500/10" :
                 daysToExam <= 30 ? "border-amber-500/40 bg-amber-500/10" :
                 "border-violet-500/40 bg-violet-500/10"
@@ -173,7 +173,7 @@ export default function CalendarPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Calendar */}
           <div className="lg:col-span-2">
-            <div className="medola-card rounded-xl border border-border/50 bg-card/50 overflow-hidden overflow-x-auto">
+            <div className="studola-card rounded-xl border border-border/50 bg-card/50 overflow-hidden overflow-x-auto">
               {/* Month nav */}
               <div className="flex items-center justify-between px-5 py-4 border-b border-border/30">
                 <Button variant="ghost" size="icon" onClick={prevMonth}>
@@ -295,7 +295,7 @@ export default function CalendarPage() {
 
           {/* Day detail panel */}
           <div className="lg:col-span-1">
-            <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-5 sticky top-4 space-y-4">
+            <div className="studola-card rounded-xl border border-border/50 bg-card/50 p-5 sticky top-4 space-y-4">
               <h3 className="font-semibold text-foreground flex items-center gap-2">
                 <Clock className="w-4 h-4 text-violet-400" />
                 {selectedDate

@@ -56,7 +56,7 @@ export default function Home() {
     {
       icon: <CheckCircle className="w-5 h-5" />,
       title: "Mastery-Gated Quizzes",
-      desc: "Score 80%+ to unlock the next topic. No shortcuts — every concept gets tested.",
+      desc: "Score 80%+ to unlock the next topic. No shortcuts — every concept gets tested by you.",
       color: "text-blue-500",
       bg: "bg-blue-500/10",
       accent: "from-blue-500/20 to-blue-600/5",
@@ -71,16 +71,16 @@ export default function Home() {
     },
     {
       icon: <ClipboardList className="w-5 h-5" />,
-      title: "Full-Length Practice Exams",
-      desc: "15 timed exams with 290–320 questions each, section-by-section like the real thing.",
+      title: "Practice Tests",
+      desc: "Timed tests with multiple questions. Build confidence before the real thing.",
       color: "text-indigo-500",
       bg: "bg-indigo-500/10",
       accent: "from-indigo-500/20 to-indigo-600/5",
     },
     {
       icon: <BarChart3 className="w-5 h-5" />,
-      title: "Score Predictor",
-      desc: "Real-time composite score prediction based on your performance data.",
+      title: "Progress Tracker",
+      desc: "Real-time performance data so you always know where you stand.",
       color: "text-purple-500",
       bg: "bg-purple-500/10",
       accent: "from-purple-500/20 to-purple-600/5",
@@ -112,7 +112,7 @@ export default function Home() {
     {
       icon: <BookOpen className="w-5 h-5" />,
       title: "AI Study Tutor",
-      desc: "Ask anything. Get clear, high-yield explanations tailored to your exam and weak areas.",
+      desc: "Ask anything. Get clear explanations tailored to your material and weak areas.",
       color: "text-violet-500",
       bg: "bg-violet-500/10",
       accent: "from-violet-500/20 to-violet-600/5",
@@ -120,37 +120,37 @@ export default function Home() {
   ];
 
   const stats = [
-    { value: "5,473", label: "Flashcards", icon: <BookOpen className="w-4 h-4" /> },
-    { value: "5,304", label: "Practice Questions", icon: <ClipboardList className="w-4 h-4" /> },
-    { value: "15", label: "Full Practice Exams", icon: <Target className="w-4 h-4" /> },
-    { value: "80%", label: "Mastery Threshold", icon: <Shield className="w-4 h-4" /> },
+    { value: "10k+", label: "Students", icon: <Users className="w-4 h-4" /> },
+    { value: "500k+", label: "Flashcards Studied", icon: <BookOpen className="w-4 h-4" /> },
+    { value: "Any", label: "Subject", icon: <Target className="w-4 h-4" /> },
+    { value: "Free", label: "To Start", icon: <Shield className="w-4 h-4" /> },
   ];
 
   const steps = [
     {
       step: "01",
-      title: "Learn with Flashcards",
-      desc: "Work through high-yield cards for each topic. Flip to reveal the answer and rate your confidence.",
+      title: "Upload Your Material",
+      desc: "Drop in your notes, textbooks, or slides. Studola parses and organizes your content automatically.",
       icon: <Brain className="w-6 h-6" />,
       gradient: "from-violet-500 to-fuchsia-500",
     },
     {
       step: "02",
-      title: "Prove It with a Quiz",
-      desc: "Take a board-style quiz. Score 80% or higher to pass and unlock the next topic.",
-      icon: <CheckCircle className="w-6 h-6" />,
+      title: "AI Generates Your Deck",
+      desc: "Studola creates flashcards, quizzes, and study plans tailored to your material — in seconds.",
+      icon: <Sparkles className="w-6 h-6" />,
       gradient: "from-blue-500 to-cyan-500",
     },
     {
       step: "03",
-      title: "Review What You Miss",
-      desc: "The spaced repetition engine resurfaces weak cards automatically so nothing slips through.",
+      title: "Study with Learn Mode, Feynman, and Quizzes",
+      desc: "Use active recall, spaced repetition, and the Feynman technique to master any topic.",
       icon: <TrendingUp className="w-6 h-6" />,
       gradient: "from-emerald-500 to-emerald-400",
     },
   ];
 
-  usePageTitle("Medola — Ace the MCAT", true);
+  usePageTitle("Studola — Study anything. Master everything.", true);
 
   return (
     <div className="min-h-screen bg-background overflow-hidden">
@@ -161,7 +161,7 @@ export default function Home() {
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center shadow-sm">
               <Brain className="w-4 h-4 text-white" />
             </div>
-            <span className="font-display font-800 text-lg tracking-tight text-foreground">Medola</span>
+            <span className="font-display font-800 text-lg tracking-tight text-foreground">Studola</span>
           </div>
           <div className="flex items-center gap-3">
             <a
@@ -194,7 +194,7 @@ export default function Home() {
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-600 dark:text-violet-400 text-sm font-semibold mb-8">
               <Sparkles className="w-3.5 h-3.5" />
-              MCAT &amp; USMLE Step 2 CK
+              AI-Powered Study Platform
             </div>
           </motion.div>
 
@@ -204,9 +204,9 @@ export default function Home() {
             transition={{ duration: 0.6, delay: 0.1, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="text-5xl sm:text-6xl md:text-7xl font-display font-800 text-foreground mb-6 leading-[1.08] tracking-tight"
           >
-            Study smarter.
+            Study anything.
             <br />
-            <span className="gradient-text">Pass with confidence.</span>
+            <span className="gradient-text">Master everything.</span>
           </motion.h1>
 
           <motion.p
@@ -215,7 +215,7 @@ export default function Home() {
             transition={{ duration: 0.6, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed"
           >
-            Active recall, spaced repetition, and mastery-gated progression — everything you need to retain what matters for exam day.
+            Upload your notes, textbooks, or slides — Studola turns them into a personalized study experience.
           </motion.p>
 
           <motion.div
@@ -226,13 +226,13 @@ export default function Home() {
           >
             <a
               href="/login"
-              className="btn-gradient px-8 py-3.5 text-base font-semibold rounded-xl medola-card inline-flex items-center justify-center gap-2 transition-all hover:scale-105 active:scale-95 shadow-lg shadow-violet-500/25"
+              className="btn-gradient px-8 py-3.5 text-base font-semibold rounded-xl studola-card inline-flex items-center justify-center gap-2 transition-all hover:scale-105 active:scale-95 shadow-lg shadow-violet-500/25"
             >
-              Start Studying Free <ArrowRight className="w-4 h-4" />
+              Upload &amp; Start Studying <ArrowRight className="w-4 h-4" />
             </a>
             <a
               href="#how-it-works"
-              className="px-8 py-3.5 text-base font-semibold rounded-xl medola-card border border-border text-foreground hover:border-violet-400/50 hover:bg-violet-500/5 transition-all inline-flex items-center justify-center gap-2"
+              className="px-8 py-3.5 text-base font-semibold rounded-xl studola-card border border-border text-foreground hover:border-violet-400/50 hover:bg-violet-500/5 transition-all inline-flex items-center justify-center gap-2"
             >
               See How It Works
             </a>
@@ -273,55 +273,54 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─── Exams Covered ──────────────────────────────────────────────────── */}
+      {/* ─── How It Works (intro) ──────────────────────────────────────── */}
       <section className="py-24 px-4">
         <AnimatedSection className="container max-w-4xl mx-auto">
           <div className="text-center mb-14">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-wider mb-4">
-              <GraduationCap className="w-3.5 h-3.5" />
-              Exam Coverage
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-600 dark:text-violet-400 text-xs font-bold uppercase tracking-wider mb-4">
+              <Sparkles className="w-3.5 h-3.5" />
+              How It Works
             </div>
-            <h2 className="text-3xl sm:text-4xl font-display font-800 tracking-tight text-foreground mb-3">Two exams. One platform.</h2>
-            <p className="text-muted-foreground max-w-lg mx-auto">Structured content for the most critical pre-clinical milestones.</p>
+            <h2 className="text-3xl sm:text-4xl font-display font-800 tracking-tight text-foreground mb-3">From your notes to mastery in three steps</h2>
+            <p className="text-muted-foreground max-w-lg mx-auto">No pre-built content required. Studola works with whatever you already have.</p>
           </div>
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-3 gap-6">
             {[
               {
-                name: "MCAT",
-                desc: "Biology, Biochemistry, Gen Chem, Org Chem, Physics, Psych/Soc, CARS",
+                icon: <BookOpen className="w-6 h-6 text-white" />,
+                title: "Upload Your Material",
+                desc: "Drop in your notes, textbooks, or slides. Any subject, any level.",
                 gradient: "from-violet-500 to-fuchsia-500",
-                subjects: 7,
               },
               {
-                name: "USMLE Step 2 CK",
-                desc: "Internal Medicine, Surgery, Pediatrics, OB/GYN, Psychiatry, Neurology, Family Medicine",
-                gradient: "from-blue-500 to-indigo-600",
-                subjects: 7,
+                icon: <Sparkles className="w-6 h-6 text-white" />,
+                title: "AI Generates Your Deck",
+                desc: "Studola creates flashcards and quizzes tailored to your content — in seconds.",
+                gradient: "from-blue-500 to-cyan-500",
               },
-            ].map((exam, i) => (
-              <AnimatedSection key={exam.name} delay={i * 0.12}>
-                <div className="relative glass-card p-7 rounded-2xl overflow-hidden group hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 h-full">
-                  <div className={`absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r ${exam.gradient}`} />
-                  <div className="absolute inset-0 bg-gradient-to-br from-violet-500/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  <div className="relative">
-                    <div className={`inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br ${exam.gradient} mb-5 shadow-sm`}>
-                      <BookOpen className="w-6 h-6 text-white" />
-                    </div>
-                    <h3 className="text-xl font-display font-800 text-foreground mb-2">{exam.name}</h3>
-                    <p className="text-base text-muted-foreground mb-5 leading-relaxed">{exam.desc}</p>
-                    <div className="flex items-center gap-2 text-sm font-bold text-violet-600 dark:text-violet-400">
-                      <CheckCircle className="w-3.5 h-3.5" />
-                      {exam.subjects} subjects available
-                    </div>
+              {
+                icon: <TrendingUp className="w-6 h-6 text-white" />,
+                title: "Study with Learn Mode, Feynman &amp; Quizzes",
+                desc: "Master your material with active recall, spaced repetition, and the Feynman technique.",
+                gradient: "from-emerald-500 to-emerald-400",
+              },
+            ].map((item, i) => (
+              <AnimatedSection key={item.title} delay={i * 0.12}>
+                <div className="relative glass-card p-7 rounded-2xl text-center group hover:shadow-lg transition-all duration-300 hover:-translate-y-1 h-full">
+                  <div className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${item.gradient} opacity-60`} />
+                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${item.gradient} flex items-center justify-center mx-auto mb-5 shadow-sm`}>
+                    {item.icon}
                   </div>
+                  <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3">Step {i + 1}</div>
+                  <h3 className="font-display font-700 text-foreground mb-3 text-lg">{item.title}</h3>
+                  <p className="text-base text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
               </AnimatedSection>
             ))}
           </div>
         </AnimatedSection>
       </section>
-
-      {/* ─── How It Works ───────────────────────────────────────────────────── */}
+            {/* ─── How It Works ───────────────────────────────────────────────────── */}
       <section id="how-it-works" className="py-24 px-4 bg-muted/30 dark:bg-muted/10">
         <AnimatedSection className="container max-w-4xl mx-auto">
           <div className="text-center mb-14">
@@ -405,7 +404,7 @@ export default function Home() {
             Join students who study with intention
           </h2>
           <p className="text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">
-            Medola is built for students who want to understand the material deeply — not just memorize it for a day.
+            Studola is built for students who want to understand the material deeply — not just memorize it for a day.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {[
@@ -439,7 +438,7 @@ export default function Home() {
           </p>
           <a
             href="/login"
-            className="inline-flex items-center gap-2.5 bg-white text-violet-700 font-display font-700 px-8 py-4 rounded-xl medola-card hover:bg-violet-50 transition-all hover:scale-105 active:scale-95 shadow-xl shadow-violet-900/20 text-base"
+            className="inline-flex items-center gap-2.5 bg-white text-violet-700 font-display font-700 px-8 py-4 rounded-xl studola-card hover:bg-violet-50 transition-all hover:scale-105 active:scale-95 shadow-xl shadow-violet-900/20 text-base"
           >
             Get Started Free <ArrowRight className="w-4 h-4" />
           </a>
@@ -453,9 +452,9 @@ export default function Home() {
             <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center shadow-sm">
               <Brain className="w-3.5 h-3.5 text-white" />
             </div>
-            <span className="font-display font-700 text-base text-foreground">Medola</span>
+            <span className="font-display font-700 text-base text-foreground">Studola</span>
           </div>
-          <p className="text-sm text-muted-foreground">&copy; 2026 Medola. Built for medical students, by medical students.</p>
+          <p className="text-sm text-muted-foreground">&copy; 2026 Studola. Study anything. Master everything.</p>
         </div>
       </footer>
     </div>

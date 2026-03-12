@@ -242,7 +242,7 @@ export default function TrackSwitchModal({ newGoal, onComplete }: TrackSwitchMod
             {current.bullets.map((b, i) => {
               const BIcon = b.icon;
               return (
-                <div key={i} className="flex items-start gap-3 bg-muted/50 rounded-xl medola-card p-3">
+                <div key={i} className="flex items-start gap-3 bg-muted/50 rounded-xl studola-card p-3">
                   <div className="w-7 h-7 rounded-lg bg-background border border-border flex items-center justify-center flex-shrink-0 mt-0.5">
                     <BIcon className="w-3.5 h-3.5 text-primary" />
                   </div>

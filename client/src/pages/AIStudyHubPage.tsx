@@ -328,7 +328,7 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
   return (
     <div className="space-y-5">
       {showExplainer && (
-        <div className="rounded-xl medola-card border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 p-4 flex gap-3">
+        <div className="rounded-xl studola-card border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 p-4 flex gap-3">
           <Brain className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <p className="text-base font-semibold text-blue-800 dark:text-blue-200 mb-1">How Learn mode works</p>
@@ -406,7 +406,7 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
         <div className="grid grid-cols-1 gap-2">
           {mcOpts.map((opt, i) => {
             let cls =
-              "w-full text-left px-4 py-3 rounded-xl medola-card border-2 text-sm font-medium transition-all duration-150 ";
+              "w-full text-left px-4 py-3 rounded-xl studola-card border-2 text-sm font-medium transition-all duration-150 ";
             if (!showResult) {
               cls +=
                 answer === opt
@@ -455,7 +455,7 @@ function LearnMode({ flashcards }: { flashcards: Flashcard[] }) {
           />
           {showResult && (
             <div
-              className={`rounded-xl medola-card p-6 border-2 text-sm ${
+              className={`rounded-xl studola-card p-6 border-2 text-sm ${
                 isCorrectAnswer
                   ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20"
                   : "border-rose-400 bg-rose-50 dark:bg-rose-900/20"
@@ -1272,7 +1272,7 @@ export default function AIStudyHubPage() {
                     return (
                       <div key={i} onClick={() => toggleCard(i)} className="cursor-pointer select-none group">
                         <div
-                          className={`min-h-[140px] rounded-xl medola-card border-2 p-6 transition-all duration-200 flex flex-col justify-between ${
+                          className={`min-h-[140px] rounded-xl studola-card border-2 p-6 transition-all duration-200 flex flex-col justify-between ${
                             flipped
                               ? "border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/20"
                               : "border-border bg-card hover:border-blue-200 dark:border-blue-700 dark:hover:border-blue-800 hover:shadow-sm"

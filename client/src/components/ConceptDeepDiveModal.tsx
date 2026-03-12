@@ -67,7 +67,7 @@ export default function ConceptDeepDiveModal({
         </DialogHeader>
 
         {/* Question recap */}
-        <div className="rounded-xl medola-card bg-muted/30 border border-border/30 p-6 text-base text-muted-foreground">
+        <div className="rounded-xl studola-card bg-muted/30 border border-border/30 p-6 text-base text-muted-foreground">
           <p className="font-medium text-foreground mb-1 text-xs uppercase tracking-wide">Question</p>
           <p className="line-clamp-3">{question}</p>
           {topic && (
@@ -76,7 +76,7 @@ export default function ConceptDeepDiveModal({
         </div>
 
         {/* AI Explanation */}
-        <div className="rounded-xl medola-card bg-purple-950/20 border border-purple-500/20 p-5 min-h-[200px]">
+        <div className="rounded-xl studola-card bg-purple-950/20 border border-purple-500/20 p-5 min-h-[200px]">
           {explainMutation.isPending ? (
             <div className="flex flex-col items-center justify-center gap-3 py-8 text-purple-300">
               <Loader2 className="w-8 h-8 animate-spin" />

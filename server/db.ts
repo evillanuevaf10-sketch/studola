@@ -4305,7 +4305,7 @@ export function loadAllExamMeta() {
       })),
     };
   });
-  // Sort numerically by exam number extracted from examId (e.g. MEDPASS_FL1 → 1)
+  // Sort numerically by exam number extracted from examId (e.g. STUDOLA_FL1 → 1)
   return exams.sort((a, b) => {
     const numA = parseInt(a.examId.replace(/\D/g, ""), 10) || 0;
     const numB = parseInt(b.examId.replace(/\D/g, ""), 10) || 0;

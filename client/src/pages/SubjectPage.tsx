@@ -61,7 +61,7 @@ export default function SubjectPage() {
           </div>
           <p className="text-muted-foreground mb-5 text-base">{subject?.description}</p>
           {totalCount > 0 && (
-            <div className="medola-card bg-card border border-border rounded-xl p-6 shadow-sm">
+            <div className="studola-card bg-card border border-border rounded-xl p-6 shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-base font-semibold text-foreground">Subject Progress</span>
                 <span className="text-sm font-semibold text-primary">{passedCount} / {totalCount} topics passed</span>
@@ -87,7 +87,7 @@ export default function SubjectPage() {
             <div className="space-y-2">
               {bossBattleLb.slice(0, 5).map((entry, idx) => (
                 <div key={entry.userId} className={cn(
-                  "flex items-center gap-3 p-4 rounded-xl medola-card border",
+                  "flex items-center gap-3 p-4 rounded-xl studola-card border",
                   idx === 0 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700" : idx === 1 ? "bg-slate-100 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700" : idx === 2 ? "bg-orange-50 dark:bg-orange-900/20 border-orange-300 dark:border-orange-700" : "bg-card border-border"
                 )}>
                   <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
@@ -127,7 +127,7 @@ export default function SubjectPage() {
             <div className="space-y-2">
               {(lbTab === "topScore" ? twoTierLb.topScore : twoTierLb.mostDedicated).slice(0, 5).map((entry, idx) => (
                 <div key={entry.userId} className={cn(
-                  "flex items-center gap-3 p-4 rounded-xl medola-card border",
+                  "flex items-center gap-3 p-4 rounded-xl studola-card border",
                   idx === 0 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700" : idx === 1 ? "bg-slate-100 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700" : idx === 2 ? "bg-orange-50 dark:bg-orange-900/20 border-orange-300 dark:border-orange-700" : "bg-card border-border"
                 )}>
                   <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
@@ -149,7 +149,7 @@ export default function SubjectPage() {
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
-              <Skeleton key={i} className="h-20 rounded-xl medola-card" />
+              <Skeleton key={i} className="h-20 rounded-xl studola-card" />
             ))}
           </div>
         ) : (
@@ -168,7 +168,7 @@ export default function SubjectPage() {
                     navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${topic.id}`)
                   }
                   className={cn(
-                    "w-full bg-card border rounded-xl medola-card p-5 text-left transition-all shadow-sm",
+                    "w-full bg-card border rounded-xl studola-card p-5 text-left transition-all shadow-sm",
                     isLocked
                       ? "opacity-50 cursor-not-allowed border-border"
                       : isPassed
@@ -254,7 +254,7 @@ export default function SubjectPage() {
               onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/boss-battle`)}
               disabled={progressPct < 50 || !allPassagesCompleted}
               className={cn(
-                "w-full bg-card border rounded-xl medola-card p-4 text-left transition-all shadow-sm flex items-center gap-4",
+                "w-full bg-card border rounded-xl studola-card p-4 text-left transition-all shadow-sm flex items-center gap-4",
                 progressPct >= 50 && allPassagesCompleted
                   ? "border-border hover:shadow-md hover:-translate-y-0.5"
                   : "border-border opacity-50 cursor-not-allowed"
@@ -282,7 +282,7 @@ export default function SubjectPage() {
             {/* Mixed Review (Interleaved Study) */}
             <button
               onClick={() => navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/interleaved`)}
-              className="medola-card w-full bg-card border border-border rounded-xl p-4 text-left hover:shadow-md hover:-translate-y-0.5 transition-all shadow-sm flex items-center gap-4"
+              className="studola-card w-full bg-card border border-border rounded-xl p-4 text-left hover:shadow-md hover:-translate-y-0.5 transition-all shadow-sm flex items-center gap-4"
             >
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
                 <Shuffle className="w-5 h-5 text-primary" />

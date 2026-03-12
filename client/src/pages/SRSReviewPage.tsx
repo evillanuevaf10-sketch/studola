@@ -28,7 +28,7 @@ function QualityButton({ label, sublabel, color, onClick }: QualityButtonProps) 
     <button
       onClick={onClick}
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl medola-card border-2 px-3 py-2.5 transition-all active:scale-95 hover:shadow-md min-w-[72px]",
+        "flex flex-col items-center justify-center rounded-xl studola-card border-2 px-3 py-2.5 transition-all active:scale-95 hover:shadow-md min-w-[72px]",
         color
       )}
     >
@@ -138,7 +138,7 @@ export default function SRSReviewPage() {
           <p className="text-muted-foreground mb-6">
             You have no flashcards due for review right now. Keep studying to build your review queue.
           </p>
-          <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card p-6 mb-6 text-base text-violet-700 dark:text-violet-300">
+          <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl studola-card p-6 mb-6 text-base text-violet-700 dark:text-violet-300">
             <p className="font-semibold mb-1">How spaced repetition works</p>
             <p className="text-violet-600 dark:text-violet-400">When you rate a card as "Easy" or "Good," it won't reappear for days or weeks. Cards you find "Hard" or "Again" come back sooner. This optimizes your memory retention automatically.</p>
           </div>
@@ -164,15 +164,15 @@ export default function SRSReviewPage() {
             You reviewed {totalReviewed} card{totalReviewed !== 1 ? "s" : ""} with {pct}% accuracy.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 mb-6">
-            <div className="rounded-xl medola-card border bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700 p-5">
+            <div className="rounded-xl studola-card border bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700 p-5">
               <div className="text-xl font-bold text-violet-700 dark:text-violet-300">{totalReviewed}</div>
               <div className="text-sm text-muted-foreground">Reviewed</div>
             </div>
-            <div className="rounded-xl medola-card border bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700 p-5">
+            <div className="rounded-xl studola-card border bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700 p-5">
               <div className="text-xl font-bold text-green-700 dark:text-green-400">{correctCount}</div>
               <div className="text-sm text-muted-foreground">Correct</div>
             </div>
-            <div className="rounded-xl medola-card border bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 p-5">
+            <div className="rounded-xl studola-card border bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 p-5">
               <div className="text-xl font-bold text-amber-700 dark:text-amber-400">{pct}%</div>
               <div className="text-sm text-muted-foreground">Accuracy</div>
             </div>
@@ -327,14 +327,14 @@ export default function SRSReviewPage() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
                 onClick={() => handleQuality(1)}
-                className="w-full sm:w-auto flex flex-col items-center justify-center rounded-xl medola-card border-2 border-red-300 dark:border-red-700 text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:bg-red-900/30 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md sm:min-w-[130px]"
+                className="w-full sm:w-auto flex flex-col items-center justify-center rounded-xl studola-card border-2 border-red-300 dark:border-red-700 text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:bg-red-900/30 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md sm:min-w-[130px]"
               >
                 <span className="text-base font-bold leading-none">Struggled</span>
                 <span className="text-[11px] mt-1 opacity-70 leading-none">Review soon</span>
               </button>
               <button
                 onClick={() => handleQuality(4)}
-                className="w-full sm:w-auto flex flex-col items-center justify-center rounded-xl medola-card border-2 border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-900/20 hover:bg-violet-100 dark:bg-violet-900/30 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md sm:min-w-[130px]"
+                className="w-full sm:w-auto flex flex-col items-center justify-center rounded-xl studola-card border-2 border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-900/20 hover:bg-violet-100 dark:bg-violet-900/30 px-8 py-3.5 transition-all active:scale-95 hover:shadow-md sm:min-w-[130px]"
               >
                 <span className="text-base font-bold leading-none">Got It</span>
                 <span className="text-[11px] mt-1 opacity-70 leading-none">Good interval</span>

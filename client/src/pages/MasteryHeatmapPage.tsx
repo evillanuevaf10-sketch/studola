@@ -91,7 +91,7 @@ function AddToPlanModal({ topic, examSlug, onClose }: AddToPlanModalProps) {
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
       {/* Modal */}
-      <div className="medola-card relative bg-card border border-border rounded-xl shadow-2xl w-full max-w-sm p-6 z-10">
+      <div className="studola-card relative bg-card border border-border rounded-xl shadow-2xl w-full max-w-sm p-6 z-10">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-1.5 rounded-lg hover:bg-muted transition-colors"
@@ -110,7 +110,7 @@ function AddToPlanModal({ topic, examSlug, onClose }: AddToPlanModalProps) {
         </div>
 
         {/* Topic info */}
-        <div className="bg-muted/50 rounded-xl medola-card p-5 mb-4">
+        <div className="bg-muted/50 rounded-xl studola-card p-5 mb-4">
           <p className="text-base font-semibold text-foreground">{topic.name}</p>
           <p className={cn("text-sm mt-0.5 font-medium", scoreColor)}>
             {masteryLabel(topic.bestScore, topic.status)}
@@ -128,7 +128,7 @@ function AddToPlanModal({ topic, examSlug, onClose }: AddToPlanModalProps) {
             <button
               onClick={() => setSelectedDate(today)}
               className={cn(
-                "flex-1 py-2 px-3 rounded-xl medola-card text-sm font-medium border transition-all",
+                "flex-1 py-2 px-3 rounded-xl studola-card text-sm font-medium border transition-all",
                 selectedDate === today
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-muted/50 text-foreground border-border hover:border-primary/50"
@@ -139,7 +139,7 @@ function AddToPlanModal({ topic, examSlug, onClose }: AddToPlanModalProps) {
             <button
               onClick={() => setSelectedDate(tomorrow)}
               className={cn(
-                "flex-1 py-2 px-3 rounded-xl medola-card text-sm font-medium border transition-all",
+                "flex-1 py-2 px-3 rounded-xl studola-card text-sm font-medium border transition-all",
                 selectedDate === tomorrow
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-muted/50 text-foreground border-border hover:border-primary/50"
@@ -153,7 +153,7 @@ function AddToPlanModal({ topic, examSlug, onClose }: AddToPlanModalProps) {
             value={selectedDate}
             min={today}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="mt-2 w-full px-3 py-2 rounded-xl medola-card border border-border bg-background text-base text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+            className="mt-2 w-full px-3 py-2 rounded-xl studola-card border border-border bg-background text-base text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
           />
         </div>
 
@@ -256,7 +256,7 @@ export default function MasteryHeatmapPage() {
         <div className="flex items-center gap-3 mb-6">
           <button
             onClick={() => navigate(`/exam/${params.examSlug}`)}
-            className="p-2 rounded-xl medola-card hover:bg-muted transition-colors"
+            className="p-2 rounded-xl studola-card hover:bg-muted transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -282,19 +282,19 @@ export default function MasteryHeatmapPage() {
         {/* Summary stats */}
         {!isLoading && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-            <div className="medola-card bg-card border border-border rounded-xl p-6 text-center">
+            <div className="studola-card bg-card border border-border rounded-xl p-6 text-center">
               <p className="text-3xl font-display font-800 tracking-tight text-foreground">{masteredTopics}</p>
               <p className="text-sm text-muted-foreground mt-0.5">Mastered (≥80%)</p>
             </div>
-            <div className="medola-card bg-card border border-border rounded-xl p-6 text-center">
+            <div className="studola-card bg-card border border-border rounded-xl p-6 text-center">
               <p className="text-3xl font-display font-800 tracking-tight text-foreground">{totalTopics}</p>
               <p className="text-sm text-muted-foreground mt-0.5">Total Topics</p>
             </div>
-            <div className="medola-card bg-card border border-border rounded-xl p-6 text-center">
+            <div className="studola-card bg-card border border-border rounded-xl p-6 text-center">
               <p className="text-3xl font-display font-800 tracking-tight text-foreground">{avgScore}%</p>
               <p className="text-sm text-muted-foreground mt-0.5">Average Score</p>
             </div>
-            <div className="medola-card bg-card border border-border rounded-xl p-6 text-center">
+            <div className="studola-card bg-card border border-border rounded-xl p-6 text-center">
               <p className="text-2xl font-bold text-red-500">{weakTopicsCount}</p>
               <p className="text-sm text-muted-foreground mt-0.5">Weak / Struggling</p>
             </div>
@@ -303,7 +303,7 @@ export default function MasteryHeatmapPage() {
 
         {/* Weak topics callout */}
         {!isLoading && weakTopicsCount > 0 && (
-          <div className="flex items-start gap-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-xl medola-card p-4 mb-6">
+          <div className="flex items-start gap-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-xl studola-card p-4 mb-6">
             <div className="w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-900/30 dark:bg-orange-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
               <Info className="w-4 h-4 text-orange-500" />
             </div>
@@ -319,7 +319,7 @@ export default function MasteryHeatmapPage() {
         )}
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center gap-2 mb-6 p-3 bg-muted/50 rounded-xl medola-card">
+        <div className="flex flex-wrap items-center gap-2 mb-6 p-3 bg-muted/50 rounded-xl studola-card">
           <Info className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
           {[
             { label: "Mastered (90%+)", cls: "bg-emerald-500" },
@@ -402,7 +402,7 @@ export default function MasteryHeatmapPage() {
 
         {/* Hover tooltip */}
         {hoveredTopic && (
-          <div className="medola-card fixed bottom-6 left-1/2 -translate-x-1/2 bg-popover border border-border rounded-xl shadow-xl px-4 py-3 z-40 pointer-events-none">
+          <div className="studola-card fixed bottom-6 left-1/2 -translate-x-1/2 bg-popover border border-border rounded-xl shadow-xl px-4 py-3 z-40 pointer-events-none">
             <p className="text-base font-bold text-popover-foreground">{hoveredTopic.name}</p>
             <p className="text-sm text-muted-foreground">
               {masteryLabel(hoveredTopic.bestScore, hoveredTopic.status)}

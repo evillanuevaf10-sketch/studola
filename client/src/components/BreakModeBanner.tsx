@@ -34,7 +34,7 @@ export function BreakModeBanner({ endDate, daysRemaining, onEndBreak, spreadDays
     : null;
 
   return (
-    <div className="mb-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card p-4 flex items-start gap-3">
+    <div className="mb-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl studola-card p-4 flex items-start gap-3">
       <div className="w-9 h-9 rounded-full bg-amber-100 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 flex items-center justify-center shrink-0">
         <Palmtree className="w-5 h-5 text-amber-600 dark:text-amber-400" />
       </div>

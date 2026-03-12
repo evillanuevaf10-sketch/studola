@@ -54,7 +54,7 @@ export default function FlashcardSearchPage() {
             {results.map((card) => (
               <div
                 key={card.id}
-                className="medola-card border rounded-xl p-6 bg-card hover:shadow-md transition-shadow cursor-pointer"
+                className="studola-card border rounded-xl p-6 bg-card hover:shadow-md transition-shadow cursor-pointer"
                 onClick={() => setFlippedId(flippedId === card.id ? null : card.id)}
               >
                 <div className="flex items-start gap-3">

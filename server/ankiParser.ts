@@ -1,8 +1,8 @@
 /**
- * Anki .apkg Parser for Medola
+ * Anki .apkg Parser for Studola
  *
  * Parses .apkg files (ZIP archives containing SQLite + media) and returns
- * structured deck/card data ready for insertion into Medola's database.
+ * structured deck/card data ready for insertion into Studola's database.
  *
  * Handles: basic cards, cloze cards, cards with images, multi-model decks,
  * empty decks, and both collection.anki2 and collection.anki21 formats.

@@ -24,7 +24,7 @@ function createAuthContext(overrides?: Partial<AuthenticatedUser>): TrpcContext 
   const user: AuthenticatedUser = {
     id: 1,
     openId: "confidence-calibration-test-user",
-    email: "calibration@medpass.com",
+    email: "calibration@studola.com",
     name: "Calibration Test User",
     loginMethod: "manus",
     role: "user",

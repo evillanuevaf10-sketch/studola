@@ -427,7 +427,7 @@ export default function StudyRoomsPage() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-16 rounded-xl medola-card border border-dashed border-border/50">
+          <div className="text-center py-16 rounded-xl studola-card border border-dashed border-border/50">
             <div className="text-4xl mb-4"><Timer className="w-10 h-10 mx-auto text-muted-foreground" /></div>
             <h3 className="text-lg font-display font-semibold text-foreground mb-2">No active study rooms</h3>
             <p className="text-muted-foreground text-base mb-6 max-w-sm mx-auto">

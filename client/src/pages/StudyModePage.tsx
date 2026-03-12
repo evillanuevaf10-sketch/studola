@@ -461,7 +461,7 @@ function MCQuestion({
         const isSelected = selected === option;
         const isCorrect = option === card.back;
         let btnClass =
-          "w-full text-left px-5 py-4 rounded-xl medola-card border-2 font-medium text-sm transition-all ";
+          "w-full text-left px-5 py-4 rounded-xl studola-card border-2 font-medium text-sm transition-all ";
         if (!showResult) {
           btnClass += "border-border/40 bg-card/50 hover:border-primary/40 hover:bg-primary/5 text-foreground";
         } else if (isCorrect) {

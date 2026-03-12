@@ -340,7 +340,7 @@ export default function DailyChallengePage() {
                           onClick={() => handleSelect(label)}
                           disabled={!!selected}
                           className={cn(
-                            "w-full text-left rounded-xl medola-card border-2 p-5.5 text-sm transition-all",
+                            "w-full text-left rounded-xl studola-card border-2 p-5.5 text-sm transition-all",
                             !selected ? "border-border hover:border-violet-300 dark:border-violet-700 hover:bg-violet-50 dark:bg-violet-900/20" : "",
                             isCorrect ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20 text-violet-800 dark:text-violet-300" : "",
                             isWrong ? "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300" : "",
@@ -355,7 +355,7 @@ export default function DailyChallengePage() {
                   {selected && (
                     <div className="space-y-3">
                       <div className={cn(
-                        "rounded-xl medola-card border-2 p-4 flex items-start gap-3 animate-fade-in-up",
+                        "rounded-xl studola-card border-2 p-4 flex items-start gap-3 animate-fade-in-up",
                         selected === question.correctOption
                           ? "bg-violet-50 dark:bg-violet-900/20 border-violet-300 dark:border-violet-700"
                           : "bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700"
@@ -413,7 +413,7 @@ export default function DailyChallengePage() {
                   {result.score >= 80 ? "Excellent work!" : result.score >= 60 ? "Good effort!" : "Keep practicing!"}
                 </p>
 
-                <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card p-6 mb-4">
+                <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl studola-card p-6 mb-4">
                   <p className="text-violet-700 dark:text-violet-300 font-bold text-xl">+{result.xpEarned} XP earned!</p>
                   {(result.combo ?? 0) >= 3 && (
                     <p className="text-orange-500 text-base font-semibold mt-1 flex items-center gap-1 justify-center"><Flame className="w-3.5 h-3.5" /> {result.combo}x Combo!</p>
@@ -421,7 +421,7 @@ export default function DailyChallengePage() {
                 </div>
 
                 {(result.dailyChallengeStreak ?? 0) > 0 && (
-                  <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card p-3 mb-4 flex items-center justify-center gap-2">
+                  <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl studola-card p-3 mb-4 flex items-center justify-center gap-2">
                     <Flame className="w-4 h-4 text-amber-500" />
                     <p className="text-amber-700 dark:text-amber-400 font-semibold text-base">
                       {result.dailyChallengeStreak}-day Daily Challenge streak!
@@ -430,7 +430,7 @@ export default function DailyChallengePage() {
                 )}
 
                 {result.badgeEarned === "daily-devotion" && (
-                  <div className="bg-violet-100 dark:bg-violet-900/30 border-2 border-violet-400 rounded-xl medola-card p-6 mb-4 text-center">
+                  <div className="bg-violet-100 dark:bg-violet-900/30 border-2 border-violet-400 rounded-xl studola-card p-6 mb-4 text-center">
                     <Award className="w-7 h-7 text-violet-600 dark:text-violet-400 mx-auto mb-1" />
                     <p className="text-violet-800 dark:text-violet-300 font-bold text-base">Badge Unlocked: Daily Devotion!</p>
                     <p className="text-violet-600 dark:text-violet-400 text-sm mt-0.5">7-day Daily Challenge streak achieved</p>

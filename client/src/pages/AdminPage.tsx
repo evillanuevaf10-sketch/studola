@@ -220,7 +220,7 @@ export default function AdminPage() {
 
         {/* Tab navigation */}
         <div className="overflow-x-auto -mx-4 px-4">
-          <div className="flex gap-1 bg-slate-100 dark:bg-slate-800/50 rounded-xl medola-card p-1 min-w-[420px]">
+          <div className="flex gap-1 bg-slate-100 dark:bg-slate-800/50 rounded-xl studola-card p-1 min-w-[420px]">
             {(["system", "questions", "flashcards", "csv", "flags", "feedback", "changelog", "community"] as const).map(tab => (
               <button key={tab} onClick={() => setActiveTab(tab as typeof activeTab)}
                 className={cn("flex-1 text-xs sm:text-sm font-semibold py-2 rounded-xl transition-all capitalize whitespace-nowrap",
@@ -257,7 +257,7 @@ export default function AdminPage() {
                   </div>
                 ) : todaySeed ? (
                   <div className="space-y-4">
-                    <div className="flex items-center gap-3 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card px-4 py-3">
+                    <div className="flex items-center gap-3 bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl studola-card px-4 py-3">
                       <CheckCircle className="w-5 h-5 text-violet-500 flex-shrink-0" />
                       <div>
                         <p className="font-semibold text-violet-800 dark:text-violet-300">Seeded successfully</p>
@@ -276,7 +276,7 @@ export default function AdminPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card px-4 py-3">
+                  <div className="flex items-center gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl studola-card px-4 py-3">
                     <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0" />
                     <div>
                       <p className="font-semibold text-amber-800 dark:text-amber-300">Not seeded yet</p>
@@ -299,7 +299,7 @@ export default function AdminPage() {
                 <CardContent>
                   <div className="space-y-2">
                     {seedHistory.map((s) => (
-                      <div key={s.id} className="medola-card flex items-center justify-between bg-card border border-border rounded-xl px-4 py-3">
+                      <div key={s.id} className="studola-card flex items-center justify-between bg-card border border-border rounded-xl px-4 py-3">
                         <div className="flex items-center gap-3">
                           <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", s.challengeDate === today ? "bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300" : "bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400")}>
                             {s.challengeDate === today ? "TODAY" : s.challengeDate}
@@ -329,13 +329,13 @@ export default function AdminPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-700 rounded-xl medola-card px-4 py-3 mb-4">
+                <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-700 rounded-xl studola-card px-4 py-3 mb-4">
                   <p className="text-base text-orange-800 dark:text-orange-300"><span className="font-semibold">How it works:</span> Topics not reviewed in 7+ days have their best score reduced by 5 points (floor 0) every midnight UTC.</p>
                 </div>
                 {decayLogs && decayLogs.length > 0 ? (
                   <div className="space-y-2">
                     {decayLogs.map((log) => (
-                      <div key={log.id} className="medola-card flex items-center justify-between bg-card border border-border rounded-xl px-4 py-3">
+                      <div key={log.id} className="studola-card flex items-center justify-between bg-card border border-border rounded-xl px-4 py-3">
                         <div className="flex items-center gap-3">
                           <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", log.runDate === today ? "bg-orange-100 dark:bg-orange-900/30 text-orange-700" : "bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400")}>
                             {log.runDate === today ? "TODAY" : log.runDate}
@@ -361,9 +361,9 @@ export default function AdminPage() {
             <div>
               <label className="text-sm font-semibold text-foreground block mb-1">Filter by topic name</label>
               <input type="text" value={qTopicFilter} onChange={(e) => setQTopicFilter(e.target.value)}
-                placeholder="e.g. Biochemistry" className="w-full px-3 py-2 rounded-xl medola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300" />
+                placeholder="e.g. Biochemistry" className="w-full px-3 py-2 rounded-xl studola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300" />
               {allTopics && qTopicFilter && (
-                <div className="medola-card mt-1 max-h-40 overflow-y-auto border border-border rounded-xl bg-card shadow-sm">
+                <div className="studola-card mt-1 max-h-40 overflow-y-auto border border-border rounded-xl bg-card shadow-sm">
                   {allTopics.filter((t: { id: number; name: string }) => t.name.toLowerCase().includes(qTopicFilter.toLowerCase())).slice(0, 10).map((t: { id: number; name: string }) => (
                     <button key={t.id} onClick={() => setQTopicFilter(t.name)} className="w-full text-left px-3 py-2 text-sm hover:bg-muted/50 transition-colors">{t.name}</button>
                   ))}
@@ -389,17 +389,17 @@ export default function AdminPage() {
                             addQForm.correctOption === opt ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600 dark:text-slate-400")}>{opt}</span>
                           <input type="text" value={addQForm[`option${opt}` as keyof typeof addQForm] as string}
                             onChange={(e) => setAddQForm({ ...addQForm, [`option${opt}`]: e.target.value })}
-                            className="flex-1 px-3 py-1.5 rounded-xl medola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card" placeholder={`Option ${opt}`} />
+                            className="flex-1 px-3 py-1.5 rounded-xl studola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card" placeholder={`Option ${opt}`} />
                           <button onClick={() => setAddQForm({ ...addQForm, correctOption: opt })}
                             className={cn("text-xs px-2 py-1 rounded-lg border transition-colors",
                               addQForm.correctOption === opt ? "bg-emerald-500 text-white border-emerald-500" : "border-border text-muted-foreground hover:bg-slate-100 dark:bg-slate-800/50")}>Correct</button>
                         </div>
                       ))}
                       <textarea value={addQForm.explanation} onChange={(e) => setAddQForm({ ...addQForm, explanation: e.target.value })}
-                        rows={2} className="w-full px-3 py-2 rounded-xl medola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Explanation (optional)" />
+                        rows={2} className="w-full px-3 py-2 rounded-xl studola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Explanation (optional)" />
                       <div className="flex items-center gap-2">
                         <select value={addQForm.difficulty} onChange={(e) => setAddQForm({ ...addQForm, difficulty: e.target.value as "easy"|"medium"|"hard" })}
-                          className="px-3 py-1.5 rounded-xl medola-card border border-border text-sm focus:outline-none bg-card">
+                          className="px-3 py-1.5 rounded-xl studola-card border border-border text-sm focus:outline-none bg-card">
                           <option value="easy">Easy</option>
                           <option value="medium">Medium</option>
                           <option value="hard">Hard</option>
@@ -433,7 +433,7 @@ export default function AdminPage() {
                   </button>
                 </div>
                 {topicQuestions.map((q: { id: number; question: string; optionA: string; optionB: string; optionC: string; optionD: string; correctOption: "A"|"B"|"C"|"D"; explanation: string | null }) => (
-                  <div key={q.id} className="border border-border rounded-xl medola-card p-6 bg-muted/30">
+                  <div key={q.id} className="border border-border rounded-xl studola-card p-6 bg-muted/30">
                     {editingQuestion?.id === q.id ? (
                       <div className="space-y-3">
                         <textarea value={editForm.question} onChange={(e) => setEditForm({ ...editForm, question: e.target.value })}
@@ -444,14 +444,14 @@ export default function AdminPage() {
                               editForm.correctOption === opt ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600 dark:text-slate-400")}>{opt}</span>
                             <input type="text" value={editForm[`option${opt}` as keyof typeof editForm]}
                               onChange={(e) => setEditForm({ ...editForm, [`option${opt}`]: e.target.value })}
-                              className="flex-1 px-3 py-1.5 rounded-xl medola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card" />
+                              className="flex-1 px-3 py-1.5 rounded-xl studola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card" />
                             <button onClick={() => setEditForm({ ...editForm, correctOption: opt })}
                               className={cn("text-xs px-2 py-1 rounded-lg border transition-colors",
                                 editForm.correctOption === opt ? "bg-emerald-500 text-white border-emerald-500" : "border-border text-muted-foreground hover:bg-slate-100 dark:bg-slate-800/50")}>Correct</button>
                           </div>
                         ))}
                         <textarea value={editForm.explanation} onChange={(e) => setEditForm({ ...editForm, explanation: e.target.value })}
-                          rows={2} className="w-full px-3 py-2 rounded-xl medola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Explanation" />
+                          rows={2} className="w-full px-3 py-2 rounded-xl studola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Explanation" />
                         <div className="flex gap-2">
                           <Button size="sm" onClick={() => updateQuestion.mutate({ id: q.id, ...editForm, correctOption: editForm.correctOption as "A"|"B"|"C"|"D" })} disabled={updateQuestion.isPending}>
                             <Save className="w-3.5 h-3.5 mr-1" />{updateQuestion.isPending ? "Saving..." : "Save"}
@@ -499,9 +499,9 @@ export default function AdminPage() {
             <div>
               <label className="text-sm font-semibold text-foreground block mb-1">Filter by topic name</label>
               <input type="text" value={fcTopicFilter} onChange={(e) => setFcTopicFilter(e.target.value)}
-                placeholder="e.g. Biochemistry" className="w-full px-3 py-2 rounded-xl medola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300" />
+                placeholder="e.g. Biochemistry" className="w-full px-3 py-2 rounded-xl studola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300" />
               {allTopics && fcTopicFilter && (
-                <div className="medola-card mt-1 max-h-40 overflow-y-auto border border-border rounded-xl bg-card shadow-sm">
+                <div className="studola-card mt-1 max-h-40 overflow-y-auto border border-border rounded-xl bg-card shadow-sm">
                   {allTopics.filter((t: { id: number; name: string }) => t.name.toLowerCase().includes(fcTopicFilter.toLowerCase())).slice(0, 10).map((t: { id: number; name: string }) => (
                     <button key={t.id} onClick={() => setFcTopicFilter(t.name)} className="w-full text-left px-3 py-2 text-sm hover:bg-muted/50 transition-colors">{t.name}</button>
                   ))}
@@ -519,20 +519,20 @@ export default function AdminPage() {
                     <CardContent className="pt-4 space-y-3">
                       <p className="text-base font-semibold text-violet-800 dark:text-violet-300">New Flashcard</p>
                       <textarea value={addFcForm.front} onChange={(e) => setAddFcForm({ ...addFcForm, front: e.target.value })}
-                        rows={2} className="w-full px-3 py-2 rounded-xl medola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Front (question/term)" />
+                        rows={2} className="w-full px-3 py-2 rounded-xl studola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Front (question/term)" />
                       <textarea value={addFcForm.back} onChange={(e) => setAddFcForm({ ...addFcForm, back: e.target.value })}
-                        rows={2} className="w-full px-3 py-2 rounded-xl medola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Back (answer/definition)" />
+                        rows={2} className="w-full px-3 py-2 rounded-xl studola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Back (answer/definition)" />
                       <input type="text" value={addFcForm.hint} onChange={(e) => setAddFcForm({ ...addFcForm, hint: e.target.value })}
-                        className="w-full px-3 py-1.5 rounded-xl medola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card" placeholder="Hint (optional)" />
+                        className="w-full px-3 py-1.5 rounded-xl studola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card" placeholder="Hint (optional)" />
                       <div className="flex items-center gap-2">
                         <Image className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                         <input type="text" value={addFcForm.frontImageUrl} onChange={(e) => setAddFcForm({ ...addFcForm, frontImageUrl: e.target.value })}
-                          className="flex-1 px-3 py-1.5 rounded-xl medola-card border border-border text-sm focus:outline-none bg-card" placeholder="Front image URL (optional)" />
+                          className="flex-1 px-3 py-1.5 rounded-xl studola-card border border-border text-sm focus:outline-none bg-card" placeholder="Front image URL (optional)" />
                       </div>
                       <div className="flex items-center gap-2">
                         <Image className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                         <input type="text" value={addFcForm.backImageUrl} onChange={(e) => setAddFcForm({ ...addFcForm, backImageUrl: e.target.value })}
-                          className="flex-1 px-3 py-1.5 rounded-xl medola-card border border-border text-sm focus:outline-none bg-card" placeholder="Back image URL (optional)" />
+                          className="flex-1 px-3 py-1.5 rounded-xl studola-card border border-border text-sm focus:outline-none bg-card" placeholder="Back image URL (optional)" />
                       </div>
                       <Button size="sm" onClick={() => addFc.mutate({ topicId: selectedFcTopicId, ...addFcForm })} disabled={addFc.isPending || !addFcForm.front || !addFcForm.back}>
                         <Save className="w-3.5 h-3.5 mr-1" />{addFc.isPending ? "Saving..." : "Save Flashcard"}
@@ -549,19 +549,19 @@ export default function AdminPage() {
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground">{topicFlashcards.length} flashcards</p>
                 {topicFlashcards.map((fc: { id: number; topicId: number; front: string; back: string; hint: string | null; frontImageUrl: string | null; backImageUrl: string | null; topicName: string | null }) => (
-                  <div key={fc.id} className="border border-border rounded-xl medola-card p-6 bg-muted/30">
+                  <div key={fc.id} className="border border-border rounded-xl studola-card p-6 bg-muted/30">
                     {editingFc?.id === fc.id ? (
                       <div className="space-y-3">
                         <textarea value={fcEditForm.front} onChange={(e) => setFcEditForm({ ...fcEditForm, front: e.target.value })}
-                          rows={2} className="w-full px-3 py-2 rounded-xl medola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Front" />
+                          rows={2} className="w-full px-3 py-2 rounded-xl studola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Front" />
                         <textarea value={fcEditForm.back} onChange={(e) => setFcEditForm({ ...fcEditForm, back: e.target.value })}
-                          rows={2} className="w-full px-3 py-2 rounded-xl medola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Back" />
+                          rows={2} className="w-full px-3 py-2 rounded-xl studola-card border border-border text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-card resize-none" placeholder="Back" />
                         <input type="text" value={fcEditForm.hint} onChange={(e) => setFcEditForm({ ...fcEditForm, hint: e.target.value })}
-                          className="w-full px-3 py-1.5 rounded-xl medola-card border border-border text-sm focus:outline-none bg-card" placeholder="Hint" />
+                          className="w-full px-3 py-1.5 rounded-xl studola-card border border-border text-sm focus:outline-none bg-card" placeholder="Hint" />
                         <input type="text" value={fcEditForm.frontImageUrl} onChange={(e) => setFcEditForm({ ...fcEditForm, frontImageUrl: e.target.value })}
-                          className="w-full px-3 py-1.5 rounded-xl medola-card border border-border text-sm focus:outline-none bg-card" placeholder="Front image URL" />
+                          className="w-full px-3 py-1.5 rounded-xl studola-card border border-border text-sm focus:outline-none bg-card" placeholder="Front image URL" />
                         <input type="text" value={fcEditForm.backImageUrl} onChange={(e) => setFcEditForm({ ...fcEditForm, backImageUrl: e.target.value })}
-                          className="w-full px-3 py-1.5 rounded-xl medola-card border border-border text-sm focus:outline-none bg-card" placeholder="Back image URL" />
+                          className="w-full px-3 py-1.5 rounded-xl studola-card border border-border text-sm focus:outline-none bg-card" placeholder="Back image URL" />
                         <div className="flex gap-2">
                           <Button size="sm" onClick={() => updateFc.mutate({ id: fc.id, ...fcEditForm })} disabled={updateFc.isPending}>
                             <Save className="w-3.5 h-3.5 mr-1" />{updateFc.isPending ? "Saving..." : "Save"}
@@ -619,7 +619,7 @@ export default function AdminPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl medola-card px-4 py-3 text-base text-blue-800 dark:text-blue-300 space-y-1">
+                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl studola-card px-4 py-3 text-base text-blue-800 dark:text-blue-300 space-y-1">
                   <p className="font-semibold">CSV Format</p>
                   <p>For questions: <code className="bg-blue-100 dark:bg-blue-900/30 px-1 rounded">type,topic,question,optionA,optionB,optionC,optionD,correctOption,explanation,difficulty</code></p>
                   <p>For flashcards: <code className="bg-blue-100 dark:bg-blue-900/30 px-1 rounded">type,topic,front,back,hint</code></p>
@@ -638,7 +638,7 @@ export default function AdminPage() {
                 <div>
                   <label className="text-sm font-semibold text-foreground block mb-1">Or paste CSV content</label>
                   <textarea value={csvText} onChange={(e) => handleCSVChange(e.target.value)}
-                    rows={8} className="w-full px-3 py-2 rounded-xl medola-card border border-border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-300 bg-card resize-none"
+                    rows={8} className="w-full px-3 py-2 rounded-xl studola-card border border-border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-300 bg-card resize-none"
                     placeholder={"type,topic,question,optionA,optionB,optionC,optionD,correctOption,explanation\nquestion,Biochemistry,What is ATP?,Energy currency,Protein,Lipid,DNA,A,ATP is the primary energy currency of the cell"} />
                 </div>
 
@@ -696,7 +696,7 @@ export default function AdminPage() {
                 ) : (
                   <div className="space-y-3">
                     {(openFlags as Array<{ id: number; contentType: string; contentId: number; reason: string; createdAt: Date | number; reporterName?: string | null }>).map((flag) => (
-                      <div key={flag.id} className="flex items-start gap-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl medola-card">
+                      <div key={flag.id} className="flex items-start gap-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl studola-card">
                         <div className="w-9 h-9 rounded-full bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-700 flex items-center justify-center flex-shrink-0">
                           <Flag className="w-4 h-4 text-red-500" />
                         </div>
@@ -791,7 +791,7 @@ function FeedbackAdminTab({ isAdmin }: { isAdmin: boolean }) {
           ) : (
             <div className="space-y-3">
               {(feedbackList as Array<{ id: number; rating: number; category: string; message: string; page: string | null; status: string; adminNote: string | null; createdAt: Date | number; userName?: string | null }>).map((fb) => (
-                <div key={fb.id} className="border border-border rounded-xl medola-card overflow-hidden">
+                <div key={fb.id} className="border border-border rounded-xl studola-card overflow-hidden">
                   <div
                     className="flex items-center gap-3 p-3 cursor-pointer hover:bg-muted/50 transition-colors"
                     onClick={() => setExpandedId(expandedId === fb.id ? null : fb.id)}
@@ -815,7 +815,7 @@ function FeedbackAdminTab({ isAdmin }: { isAdmin: boolean }) {
                       <div>
                         <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Admin Note</label>
                         <textarea
-                          className="mt-1 w-full px-3 py-2 rounded-xl medola-card border border-border bg-background text-base text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
+                          className="mt-1 w-full px-3 py-2 rounded-xl studola-card border border-border bg-background text-base text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
                           rows={2}
                           placeholder="Internal note…"
                           value={noteMap[fb.id] ?? (fb.adminNote ?? "")}
@@ -889,7 +889,7 @@ function ChangelogAdminTab({ isAdmin }: { isAdmin: boolean }) {
         <CardContent className="space-y-4">
           {/* Create form */}
           {showForm && (
-            <div className="border border-border rounded-xl medola-card p-6 bg-muted/30 space-y-3">
+            <div className="border border-border rounded-xl studola-card p-6 bg-muted/30 space-y-3">
               <h3 className="text-base font-bold text-foreground">New Changelog Entry</h3>
               <div>
                 <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Type</label>
@@ -911,7 +911,7 @@ function ChangelogAdminTab({ isAdmin }: { isAdmin: boolean }) {
               <div>
                 <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Title</label>
                 <input
-                  className="mt-1 w-full px-3 py-2 rounded-xl medola-card border border-border bg-background text-base text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="mt-1 w-full px-3 py-2 rounded-xl studola-card border border-border bg-background text-base text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                   placeholder="What changed?"
                   value={form.title}
                   onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
@@ -920,7 +920,7 @@ function ChangelogAdminTab({ isAdmin }: { isAdmin: boolean }) {
               <div>
                 <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Description</label>
                 <textarea
-                  className="mt-1 w-full px-3 py-2 rounded-xl medola-card border border-border bg-background text-base text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="mt-1 w-full px-3 py-2 rounded-xl studola-card border border-border bg-background text-base text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
                   rows={3}
                   placeholder="Describe the change in detail…"
                   value={form.body}
@@ -952,7 +952,7 @@ function ChangelogAdminTab({ isAdmin }: { isAdmin: boolean }) {
           ) : (
             <div className="space-y-3">
               {(entries as Array<{ id: number; title: string; body: string; type: string; publishedAt: Date | number }>).map((entry) => (
-                <div key={entry.id} className="border border-border rounded-xl medola-card p-6">
+                <div key={entry.id} className="border border-border rounded-xl studola-card p-6">
                   <div className="flex items-start gap-3">
                     <span className={cn("text-sm font-bold px-2 py-0.5 rounded-full border capitalize flex-shrink-0 mt-0.5", typeColor(entry.type))}>{entry.type}</span>
                     <div className="flex-1 min-w-0">
@@ -1053,7 +1053,7 @@ function CommunityQuestionsAdminTab({ isAdmin }: { isAdmin: boolean }) {
                 const isExpanded = expandedId === q.id;
                 const isEditing = editingId === q.id;
                 return (
-                  <div key={q.id} className="border rounded-xl medola-card overflow-hidden">
+                  <div key={q.id} className="border rounded-xl studola-card overflow-hidden">
                     {/* Question header */}
                     <div
                       className="flex items-start gap-3 p-4 cursor-pointer hover:bg-muted/50 transition-colors"

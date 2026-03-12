@@ -273,7 +273,7 @@ export default function QuizPage() {
           <div className="space-y-3">
             <button
               onClick={() => setMode("normal")}
-              className="medola-card w-full rounded-2xl border-2 border-border bg-card hover:border-violet-400 hover:bg-violet-50 dark:bg-violet-900/20 p-5 text-left transition-all group"
+              className="studola-card w-full rounded-2xl border-2 border-border bg-card hover:border-violet-400 hover:bg-violet-50 dark:bg-violet-900/20 p-5 text-left transition-all group"
             >
               <div className="flex items-center gap-3 mb-1">
                 <div className="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
@@ -285,7 +285,7 @@ export default function QuizPage() {
             </button>
             <button
               onClick={() => setMode("timed")}
-              className="medola-card w-full rounded-2xl border-2 border-border bg-card hover:border-amber-400 hover:bg-amber-50 dark:bg-amber-900/20 p-5 text-left transition-all group"
+              className="studola-card w-full rounded-2xl border-2 border-border bg-card hover:border-amber-400 hover:bg-amber-50 dark:bg-amber-900/20 p-5 text-left transition-all group"
             >
               <div className="flex items-center gap-3 mb-1">
                 <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
@@ -298,7 +298,7 @@ export default function QuizPage() {
             </button>
             <button
               onClick={() => { setMode("normal"); }}
-              className="medola-card w-full rounded-2xl border-2 border-border bg-card hover:border-blue-400 hover:bg-blue-50 dark:bg-blue-900/20 p-5 text-left transition-all group"
+              className="studola-card w-full rounded-2xl border-2 border-border bg-card hover:border-blue-400 hover:bg-blue-50 dark:bg-blue-900/20 p-5 text-left transition-all group"
               title="Adaptive mode adjusts difficulty based on your answers"
             >
               <div className="flex items-center gap-3 mb-1">
@@ -337,7 +337,7 @@ export default function QuizPage() {
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-            <div className="medola-card bg-card dark:bg-card border border-border rounded-2xl p-6 text-center shadow-sm">
+            <div className="studola-card bg-card dark:bg-card border border-border rounded-2xl p-6 text-center shadow-sm">
               <div className={cn("text-3xl font-display font-800", passed ? "text-violet-600 dark:text-violet-400" : "text-red-500")}>
                 {Math.round(result.score)}%
               </div>
@@ -363,7 +363,7 @@ export default function QuizPage() {
                 <div
                   key={i}
                   className={cn(
-                    "flex items-center gap-4 rounded-xl medola-card border px-4 py-3",
+                    "flex items-center gap-4 rounded-xl studola-card border px-4 py-3",
                     a.correct ? "border-violet-200 dark:border-violet-700 bg-violet-50 dark:bg-violet-900/20" : "border-red-200 dark:border-red-700 bg-red-50 dark:bg-red-900/20"
                   )}
                 >
@@ -448,7 +448,7 @@ export default function QuizPage() {
         </div>
 
         {/* Question card */}
-        <div className="medola-card bg-card dark:bg-card border border-border rounded-2xl p-6 mb-5 shadow-sm">
+        <div className="studola-card bg-card dark:bg-card border border-border rounded-2xl p-6 mb-5 shadow-sm">
           <p className="text-foreground leading-relaxed text-base font-medium">{currentQuestion?.question}</p>
         </div>
 
@@ -477,7 +477,7 @@ export default function QuizPage() {
                 key={label}
                 disabled={!!selectedOption}
                 onClick={() => handleSelect(label)}
-                className={cn("w-full rounded-xl medola-card border p-4 text-left transition-all flex items-start gap-3", optionClass, animClass)}
+                className={cn("w-full rounded-xl studola-card border p-4 text-left transition-all flex items-start gap-3", optionClass, animClass)}
               >
                 <span className={cn(
                   "w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5",
@@ -497,7 +497,7 @@ export default function QuizPage() {
 
         {/* Explanation */}
         {showExplanation && currentQuestion?.explanation && (
-          <div className="rounded-xl medola-card border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 p-5 mb-5">
+          <div className="rounded-xl studola-card border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 p-5 mb-5">
             <div className="flex items-start justify-between gap-3 mb-2">
               <p className="text-base font-semibold text-blue-700 dark:text-blue-300">Explanation</p>
               <button

@@ -94,12 +94,12 @@ export default function TestDayResultsPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-slate-800/60 rounded-xl medola-card p-6 text-center">
+                <div className="bg-slate-800/60 rounded-xl studola-card p-6 text-center">
                   <p className="text-slate-400 text-sm mb-1">First 20 min accuracy</p>
                   <p className="text-3xl font-black text-green-400">{Math.round(firstHalf)}%</p>
                   <p className="text-slate-500 text-sm mt-1">Fresh & focused</p>
                 </div>
-                <div className="bg-slate-800/60 rounded-xl medola-card p-6 text-center">
+                <div className="bg-slate-800/60 rounded-xl studola-card p-6 text-center">
                   <p className="text-slate-400 text-sm mb-1">Last 20 min accuracy</p>
                   <p className={`text-3xl font-black ${fatigueDropPct > 8 ? "text-red-400" : fatigueDropPct > 2 ? "text-amber-400" : "text-green-400"}`}>
                     {Math.round(secondHalf)}%
@@ -108,7 +108,7 @@ export default function TestDayResultsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 bg-slate-800/40 rounded-xl medola-card p-4">
+              <div className="flex items-center gap-3 bg-slate-800/40 rounded-xl studola-card p-4">
                 {fatigue.icon}
                 <div>
                   <p className={`font-semibold ${fatigue.color}`}>{fatigue.label}</p>
@@ -123,7 +123,7 @@ export default function TestDayResultsPage() {
               </div>
 
               {fatigueDropPct > 5 && (
-                <div className="flex items-start gap-3 bg-amber-950/40 border border-amber-700/30 rounded-xl medola-card p-4">
+                <div className="flex items-start gap-3 bg-amber-950/40 border border-amber-700/30 rounded-xl studola-card p-4">
                   <AlertTriangle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="text-amber-300 font-semibold text-base">Recommendation</p>

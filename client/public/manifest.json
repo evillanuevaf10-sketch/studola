@@ -1,7 +1,7 @@
 {
-  "name": "Medola",
-  "short_name": "Medola",
-  "description": "MCAT & USMLE Step 2 CK study platform with AI-powered flashcards, quizzes, and personalized study plans.",
+  "name": "Studola",
+  "short_name": "Studola",
+  "description": "Upload your notes, textbooks, or slides — Studola turns them into a personalized study experience with AI-powered flashcards, quizzes, and spaced repetition.",
   "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#0b0914",
@@ -14,6 +14,6 @@
       "type": "image/x-icon"
     }
   ],
-  "categories": ["education", "medical"],
+  "categories": ["education"],
   "lang": "en-US"
 }

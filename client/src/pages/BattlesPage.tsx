@@ -398,7 +398,7 @@ export default function BattlesPage() {
               {showBossHistory && (
                 <div className="space-y-2">
                   {bossBattleHistory.map((b) => (
-                    <div key={b.id} className="medola-card flex items-center gap-4 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
+                    <div key={b.id} className="studola-card flex items-center gap-4 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
                       <div className={cn(
                         "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0",
                         b.passed ? "bg-amber-500/20 text-amber-400" : "bg-red-500/20 text-red-400"
@@ -422,7 +422,7 @@ export default function BattlesPage() {
             </div>
           )}
           {(!myBattles || myBattles.length === 0) && (!openBattles || openBattles.length === 0) && (
-            <div className="rounded-xl medola-card border border-red-200 dark:border-red-700 bg-gradient-to-br from-red-50 to-orange-50 p-8 text-center">
+            <div className="rounded-xl studola-card border border-red-200 dark:border-red-700 bg-gradient-to-br from-red-50 to-orange-50 p-8 text-center">
               <div className="w-16 h-16 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center mx-auto mb-4">
               <Swords className="w-8 h-8 text-red-500" />
             </div>
@@ -431,13 +431,13 @@ export default function BattlesPage() {
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <button
                   onClick={() => setView("create")}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl medola-card bg-red-500 hover:bg-red-600 text-white text-sm font-semibold transition-colors"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl studola-card bg-red-500 hover:bg-red-600 text-white text-sm font-semibold transition-colors"
                 >
                   <Swords className="w-4 h-4" /> Start a Live Battle
                 </button>
                 <button
                   onClick={() => navigate("/leaderboard")}
-                  className="medola-card flex items-center gap-2 px-5 py-2.5 rounded-xl border border-red-300 dark:border-red-700 bg-card hover:bg-red-50 dark:bg-red-900/20 text-sm font-semibold text-red-700 dark:text-red-400 transition-colors"
+                  className="studola-card flex items-center gap-2 px-5 py-2.5 rounded-xl border border-red-300 dark:border-red-700 bg-card hover:bg-red-50 dark:bg-red-900/20 text-sm font-semibold text-red-700 dark:text-red-400 transition-colors"
                 >
                   <Trophy className="w-4 h-4 text-amber-500" /> Challenge from Leaderboard
                 </button>
@@ -456,7 +456,7 @@ export default function BattlesPage() {
                     </div>
                     <h3 className="text-2xl font-display font-700 tracking-tight text-foreground">Challenge Created!</h3>
                     <p className="text-base text-muted-foreground">Share this code with your opponent. They have 24 hours to complete it.</p>
-                    <div className="bg-muted/40 rounded-xl medola-card p-6 flex items-center justify-between">
+                    <div className="bg-muted/40 rounded-xl studola-card p-6 flex items-center justify-between">
                       <span className="text-2xl font-mono font-bold tracking-widest text-foreground">{asyncResult.code}</span>
                       <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(asyncResult.code); toast.success("Code copied!"); }}>
                         <Copy className="w-4 h-4" />
@@ -590,7 +590,7 @@ export default function BattlesPage() {
             <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Waiting for opponent…</h1>
             <p className="text-muted-foreground mt-1 text-base">Share this code with your opponent to start the battle</p>
           </div>
-          <div className="bg-muted/30 border-2 border-dashed border-border rounded-xl medola-card p-6">
+          <div className="bg-muted/30 border-2 border-dashed border-border rounded-xl studola-card p-6">
             <p className="text-4xl font-mono font-bold tracking-widest text-foreground">{battleCode}</p>
             <Button variant="outline" size="sm" className="mt-3 gap-2" onClick={copyCode}>
               <Copy className="w-3.5 h-3.5" /> Copy Code
@@ -689,7 +689,7 @@ export default function BattlesPage() {
                         onClick={() => !selectedAnswer && handleAnswer(key)}
                         disabled={!!selectedAnswer || submitAnswer.isPending}
                         className={cn(
-                          "w-full text-left px-4 py-3 rounded-xl medola-card border-2 text-sm font-medium transition-all",
+                          "w-full text-left px-4 py-3 rounded-xl studola-card border-2 text-sm font-medium transition-all",
                           selectedAnswer === null
                             ? "border-border hover:border-violet-400 hover:bg-violet-50 dark:bg-violet-900/20 text-foreground"
                             : isCorrect

@@ -69,7 +69,7 @@ function TopicDeckView({ token }: { token: string }) {
         <button onClick={() => navigate("/dashboard")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6">
           <ArrowLeft className="w-4 h-4" /> Back to Dashboard
         </button>
-        <div className="medola-card bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+        <div className="studola-card bg-card border border-border rounded-xl shadow-sm overflow-hidden">
           <div className="bg-gradient-to-r from-violet-500 to-blue-500 px-6 py-8 text-white">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -93,7 +93,7 @@ function TopicDeckView({ token }: { token: string }) {
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Preview ({deck.previewCards.length} of {deck.cardCount})</h2>
               <div className="space-y-3">
                 {deck.previewCards.map((card, i) => (
-                  <div key={i} className="bg-muted/50 rounded-xl medola-card p-6">
+                  <div key={i} className="bg-muted/50 rounded-xl studola-card p-6">
                     <p className="text-base font-medium text-foreground mb-1.5 line-clamp-2">{card.front}</p>
                     <p className="text-sm text-muted-foreground line-clamp-2">{card.back}</p>
                   </div>
@@ -194,7 +194,7 @@ function CustomDeckView({ token }: { token: string }) {
         <button onClick={() => navigate("/my-decks")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6">
           <ArrowLeft className="w-4 h-4" /> Back to My Decks
         </button>
-        <div className="medola-card bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+        <div className="studola-card bg-card border border-border rounded-xl shadow-sm overflow-hidden">
           <div className="bg-gradient-to-r from-blue-500 to-purple-500 px-6 py-8 text-white">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -218,7 +218,7 @@ function CustomDeckView({ token }: { token: string }) {
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Preview ({deck.previewCards.length} of {deck.cardCount})</h2>
               <div className="space-y-3">
                 {deck.previewCards.map((card, i) => (
-                  <div key={i} className="bg-muted/50 rounded-xl medola-card p-6">
+                  <div key={i} className="bg-muted/50 rounded-xl studola-card p-6">
                     <p className="text-base font-medium text-foreground mb-1.5 line-clamp-2">{card.front}</p>
                     <p className="text-sm text-muted-foreground line-clamp-2">{card.back}</p>
                   </div>

@@ -120,7 +120,7 @@ async function startServer() {
           sql`INSERT INTO password_reset_tokens (userId, token, expiresAt, createdAt) VALUES (${user.id}, ${token}, ${expiresAt}, ${now})`
         );
       }
-      const baseUrl = (origin || "https://medpassapp-trvcrgyj.manus.space").replace(/\/$/, "");
+      const baseUrl = (origin || "https://studolaapp-trvcrgyj.manus.space").replace(/\/$/, "");
       const resetUrl = `${baseUrl}/reset-password?token=${token}`;
       // Notify owner so they can forward the link to the user during beta
       try {
@@ -465,7 +465,7 @@ async function runStartupMigrations() {
   try {
     const alexUser = await db.getUserByOpenId('test-alex-chen-001');
     if (alexUser && !alexUser.passwordHash) {
-      const hash = await bcrypt.hash('MedPass2026!', 12);
+      const hash = await bcrypt.hash('Studola2026!', 12);
       await db.updatePasswordHash(alexUser.id, hash);
       console.log('[startup-migration] Alex Chen test account password set.');
     }

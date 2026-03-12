@@ -76,14 +76,14 @@ export default function ExamComparisonPage() {
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
         {/* Score comparison hero */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-5 text-center">
+          <div className="studola-card rounded-xl border border-border/50 bg-card/50 p-5 text-center">
             <div className="text-sm text-muted-foreground mb-2">Previous Attempt</div>
             <div className="text-5xl font-bold text-foreground tabular-nums">{comparison.previous.composite ?? "—"}</div>
             <div className="text-sm text-muted-foreground mt-1">
               {comparison.previous.completedAt ? new Date(comparison.previous.completedAt).toLocaleDateString() : ""}
             </div>
           </div>
-          <div className="rounded-xl medola-card border border-border/50 bg-card/50 p-5 text-center flex flex-col items-center justify-center">
+          <div className="rounded-xl studola-card border border-border/50 bg-card/50 p-5 text-center flex flex-col items-center justify-center">
             {scoreDiff > 0 ? (
               <>
                 <TrendingUp className="w-8 h-8 text-emerald-400 mb-2" />
@@ -104,7 +104,7 @@ export default function ExamComparisonPage() {
               </>
             )}
           </div>
-          <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-5 text-center">
+          <div className="studola-card rounded-xl border border-border/50 bg-card/50 p-5 text-center">
             <div className="text-sm text-muted-foreground mb-2">Latest Attempt</div>
             <div className="text-5xl font-bold text-violet-400 tabular-nums">{comparison.latest.composite ?? "—"}</div>
             <div className="text-sm text-muted-foreground mt-1">
@@ -114,7 +114,7 @@ export default function ExamComparisonPage() {
         </div>
 
         {/* Section comparison */}
-        <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-5">
+        <div className="studola-card rounded-xl border border-border/50 bg-card/50 p-5">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4">Section Scores</h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {["CP", "CARS", "BB", "PS"].map(code => {
@@ -141,7 +141,7 @@ export default function ExamComparisonPage() {
         </div>
 
         {/* Question-level summary */}
-        <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-5">
+        <div className="studola-card rounded-xl border border-border/50 bg-card/50 p-5">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4">Question Changes</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 mb-6">
             <div className="text-center">

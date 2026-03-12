@@ -244,15 +244,15 @@ export default function FeynmanDeckPage() {
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-            <div className="text-center rounded-xl medola-card bg-white/3 border border-white/6 p-4">
+            <div className="text-center rounded-xl studola-card bg-white/3 border border-white/6 p-4">
               <ScoreRing score={avgScore} />
               <p className="text-xs text-muted-foreground mt-2">Average Score</p>
             </div>
-            <div className="text-center rounded-xl medola-card bg-white/3 border border-white/6 p-4">
+            <div className="text-center rounded-xl studola-card bg-white/3 border border-white/6 p-4">
               <p className="text-3xl font-black text-emerald-400">{allResults.filter(r => r.aiScore >= 70).length}</p>
               <p className="text-xs text-muted-foreground mt-2">Cards Passed</p>
             </div>
-            <div className="text-center rounded-xl medola-card bg-white/3 border border-white/6 p-4">
+            <div className="text-center rounded-xl studola-card bg-white/3 border border-white/6 p-4">
               <p className="text-3xl font-black text-yellow-400">+{totalXP}</p>
               <p className="text-xs text-muted-foreground mt-2">XP Earned</p>
             </div>
@@ -262,7 +262,7 @@ export default function FeynmanDeckPage() {
           <div className="space-y-2">
             <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Card Breakdown</p>
             {allResults.map((r, i) => (
-              <div key={i} className="flex items-center gap-3 rounded-xl medola-card bg-white/3 border border-white/6 p-3">
+              <div key={i} className="flex items-center gap-3 rounded-xl studola-card bg-white/3 border border-white/6 p-3">
                 <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-sm font-bold ${
                   r.aiScore >= 80 ? "bg-emerald-500/20 text-emerald-400" :
                   r.aiScore >= 60 ? "bg-yellow-500/20 text-yellow-400" :
@@ -389,7 +389,7 @@ export default function FeynmanDeckPage() {
               )}
 
               <textarea
-                className="w-full min-h-[150px] rounded-xl medola-card border border-border bg-background p-4 text-base resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors disabled:opacity-60"
+                className="w-full min-h-[150px] rounded-xl studola-card border border-border bg-background p-4 text-base resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-colors disabled:opacity-60"
                 placeholder={isTranscribing ? "Transcribing your voice note…" : "Explain this concept in your own words, as simply as possible…"}
                 value={response}
                 onChange={(e) => setResponse(e.target.value)}
@@ -445,7 +445,7 @@ export default function FeynmanDeckPage() {
             </div>
 
             {/* Feedback */}
-            <div className="medola-card bg-card border rounded-xl p-4 space-y-2">
+            <div className="studola-card bg-card border rounded-xl p-4 space-y-2">
               <p className="text-sm font-semibold flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-violet-500" />AI Feedback
               </p>

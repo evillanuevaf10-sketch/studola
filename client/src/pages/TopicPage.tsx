@@ -24,7 +24,7 @@ export default function TopicPage() {
   const progress = topicData?.progress;
   const isPassed = progress?.status === "passed";
   const hasAttempted = (progress?.quizAttempts || 0) > 0;
-  const passagesUnlocked = isPassed;
+  const passagesUnlocked = true; // Studola: always unlocked
   const passageCount = passageList?.length ?? 0;
   const completedPassages = passageList?.filter((p) => p.completion !== null).length ?? 0;
 
@@ -57,7 +57,7 @@ export default function TopicPage() {
             <button
               onClick={() => prevTopic && navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${prevTopic.id}`)}
               disabled={!prevTopic}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl medola-card text-base font-semibold text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:bg-slate-800/50 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl studola-card text-base font-semibold text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:bg-slate-800/50 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="w-4 h-4" /> {prevTopic?.name ?? "Previous"}
             </button>
@@ -65,7 +65,7 @@ export default function TopicPage() {
             <button
               onClick={() => nextTopic && navigate(`/exam/${params.examSlug}/subject/${params.subjectSlug}/topic/${nextTopic.id}`)}
               disabled={!nextTopic}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl medola-card text-base font-semibold text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:bg-slate-800/50 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl studola-card text-base font-semibold text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:bg-slate-800/50 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               {nextTopic?.name ?? "Next"} <ChevronRight className="w-4 h-4" />
             </button>
@@ -94,15 +94,15 @@ export default function TopicPage() {
             {/* Stats */}
             {hasAttempted && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-                <div className="medola-card rounded-xl border border-border bg-card p-6 text-center">
+                <div className="studola-card rounded-xl border border-border bg-card p-6 text-center">
                   <div className="text-2xl font-display font-bold text-foreground">{Math.round(progress?.bestScore || 0)}%</div>
                   <div className="text-sm text-muted-foreground mt-1">Best Score</div>
                 </div>
-                <div className="medola-card rounded-xl border border-border bg-card p-6 text-center">
+                <div className="studola-card rounded-xl border border-border bg-card p-6 text-center">
                   <div className="text-2xl font-display font-bold text-foreground">{progress?.quizAttempts || 0}</div>
                   <div className="text-sm text-muted-foreground mt-1">Attempts</div>
                 </div>
-                <div className="medola-card rounded-xl border border-border bg-card p-6 text-center">
+                <div className="studola-card rounded-xl border border-border bg-card p-6 text-center">
                   <div className="text-2xl font-display font-bold text-foreground">{Math.round(classAvg || 0)}%</div>
                   <div className="text-sm text-muted-foreground mt-1">Class Avg</div>
                 </div>
@@ -145,7 +145,7 @@ export default function TopicPage() {
             {/* SECONDARY: Flashcards + Quiz */}
             <div className="grid sm:grid-cols-2 gap-4 mb-8">
               {/* Flashcards */}
-              <div className="medola-card rounded-xl border border-border bg-card p-5">
+              <div className="studola-card rounded-xl border border-border bg-card p-5">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-10 h-10 rounded-xl bg-violet-500/15 flex items-center justify-center">
                     <BookOpen className="w-5 h-5 text-violet-400" />
@@ -162,7 +162,7 @@ export default function TopicPage() {
               </div>
 
               {/* Quiz */}
-              <div className={cn("rounded-xl medola-card border bg-card p-5", isPassed ? "border-emerald-500/30" : "border-border")}>
+              <div className={cn("rounded-xl studola-card border bg-card p-5", isPassed ? "border-emerald-500/30" : "border-border")}>
                 <div className="flex items-center gap-3 mb-3">
                   <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", isPassed ? "bg-emerald-500/15" : "bg-blue-500/15")}>
                     <Brain className={cn("w-5 h-5", isPassed ? "text-emerald-400" : "text-blue-400")} />
@@ -187,7 +187,7 @@ export default function TopicPage() {
 
             {/* Step 3: Passages */}
             <div className={cn(
-                "rounded-xl medola-card border bg-card p-6 transition-all",
+                "rounded-xl studola-card border bg-card p-6 transition-all",
                 passagesUnlocked && passageCount > 0
                   ? "border-amber-500/30"
                   : "border-border opacity-70"
@@ -254,7 +254,7 @@ export default function TopicPage() {
               </div>
 
             {/* Feynman Mode CTA */}
-            <div className="rounded-xl medola-card border border-purple-500/20 bg-purple-950/10 p-5 mb-8 flex items-center justify-between gap-4">
+            <div className="rounded-xl studola-card border border-purple-500/20 bg-purple-950/10 p-5 mb-8 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center flex-shrink-0">
                   <Sparkles className="w-5 h-5 text-purple-400" />
@@ -283,7 +283,7 @@ export default function TopicPage() {
                 <div className="space-y-2">
                   {segmentLb.slice(0, 5).map((entry, idx) => (
                     <div key={entry.userId} className={cn(
-                      "flex items-center gap-3 p-4 rounded-xl medola-card border",
+                      "flex items-center gap-3 p-4 rounded-xl studola-card border",
                       idx === 0 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700" : idx === 1 ? "bg-slate-100 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700" : idx === 2 ? "bg-orange-50 dark:bg-orange-900/20 border-orange-300 dark:border-orange-700" : "bg-card border-border"
                     )}>
                       <div className={cn("w-7 h-7 rounded-full flex items-center justify-center text-xs font-black",
@@ -304,7 +304,7 @@ export default function TopicPage() {
                 <h2 className="text-xl font-display font-semibold tracking-tight text-foreground mb-4">Quiz History</h2>
                 <div className="space-y-2">
                   {history.slice(0, 5).map((attempt) => (
-                    <div key={attempt.id} className="medola-card flex items-center gap-5 rounded-xl border border-border bg-card px-5 py-3">
+                    <div key={attempt.id} className="studola-card flex items-center gap-5 rounded-xl border border-border bg-card px-5 py-3">
                       <div className={cn("w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0", attempt.passed ? "bg-emerald-500/20" : "bg-red-500/20")}>
                         {attempt.passed ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <BarChart2 className="w-4 h-4 text-red-400" />}
                       </div>

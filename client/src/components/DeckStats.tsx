@@ -254,19 +254,19 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
               placeholder="Exam name (e.g. Biochem Midterm)"
               value={nameInput}
               onChange={e => setNameInput(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl medola-card bg-white/8 border border-white/15 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-violet-500/50"
+              className="w-full px-3 py-2 rounded-xl studola-card bg-white/8 border border-white/15 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-violet-500/50"
             />
             <div className="flex gap-2">
               <input
                 type="date"
                 value={dateInput}
                 onChange={e => setDateInput(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl medola-card bg-white/8 border border-white/15 text-base text-foreground focus:outline-none focus:border-violet-500/50"
+                className="flex-1 px-3 py-2 rounded-xl studola-card bg-white/8 border border-white/15 text-base text-foreground focus:outline-none focus:border-violet-500/50"
               />
               <button
                 onClick={() => updateMeta.mutate({ deckId, examName: nameInput || undefined, examDate: dateInput || undefined })}
                 disabled={updateMeta.isPending}
-                className="px-4 py-2 rounded-xl medola-card bg-violet-500 text-white text-sm font-semibold hover:bg-violet-400 transition-colors disabled:opacity-50"
+                className="px-4 py-2 rounded-xl studola-card bg-violet-500 text-white text-sm font-semibold hover:bg-violet-400 transition-colors disabled:opacity-50"
               >Save</button>
               <button onClick={() => setEditingDate(false)} className="px-3 py-2 rounded-xl bg-white/8 text-muted-foreground text-sm hover:bg-white/15 transition-colors">✕</button>
             </div>
@@ -344,7 +344,7 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
 
         {/* Retention + Velocity */}
         <div className="grid grid-cols-2 gap-3 pt-3 border-t border-white/6">
-          <div className="rounded-xl medola-card bg-white/3 border border-white/6 p-5">
+          <div className="rounded-xl studola-card bg-white/3 border border-white/6 p-5">
             <div className="flex items-center gap-1.5 mb-1">
               <Zap className="w-3.5 h-3.5 text-amber-400" />
               <span className="text-[10px] text-muted-foreground">Retention Rate</span>
@@ -354,7 +354,7 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
             </p>
             <p className="text-[10px] text-muted-foreground mt-0.5">of mastered cards held</p>
           </div>
-          <div className="rounded-xl medola-card bg-white/3 border border-white/6 p-5">
+          <div className="rounded-xl studola-card bg-white/3 border border-white/6 p-5">
             <div className="flex items-center gap-1.5 mb-1">
               <TrendingUp className="w-3.5 h-3.5 text-blue-400" />
               <span className="text-[10px] text-muted-foreground">Study Velocity</span>
@@ -381,15 +381,15 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-          <div className="text-center rounded-xl medola-card bg-white/3 border border-white/6 p-5">
+          <div className="text-center rounded-xl studola-card bg-white/3 border border-white/6 p-5">
             <p className="text-2xl font-black text-foreground">{lastScore !== null ? `${lastScore}%` : "—"}</p>
             <p className="text-[10px] text-muted-foreground mt-0.5">Last score</p>
           </div>
-          <div className="text-center rounded-xl medola-card bg-white/3 border border-white/6 p-5">
+          <div className="text-center rounded-xl studola-card bg-white/3 border border-white/6 p-5">
             <p className="text-2xl font-black text-emerald-400">{bestScore !== null ? `${bestScore}%` : "—"}</p>
             <p className="text-[10px] text-muted-foreground mt-0.5">Best score</p>
           </div>
-          <div className="text-center rounded-xl medola-card bg-white/3 border border-white/6 p-5">
+          <div className="text-center rounded-xl studola-card bg-white/3 border border-white/6 p-5">
             <p className="text-2xl font-black text-blue-400">
               {predictedScore !== null ? `${predictedScore}%` : "—"}
             </p>
@@ -398,7 +398,7 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
         </div>
 
         {predictedScore !== null && predictedLow !== null && predictedHigh !== null && (
-          <div className="rounded-xl medola-card bg-blue-500/8 border border-blue-500/15 px-3 py-2 mb-4">
+          <div className="rounded-xl studola-card bg-blue-500/8 border border-blue-500/15 px-3 py-2 mb-4">
             <p className="text-sm text-blue-300">
               <span className="font-semibold">Predicted range:</span> {predictedLow}% – {predictedHigh}%
               <span className="text-blue-400/50 ml-1">· based on your last {Math.min(5, scoreTrend.length)} quizzes</span>
@@ -411,7 +411,7 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
         ) : (
           <button
             onClick={() => navigate(`/my-decks?deckId=${deckId}&mode=quiz`)}
-            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl medola-card bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm font-semibold hover:bg-blue-500/20 transition-colors"
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl studola-card bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm font-semibold hover:bg-blue-500/20 transition-colors"
           >
             <Target className="w-4 h-4" /> Take your first quiz
           </button>
@@ -470,7 +470,7 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
           </div>
           <button
             onClick={() => navigate(`/my-decks?deckId=${deckId}&mode=learn`)}
-            className="mt-3 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl medola-card bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold hover:bg-amber-500/20 transition-colors"
+            className="mt-3 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl studola-card bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold hover:bg-amber-500/20 transition-colors"
           >
             Review weak cards <ChevronRight className="w-3.5 h-3.5" />
           </button>
@@ -486,15 +486,15 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
           <h3 className="text-base font-semibold text-foreground">Session Summary</h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="text-center rounded-xl medola-card bg-white/3 border border-white/6 p-5">
+          <div className="text-center rounded-xl studola-card bg-white/3 border border-white/6 p-5">
             <p className="text-2xl font-black text-foreground">{totalSessions}</p>
             <p className="text-[10px] text-muted-foreground mt-0.5">Sessions</p>
           </div>
-          <div className="text-center rounded-xl medola-card bg-white/3 border border-white/6 p-5">
+          <div className="text-center rounded-xl studola-card bg-white/3 border border-white/6 p-5">
             <p className="text-2xl font-black text-foreground">{totalTimeMinutes}</p>
             <p className="text-[10px] text-muted-foreground mt-0.5">Minutes</p>
           </div>
-          <div className="text-center rounded-xl medola-card bg-white/3 border border-white/6 p-5">
+          <div className="text-center rounded-xl studola-card bg-white/3 border border-white/6 p-5">
             <p className="text-2xl font-black text-foreground">{avgMastery}%</p>
             <p className="text-[10px] text-muted-foreground mt-0.5">Avg mastery</p>
           </div>
@@ -516,7 +516,7 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
           <div className="flex gap-2 mt-3">
             <button
               onClick={() => navigate(`/decks/${deckId}/learn`)}
-              className="flex-1 py-2 rounded-xl medola-card bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xs font-semibold hover:bg-emerald-500/25 transition-colors"
+              className="flex-1 py-2 rounded-xl studola-card bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xs font-semibold hover:bg-emerald-500/25 transition-colors"
             >Keep sharp — study now</button>
           </div>
         </div>
@@ -534,7 +534,7 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
           </div>
           <button
             onClick={() => navigate(`/decks/${deckId}/learn`)}
-            className="mt-3 w-full py-2.5 rounded-xl medola-card bg-red-500/15 border border-red-500/25 text-red-400 text-xs font-semibold hover:bg-red-500/25 transition-colors"
+            className="mt-3 w-full py-2.5 rounded-xl studola-card bg-red-500/15 border border-red-500/25 text-red-400 text-xs font-semibold hover:bg-red-500/25 transition-colors"
           >Start a study session now</button>
         </div>
       )}
@@ -565,7 +565,7 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
                 generatePlan.mutate({ deckId, examDate: examDate! });
               }}
               disabled={generatingPlan || !examDate}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl medola-card bg-purple-500/15 border border-purple-500/25 text-purple-400 text-sm font-semibold hover:bg-purple-500/25 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl studola-card bg-purple-500/15 border border-purple-500/25 text-purple-400 text-sm font-semibold hover:bg-purple-500/25 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {generatingPlan ? (
                 <><span className="animate-spin">⟳</span> Generating plan...</>
@@ -576,7 +576,7 @@ export function DeckStats({ deckId, examDate, examName }: DeckStatsProps) {
           </>
         ) : (
           <>
-            <div className="rounded-xl medola-card bg-white/3 border border-white/8 p-5 max-h-64 overflow-y-auto">
+            <div className="rounded-xl studola-card bg-white/3 border border-white/8 p-5 max-h-64 overflow-y-auto">
               <pre className="text-sm text-foreground whitespace-pre-wrap font-sans leading-relaxed">{studyPlan}</pre>
             </div>
             <button

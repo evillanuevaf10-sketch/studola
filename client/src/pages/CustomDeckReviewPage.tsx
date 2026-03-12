@@ -141,7 +141,7 @@ export default function CustomDeckReviewPage() {
           <p className="text-muted-foreground mb-6">
             No cards are due for review in <strong>{deckInfo?.title ?? "this deck"}</strong> right now. Come back later or study all cards from the deck page.
           </p>
-          <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card p-6 mb-6 text-base text-violet-700 dark:text-violet-300">
+          <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl studola-card p-6 mb-6 text-base text-violet-700 dark:text-violet-300">
             <p className="font-semibold mb-1">How spaced repetition works</p>
             <p className="text-violet-600 dark:text-violet-400">Cards you rate "Easy" or "Good" won't reappear for days or weeks. Cards you find hard come back sooner — optimizing your memory automatically.</p>
           </div>
@@ -167,15 +167,15 @@ export default function CustomDeckReviewPage() {
             You reviewed {totalReviewed} card{totalReviewed !== 1 ? "s" : ""} from <strong>{deckInfo?.title ?? "your deck"}</strong> with {pct}% accuracy.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
-            <div className="rounded-xl medola-card border bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700 p-5">
+            <div className="rounded-xl studola-card border bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-700 p-5">
               <div className="text-xl font-bold text-violet-700 dark:text-violet-300">{totalReviewed}</div>
               <div className="text-sm text-muted-foreground">Reviewed</div>
             </div>
-            <div className="rounded-xl medola-card border bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700 p-5">
+            <div className="rounded-xl studola-card border bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700 p-5">
               <div className="text-xl font-bold text-green-700 dark:text-green-400">{correctCount}</div>
               <div className="text-sm text-muted-foreground">Correct</div>
             </div>
-            <div className="rounded-xl medola-card border bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 p-5">
+            <div className="rounded-xl studola-card border bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700 p-5">
               <div className="text-xl font-bold text-amber-700 dark:text-amber-400">{pct}%</div>
               <div className="text-sm text-muted-foreground">Accuracy</div>
             </div>
@@ -299,7 +299,7 @@ export default function CustomDeckReviewPage() {
                 onSkip={() => setMatchingCompleted(3)}
               />
             ) : (
-              <div className="medola-card rounded-2xl border bg-card p-6 text-center">
+              <div className="studola-card rounded-2xl border bg-card p-6 text-center">
                 <p className="text-base font-semibold text-foreground mb-1">Matching complete!</p>
                 <p className="text-sm text-muted-foreground">Rate how well you knew these pairs:</p>
               </div>
@@ -325,7 +325,7 @@ export default function CustomDeckReviewPage() {
                 })()}
               </div>
             ) : (
-              <div className="medola-card rounded-2xl border bg-card p-6 text-center">
+              <div className="studola-card rounded-2xl border bg-card p-6 text-center">
                 <p className="text-base font-semibold text-foreground mb-1">Occlusion complete!</p>
                 <p className="text-sm text-muted-foreground">Rate how well you knew these labels:</p>
               </div>
@@ -408,7 +408,7 @@ export default function CustomDeckReviewPage() {
                   onClick={() => handleRate(btn.quality)}
                   disabled={reviewCard.isPending}
                   className={cn(
-                    "flex flex-col items-center py-3 px-2 rounded-xl medola-card border-2 font-bold transition-all active:scale-95 disabled:opacity-50",
+                    "flex flex-col items-center py-3 px-2 rounded-xl studola-card border-2 font-bold transition-all active:scale-95 disabled:opacity-50",
                     btn.color
                   )}
                 >

@@ -227,7 +227,7 @@ export default function SpinWheelPage() {
                   <button
                     key={opt}
                     className={cn(
-                      "w-full text-left p-5.5 rounded-xl medola-card border text-sm font-medium transition-all",
+                      "w-full text-left p-5.5 rounded-xl studola-card border text-sm font-medium transition-all",
                       !selected
                         ? "bg-card border-border text-foreground hover:bg-slate-50 dark:bg-slate-800/30 hover:border-purple-400"
                         : isCorrect
@@ -290,7 +290,7 @@ export default function SpinWheelPage() {
             {showHistory && (
               <div className="space-y-2">
                 {spinHistory.map((s: { id: number; topicName: string; completedAt: Date; score: number; total: number; xpEarned: number }) => (
-                  <div key={s.id} className="medola-card flex items-center gap-4 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
+                  <div key={s.id} className="studola-card flex items-center gap-4 rounded-xl border border-border/40 bg-card/50 px-4 py-3">
                     <div className="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
                       <Zap className="w-4 h-4 text-purple-600" />
                     </div>

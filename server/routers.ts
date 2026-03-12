@@ -510,8 +510,8 @@ export const appRouter = router({
         const targetUser = await getUserById(input.userId);
         if (targetUser?.openId === ENV.ownerOpenId) {
           await notifyOwner({
-            title: "New follower on Medola",
-            content: `${me.name || "A student"} (${me.username ? "@" + me.username : me.openId}) just followed you on Medola.`,
+            title: "New follower on Studola",
+            content: `${me.name || "A student"} (${me.username ? "@" + me.username : me.openId}) just followed you on Studola.`,
           });
         }
         return { success: true };
@@ -580,14 +580,12 @@ export const appRouter = router({
       const topicList = await getTopicsBySubject(subject.id);
       const progressList = await Promise.all(topicList.map((t) => getUserTopicProgress(ctx.user.id, t.id)));
       return topicList.map((topic, i) => {
-        let progress = progressList[i];
-        if (!progress && i === 0) {
-          upsertTopicProgress(ctx.user.id, topic.id, { status: "unlocked" });
-          progress = { status: "unlocked", userId: ctx.user.id, topicId: topic.id, id: 0, flashcardsCompleted: 0, quizAttempts: 0, bestScore: 0, lastScore: 0, lastCardIndex: 0, passedAt: null, createdAt: new Date(), updatedAt: new Date() };
-        }
+        const progress = progressList[i];
+        // Studola: all topics are always unlocked — no sequential lock logic
         return {
           ...topic,
-          status: progress?.status || (i === 0 ? "unlocked" : "locked"),
+          status: "unlocked",
+          isLocked: false,
           bestScore: progress?.bestScore || 0,
           quizAttempts: progress?.quizAttempts || 0,
           flashcardsCompleted: progress?.flashcardsCompleted || 0,
@@ -972,7 +970,7 @@ export const appRouter = router({
           messages: [
             {
               role: "system",
-              content: `You are Medola AI, a knowledgeable and encouraging medical education assistant. You help medical students master content for USMLE Step 1, Step 2, COMLEX, and shelf exams.
+              content: `You are Studola AI, a knowledgeable and encouraging medical education assistant. You help medical students master content for USMLE Step 1, Step 2, COMLEX, and shelf exams.
 
 Your role:
 - Answer medical questions clearly and accurately with high-yield focus

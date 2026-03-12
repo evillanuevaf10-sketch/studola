@@ -125,8 +125,8 @@ export default function PassageReaderPage() {
       <AppLayout>
         <div className="container py-8 max-w-3xl mx-auto space-y-4">
           <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-64 w-full rounded-xl medola-card" />
-          <Skeleton className="h-48 w-full rounded-xl medola-card" />
+          <Skeleton className="h-64 w-full rounded-xl studola-card" />
+          <Skeleton className="h-48 w-full rounded-xl studola-card" />
         </div>
       </AppLayout>
     );
@@ -166,7 +166,7 @@ export default function PassageReaderPage() {
         {/* ── READING PHASE ── */}
         {phase === "reading" && (
           <div className="space-y-6">
-            <div className="medola-card rounded-xl border border-border bg-card p-6">
+            <div className="studola-card rounded-xl border border-border bg-card p-6">
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">Passage</h2>
               <div className="prose prose-sm prose-invert max-w-none text-foreground leading-relaxed whitespace-pre-wrap">
                 {passage.passageText}
@@ -191,7 +191,7 @@ export default function PassageReaderPage() {
             </div>
 
             {/* Passage reference (collapsed) */}
-            <details className="medola-card rounded-xl border border-border bg-card">
+            <details className="studola-card rounded-xl border border-border bg-card">
               <summary className="px-5 py-3 text-base text-muted-foreground cursor-pointer select-none hover:text-foreground">
                 <FileText className="w-3.5 h-3.5 inline mr-1.5" /> View passage text
               </summary>
@@ -201,7 +201,7 @@ export default function PassageReaderPage() {
             </details>
 
             {/* Question */}
-            <div className="medola-card rounded-xl border border-border bg-card p-6">
+            <div className="studola-card rounded-xl border border-border bg-card p-6">
               <p className="font-medium text-foreground mb-5 leading-relaxed">{currentQuestion.question}</p>
               <div className="space-y-3">
                 {OPTIONS.map((opt) => {
@@ -216,7 +216,7 @@ export default function PassageReaderPage() {
                       onClick={() => handleSelectAnswer(opt)}
                       disabled={submitted}
                       className={cn(
-                        "w-full text-left rounded-xl medola-card border px-4 py-3 transition-all flex items-start gap-3",
+                        "w-full text-left rounded-xl studola-card border px-4 py-3 transition-all flex items-start gap-3",
                         !submitted && !isSelected && "border-border hover:border-amber-500/50 hover:bg-muted/50",
                         !submitted && isSelected && "border-amber-500 bg-amber-500/10",
                         showResult && isCorrect && "border-emerald-500 bg-emerald-500/10",
@@ -252,7 +252,7 @@ export default function PassageReaderPage() {
 
               {/* Explanation */}
               {submitted && currentQuestion.explanation && (
-                <div className="mt-5 rounded-xl medola-card bg-muted/50 border border-border px-4 py-3">
+                <div className="mt-5 rounded-xl studola-card bg-muted/50 border border-border px-4 py-3">
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Explanation</p>
                   <p className="text-base text-foreground leading-relaxed">{currentQuestion.explanation}</p>
                 </div>
@@ -287,7 +287,7 @@ export default function PassageReaderPage() {
         {/* ── RESULT PHASE ── */}
         {phase === "result" && (
           <div className="space-y-6">
-            <div className="medola-card rounded-xl border border-border bg-card p-8 text-center">
+            <div className="studola-card rounded-xl border border-border bg-card p-8 text-center">
               <div className="w-20 h-20 rounded-full bg-amber-500/20 flex items-center justify-center mx-auto mb-4">
                 {score === totalQ
                   ? <Trophy className="w-10 h-10 text-amber-400" />
@@ -332,7 +332,7 @@ export default function PassageReaderPage() {
               </div>
 
               {/* Difficulty Rating */}
-              <div className="mb-6 p-5 rounded-xl medola-card border border-border bg-slate-50 dark:bg-slate-800/30">
+              <div className="mb-6 p-5 rounded-xl studola-card border border-border bg-slate-50 dark:bg-slate-800/30">
                 <p className="text-base font-semibold text-foreground mb-3 text-center">How difficult was this passage?</p>
                 <div className="flex gap-2 justify-center mb-2">
                   {(["easy", "medium", "hard"] as const).map((r) => (

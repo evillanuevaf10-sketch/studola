@@ -217,7 +217,7 @@ export default function FeynmanPage() {
 
         {/* History panel */}
         {showHistory && history && history.length > 0 && (
-          <div className="medola-card mb-6 rounded-xl border border-border/50 bg-card/50 p-6">
+          <div className="studola-card mb-6 rounded-xl border border-border/50 bg-card/50 p-6">
             <h3 className="text-base font-semibold text-foreground mb-3">Previous Attempts</h3>
             <div className="space-y-3">
               {history.map((h: any) => (
@@ -249,7 +249,7 @@ export default function FeynmanPage() {
         {!result ? (
           <>
             {/* Instructions */}
-            <div className="rounded-xl medola-card bg-purple-950/20 border border-purple-500/20 p-6 mb-6">
+            <div className="rounded-xl studola-card bg-purple-950/20 border border-purple-500/20 p-6 mb-6">
               <h3 className="text-sm font-semibold text-purple-300 mb-2 flex items-center gap-2">
                 <Brain className="w-4 h-4" />
                 The Feynman Technique
@@ -322,7 +322,7 @@ export default function FeynmanPage() {
                     : "Explain this concept in your own words, as simply as possible. Pretend you're teaching a friend who has never studied medicine… or tap Voice Note to speak it!"
                 }
                 disabled={isTranscribing}
-                className="w-full h-48 rounded-xl medola-card border border-border/50 bg-muted/20 p-6 text-sm text-foreground placeholder:text-muted-foreground/50 resize-none focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-500/30 transition-all disabled:opacity-60"
+                className="w-full h-48 rounded-xl studola-card border border-border/50 bg-muted/20 p-6 text-sm text-foreground placeholder:text-muted-foreground/50 resize-none focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-500/30 transition-all disabled:opacity-60"
               />
               <div className="flex items-center justify-between mt-1">
                 <span className={`text-sm ${wordCount < 30 ? "text-muted-foreground" : "text-green-400"}`}>
@@ -355,7 +355,7 @@ export default function FeynmanPage() {
         ) : (
           <>
             {/* Results */}
-            <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-6 mb-6">
+            <div className="studola-card rounded-xl border border-border/50 bg-card/50 p-6 mb-6">
               <div className="flex items-center gap-6 mb-6">
                 <ScoreRing score={result.aiScore} />
                 <div className="flex-1">
@@ -385,7 +385,7 @@ export default function FeynmanPage() {
 
               {/* Knowledge gaps */}
               {result.gaps && result.gaps.length > 0 && (
-                <div className="rounded-xl medola-card bg-amber-950/20 border border-amber-700/20 p-6">
+                <div className="rounded-xl studola-card bg-amber-950/20 border border-amber-700/20 p-6">
                   <h4 className="text-sm font-semibold text-amber-300 mb-2 flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4" />
                     Knowledge Gaps to Address
@@ -403,7 +403,7 @@ export default function FeynmanPage() {
             </div>
 
             {/* Your response */}
-            <div className="rounded-xl medola-card border border-border/50 bg-muted/10 p-6 mb-6">
+            <div className="rounded-xl studola-card border border-border/50 bg-muted/10 p-6 mb-6">
               <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Your Explanation</h4>
               <p className="text-base text-foreground/80 leading-relaxed whitespace-pre-wrap">{response}</p>
             </div>

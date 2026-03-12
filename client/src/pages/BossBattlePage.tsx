@@ -151,21 +151,21 @@ export default function BossBattlePage() {
         {/* Intro Phase */}
         {phase === "intro" && (
           <div className="text-center">
-            <div className="bg-gradient-to-br from-red-900 to-slate-900 rounded-xl medola-card p-10 mb-6 shadow-2xl">
+            <div className="bg-gradient-to-br from-red-900 to-slate-900 rounded-xl studola-card p-10 mb-6 shadow-2xl">
               <div className="text-7xl mb-4 animate-bounce">{boss.emoji}</div>
               <h1 className="text-3xl font-display font-bold tracking-tight text-white mb-2">Boss Battle</h1>
               <h2 className="text-xl text-red-300 font-display font-semibold tracking-tight mb-1">{boss.name}</h2>
               <p className="text-slate-400 text-base mb-6">{boss.description}</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 text-center">
-                <div className="bg-white/10 rounded-xl medola-card p-5">
+                <div className="bg-white/10 rounded-xl studola-card p-5">
                   <div className="text-white font-bold text-lg">{totalQ}</div>
                   <div className="text-slate-400 text-xs">Questions</div>
                 </div>
-                <div className="bg-white/10 rounded-xl medola-card p-5">
+                <div className="bg-white/10 rounded-xl studola-card p-5">
                   <div className="text-white font-bold text-lg">70%</div>
                   <div className="text-slate-400 text-xs">Pass Score</div>
                 </div>
-                <div className="bg-white/10 rounded-xl medola-card p-5">
+                <div className="bg-white/10 rounded-xl studola-card p-5">
                   <div className="text-amber-400 font-bold text-lg">400+</div>
                   <div className="text-slate-400 text-xs">XP Reward</div>
                 </div>
@@ -173,7 +173,7 @@ export default function BossBattlePage() {
             </div>
 
             {battleStatus?.passed && (
-              <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card p-4 mb-6 flex items-center gap-3">
+              <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl studola-card p-4 mb-6 flex items-center gap-3">
                 <Trophy className="w-6 h-6 text-violet-500 flex-shrink-0" />
                 <div>
                   <p className="font-bold text-violet-800 dark:text-violet-300">Already Defeated!</p>
@@ -183,7 +183,7 @@ export default function BossBattlePage() {
             )}
 
             {questions && questions.length < 5 && (
-              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card p-4 mb-6 flex items-center gap-3">
+              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl studola-card p-4 mb-6 flex items-center gap-3">
                 <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0" />
                 <p className="text-base text-amber-700 dark:text-amber-400">Not enough questions yet. Complete more topics to unlock the full Boss Battle!</p>
               </div>
@@ -192,7 +192,7 @@ export default function BossBattlePage() {
             <Button
               onClick={() => setPhase("battle")}
               disabled={!questions || questions.length < 5}
-              className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 text-lg rounded-xl medola-card shadow-lg"
+              className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 text-lg rounded-xl studola-card shadow-lg"
             >
               <Swords className="w-5 h-5 mr-2" />
               {battleStatus?.attempted && !battleStatus?.passed ? "Retry Battle" : "Begin Battle"}
@@ -204,7 +204,7 @@ export default function BossBattlePage() {
         {phase === "battle" && question && (
           <div>
             {/* HP Bars */}
-            <div className="medola-card bg-card border border-border rounded-xl p-6 mb-4 shadow-sm">
+            <div className="studola-card bg-card border border-border rounded-xl p-6 mb-4 shadow-sm">
               <div className="flex items-center gap-4">
                 <div className="flex-1">
                   <div className="flex items-center justify-between mb-1">
@@ -264,7 +264,7 @@ export default function BossBattlePage() {
               </div>
             </div>
 
-            <div className="medola-card bg-card border border-border rounded-xl p-5 mb-4 shadow-sm">
+            <div className="studola-card bg-card border border-border rounded-xl p-5 mb-4 shadow-sm">
               <p className="text-base font-semibold text-foreground leading-relaxed">{question.question}</p>
             </div>
 
@@ -280,7 +280,7 @@ export default function BossBattlePage() {
                     onClick={() => handleSelect(label)}
                     disabled={!!selected}
                     className={cn(
-                      "w-full text-left rounded-xl medola-card border p-5 text-sm transition-all",
+                      "w-full text-left rounded-xl studola-card border p-5 text-sm transition-all",
                       !selected ? "border-border hover:border-red-300 dark:border-red-700 hover:bg-red-50 dark:bg-red-900/20" : "",
                       isCorrect ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20 text-violet-800 dark:text-violet-300" : "",
                       isWrong ? "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300" : "",
@@ -309,7 +309,7 @@ export default function BossBattlePage() {
         {phase === "result" && result && (
           <div className="text-center">
             <div className={cn(
-              "rounded-xl medola-card p-10 mb-6 shadow-2xl",
+              "rounded-xl studola-card p-10 mb-6 shadow-2xl",
               result.passed ? "bg-gradient-to-br from-violet-800 to-emerald-900" : "bg-gradient-to-br from-slate-800 to-slate-900"
             )}>
               <div className="text-6xl mb-4">{result.passed ? <Trophy className="w-16 h-16 mx-auto" /> : <Skull className="w-16 h-16 mx-auto" />}</div>
@@ -320,11 +320,11 @@ export default function BossBattlePage() {
                   : `${boss.name} was too powerful. Score: ${result.score}% (need 70%)`}
               </p>
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white/10 rounded-xl medola-card p-6">
+                <div className="bg-white/10 rounded-xl studola-card p-6">
                   <div className="text-2xl font-bold text-white">{result.score}%</div>
                   <div className="text-slate-400 text-sm">Final Score</div>
                 </div>
-                <div className="bg-white/10 rounded-xl medola-card p-6">
+                <div className="bg-white/10 rounded-xl studola-card p-6">
                   <div className="text-2xl font-bold text-amber-400">+{result.xpEarned}</div>
                   <div className="text-slate-400 text-sm">XP Earned</div>
                 </div>

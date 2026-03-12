@@ -135,7 +135,7 @@ function DeckCard({
 }) {
   return (
     <div
-      className="medola-card bg-card border border-border rounded-xl p-5 flex flex-col gap-3 hover:border-primary/40 transition-colors cursor-pointer group"
+      className="studola-card bg-card border border-border rounded-xl p-5 flex flex-col gap-3 hover:border-primary/40 transition-colors cursor-pointer group"
       onClick={onOpen}
     >
       {/* Header */}
@@ -513,7 +513,7 @@ export default function MarketplacePage() {
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="medola-card bg-card border border-border rounded-xl p-5 h-52 animate-pulse" />
+              <div key={i} className="studola-card bg-card border border-border rounded-xl p-5 h-52 animate-pulse" />
             ))}
           </div>
         ) : !decks || decks.length === 0 ? (

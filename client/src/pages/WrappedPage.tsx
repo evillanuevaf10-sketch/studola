@@ -107,7 +107,7 @@ export default function WrappedPage() {
         {wrapped && (
           <>
             {/* Headline stat */}
-            <div className="relative overflow-hidden rounded-xl medola-card bg-gradient-to-br from-purple-600 via-pink-600 to-orange-500 p-8 text-white shadow-xl">
+            <div className="relative overflow-hidden rounded-xl studola-card bg-gradient-to-br from-purple-600 via-pink-600 to-orange-500 p-8 text-white shadow-xl">
               <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle at 20% 50%, white 1px, transparent 1px), radial-gradient(circle at 80% 20%, white 1px, transparent 1px)", backgroundSize: "30px 30px" }} />
               <div className="relative z-10">
                 <p className="text-base font-medium opacity-80 mb-1">

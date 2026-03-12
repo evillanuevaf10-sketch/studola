@@ -241,47 +241,28 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   const { data: stats } = trpc.gamification.stats.useQuery(undefined, { enabled: isAuthenticated });
 
-  // Derive exam slug from user's study goal for dynamic routing
-  const studyGoalNav = (user as any)?.studyGoal as string | undefined;
-  const examSlugNav = (studyGoalNav === "step2_prep" || studyGoalNav === "med_student_classes")
-    ? "usmle-step-2-ck"
-    : "mcat";
-
-  // Build dynamic nav with correct exam slug
-  const isClassTrackNav = studyGoalNav === "premed_classes" || studyGoalNav === "med_student_classes";
-  // Class tracks go to /my-decks; exam tracks go to /exam/{slug}
-  const studyTabHref = isClassTrackNav ? "/my-decks" : `/exam/${examSlugNav}`;
+  // Studola: always use deck-centric nav (no exam tracks)
+  const studyTabHref = "/my-decks";
   const dynamicPrimaryNav = PRIMARY_NAV.map(tab =>
     tab.href === "/exam/mcat" ? { ...tab, href: studyTabHref } : tab
   );
   const dynamicSubNav: Record<string, SubNavItem[]> = {
     ...SUB_NAV,
-    [studyTabHref]: isClassTrackNav ? [
-      // Class-track: no board exam subjects or MCAT flashcard bank
-      { href: "/my-decks",             label: "My Materials" },
-      { href: "/community-decks",       label: "Community Decks" },
-      { href: "/feynman-home",         label: "Feynman Mode" },
-      { href: "/study-plan",           label: "Study Plan" },
-      { href: "/calendar",             label: "Calendar" },
-      { href: "/review",               label: "Daily Review" },
-    ] : [
-      { href: `/exam/${examSlugNav}`,  label: "Subjects" },
-      { href: "/feynman-home",         label: "Feynman Mode" },
+    [studyTabHref]: [
       { href: "/my-decks",             label: "My Decks" },
-      { href: "/community-decks",       label: "Community Decks" },
+      { href: "/community-decks",      label: "Community Decks" },
+      { href: "/feynman-home",         label: "Feynman Mode" },
       { href: "/study-plan",           label: "Study Plan" },
       { href: "/calendar",             label: "Calendar" },
       { href: "/review",               label: "Daily Review" },
     ],
     "/practice-exams": [
       { href: "/daily-challenge",  label: "Daily Challenge" },
-      ...(isClassTrackNav ? [] : [{ href: "/practice-exams",   label: "Practice Exams" }]),
       { href: "/practice-test",    label: "Custom Test" },
       { href: "/battles",          label: "Battles" },
     ],
   };
-  // Remove the old /exam/mcat key if using a different slug
-  if (studyTabHref !== "/exam/mcat") delete dynamicSubNav["/exam/mcat"];
+  delete dynamicSubNav["/exam/mcat"];
 
   const activeTab = getActiveTab(location, studyTabHref);
 
@@ -337,7 +318,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-gradient-to-br from-violet-500 to-violet-400 shadow-lg shadow-violet-500/25">
               <Brain className="w-4 h-4 text-white" />
             </div>
-            <span className="font-display font-800 text-[17px] text-foreground hidden sm:block tracking-tight">Medola</span>
+            <span className="font-display font-800 text-[17px] text-foreground hidden sm:block tracking-tight">Studola</span>
           </button>
 
           {/* Desktop primary nav — 5 tabs + Community (desktop only) */}
@@ -351,7 +332,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   id={(item as any).tourId}
                   onClick={() => navigate(item.href)}
                   className={cn(
-                    "relative flex items-center gap-1.5 px-4 py-2 rounded-xl medola-card text-[13px] font-semibold transition-all duration-200",
+                    "relative flex items-center gap-1.5 px-4 py-2 rounded-xl studola-card text-[13px] font-semibold transition-all duration-200",
                     active
                       ? "text-primary bg-primary/8 font-semibold"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
@@ -360,7 +341,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   {active && (
                     <motion.span
                       layoutId="nav-pill"
-                      className="absolute inset-0 rounded-xl medola-card bg-primary/10 dark:bg-primary/15"
+                      className="absolute inset-0 rounded-xl studola-card bg-primary/10 dark:bg-primary/15"
                       transition={{ type: "spring", stiffness: 380, damping: 30 }}
                     />
                   )}
@@ -379,7 +360,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <button
                 onClick={() => navigate("/admin")}
                 className={cn(
-                  "relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl medola-card text-[13px] font-semibold transition-all duration-150",
+                  "relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl studola-card text-[13px] font-semibold transition-all duration-150",
                   location === "/admin"
                     ? "text-primary font-semibold"
                     : "text-muted-foreground hover:text-foreground hover:bg-white/5"
@@ -396,7 +377,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             {/* XP chip */}
             <button
               onClick={() => navigate("/profile")}
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl medola-card bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/15 transition-colors"
+              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl studola-card bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/15 transition-colors"
             >
               <Star className="w-3.5 h-3.5 text-amber-400" />
               <span className="text-xs font-bold text-amber-400">{xp.toLocaleString()}</span>
@@ -404,7 +385,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </button>
             {/* Streak chip */}
             {streak > 0 && (
-              <div className="hidden sm:flex items-center gap-1 px-2 py-1.5 rounded-xl medola-card bg-orange-500/10 border border-orange-500/20">
+              <div className="hidden sm:flex items-center gap-1 px-2 py-1.5 rounded-xl studola-card bg-orange-500/10 border border-orange-500/20">
                 <Flame className="w-3.5 h-3.5 text-orange-400" />
                 <span className="text-xs font-bold text-orange-400">{streak}</span>
               </div>
@@ -414,7 +395,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             {/* Theme toggle */}
             <button
               onClick={() => toggleTheme?.()}
-              className="hidden md:flex p-2 rounded-xl medola-card hover:bg-muted transition-colors text-muted-foreground"
+              className="hidden md:flex p-2 rounded-xl studola-card hover:bg-muted transition-colors text-muted-foreground"
               aria-label="Toggle theme"
             >
               {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -423,7 +404,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
-                  className="hidden md:flex items-center gap-1.5 px-2 py-1.5 rounded-xl medola-card hover:bg-muted transition-colors"
+                  className="hidden md:flex items-center gap-1.5 px-2 py-1.5 rounded-xl studola-card hover:bg-muted transition-colors"
                   title="Account"
                 >
                   <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center text-white font-bold text-[11px]">
@@ -431,7 +412,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   </div>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48 medola-card">
+              <DropdownMenuContent align="end" className="w-48 studola-card">
                 <div className="px-3 py-2">
                   <p className="text-base font-medium truncate">{user?.name ?? "User"}</p>
                   <p className="text-sm text-muted-foreground truncate">{user?.email ?? ""}</p>
@@ -460,7 +441,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Sub-navigation — only shown when inside a tab that has sub-items */}
-        <SubNav activeTab={activeTab} location={location} navigate={navigate} subNavMap={dynamicSubNav} examSlug={examSlugNav} />
+        <SubNav activeTab={activeTab} location={location} navigate={navigate} subNavMap={dynamicSubNav} examSlug="studola" />
       </header>
 
       {/* ── Page Content ── */}

@@ -18,7 +18,6 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, Area, AreaChart } from "recharts";
 import { useEffect, useMemo } from "react";
-import SpotlightTour from "@/components/SpotlightTour";
 import { playQuizCorrect, playQuizWrong } from "@/lib/sounds";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import MentalHealthWidget from "@/components/MentalHealthWidget";
@@ -144,7 +143,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
                       onClick={() => handleSelect(label)}
                       disabled={!!selected}
                       className={cn(
-                        "w-full text-left rounded-xl medola-card border p-6 text-sm transition-all",
+                        "w-full text-left rounded-xl studola-card border p-6 text-sm transition-all",
                         !selected ? "border-border hover:border-violet-300 dark:border-violet-700 hover:bg-violet-50 dark:bg-violet-900/20" : "",
                         isCorrect ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20 text-violet-800 dark:text-violet-300" : "",
                         isWrong ? "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300" : "",
@@ -171,13 +170,13 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
               <p className="text-muted-foreground text-base mb-4">
                 {result.score >= 80 ? "Excellent work!" : result.score >= 60 ? "Good effort!" : "Keep practicing!"}
               </p>
-              <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl medola-card p-6 mb-4">
+              <div className="bg-violet-50 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-700 rounded-xl studola-card p-6 mb-4">
                 <p className="text-violet-700 dark:text-violet-300 font-bold text-lg">+{result.xpEarned} XP earned!</p>
                 {result.combo >= 3 && <p className="text-orange-500 text-base font-semibold mt-1 flex items-center gap-2"><Flame className="w-4 h-4" /> {result.combo}x Combo!</p>}
               </div>
               {/* Daily challenge streak indicator */}
               {(result.dailyChallengeStreak ?? 0) > 0 && (
-                <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card p-6 mb-4 flex items-center justify-center gap-2">
+                <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl studola-card p-6 mb-4 flex items-center justify-center gap-2">
                   <Flame className="w-5 h-5 text-orange-500" />
                   <p className="text-amber-700 dark:text-amber-400 font-semibold text-base">
                     {result.dailyChallengeStreak}-day Daily Challenge streak!
@@ -186,7 +185,7 @@ function DailyChallengeModal({ onClose }: { onClose: () => void }) {
               )}
               {/* Badge earned notification */}
               {result.badgeEarned === "daily-devotion" && (
-                <div className="bg-violet-100 dark:bg-violet-900/30 border-2 border-violet-400 rounded-xl medola-card p-6 mb-4 text-center">
+                <div className="bg-violet-100 dark:bg-violet-900/30 border-2 border-violet-400 rounded-xl studola-card p-6 mb-4 text-center">
                   <Trophy className="w-7 h-7 text-violet-600 dark:text-violet-400 mx-auto mb-1" />
                   <p className="text-violet-800 dark:text-violet-300 font-bold text-base">Badge Unlocked: Daily Devotion!</p>
                   <p className="text-violet-600 dark:text-violet-400 text-sm mt-0.5">7-day Daily Challenge streak achieved</p>
@@ -306,7 +305,7 @@ function WeakAreaDrillModal({ onClose }: { onClose: () => void }) {
                   key={opt.key}
                   onClick={() => handleSelect(opt.key)}
                   className={cn(
-                    "w-full text-left px-4 py-3 rounded-xl medola-card border text-sm transition-all",
+                    "w-full text-left px-4 py-3 rounded-xl studola-card border text-sm transition-all",
                     !revealed && "hover:border-orange-300 dark:border-orange-700 hover:bg-orange-50 dark:bg-orange-900/20 border-border bg-card",
                     revealed && isCorrect && "border-violet-400 bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 font-semibold",
                     revealed && isSelected && !isCorrect && "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400",
@@ -319,7 +318,7 @@ function WeakAreaDrillModal({ onClose }: { onClose: () => void }) {
             })}
           </div>
           {revealed && q.explanation && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl medola-card p-6 mb-4">
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl studola-card p-6 mb-4">
               <p className="text-base text-blue-700 dark:text-blue-400 leading-relaxed">{q.explanation}</p>
             </div>
           )}
@@ -456,7 +455,7 @@ function SectionDrillModal({ section, accuracy, onClose }: { section: string; ac
                   key={opt.key}
                   onClick={() => handleSelect(opt.key)}
                   className={cn(
-                    "w-full text-left px-4 py-3 rounded-xl medola-card border text-sm transition-all",
+                    "w-full text-left px-4 py-3 rounded-xl studola-card border text-sm transition-all",
                     !revealed && "hover:border-blue-300 dark:border-blue-700 hover:bg-blue-50 dark:bg-blue-900/20 border-border bg-card",
                     revealed && isCorrect && "border-violet-400 bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 font-semibold",
                     revealed && isSelected && !isCorrect && "border-red-400 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400",
@@ -469,7 +468,7 @@ function SectionDrillModal({ section, accuracy, onClose }: { section: string; ac
             })}
           </div>
           {revealed && q.explanation && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl medola-card p-6 mb-4">
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl studola-card p-6 mb-4">
               <p className="text-base text-blue-700 dark:text-blue-400 leading-relaxed">{q.explanation}</p>
             </div>
           )}
@@ -501,7 +500,7 @@ function TodayTasksWidget() {
   const done = todayTasks.filter((t: any) => t.status === "completed");
 
   return (
-    <div className="medola-card mb-6 bg-card border border-violet-200 dark:border-violet-700 rounded-xl p-6 shadow-sm">
+    <div className="studola-card mb-6 bg-card border border-violet-200 dark:border-violet-700 rounded-xl p-6 shadow-sm">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
@@ -524,7 +523,7 @@ function TodayTasksWidget() {
         {todayTasks.map((task: any) => (
           <div
             key={task.id}
-            className={`flex items-center gap-3 px-3 py-2 rounded-xl medola-card border transition-all ${
+            className={`flex items-center gap-3 px-3 py-2 rounded-xl studola-card border transition-all ${
               task.status === "completed"
                 ? "bg-gray-50 dark:bg-gray-800/40 border-gray-200 dark:border-gray-700 opacity-60"
                 : task.taskType === "practice_exam"
@@ -581,7 +580,7 @@ function WeeklyStudyHoursWidget() {
   const totalHours = (weeklyHours as any[]).reduce((sum: number, d: any) => sum + d.hours, 0);
   if (totalHours === 0) return null;
   return (
-    <div className="medola-card mb-6 bg-card border border-blue-100 rounded-xl p-6 shadow-sm">
+    <div className="studola-card mb-6 bg-card border border-blue-100 rounded-xl p-6 shadow-sm">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
@@ -708,7 +707,7 @@ function ClassStudyingDashboard() {
         {/* Exam date nudge — only shown when no exam date set */}
         {!examDate && (
           <div
-            className="flex items-center gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card px-5 py-3.5 mb-5 cursor-pointer hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/30 transition-colors"
+            className="flex items-center gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl studola-card px-5 py-3.5 mb-5 cursor-pointer hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/30 transition-colors"
             onClick={() => navigate("/profile")}
           >
             <CalendarDays className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
@@ -722,7 +721,7 @@ function ClassStudyingDashboard() {
 
         {/* Hero: AI Study Hub CTA */}
         <div
-          className="relative rounded-xl medola-card overflow-hidden mb-6 cursor-pointer group bg-gradient-to-br from-violet-600 via-violet-500 to-violet-400"
+          className="relative rounded-xl studola-card overflow-hidden mb-6 cursor-pointer group bg-gradient-to-br from-violet-600 via-violet-500 to-violet-400"
           onClick={() => navigate("/ai-study-hub")}
         >
           <div className="px-6 py-8 sm:px-8 sm:py-10">
@@ -741,10 +740,10 @@ function ClassStudyingDashboard() {
                   Drop a PDF, DOCX, image, or paste text — the AI turns it into a full study set in seconds.
                 </p>
                 <div className="flex items-center gap-2">
-                  <div className="medola-card flex items-center gap-2 px-4 py-2.5 bg-card rounded-xl text-violet-700 dark:text-violet-300 font-bold text-sm group-hover:bg-violet-50 dark:bg-violet-900/20 transition-colors">
+                  <div className="studola-card flex items-center gap-2 px-4 py-2.5 bg-card rounded-xl text-violet-700 dark:text-violet-300 font-bold text-sm group-hover:bg-violet-50 dark:bg-violet-900/20 transition-colors">
                     <Upload className="w-4 h-4" /> Upload & Study
                   </div>
-                  <div className="medola-card flex items-center gap-2 px-4 py-2.5 bg-white/10 rounded-xl text-white font-semibold text-sm hover:bg-card/20 transition-colors">
+                  <div className="studola-card flex items-center gap-2 px-4 py-2.5 bg-white/10 rounded-xl text-white font-semibold text-sm hover:bg-card/20 transition-colors">
                     <FileText className="w-4 h-4" /> Paste text
                   </div>
                 </div>
@@ -814,7 +813,7 @@ function ClassStudyingDashboard() {
         {!breakStatus?.active && (
           <button
             onClick={() => setShowBreakDialog(true)}
-            className="w-full flex items-center gap-3 p-6 rounded-xl medola-card border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:bg-amber-900/30 transition-colors text-left mb-4"
+            className="w-full flex items-center gap-3 p-6 rounded-xl studola-card border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:bg-amber-900/30 transition-colors text-left mb-4"
           >
             <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
               <Palmtree className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -844,7 +843,7 @@ function ClassStudyingDashboard() {
                   <button
                     key={deck.id}
                     onClick={() => navigate(`/my-decks?deckId=${deck.id}`)}
-                    className="w-full flex items-center gap-3 p-4 rounded-xl medola-card hover:bg-muted transition-colors text-left"
+                    className="w-full flex items-center gap-3 p-4 rounded-xl studola-card hover:bg-muted transition-colors text-left"
                   >
                     <div className="w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0">
                       <BookOpen className="w-4 h-4 text-violet-600 dark:text-violet-400" />
@@ -882,7 +881,7 @@ function ClassStudyingDashboard() {
             <p className="text-base text-muted-foreground mb-4">Upload your first set of notes and the AI will generate a full study deck in seconds.</p>
             <button
               onClick={() => navigate("/ai-study-hub")}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl medola-card font-semibold text-sm transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl studola-card font-semibold text-sm transition-colors"
             >
               <Upload className="w-4 h-4" /> Upload Notes
             </button>
@@ -896,11 +895,8 @@ function ClassStudyingDashboard() {
 
 // ─── Dashboard Router (decides which dashboard to render) ────────────────────────────
 export default function Dashboard() {
-  const { user } = useAuth();
-  const studyGoal = (user as any)?.studyGoal;
-  const isClassTrack = studyGoal === "premed_classes" || studyGoal === "med_student_classes";
-  if (isClassTrack) return <ClassStudyingDashboard />;
-  return <ExamPrepDashboard />;
+  // Studola: always render the deck-centric ClassStudyingDashboard
+  return <ClassStudyingDashboard />;
 }
 
 // ─── Exam-Prep Dashboard (MCAT / Step 2) ───────────────────────────────────────────
@@ -1077,7 +1073,7 @@ function ExamPrepDashboard() {
 
   return (
     <AppLayout>
-      {showTour && <SpotlightTour onDone={() => setShowTour(false)} />}
+      { /* Studola: SpotlightTour removed */ }
       {showChallenge && <DailyChallengeModal onClose={() => setShowChallenge(false)} />}
       {showDrill && <WeakAreaDrillModal onClose={() => setShowDrill(false)} />}
       {activeSectionDrill && (
@@ -1148,7 +1144,7 @@ function ExamPrepDashboard() {
                     </div>
                     <button
                       onClick={() => navigate(nextAction.url)}
-                      className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl medola-card text-sm font-semibold transition-all hover:opacity-90 bg-primary text-primary-foreground shadow-lg shadow-primary/25"
+                      className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl studola-card text-sm font-semibold transition-all hover:opacity-90 bg-primary text-primary-foreground shadow-lg shadow-primary/25"
                     >
                       Start <ArrowRight className="w-4 h-4" />
                     </button>
@@ -1168,7 +1164,7 @@ function ExamPrepDashboard() {
               const allDone = hasExamDate && hasStudied && hasDoneChallenge;
               if (!isNewUser || allDone) return null;
               return (
-                <div className="medola-card rounded-xl border border-border bg-card p-6 shadow-sm relative overflow-hidden">
+                <div className="studola-card rounded-xl border border-border bg-card p-6 shadow-sm relative overflow-hidden">
                   <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
                   <div className="flex items-center gap-2.5 mb-4">
                     <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -1260,7 +1256,7 @@ function ExamPrepDashboard() {
                 visible: { transition: { staggerChildren: 0.08 } },
               }}
             >
-              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="medola-card relative rounded-2xl p-6 overflow-hidden cursor-default bg-card border border-border group hover:border-amber-500/30 transition-all duration-300">
+              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="studola-card relative rounded-2xl p-6 overflow-hidden cursor-default bg-card border border-border group hover:border-amber-500/30 transition-all duration-300">
                 <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-amber-500/50 to-transparent" />
                 <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="relative">
@@ -1271,7 +1267,7 @@ function ExamPrepDashboard() {
                   <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{animatedXp === 0 ? "First XP" : "Total XP"}</div>
                 </div>
               </motion.div>
-              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="medola-card relative rounded-2xl p-6 overflow-hidden cursor-default bg-card border border-border group hover:border-violet-500/30 transition-all duration-300 level-shine">
+              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="studola-card relative rounded-2xl p-6 overflow-hidden cursor-default bg-card border border-border group hover:border-violet-500/30 transition-all duration-300 level-shine">
                 <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-violet-500/50 to-transparent" />
                 <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="relative">
@@ -1282,7 +1278,7 @@ function ExamPrepDashboard() {
                   <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Level</div>
                 </div>
               </motion.div>
-              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="medola-card relative rounded-2xl p-6 overflow-hidden cursor-default bg-card border border-border group hover:border-orange-500/30 transition-all duration-300">
+              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="studola-card relative rounded-2xl p-6 overflow-hidden cursor-default bg-card border border-border group hover:border-orange-500/30 transition-all duration-300">
                 <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-orange-500/50 to-transparent" />
                 <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="relative">
@@ -1295,7 +1291,7 @@ function ExamPrepDashboard() {
                   <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{animatedStreak === 0 ? "Start streak" : "Day Streak"}</div>
                 </div>
               </motion.div>
-              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="medola-card relative rounded-2xl p-6 overflow-hidden cursor-default bg-card border border-border group hover:border-emerald-500/30 transition-all duration-300">
+              <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } } }} className="studola-card relative rounded-2xl p-6 overflow-hidden cursor-default bg-card border border-border group hover:border-emerald-500/30 transition-all duration-300">
                 <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent" />
                 <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="relative">
@@ -1309,7 +1305,7 @@ function ExamPrepDashboard() {
             </motion.div>
 
             {/* XP Progress bar — inside unified widget */}
-            <div className="p-5 relative overflow-hidden group rounded-xl medola-card bg-muted/30 border border-border/50">
+            <div className="p-5 relative overflow-hidden group rounded-xl studola-card bg-muted/30 border border-border/50">
               <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-violet-500/50 to-transparent" />
               <div className="absolute inset-0 bg-gradient-to-br from-violet-500/3 to-transparent" />
               <div className="relative">
@@ -1412,7 +1408,7 @@ function ExamPrepDashboard() {
 
             {/* Streak Recovery Banner */}
             {streakRecovery && (
-              <div className="w-full bg-gradient-to-r from-orange-500 to-red-500 rounded-xl medola-card p-6 shadow-md">
+              <div className="w-full bg-gradient-to-r from-orange-500 to-red-500 rounded-xl studola-card p-6 shadow-md">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-xl bg-card/20 flex items-center justify-center flex-shrink-0">
@@ -1422,7 +1418,7 @@ function ExamPrepDashboard() {
                       <p className="text-base text-white/80 mt-0.5">Review {streakRecovery.cardsRequired - streakRecovery.cardsReviewed} more cards • expires in {Math.ceil(streakRecovery.msRemaining / (1000 * 60 * 60))}h</p>
                     </div>
                   </div>
-                  <button onClick={() => navigate("/review")} className="medola-card flex items-center gap-1.5 bg-white/20 hover:bg-card/30 text-white text-sm font-bold px-4 py-2 rounded-xl transition-all flex-shrink-0">
+                  <button onClick={() => navigate("/review")} className="studola-card flex items-center gap-1.5 bg-white/20 hover:bg-card/30 text-white text-sm font-bold px-4 py-2 rounded-xl transition-all flex-shrink-0">
                     Review now <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -1444,7 +1440,7 @@ function ExamPrepDashboard() {
             {!breakStatus?.active && dueCount === 0 && (
               <button
                 onClick={() => setShowBreakDialog(true)}
-                className="w-full flex items-center gap-3 p-6 rounded-xl medola-card border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:bg-amber-900/30 transition-colors text-left"
+                className="w-full flex items-center gap-3 p-6 rounded-xl studola-card border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:bg-amber-900/30 transition-colors text-left"
               >
                 <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
                   <Palmtree className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -1460,7 +1456,7 @@ function ExamPrepDashboard() {
 
             {/* SRS Due Banner */}
             {!breakStatus?.active && dueCount > 0 && (
-              <button onClick={() => navigate("/review")} className="medola-card w-full bg-gradient-to-r from-violet-600 to-violet-400 rounded-xl p-6 text-left group hover:from-violet-700 hover:to-violet-500 transition-all shadow-md hover:shadow-lg">
+              <button onClick={() => navigate("/review")} className="studola-card w-full bg-gradient-to-r from-violet-600 to-violet-400 rounded-xl p-6 text-left group hover:from-violet-700 hover:to-violet-500 transition-all shadow-md hover:shadow-lg">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-xl bg-card/20 flex items-center justify-center flex-shrink-0">
@@ -1477,7 +1473,7 @@ function ExamPrepDashboard() {
 
             {/* Custom Deck Due Banner */}
             {customDeckDueCount !== undefined && customDeckDueCount > 0 && (
-              <button onClick={() => navigate("/my-decks")} className="medola-card w-full bg-gradient-to-r from-violet-500 to-violet-400 rounded-xl p-6 text-left group hover:from-violet-600 hover:to-violet-500 transition-all shadow-md hover:shadow-lg">
+              <button onClick={() => navigate("/my-decks")} className="studola-card w-full bg-gradient-to-r from-violet-500 to-violet-400 rounded-xl p-6 text-left group hover:from-violet-600 hover:to-violet-500 transition-all shadow-md hover:shadow-lg">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-xl bg-card/20 flex items-center justify-center flex-shrink-0">
@@ -1496,14 +1492,14 @@ function ExamPrepDashboard() {
 
             {/* New user welcome card */}
             {xp === 0 && (!allProgress || allProgress.length === 0) && (
-              <div className="medola-card rounded-xl border border-violet-200 dark:border-violet-700 bg-gradient-to-br from-violet-50 to-violet-100 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5 shadow-sm">
+              <div className="studola-card rounded-xl border border-violet-200 dark:border-violet-700 bg-gradient-to-br from-violet-50 to-violet-100 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5 shadow-sm">
                 <div className="w-14 h-14 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0"><GraduationCap className="w-7 h-7 text-violet-600 dark:text-violet-400" /></div>
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-lg font-display font-700 text-violet-900 dark:text-violet-100 mb-1">Welcome to Medola!</h2>
+                  <h2 className="text-lg font-display font-700 text-violet-900 dark:text-violet-100 mb-1">Welcome to Studola!</h2>
                   <p className="text-base text-violet-700 dark:text-violet-300 mb-3">Pick a subject below to start your first study session and earn your first XP.</p>
                   <div className="flex flex-wrap gap-2">
                     <button onClick={() => navigate(`/exam/${examSlug}`)} className="px-4 py-2 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition-colors">Start Studying {examLabel}</button>
-                    <button onClick={() => navigate("/practice-exams")} className="medola-card px-4 py-2 rounded-xl bg-card border border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 text-sm font-semibold hover:bg-violet-50 dark:bg-violet-900/20 transition-colors">Take a Practice Exam</button>
+                    <button onClick={() => navigate("/practice-exams")} className="studola-card px-4 py-2 rounded-xl bg-card border border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 text-sm font-semibold hover:bg-violet-50 dark:bg-violet-900/20 transition-colors">Take a Practice Exam</button>
                   </div>
                 </div>
               </div>
@@ -1754,7 +1750,7 @@ function ExamPrepDashboard() {
                       key={exam.id}
                       onClick={() => { if (!isComingSoon) navigate(`/exam/${exam.slug}`); }}
                       disabled={isComingSoon}
-                      className={`rounded-xl medola-card p-6 text-left group border transition-colors ${cfg.bg} ${cfg.border} ${isComingSoon ? "opacity-60 cursor-not-allowed" : ""}`}
+                      className={`rounded-xl studola-card p-6 text-left group border transition-colors ${cfg.bg} ${cfg.border} ${isComingSoon ? "opacity-60 cursor-not-allowed" : ""}`}
                     >
                       <div className="flex items-center justify-between mb-4">
                         <div className={`w-11 h-11 rounded-xl ${cfg.iconBg} flex items-center justify-center`}>

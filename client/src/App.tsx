@@ -93,60 +93,9 @@ function ReferralHandler() {
   return null;
 }
 
+// Studola: OnboardingGate is a simple passthrough — no wizard, no tour
 function OnboardingGate({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
-  const utils = trpc.useUtils();
-  const [showOnboarding, setShowOnboarding] = React.useState(false);
-  const [showFirstWin, setShowFirstWin] = React.useState(false);
-  const [showReOnboarding, setShowReOnboarding] = React.useState(false);
-  const [location] = useLocation();
-
-  // Don't show onboarding on auth/public pages
-  const isPublicPage = location === "/login" || location === "/" || location === "/forgot-password" || location.startsWith("/reset-password") || location.startsWith("/u/") || location.startsWith("/deck/");
-
-  React.useEffect(() => {
-    if (!loading && user && !isPublicPage) {
-      if (!(user as any).onboardingCompleted) {
-        setShowOnboarding(true);
-      } else if ((user as any).needsReOnboarding) {
-        setShowReOnboarding(true);
-      }
-    }
-  }, [user, loading, isPublicPage]);
-
-  function handleOnboardingComplete() {
-    setShowOnboarding(false);
-    // Show the first win flow before going to the dashboard (Peak-End Rule)
-    setShowFirstWin(true);
-  }
-
-  function handleFirstWinComplete() {
-    setShowFirstWin(false);
-    utils.auth.me.invalidate();
-    utils.studyPlan.getTodayTasks.invalidate();
-    utils.studyPlan.getActivePlan.invalidate();
-  }
-
-  function handleReOnboardingComplete() {
-    setShowReOnboarding(false);
-    utils.auth.me.invalidate();
-  }
-
-  const newGoal = (user as any)?.studyGoal as string | undefined;
-
-  return (
-    <>
-      {showOnboarding && !isPublicPage && <OnboardingWizard onComplete={handleOnboardingComplete} />}
-      {showFirstWin && !isPublicPage && <FirstWinFlow onComplete={handleFirstWinComplete} />}
-      {showReOnboarding && !isPublicPage && newGoal && (
-        <TrackSwitchModal
-          newGoal={newGoal as "premed_classes" | "mcat_prep" | "med_student_classes" | "step2_prep"}
-          onComplete={handleReOnboardingComplete}
-        />
-      )}
-      {children}
-    </>
-  );
+  return <>{children}</>;
 }
 
 function Router() {

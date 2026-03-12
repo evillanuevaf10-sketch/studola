@@ -175,7 +175,7 @@ function DroppableDay({
   return (
     <div
       ref={setNodeRef}
-      className={`rounded-xl medola-card border p-2 min-h-[140px] transition-colors ${
+      className={`rounded-xl studola-card border p-2 min-h-[140px] transition-colors ${
         isOver
           ? "border-violet-400 bg-violet-50 dark:bg-violet-900/20 ring-2 ring-violet-300"
           : isCurrentDay
@@ -314,7 +314,7 @@ function RegenerateModal({ onConfirm, onCancel, isLoading }: {
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="medola-card bg-card rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6">
+      <div className="studola-card bg-card rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6">
         <div className="flex items-start justify-between mb-4">
           <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
             <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -509,15 +509,15 @@ export default function StudyPlanPage() {
                 </Button>
               </div>
               <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
-                <div className="rounded-xl medola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
+                <div className="rounded-xl studola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
                   <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">AI</div>
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Generated plan</div>
                 </div>
-                <div className="rounded-xl medola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
+                <div className="rounded-xl studola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
                   <BookOpen className="w-6 h-6 text-violet-700 dark:text-violet-300 dark:text-violet-400 mx-auto" />
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Your material</div>
                 </div>
-                <div className="rounded-xl medola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
+                <div className="rounded-xl studola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
                   <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">100%</div>
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Personalized</div>
                 </div>
@@ -582,15 +582,15 @@ export default function StudyPlanPage() {
                 </div>
               )}
               <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
-                <div className="rounded-xl medola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
+                <div className="rounded-xl studola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
                   <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">26</div>
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Weeks of content</div>
                 </div>
-                <div className="rounded-xl medola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
+                <div className="rounded-xl studola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
                   <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">15</div>
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Practice exams</div>
                 </div>
-                <div className="rounded-xl medola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
+                <div className="rounded-xl studola-card bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-800 p-6">
                   <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">100%</div>
                   <div className="text-xs text-violet-600 dark:text-violet-400 mt-1">Personalized</div>
                 </div>
@@ -638,7 +638,7 @@ export default function StudyPlanPage() {
 
           <div className="flex items-center gap-3">
             {/* Progress */}
-            <div className="medola-card bg-card border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 min-w-[180px]">
+            <div className="studola-card bg-card border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 min-w-[180px]">
               <div className="flex justify-between items-center mb-1">
                 <span className="text-xs text-gray-500">Overall Progress</span>
                 <span className="text-xs font-bold text-violet-600 dark:text-violet-400">{progressPct}%</span>
@@ -672,7 +672,7 @@ export default function StudyPlanPage() {
 
         {/* Overdue banner */}
         {overdueTasks.length > 0 && (
-          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card px-4 py-3 mb-4 flex items-start gap-3">
+          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl studola-card px-4 py-3 mb-4 flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
               <p className="text-base font-semibold text-amber-800 dark:text-amber-300">
@@ -758,7 +758,7 @@ export default function StudyPlanPage() {
         </div>
 
         {/* Score Trend Chart */}
-        <div className="medola-card mt-8 bg-card border border-gray-200 dark:border-gray-700 rounded-2xl p-5 shadow-sm">
+        <div className="studola-card mt-8 bg-card border border-gray-200 dark:border-gray-700 rounded-2xl p-5 shadow-sm">
           <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 dark:text-foreground mb-1 flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-indigo-600" />
             Score Progression
@@ -783,7 +783,7 @@ export default function StudyPlanPage() {
                 .map((task: any) => (
                   <div
                     key={task.id}
-                    className="medola-card bg-card border border-gray-200 dark:border-gray-700 rounded-xl p-6 flex items-center justify-between hover:border-purple-300 transition-colors cursor-pointer"
+                    className="studola-card bg-card border border-gray-200 dark:border-gray-700 rounded-xl p-6 flex items-center justify-between hover:border-purple-300 transition-colors cursor-pointer"
                     onClick={() => navigate(`/practice-exams/${task.contentId}/take`)}
                   >
                     <div>

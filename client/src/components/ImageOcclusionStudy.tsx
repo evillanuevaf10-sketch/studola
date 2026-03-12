@@ -88,7 +88,7 @@ export default function ImageOcclusionStudy({ data, onComplete }: Props) {
   return (
     <div className="flex flex-col gap-4">
       {/* Image with boxes */}
-      <div className="relative w-full rounded-xl medola-card overflow-hidden border border-border select-none">
+      <div className="relative w-full rounded-xl studola-card overflow-hidden border border-border select-none">
         <img
           src={data.imageUrl}
           alt="Occlusion study"

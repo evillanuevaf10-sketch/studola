@@ -454,7 +454,7 @@ export default function LiveArenaPage() {
                   onClick={() => handleAnswer(letter)}
                   disabled={!!selectedAnswer}
                   className={cn(
-                    "w-full text-left flex items-start gap-3 px-4 py-3 rounded-xl medola-card border-2 text-sm transition-all font-medium",
+                    "w-full text-left flex items-start gap-3 px-4 py-3 rounded-xl studola-card border-2 text-sm transition-all font-medium",
                     isSelected
                       ? "border-violet-500 bg-violet-100 dark:bg-violet-900/30 text-violet-900 dark:text-violet-100"
                       : selectedAnswer
@@ -504,7 +504,7 @@ export default function LiveArenaPage() {
           {/* Result banner */}
           {answerResult && (
             <div className={cn(
-              "rounded-xl medola-card p-6 text-center border-2",
+              "rounded-xl studola-card p-6 text-center border-2",
               answerResult.correct ? "bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700" : "bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700"
             )}>
               {answerResult.correct ? (
@@ -608,7 +608,7 @@ export default function LiveArenaPage() {
             <CardContent className="space-y-2">
               {leaderboard.map((p, i) => (
                 <div key={p.userId} className={cn(
-                  "flex items-center gap-3 p-4 rounded-xl medola-card border-2",
+                  "flex items-center gap-3 p-4 rounded-xl studola-card border-2",
                   i === 0 ? "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-300" :
                   i === 1 ? "bg-slate-50 dark:bg-slate-800/30 border-slate-200 dark:border-slate-700" :
                   i === 2 ? "bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700" :

@@ -205,7 +205,7 @@ export default function ImageOcclusionEditor({ value, onChange, readOnly = false
       <div
         ref={imageContainerRef}
         className={[
-          "relative w-full rounded-xl medola-card overflow-hidden border border-border select-none",
+          "relative w-full rounded-xl studola-card overflow-hidden border border-border select-none",
           !hasImage ? "min-h-[200px] flex items-center justify-center bg-muted/30 cursor-pointer hover:bg-muted/50 transition-colors" : "",
           hasImage && mode === "draw" && !readOnly ? "cursor-crosshair" : "",
           hasImage && mode === "select" && !readOnly ? "cursor-default" : "",

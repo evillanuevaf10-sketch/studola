@@ -69,11 +69,11 @@ export function FeedbackWidget() {
           />
 
           {/* Panel */}
-          <div className="medola-card relative z-10 w-full max-w-md rounded-2xl bg-card border border-border p-6 shadow-2xl">
+          <div className="studola-card relative z-10 w-full max-w-md rounded-2xl bg-card border border-border p-6 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-semibold text-foreground">Share your feedback</h2>
-                <p className="text-base text-muted-foreground">Help us make Medola better for everyone.</p>
+                <p className="text-base text-muted-foreground">Help us make Studola better for everyone.</p>
               </div>
               <button
                 onClick={() => setOpen(false)}

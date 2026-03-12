@@ -28,7 +28,7 @@ export default function LoginPage() {
   const [regConfirm, setRegConfirm] = useState("");
   const [regError, setRegError] = useState("");
 
-  usePageTitle("Sign In — Medola");
+  usePageTitle("Sign In — Studola");
 
   const loginMutation = trpc.auth.emailLogin.useMutation({
     onSuccess: async () => {
@@ -86,7 +86,7 @@ export default function LoginPage() {
       id: 0,
       openId: "guest:demo",
       name: "Guest User",
-      email: "guest@medola.app",
+      email: "guest@studola.app",
       loginMethod: "guest",
       role: "user" as const,
       avatarUrl: null,
@@ -101,7 +101,7 @@ export default function LoginPage() {
       instagramHandle: null,
       twitterHandle: null,
       linkedinHandle: null,
-      bio: "Exploring Medola as a guest.",
+      bio: "Exploring Studola as a guest.",
       profileViews: 0,
       lastActiveAt: new Date(),
       battleWinStreak: 0,
@@ -131,7 +131,7 @@ export default function LoginPage() {
       passwordHash: null,
     };
     // Persist to localStorage so useAuth can hydrate on subsequent navigations.
-    localStorage.setItem("medola_guest_user", JSON.stringify(guestUser));
+    localStorage.setItem("studola_guest_user", JSON.stringify(guestUser));
     // Hydrate the tRPC cache so useAuth sees the guest user immediately
     // without needing a full page reload.
     utils.auth.me.setData(undefined, guestUser as any);
@@ -146,7 +146,7 @@ export default function LoginPage() {
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-violet-400 flex items-center justify-center shadow-lg">
             <Brain className="w-5 h-5 text-white" />
           </div>
-          <span className="font-display font-800 text-2xl tracking-tight text-foreground">Medola</span>
+          <span className="font-display font-800 text-2xl tracking-tight text-foreground">Studola</span>
         </div>
 
         <Card className="shadow-xl border-0 bg-white/80 dark:bg-card/80 backdrop-blur-sm">

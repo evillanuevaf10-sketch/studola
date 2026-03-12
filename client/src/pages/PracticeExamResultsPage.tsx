@@ -190,7 +190,7 @@ export default function PracticeExamResultsPage() {
 
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
         {/* ── Composite score hero ── */}
-        <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-6 text-center space-y-4">
+        <div className="studola-card rounded-xl border border-border/50 bg-card/50 p-6 text-center space-y-4">
           <div className="flex items-center justify-center gap-2 text-muted-foreground text-base">
             <Trophy className="w-4 h-4 text-amber-400" />
             Exam Complete
@@ -221,7 +221,7 @@ export default function PracticeExamResultsPage() {
             {sections.map((s: any) => (
               <button
                 key={s.sectionCode}
-                className={`rounded-xl medola-card border p-6 text-left transition-all hover:scale-[1.02] ${
+                className={`rounded-xl studola-card border p-6 text-left transition-all hover:scale-[1.02] ${
                   activeSection === s.sectionCode
                     ? SECTION_BG[s.sectionCode] ?? "bg-violet-500/10 border-violet-500/20"
                     : "bg-card/30 border-border/50 hover:border-border"
@@ -240,7 +240,7 @@ export default function PracticeExamResultsPage() {
         </div>
 
         {/* ── Section radar chart ── */}
-        <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-6">
+        <div className="studola-card rounded-xl border border-border/50 bg-card/50 p-6">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4 flex items-center gap-2">
             <Target className="w-4 h-4" /> Section Performance vs. National Average
           </h2>
@@ -342,7 +342,7 @@ export default function PracticeExamResultsPage() {
 
         {/* ── Weak areas CTA ── */}
         {wrongQuestions.length > 0 && (
-          <div className="rounded-xl medola-card border border-amber-500/20 bg-amber-500/5 p-5 flex items-start gap-4">
+          <div className="rounded-xl studola-card border border-amber-500/20 bg-amber-500/5 p-5 flex items-start gap-4">
             <TrendingUp className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
             <div className="flex-1">
               <p className="text-base font-medium text-foreground">

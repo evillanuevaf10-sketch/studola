@@ -29,8 +29,8 @@ import * as fs from "fs";
 import * as path from "path";
 
 // ─── System User ─────────────────────────────────────────────────────────────
-const SYSTEM_USER_OPEN_ID = "system-medola-marketplace";
-const SYSTEM_USER_NAME = "Medola";
+const SYSTEM_USER_OPEN_ID = "system-studola-marketplace";
+const SYSTEM_USER_NAME = "Studola";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 type ExamTag = "mcat" | "step1" | "step2" | "premed" | "other";
@@ -743,13 +743,13 @@ async function main() {
       .limit(1);
 
     if (!systemUser) {
-      console.log("Creating system user 'Medola'...");
+      console.log("Creating system user 'Studola'...");
       const [inserted] = await db
         .insert(users)
         .values({
           openId: SYSTEM_USER_OPEN_ID,
           name: SYSTEM_USER_NAME,
-          email: "system@medola.app",
+          email: "system@studola.app",
         })
         .$returningId();
       systemUser = { id: inserted.id };

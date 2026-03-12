@@ -118,7 +118,7 @@ export default function PublicProfilePage() {
         <h1 className="text-3xl font-display font-800 tracking-tight text-foreground">Profile not found</h1>
         <p className="text-muted-foreground">This student profile doesn't exist or has been removed.</p>
         <button onClick={() => navigate("/")} className="mt-2 px-5 py-2 rounded-full bg-violet-500 text-white font-semibold hover:bg-violet-600 transition-colors">
-          Go to Medola
+          Go to Studola
         </button>
       </div>
     );
@@ -138,7 +138,7 @@ export default function PublicProfilePage() {
         <div className="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
           <button onClick={() => navigate("/")} className="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">
             <ArrowLeft className="w-4 h-4" />
-            Medola
+            Studola
           </button>
           <div className="flex items-center gap-2">
             {/* Follow / Unfollow button — only for logged-in users viewing someone else's profile */}
@@ -301,7 +301,7 @@ export default function PublicProfilePage() {
           </div>
         )}
         {isOwnProfile && (endorsementCount ?? 0) > 0 && (
-          <div className="bg-rose-50 dark:bg-rose-900/20 border border-rose-200 rounded-xl medola-card p-5 mb-6 text-center">
+          <div className="bg-rose-50 dark:bg-rose-900/20 border border-rose-200 rounded-xl studola-card p-5 mb-6 text-center">
             <Heart className="w-6 h-6 text-rose-500 mx-auto mb-1" />
             <p className="font-bold text-rose-700 dark:text-rose-300">{endorsementCount} &ldquo;Great study partner&rdquo; endorsement{(endorsementCount ?? 0) !== 1 ? "s" : ""}</p>
           </div>
@@ -317,7 +317,7 @@ export default function PublicProfilePage() {
             </h2>
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
               {profile.badges.map((b) => (
-                <div key={b.badge.id} className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl medola-card p-3 text-center">
+                <div key={b.badge.id} className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl studola-card p-3 text-center">
                   {(() => { const BadgeIcon = getBadgeIcon(b.badge.slug); return <BadgeIcon className="w-6 h-6 text-amber-500 mx-auto mb-1" />; })()}
                   <p className="text-sm font-semibold text-foreground leading-tight">{b.badge.name}</p>
                   <p className="text-[10px] text-muted-foreground mt-0.5">
@@ -352,7 +352,7 @@ export default function PublicProfilePage() {
                 else if (entry.type === "topic_passed") { label = `Passed: ${payload?.topic ?? ""}`; }
                 else if (entry.type === "daily_challenge") { label = `Completed Daily Challenge`; }
                 return (
-                  <div key={entry.id} className="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl medola-card px-4 py-2.5">
+                  <div key={entry.id} className="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl studola-card px-4 py-2.5">
                     <span className="text-base flex items-center justify-center">{iconEl}</span>
                     <div className="flex-1 min-w-0">
                       <p className="text-base text-foreground">{label}</p>
@@ -368,8 +368,8 @@ export default function PublicProfilePage() {
         )}
 
         {/* CTA */}
-        <div className="bg-gradient-to-r from-violet-500 to-violet-400 rounded-xl medola-card p-6 text-center text-white shadow-md">
-          <h3 className="font-display font-bold text-lg mb-1">Study smarter with Medola</h3>
+        <div className="bg-gradient-to-r from-violet-500 to-violet-400 rounded-xl studola-card p-6 text-center text-white shadow-md">
+          <h3 className="font-display font-bold text-lg mb-1">Study smarter with Studola</h3>
           <p className="text-violet-100 text-base mb-4">MCAT & USMLE Step 2 CK prep with spaced repetition, AI tutoring, and live battles.</p>
           <button onClick={() => navigate("/")}
             className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-card text-violet-700 dark:text-violet-300 font-bold text-base hover:bg-violet-50 dark:bg-violet-900/20 transition-colors shadow">

@@ -349,7 +349,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   onChange={(e) => setClassExamName(e.target.value)}
                   placeholder={studyGoal === "med_student_classes" ? "e.g. Biochemistry, Anatomy, Physiology" : "e.g. Orgo 2, Biochem, Physics"}
                   maxLength={80}
-                  className="w-full rounded-xl medola-card border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/40 dark:bg-gray-800 px-4 py-3 text-sm text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+                  className="w-full rounded-xl studola-card border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/40 dark:bg-gray-800 px-4 py-3 text-sm text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
                 />
               </div>
 
@@ -360,7 +360,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 <Popover open={classCalendarOpen} onOpenChange={setClassCalendarOpen}>
                   <PopoverTrigger asChild>
                     <button
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl medola-card border-2 text-left transition-colors ${
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl studola-card border-2 text-left transition-colors ${
                         classExamDate
                           ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400"
                           : "border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:border-blue-700 text-gray-500 dark:text-gray-400"
@@ -392,7 +392,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 )}
               </div>
 
-              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl medola-card p-6 text-sm text-blue-700 dark:text-blue-300">
+              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl studola-card p-6 text-sm text-blue-700 dark:text-blue-300">
                 <strong>How it helps:</strong> The AI Study Hub will use this context to generate notes, flashcards, and quizzes tuned to your specific class.
               </div>
             </div>
@@ -427,7 +427,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   <button
                     key={goal.id}
                     onClick={() => setStudyGoal(goal.id)}
-                    className={`flex items-start gap-4 p-5 rounded-xl medola-card border-2 text-left transition-all ${
+                    className={`flex items-start gap-4 p-5 rounded-xl studola-card border-2 text-left transition-all ${
                       isSelected
                         ? `${goal.borderColor} ${goal.bgColor}`
                         : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600"
@@ -482,7 +482,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
                 <PopoverTrigger asChild>
                   <button
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl medola-card border-2 text-left transition-colors ${
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl studola-card border-2 text-left transition-colors ${
                       examDate
                         ? "border-violet-500 bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300"
                         : "border-gray-200 dark:border-gray-700 hover:border-violet-300 dark:border-violet-700 text-gray-500 dark:text-gray-400"
@@ -508,7 +508,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
 
               <button
                 onClick={() => { setNotScheduled(!notScheduled); setExamDate(undefined); }}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl medola-card border-2 text-left transition-colors ${
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl studola-card border-2 text-left transition-colors ${
                   notScheduled
                     ? "border-violet-500 bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300"
                     : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400"
@@ -580,7 +580,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 <button
                   key={m.score}
                   onClick={() => setTargetScore(m.score)}
-                  className={`px-4 py-3 rounded-xl medola-card border-2 text-left transition-colors ${
+                  className={`px-4 py-3 rounded-xl studola-card border-2 text-left transition-colors ${
                     targetScore === m.score
                       ? "border-violet-500 bg-violet-50 dark:bg-violet-900/20"
                       : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:border-gray-700"
@@ -652,7 +652,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
             ) : currentQuestion ? (
               <div className="space-y-4">
                 {currentQuestion.passage_text && (
-                  <div className="bg-gray-50 dark:bg-gray-800/40 dark:bg-gray-800 rounded-xl medola-card p-6 max-h-48 overflow-y-auto">
+                  <div className="bg-gray-50 dark:bg-gray-800/40 dark:bg-gray-800 rounded-xl studola-card p-6 max-h-48 overflow-y-auto">
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Passage</p>
                     <p className="text-base text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
                       {currentQuestion.passage_text.slice(0, 600)}
@@ -661,7 +661,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   </div>
                 )}
 
-                <div className="medola-card bg-card dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6">
+                <div className="studola-card bg-card dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6">
                   <p className="text-base font-semibold text-gray-500 mb-2">
                     Q{currentQuestionIdx + 1} · {currentQuestion.topic ?? "General"}
                   </p>
@@ -674,7 +674,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                   {Object.entries(currentQuestion.choices ?? {}).map(([key, text]) => {
                     const isCorrect = key === currentQuestion.correct_answer;
                     const isSelected = key === selectedAnswer;
-                    let cls = "w-full text-left px-4 py-3 rounded-xl medola-card border-2 text-sm transition-all ";
+                    let cls = "w-full text-left px-4 py-3 rounded-xl studola-card border-2 text-sm transition-all ";
                     if (!showExplanation) {
                       cls += "border-gray-200 dark:border-gray-700 hover:border-violet-300 dark:border-violet-700 hover:bg-violet-50 dark:bg-violet-900/20 text-gray-700 dark:text-gray-300";
                     } else if (isCorrect) {
@@ -696,7 +696,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 </div>
 
                 {showExplanation && (
-                  <div className="bg-blue-50 dark:bg-blue-900/20 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-xl medola-card p-6">
+                  <div className="bg-blue-50 dark:bg-blue-900/20 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-xl studola-card p-6">
                     <p className="text-sm font-semibold text-blue-600 dark:text-blue-400 mb-1">Explanation</p>
                     <p className="text-base text-blue-900 dark:text-blue-200">{currentQuestion.explanation}</p>
                   </div>
@@ -741,7 +741,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
                 const score = getSectionScore(s.id);
                 const { label, color } = getSectionScoreLabel(score);
                 return (
-                  <div key={s.id} className="bg-gray-50 dark:bg-gray-800/40 dark:bg-gray-800 rounded-xl medola-card p-6">
+                  <div key={s.id} className="bg-gray-50 dark:bg-gray-800/40 dark:bg-gray-800 rounded-xl studola-card p-6">
                     <div className="flex justify-between items-start mb-2">
                       <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{s.label}</span>
                       <span className={`text-xs font-bold ${color}`}>{label}</span>
@@ -856,7 +856,7 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
               placeholder="e.g. I want to become a doctor to give back to my community and honor my grandmother's memory…"
               rows={4}
               maxLength={500}
-              className="w-full rounded-xl medola-card border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/40 dark:bg-gray-800 p-6 text-sm text-gray-800 dark:text-gray-200 resize-none focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent"
+              className="w-full rounded-xl studola-card border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/40 dark:bg-gray-800 p-6 text-sm text-gray-800 dark:text-gray-200 resize-none focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent"
             />
             <div className="text-right text-xs text-gray-400 mt-1">{myWhy.length}/500</div>
 
@@ -896,21 +896,21 @@ export default function OnboardingWizard({ onComplete }: OnboardingWizardProps) 
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-              <div className="bg-violet-50 dark:bg-violet-900/20 dark:bg-violet-900/30 rounded-xl medola-card p-6 text-center">
+              <div className="bg-violet-50 dark:bg-violet-900/20 dark:bg-violet-900/30 rounded-xl studola-card p-6 text-center">
                 <div className="text-2xl font-bold text-violet-700 dark:text-violet-300 dark:text-violet-400">{weeksUntilExam}</div>
                 <div className="text-xs text-violet-600 dark:text-violet-400 dark:text-violet-500 mt-1">Weeks to Exam</div>
               </div>
-              <div className="bg-blue-50 dark:bg-blue-900/20 dark:bg-blue-900/30 rounded-xl medola-card p-6 text-center">
+              <div className="bg-blue-50 dark:bg-blue-900/20 dark:bg-blue-900/30 rounded-xl studola-card p-6 text-center">
                 <div className="text-2xl font-bold text-blue-700 dark:text-blue-400">{totalTasks}</div>
                 <div className="text-xs text-blue-600 dark:text-blue-400 dark:text-blue-500 mt-1">Study Sessions</div>
               </div>
-              <div className="bg-purple-50 dark:bg-purple-900/20 dark:bg-purple-900/30 rounded-xl medola-card p-6 text-center">
+              <div className="bg-purple-50 dark:bg-purple-900/20 dark:bg-purple-900/30 rounded-xl studola-card p-6 text-center">
                 <div className="text-2xl font-bold text-purple-700 dark:text-purple-300 dark:text-purple-400">{targetScore}</div>
                 <div className="text-xs text-purple-600 dark:text-purple-500 mt-1">Target Score</div>
               </div>
             </div>
 
-            <div className="bg-gray-50 dark:bg-gray-800/40 dark:bg-gray-800 rounded-xl medola-card p-6 mb-6">
+            <div className="bg-gray-50 dark:bg-gray-800/40 dark:bg-gray-800 rounded-xl studola-card p-6 mb-6">
               <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Priority Focus Areas</h3>
               <div className="space-y-2">
                 {SECTIONS

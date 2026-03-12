@@ -85,7 +85,7 @@ export default function MyWhyPage() {
 
         {/* Retake Prediction Alert */}
         {retake && retake.hasData && retake.atRisk && (
-          <div className="rounded-xl medola-card border border-red-500/30 bg-red-950/20 p-5 mb-6">
+          <div className="rounded-xl studola-card border border-red-500/30 bg-red-950/20 p-5 mb-6">
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
               <div>
@@ -115,7 +115,7 @@ export default function MyWhyPage() {
 
         {/* Score prediction summary (non-critical) */}
         {retake && retake.hasData && !retake.atRisk && (
-          <div className={`rounded-xl medola-card border p-5 mb-6 ${
+          <div className={`rounded-xl studola-card border p-5 mb-6 ${
             retake.needsRetake
               ? "border-amber-500/30 bg-amber-950/20"
               : "border-green-500/30 bg-green-950/20"
@@ -153,7 +153,7 @@ export default function MyWhyPage() {
 
         {/* Exam countdown */}
         {daysToExam !== null && (
-          <div className="medola-card rounded-xl border border-border/50 bg-card/50 p-4 mb-6 flex items-center gap-4">
+          <div className="studola-card rounded-xl border border-border/50 bg-card/50 p-4 mb-6 flex items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-violet-500/20 border border-violet-500/30 flex flex-col items-center justify-center">
               <span className="text-lg font-black text-violet-400 leading-none">{daysToExam}</span>
               <span className="text-[9px] text-violet-400/70 uppercase tracking-wide">days</span>
@@ -172,7 +172,7 @@ export default function MyWhyPage() {
         )}
 
         {/* My Why card */}
-        <div className="rounded-xl medola-card border border-pink-500/20 bg-gradient-to-br from-pink-950/20 to-purple-950/20 p-6 mb-6">
+        <div className="rounded-xl studola-card border border-pink-500/20 bg-gradient-to-br from-pink-950/20 to-purple-950/20 p-6 mb-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-semibold text-foreground flex items-center gap-2">
               <Heart className="w-4 h-4 text-pink-400" />
@@ -195,7 +195,7 @@ export default function MyWhyPage() {
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Write your personal 'why' here. Be specific and personal — this is for you."
-                className="w-full h-32 rounded-xl medola-card border border-pink-500/20 bg-pink-950/20 p-5 text-sm text-foreground placeholder:text-muted-foreground/50 resize-none focus:outline-none focus:ring-2 focus:ring-pink-500/30 transition-all"
+                className="w-full h-32 rounded-xl studola-card border border-pink-500/20 bg-pink-950/20 p-5 text-sm text-foreground placeholder:text-muted-foreground/50 resize-none focus:outline-none focus:ring-2 focus:ring-pink-500/30 transition-all"
                 maxLength={500}
               />
               <div className="flex items-center justify-between text-sm text-muted-foreground">
@@ -244,7 +244,7 @@ export default function MyWhyPage() {
 
         {/* Prompt suggestions */}
         {(editing || !hasWhy) && (
-          <div className="medola-card rounded-xl border border-border/50 bg-card/30 p-6">
+          <div className="studola-card rounded-xl border border-border/50 bg-card/30 p-6">
             <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">
               Need inspiration? Click a prompt:
             </h3>
@@ -266,7 +266,7 @@ export default function MyWhyPage() {
         <div className="mt-6 grid grid-cols-2 gap-3">
           <button
             onClick={() => navigate("/study-plan")}
-            className="medola-card rounded-xl border border-border/50 bg-card/50 p-6 text-left hover:bg-card/80 transition-all"
+            className="studola-card rounded-xl border border-border/50 bg-card/50 p-6 text-left hover:bg-card/80 transition-all"
           >
             <Target className="w-5 h-5 text-violet-400 mb-2" />
             <p className="text-base font-semibold text-foreground">Study Plan</p>
@@ -274,7 +274,7 @@ export default function MyWhyPage() {
           </button>
           <button
             onClick={() => navigate("/score-predictor")}
-            className="medola-card rounded-xl border border-border/50 bg-card/50 p-6 text-left hover:bg-card/80 transition-all"
+            className="studola-card rounded-xl border border-border/50 bg-card/50 p-6 text-left hover:bg-card/80 transition-all"
           >
             <Zap className="w-5 h-5 text-amber-400 mb-2" />
             <p className="text-base font-semibold text-foreground">Score Predictor</p>
